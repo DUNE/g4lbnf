@@ -22,3 +22,5 @@ ROOT_GENERATE_DICTIONARY(g4lbnedict ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.h
 
 add_executable(g4lbne g4lbne.cc ${sources} ${headers} g4lbnedict.cxx)
 target_link_libraries(g4lbne ${Geant4_LIBRARIES} ${ROOT_LIBRARIES} Tree)
+
+install(TARGETS g4lbne DESTINATION bin)
