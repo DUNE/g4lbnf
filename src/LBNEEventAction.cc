@@ -19,6 +19,7 @@
 #include "G4TrajectoryContainer.hh"
 #include "G4Trajectory.hh"
 #include "G4ios.hh"
+#include "LBNEQuickPiToNu.hh"
 
 //------------------------------------------------------------------------------------- 
 LBNEEventAction::LBNEEventAction()
@@ -79,7 +80,9 @@ void LBNEEventAction::EndOfEventAction(const G4Event* evt)
     { 
       G4cout << "LBNEEventAction::EndOfEventAction called...Ending Event # " << evt-> GetEventID() << G4endl;
     }
+   if( LBNEQuickPiToNuVect::Instance()->doIt()) LBNEQuickPiToNuVect::Instance()->evtOut();
 
+ 
 
 }
 
