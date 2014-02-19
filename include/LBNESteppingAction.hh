@@ -13,6 +13,9 @@
 class G4EventManager;
 class LBNEEventAction;
 class LBNERunManager;
+//
+// Investigating why fixing the Ring Hanger diameter gave no change at 3GeV. 
+// We will try to correlate the pion that crosses the 
 
 class LBNESteppingAction : public G4UserSteppingAction
 {
@@ -78,6 +81,7 @@ private:
    void StudyCheckMagneticTilts(const G4Step*); 
    void dumpStepCheckVolumeAndFields(const G4Step*);
    void StudyParticleThroughHorns(const G4Step*);
+   void StudyPionsThroughHorn2(const G4Step*);
    
 public:
    
