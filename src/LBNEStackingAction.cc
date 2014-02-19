@@ -18,6 +18,7 @@
 #include "LBNETrajectory.hh"
 #include "LBNEAnalysis.hh"
 #include "LBNERunManager.hh"
+#include "LBNEQuickPiToNu.hh"
 
 //----------------------------------------------------------------------------------
 LBNEStackingAction::LBNEStackingAction()
@@ -51,9 +52,10 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
      std::cout << "Event " << evtno << ": LBNEStackingAction::ClassifyNewTrack for Particle " 
 	       << "\"" << particleType->GetParticleName() << "\"" << " Called." << std::endl;
   }
-
-
-  
+   if (LBNEQuickPiToNuVect::Instance()->doIt() && (std::abs(particleType->GetPDGEncoding()) == 211)) {
+      int sign = (particleType->GetPDGEncoding() > 0) ? 1 : -1;
+      LBNEQuickPiToNuVect::Instance()->addPion(aTrack->GetTrackID(), sign, aTrack->GetTotalEnergy(), aTrack->GetMomentum());
+   }
    LBNEStackingAction::KillEMParticles(classification, aTrack);
      //LBNEStackingAction::KillltZeroPzParticles(classification, aTrack);
    LBNEStackingAction::KillThresholdParticles(classification, aTrack);
