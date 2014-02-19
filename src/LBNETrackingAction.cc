@@ -18,6 +18,7 @@
 #include "LBNETrajectory.hh"
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNEEventAction.hh"
+#include "LBNEQuickPiToNu.hh"
 
 
 //--------------------------------------------------------------------------------------
@@ -195,7 +196,7 @@ void LBNETrackingAction::AnalyzeIfNeutrino(const G4Track* aTrack)
     {
       LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
       analysis->FillNeutrinoNtuple(*aTrack);
-    }
+     } 
 }
 
 
