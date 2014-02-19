@@ -39,6 +39,7 @@
 #include "LBNENuWeight.hh"
 #include "LBNEVolumePlacements.hh"
 #include "LBNEDetectorConstruction.hh"
+#include "LBNEQuickPiToNu.hh"
 
 using namespace std;
 
@@ -241,6 +242,11 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
       return; //I have to make some changes so that neutrinos in fluka/mars ntuples don't crash
    }
    
+   // Debugging anomalous abosrption here... 
+   if(LBNEQuickPiToNuVect::Instance()->doIt()) {
+      LBNEQuickPiToNuVect::Instance()->blessPion(parentID, track.GetTotalEnergy(), track.GetMomentum());
+   }
+
    LBNETrajectory* NuParentTrack     = GetParentTrajectory(parentID);
    G4int point_no                    = NuParentTrack->GetPointEntries();
    G4ThreeVector ParentMomentumFinal = NuParentTrack->GetMomentum(point_no-1);
