@@ -21,6 +21,7 @@
 #include "LBNESteppingAction.hh"
 #include "G4ProcessTable.hh"
 #include "G4ExceptionSeverity.hh"
+#include "LBNEQuickPiToNu.hh"
 //------------------------------------------------------------------------------
 LBNERunAction::LBNERunAction():
 fVerboseLevel(1)
@@ -150,8 +151,19 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
       } 
       
    std::cout << std::endl;
-   
-   std::cout << "LBNERunAction::BeginOfRunAction() - ...completed run initializtion. " << std::endl;
+   const bool doLBNEQuickPiToNu = true; // default should be false!.  It will slow down execution otherise. 
+   if (doLBNEQuickPiToNu) {
+      LBNEQuickPiToNuVect::Instance()->YesDoThis();
+      
+      LBNERunManager *pRunManager=
+          dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+      std::ostringstream fNameStr; 
+      fNameStr << pRunManager->GetOutputNtpFileName() << "_" << pRunManager->GetCurrentRun()->GetRunID();
+      std::string fName(fNameStr.str());
+      LBNEQuickPiToNuVect::Instance()->open(fName);
+   }                                     // if usefull 
+
+   std::cout << "LBNERunAction::BeginOfRunAction() - ...completed run initialization. " << std::endl;
    std::cout << std::endl;
 
   
@@ -160,6 +172,8 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
 //------------------------------------------------------------------------------
 void LBNERunAction::EndOfRunAction(const G4Run* aRun)
 {
+   const bool doLBNEQuickPiToNu = true; // default should be false!.  It will slow down execution.. 
+   if(LBNEQuickPiToNuVect::Instance()->doIt()) LBNEQuickPiToNuVect::Instance()->close();
 
    LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
     if(theRunManager->GetVerboseLevel() > 0)
