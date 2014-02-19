@@ -30,6 +30,7 @@
 #include "G4FieldManager.hh"
 #include "G4Field.hh"
 #include "LBNEVolumePlacements.hh"
+#include "LBNEQuickPiToNu.hh"
 
 //----------------------------------------------------------------------
 LBNESteppingAction::LBNESteppingAction()
@@ -136,6 +137,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
    LBNESteppingAction::KillNonNuThresholdParticles(theStep);
       
    LBNESteppingAction::CheckDecay(theStep);
+   if (LBNEQuickPiToNuVect::Instance()->doIt()) StudyPionsThroughHorn2(theStep);
    if (fOutStudy.is_open()) {
     if(doStudyParticleThroughHorns) {
 //       std::cerr << " Stepping .... doStudyParticleThroughHorns.. And quit  " << std::endl; exit(2);
@@ -773,4 +775,26 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
    for (int k=0; k != 3; k++) fOutStudy << " " << 0.001*pTot*direction[k];
    fOutStudy << std::endl;
 
+}
+void LBNESteppingAction::StudyPionsThroughHorn2 (const G4Step* theStep) {
+  const G4Track * theTrack = theStep->GetTrack();
+  if (theTrack == 0) return;
+  int pID = theTrack->GetParticleDefinition()->GetPDGEncoding();
+  if (std::abs(pID) != 211) return;  
+  G4StepPoint* prePtr = theStep->GetPreStepPoint();
+  if (prePtr == 0) return;
+  if (prePtr->GetPhysicalVolume() == 0) return;
+  G4StepPoint* postPtr = theStep->GetPostStepPoint();
+  if (postPtr == 0) return;
+  if (postPtr->GetPhysicalVolume() == 0) return;
+  G4LogicalVolume *volPost = postPtr->GetPhysicalVolume()->GetLogicalVolume();
+  G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();
+  std::string volNamePost(volPost->GetName());
+  std::string volNamePre(volPre->GetName());
+  if ((volNamePre == std::string("Horn2Part3Ring")) && 
+       (volNamePost.find("Horn2") != std::string::npos)) {
+      LBNEQuickPiToNuVect* ptr = LBNEQuickPiToNuVect::Instance();
+      int sign = (pID > 0) ? 1 : -1;
+      ptr->RingHangerPion(theTrack->GetTrackID(), sign, theTrack->GetMomentum(), postPtr->GetPosition()); 
+   }
 }
