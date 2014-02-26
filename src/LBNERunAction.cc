@@ -158,8 +158,11 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
       LBNERunManager *pRunManager=
           dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
       std::ostringstream fNameStr; 
-      fNameStr << pRunManager->GetOutputNtpFileName() << "_" << pRunManager->GetCurrentRun()->GetRunID();
+      fNameStr << pRunManager->GetOutputNtpFileName() << "_";
+      fNameStr.setf(std::ios::right); fNameStr.fill('0'); fNameStr.width(3);
+      fNameStr << pRunManager->GetCurrentRun()->GetRunID();
       std::string fName(fNameStr.str());
+      std::cerr << " QuickPitoNu file name " << fName << std::endl;
       LBNEQuickPiToNuVect::Instance()->open(fName);
    }                                     // if usefull 
 
