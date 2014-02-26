@@ -276,6 +276,10 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
        radOC = (amHorn1) ? aPlacementHandler->GetConductorRadiusHorn1(zLocD,fEqnIndicesOuter[kSelZ] ) : 
                         aPlacementHandler->GetConductorRadiusHorn2(zLocD, fEqnIndicesOuter[kSelZ]);
      }
+     if (amHorn1 && aPlacementHandler->IsHorn1RadiusBigEnough()) {
+       radIC = std::max(radIC, aPlacementHandler->GetHorn1RMinAllBG()); 
+       radOC = std::max(radOC, aPlacementHandler->GetHorn1RMaxAllBG()); 
+     }
      if ((radIC < 1.0e-3) || (radOC < 1.0e-3)) {
        std::ostringstream mStrStr;
        mStrStr << " Wrong equation index at Z " << Point[2] << std::endl;
