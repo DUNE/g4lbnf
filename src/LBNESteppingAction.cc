@@ -439,9 +439,9 @@ void LBNESteppingAction::StudyAbsorption(const G4Step * theStep) {
    //
 //   G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();
    if (fEvtIdPrevious  != pRunManager->GetCurrentEvent()->GetEventID() ) { 
-     std::cerr << " Evt id " << 
-           pRunManager->GetCurrentEvent()->GetEventID() <<
-	      " Starting point, z = " << prePtr->GetPosition()[2] << std::endl;
+//     std::cerr << " Evt id " << 
+//           pRunManager->GetCurrentEvent()->GetEventID() <<
+//	      " Starting point, z = " << prePtr->GetPosition()[2] << std::endl;
      totalAbsDecayChan= 0.;
      totalAbsHorn1Neck=0.;
      totalAbsHorn2Entr=0.;
