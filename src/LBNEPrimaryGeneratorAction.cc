@@ -23,6 +23,7 @@
 #include "LBNERunManager.hh"
 #include "LBNEParticleCode.hh"
 #include "LBNEAnalysis.hh"
+#include "LBNEVolumePlacements.hh"
 
 
 #include "TROOT.h"
@@ -144,6 +145,11 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
   fParticleGun->SetParticleMomentumDirection(beamDirection);
   
   fCurrentPrimaryNo=0;
+  
+  LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
+  bool use1p2MW = volP->GetUse1p2MW();
+  if (use1p2MW) { fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; }
+
 
   G4String spaces = "   ";
   std::cout << spaces << "Configuring the Proton beam..." << std::endl
