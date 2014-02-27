@@ -1198,6 +1198,7 @@ LBNEVolumePlacementData*
 	  std::ostringstream mStrStr; 
 	  mStrStr << " Can't create Horn1TopLevelUpstr, radial clash between Horn1 inner conductor, rMin " <<  
 	    info.fParams[0] << " Target Helium tube + min. safety = " << rMaxOut << std::endl;
+	  mStrStr << " Length into horn " << fTargetLengthIntoHorn  << std::endl;
 	  G4String mStr(mStrStr.str());
           G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
 	} else {
