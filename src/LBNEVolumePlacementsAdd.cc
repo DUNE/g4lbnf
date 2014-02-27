@@ -60,6 +60,8 @@ void LBNEVolumePlacements::adaptTargetFor1p2MW() {
     fTargetFinExtraWidth = -1.0*mm; // No additional piece on the side, by defaul 
     fBaffleInnerRadius = 17.0*mm/2.;
     // The longitudinal segmentation of the target will be unchanged. 
+    fTargetLengthIntoHorn = fTargetSLengthGraphite - 500.*mm + 25.3; //  Integration drawing 8875.000-ME-363028
+    fHorn1RadialSafetyMargin = 0.25*mm;
 }
 
 //
