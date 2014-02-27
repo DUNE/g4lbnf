@@ -550,7 +550,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fUse1p2MW) {
       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
       volP->SetUse1p2MW(cmdB->GetNewBoolValue(newValue.c_str()));
-      if (volP->GetUse1p2MW()) volP->adaptTargetFor1p2MW();
+      std::cout << " You are now using the 1.2 MW design, first version, Feb. 2014. " << std::endl;
+      std::cout << " See LBNE-doc-8639-v1 " << std::endl;
+      if (volP->GetUse1p2MW()) {
+          volP->adaptTargetFor1p2MW();
+	  volP->SegmentTarget();
+      }
    }
 
 }
