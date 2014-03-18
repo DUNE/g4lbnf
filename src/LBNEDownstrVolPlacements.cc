@@ -378,6 +378,9 @@ void LBNEVolumePlacements::DeclareHorn1Dims() {
    fHorn1NeckLength = 1.568*in; // Drawing 8875.112-MD  363105
    fHorn1NeckZPosition = 30.315*in + fHorn1NeckLength/2.;  // Drawing 8875.112-MD  363105
       // In Z Drawing coordinates. 
+      
+   fHorn1TopDownstrOuterRad =  fHorn1TopUpstrOuterRad;  // Initialization finally fixed on March 18 2014... 
+                                                        // Should have been done 9 months ago!   
 
    fHorn1TopDownstrLength  = 133.752*in; // We will have to subtract the upstream length, once we know it 
    // This include the downstream bulkhead. 
