@@ -65,6 +65,8 @@ private:
    G4double z;
 
    G4double noProtons;
+// What it should be..    
+ //  std::string nuNtupleFileName;
    char nuNtupleFileName[50];
 
    //
