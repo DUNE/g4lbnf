@@ -208,6 +208,7 @@ public:
        fTargetFinWidth = l; 
        if (fUse1p2MW) {
            fTargetFinWidth /=2.; // since we will place two of them side by side 
+           fTargetFinWidthRequired = fTargetFinWidth; 
            if (fTargetFinWidth > fTargetCTubeOuterRadius) {
 	      fTargetFinExtraWidth = (fTargetFinWidth - 2.0*fTargetCTubeOuterRadius);
 	      fTargetFinWidth = fTargetCTubeOuterRadius - 0.001*mm;
@@ -346,6 +347,7 @@ private:
   // No fTargetX0, Y0:  These would be surveyed point, part of the alignement 
   // realm, i.e. handled in the Surveyor class.
   G4double fTargetFinWidth;
+  G4double fTargetFinWidthRequired;
   G4double fTargetFinContainerWidth;
   G4double fTargetFinExtraWidth;
   G4double fTargetFinHeight;
