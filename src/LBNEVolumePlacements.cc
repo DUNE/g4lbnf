@@ -109,7 +109,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
                              // Drawing 7589-01-50-02 
   // The round edges (grinded 
 //  fTargetFinWidth = 6.4*mm;
-  fTargetFinWidth = 7.4*mm; // 6.4 -> 7.4 Per discussion with Jim and Alberto, July 25 2013. 
+  fTargetFinWidth = 7.4*mm; // 6.4 -> 7.4 Per discussion with Jim and Alberto, July 25 2013.
+  fTargetFinWidthRequired =  fTargetFinWidth; // Used only for 1p2MW option..
   fTargetFinContainerWidth = fTargetFinWidth; // old behavior, prior to 1p2 MW upgrade. 
   fTargetFinLength = 20*mm; // 
    // We add the fin that span the Usptream target and downstream target part. 
@@ -811,7 +812,7 @@ LBNEVolumePlacementData*
     if (name == G4String("TargetFinVertHeliumSide")) { //  The fin container might be made of graphite. 
        // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
        // then the cooling tube radius, which sets the size of the container. 
-            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidth - 0.005*mm; 
+            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidthRequired - 0.005*mm; 
 	    if (widthHe < 0.) {
                   std::ostringstream mStrStr;
                   mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
