@@ -70,7 +70,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
    //
    G4String randomFile="rndm/beginOfRun_";
    char runN[4];
-   sprintf(runN,"%03d",aRun->GetRunID());
+   snprintf(runN, 4, "%03d",aRun->GetRunID());
    randomFile.append(runN);
    randomFile.append(".rndm");
    CLHEP::HepRandom::saveEngineStatus(randomFile);
@@ -198,7 +198,7 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
    //
    G4String randomFile="rndm/endOfRun_";
    char runN[4];
-   sprintf(runN,"%03d",aRun->GetRunID());
+   snprintf(runN, 4, "%03d",aRun->GetRunID());
    randomFile.append(runN);
    randomFile.append(".rndm");
    CLHEP::HepRandom::saveEngineStatus(randomFile);
