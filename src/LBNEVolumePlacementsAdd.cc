@@ -56,6 +56,7 @@ void LBNEVolumePlacements::adaptTargetFor1p2MW() {
     fTargetFinHeight = 2.0*(13.3675 - 3.0 + 0.005)*mm; // This excludes the cooling tubes.
     fTargetFinWidth = 10*mm; // // ajustable via G4 UI data card. 
     fTargetFinWidth /= 2; // we divide by 2:We will place two of them, side by side, center offset of fTargetFinWidth/2. 
+    fTargetFinWidthRequired =  fTargetFinWidth;
     fTargetFinContainerWidth = 2.0*fTargetCTubeOuterRadius + 0.025*mm;
     fTargetFinExtraWidth = -1.0*mm; // No additional piece on the side, by defaul 
     fBaffleInnerRadius = 17.0*mm/2.;
@@ -213,7 +214,7 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
               << fTargetFinExtraWidth << " central width " << fTargetFinWidth << std::endl;
     LBNEVolumePlacementData *plTargetFinExtra = (fTargetFinExtraWidth > 0.) ? 
                                                  Create(G4String("TargetFinVertExtra")) :  0;						 
-    LBNEVolumePlacementData *plTargetFinHeSide = (fTargetCTubeOuterRadius > fTargetFinWidth) ? 
+    LBNEVolumePlacementData *plTargetFinHeSide = (fTargetFinExtraWidth < 0.) ? 
                                                  Create(G4String("TargetFinVertHeliumSide")) :  0;
     G4PVPlacement *vSeg[2];
     const double zCoordTmp = -1.0*plM1->fParams[2]/2.0 + fTargetZOffsetStart;
