@@ -147,10 +147,12 @@ G4bool LBNEAnalysis::CreateOutput()
 // one appearing the Monte-Carlo seed file dould differ.  
 //      (John LoSecco, Paul Lebrun, March 19 2014. ) 
 //
+// However, running on the gird, 50 character is not enough...
+// Extend it to 1024.. 
 // To respect the old behavior, which is indeed confusing, we revert to C, but avoid memory over write. ..
-// Note: it is the full file name that will be truncated to 49 characters.
+// Note: it is the full file name that will be truncated to 1023 characters.
 //   
-	 snprintf(nuNtupleFileName, 49, "%s_%03d.root",
+	 snprintf(nuNtupleFileName, 1023, "%s_%03d.root",
 	   (pRunManager->GetOutputNtpFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
 	 fOutFile = new TFile(nuNtupleFileName,"RECREATE","root ntuple");
 	 std::cerr << "Creating neutrino ntuple: " << nuNtupleFileName << std::endl;
