@@ -67,7 +67,7 @@ private:
    G4double noProtons;
 // What it should be..    
  //  std::string nuNtupleFileName;
-   char nuNtupleFileName[50];
+   char nuNtupleFileName[1024];
 
    //
    //need this or get a seg fault don't know why
