@@ -1183,6 +1183,7 @@ LBNEVolumePlacementData*
         const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1Hall"), G4String("Create"));
 //        info.fParams[0] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 1.5*mm;
 // Above is not optimum if misalignment Use the equation set
+// Improved a bit on March 25 2014. See below.. 
 //  
         const double zMaxDC = fHorn1TopUpstrLength - 3.0*cm;
 //	const size_t iEqn = (zMaxDC < (21.0888*in*fHorn1LongRescale)) ? 0 : 1;
@@ -1192,7 +1193,9 @@ LBNEVolumePlacementData*
         const double rMinEqn2 = fHorn1Equations[1].GetVal(zMaxDC); // Equation 1 or 0
 	const double ratio0vs1 = std::min(1.0, (zMaxDC/(21.0888*in*fHorn1LongRescale)));
         const double rMin = rMinEqn2*ratio0vs1 + (1.0-ratio0vs1)*rMinEqn1;
-	info.fParams[0] = rMin - 0.5*mm;
+//	info.fParams[0] = rMin - 0.5*mm;
+// Too loose !... Leave only 5 microns We get wrong overlap at 2.9 mm offset. 
+	info.fParams[0] = rMin - 0.005*mm;
 	const double rMaxOut = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness +0.050*mm;
 	
 	if ((info.fParams[0] <  rMaxOut) && (!fHorn1RadiusBigEnough)) {
