@@ -428,7 +428,9 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 //            ((dPhi > (M_PI + M_PI/4.)) && (dPhi < (2.0*M_PI - M_PI/4.))))
 //        dPhi = 2.0*M_PI*G4RandFlat::shoot();
 	
+    // Back door to test limits in case of Helium tube misalignments. 
     const double dPhi = 2.0*M_PI*G4RandFlat::shoot();
+//      const double dPhi = 0.;
 //    const double dPhi = -M_PI/2.; // Shooting up, test Hadron Absorber. 
     const double dx = dr*std::cos(dPhi);
     const double dy = dr*std::sin(dPhi);
