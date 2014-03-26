@@ -3,30 +3,39 @@ cmake_minimum_required(VERSION 2.6 FATAL_ERROR)
 project(g4lbne)
 
 # Hook into ROOT
-message(STATUS "Project source dir is  ${PROJECT_SOURCE_DIR}")
-#SET(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "$ENV{ROOTSYS}/etc/cmake" )
-SET(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${PROJECT_SOURCE_DIR}") # ugly! to get the ROOT to work.. 
-message(STATUS " module path for now is ${CMAKE_MODULE_PATH}")
 find_package(ROOT REQUIRED)
-#message("found ROOT_USE_FILE=\"${ROOT_USE_FILE}\"")
-#include(${ROOT_USE_FILE})
-include_directories(${ROOT_INCLUDE_DIR})
+message("found ROOT_USE_FILE=\"${ROOT_USE_FILE}\"")
+include(${ROOT_USE_FILE})
 
-# Hook into Geant4
-SET(CMAKE_PREFIX_PATH ${CMAKE_PREFIX_PATH} "$ENV{G4LIB}")
-SET(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "$ENV{G4LIB}/Geant4-9.6.2")
-find_package(Geant4 REQUIRED CONFIG NO_MODULE)
-include(${Geant4_USE_FILE})
-message(STATUS "Geant4 dirs = ${Geant4_USE_FILE}")
+# shun FindGEANT4 and similar for now and require -D<PACKAGE>_DIR variables
+
+set(XERCESC_INCLUDE_DIR "${XERCESC_DIR}/include")
+set(XERCESC_LIBRARY_DIR "${XERCESC_DIR}/lib")
+set(XERCESC_LIBRARIES "xerces-c")
+message(STATUS "XERCESC at ${XERCESC_DIR}")
+
+set(CLHEP_INCLUDE_DIR "${CLHEP_DIR}/include")
+set(CLHEP_LIBRARY_DIR "${CLHEP_DIR}/lib")
+set(CLHEP_LIBRARIES "CLHEP")
+message(STATUS "CLHEP at ${CLHEP_DIR}")
+
+set(GEANT4_INCLUDE_DIR "${GEANT4_DIR}/include/geant4")
+set(GEANT4_LIBRARY_DIR "${GEANT4_DIR}/lib")
+execute_process(
+    COMMAND ${GEANT4_DIR}/bin/geant4-config --libs
+    OUTPUT_VARIABLE GEANT4_LIBRARIES
+    OUTPUT_STRIP_TRAILING_WHITESPACE)
+message(STATUS "Geant4 at ${GEANT4_DIR}")
 
 
-include_directories(${PROJECT_SOURCE_DIR}/include)
+link_directories("${XERCESC_LIBRARY_DIR}" "${CLHEP_LIBRARY_DIR}" "${GEANT4_LIBRARY_DIR}")
+include_directories("${PROJECT_SOURCE_DIR}/include" "${GEANT4_INCLUDE_DIR}" "${CLHEP_INCLUDE_DIR}" "${XERCESC_INCLUDE_DIR}")
 file(GLOB sources ${PROJECT_SOURCE_DIR}/src/*.cc)
 file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.hh)
 
 ROOT_GENERATE_DICTIONARY(g4lbnedict ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh ${PROJECT_SOURCE_DIR}/include/LBNEDataNtp_t.hh  LINKDEF Linkdef.h OPTIONS -p)
 
 add_executable(g4lbne g4lbne.cc ${sources} ${headers} g4lbnedict.cxx)
-target_link_libraries(g4lbne ${Geant4_LIBRARIES} ${ROOT_LIBRARIES} Tree)
+target_link_libraries(g4lbne ${ROOT_LIBRARIES} Tree ${GEANT4_LIBRARIES} ${CLHEP_LIBRARIES} ${XERCESC_LIBRARIES})
 
 install(TARGETS g4lbne DESTINATION bin)
