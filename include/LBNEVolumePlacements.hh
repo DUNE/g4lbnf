@@ -291,6 +291,9 @@ public:
 // 
   inline bool GetUse1p2MW() const { return fUse1p2MW; }
   inline void SetUse1p2MW(bool t) { fUse1p2MW = t; }
+//
+  inline bool GetUseRoundedTargetFins() const { return fUseRoundedTargetFins; }
+  inline void SetUseRoundedTargetFins(bool t) { fUseRoundedTargetFins = t; }
   void adaptTargetFor1p2MW();
 //   
 private:
@@ -303,6 +306,10 @@ private:
   // logical volume in which it is placed.
   
   std::map<G4String, LBNEVolumePlacementData> fSubVolumes;
+  //
+  // A rotation matrix we will use often, to implement the round corners  
+  //
+  G4RotationMatrix fRotVertical;
 
   // Useful lengths/dimensions, gotten from the messenger class, or set internally.  
 
@@ -571,7 +578,10 @@ private:
 // 1.2 MW option, February 
 //
    G4bool fUse1p2MW;
-
+//
+// Improve accuracy of volumes in target, rounded fins, March 2014
+//
+   G4bool fUseRoundedTargetFins;
 //
 // Connectors and flange downstream used only once,  so we declare and rescale them as we go  
   
