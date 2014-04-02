@@ -101,7 +101,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   
   fTargetMaterialName = G4String("Graphite");
   fTargetDensity =  1.78*g/cm3; // Assume density of POCO ZXF-5Q  graphite
-  
+  fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
   // No fTargetX0, Y0:  These would be surveyed point, part of the alignement 
   // realm, i.e. handled in the Surveyor class.
   fTargetFinHeight = 21.4*mm - 0.005*mm; // It includes half of the cooling tube, which will be inside the fins
@@ -809,7 +809,7 @@ LBNEVolumePlacementData*
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
             info.fTypeName = G4String("Box");
     }
-    if (name == G4String("TargetFinVertHeliumSide")) { //  The fin container might be made of graphite. 
+    if (name == G4String("TargetFinVertHeliumSide")) { //  The fin container is made of graphite, or whatever target material  
        // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
        // then the cooling tube radius, which sets the size of the container. 
             const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidthRequired - 0.005*mm; 
@@ -822,12 +822,65 @@ LBNEVolumePlacementData*
             info.fParams[0] = widthHe; 
             info.fParams[1] = fTargetFinHeight - 0.07*mm; 
             info.fParams[2] = fTargetFinLength ;
+	    // exclude the round corners.. They will already filled with Helium  This is getting out of hand!.. 
+	    
+	    if (fUseRoundedTargetFins) {
+	       info.fParams[2] -= 2.0*fTargetFinWidthRequired - 0.001*mm;
+	    }
  	    std::cerr << " Creating TargetFinVertHeliumSide, width .." << widthHe 
 	              << " heigth " <<  info.fParams[1] << std::endl;
            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
             info.fTypeName = G4String("Box");
     }
+    if (name.find("TargetFinVertHeliumRounded") != std::string::npos) { //  We carve out the rounded edges
+       // We create 4 distinct volumes, because their orientation differ. 
+       // all of them carved out the same box 
+       info.fParams[0] = fTargetFinContainerWidth - 0.005*mm; 
+       info.fParams[1] = fTargetFinWidthRequired;
+       info.fParams[2] = fTargetFinHeight - 0.010*mm; // Along z. We'll rotate once the volume subtraction is done.
+       std::string aCuboidName(name); aCuboidName += std::string("_Cuboid");
+        // Not really a cuboid, only if 12 mm target width       
+       G4Box* aCuboid = new G4Box(aCuboidName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
+       info.fParams.resize(10);
+       info.fParams[3] = 0.; 
+       info.fParams[4] = fTargetFinWidthRequired; 
+       info.fParams[5] = fTargetFinHeight - 0.0076*mm;
+       if (name == G4String("TargetFinVertHeliumRoundedDownstrLeft")) {
+         info.fParams[6] = 90.*deg;
+	 info.fParams[7] = 180.*deg;
+	 info.fParams[8] = info.fParams[0]/2.;
+	 info.fParams[9] = -info.fParams[1]/2.;
+       } else  if (name == G4String("TargetFinVertHeliumRoundedDownstrRight")) {
+         info.fParams[6] = 0.*deg;
+	 info.fParams[7] = 90.*deg;
+	 info.fParams[8] = -info.fParams[0]/2.;
+	 info.fParams[9] = -info.fParams[1]/2.;
+       } else if (name == G4String("TargetFinVertHeliumRoundedUpstrRight")) {
+         info.fParams[6] = 270.*deg;
+	 info.fParams[7] = 360.*deg;
+	 info.fParams[8] = -info.fParams[0]/2.;
+	 info.fParams[9] = info.fParams[1]/2.;
+       } else  if (name == G4String("TargetFinVertHeliumRoundedUpstrLeft")) {
+         info.fParams[6] = 180.*deg;
+	 info.fParams[7] = 270.*deg;
+	 info.fParams[8] = info.fParams[0]/2.;
+	 info.fParams[9] = info.fParams[1]/2.;
+       }
+       std::string aRodName(name); aRodName += std::string("_Rod");       
+       G4Tubs* aRod = new G4Tubs(aRodName, info.fParams[3], info.fParams[4], info.fParams[5]/2., info.fParams[6], info.fParams[7]);
+       G4ThreeVector xyTrans(info.fParams[8], info.fParams[9], 0.); 
+       G4RotationMatrix Ra;
+       G4Transform3D transform(Ra, xyTrans);  
+       G4SubtractionSolid* subtraction = new G4SubtractionSolid("Box-Cylinder", aCuboid, aRod, transform);
+       info.fCurrent = new G4LogicalVolume(subtraction, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+       info.fTypeName = G4String("Subtration");
+       std::cerr << " Target Rounded Corners, defined for name " << name 
+                 << " Params ";
+       for (int k=0; k != 10; k++) std::cerr << " " << info.fParams[k];
+       std::cerr << std::endl; 
+    }
+    
     if (name == G4String("TargetFinVertLastHeliumSide")) { //  The fin container might be made of graphite. 
        // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
        // then the cooling tube radius, which sets the size of the container. 
