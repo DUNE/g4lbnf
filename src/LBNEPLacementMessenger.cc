@@ -353,12 +353,21 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    //
    { 
      fUse1p2MW = new G4UIcmdWithABool("/LBNE/det/Use1p2MW", this);
-     G4String guidance("If true, the NUMI-stule target will adapted for 1.2 MW operation, prelimnary design.   \n  ");
+     G4String guidance("If true, the NUMI-style target will be adapted for 1.2 MW operation, prelimnary design.   \n  ");
      guidance += std::string(" See DocDB note 8639-v1 by J. Hylen  \n ");
      fUse1p2MW->SetGuidance(guidance);
      fUse1p2MW->SetParameterName("Use1p2MW",true);
      bool value = volP->GetUse1p2MW(); //  
      fUse1p2MW->SetDefaultValue(value);
+   }
+   { 
+     fUseRoundedTargetFins = new G4UIcmdWithABool("/LBNE/det/UseRoundedTargetFins", this);
+     G4String guidance("If true, the vertical fins will rounded. Only implemented for 1.2 MW option. Default is true.    \n  ");
+     guidance += std::string(" See IHEP target documentation, serial number 3, received on March 26 from J. Hylen  \n ");
+     fUseRoundedTargetFins->SetGuidance(guidance);
+     fUseRoundedTargetFins->SetParameterName("UseRoundedTargetFins",true);
+     bool value = volP->GetUseRoundedTargetFins(); //  
+     fUseRoundedTargetFins->SetDefaultValue(value);
    }
   
 }
@@ -556,6 +565,14 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
           volP->adaptTargetFor1p2MW();
 	  volP->SegmentTarget();
       }
+   }
+   if (command == fUseRoundedTargetFins) {
+      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+      volP->SetUseRoundedTargetFins(cmdB->GetNewBoolValue(newValue.c_str()));
+      if (cmdB->GetNewBoolValue(newValue.c_str())) 
+          std::cout << " You are now using the Rounded fins target, at it should be  " << std::endl;
+      else std::cout << " You are now using thestraight edge fins for the target, " << std::endl << 
+                         "  .... you should probably reduce the fins width a few % (1p2MW default thickness) " << std::endl;  
    }
 
 }
