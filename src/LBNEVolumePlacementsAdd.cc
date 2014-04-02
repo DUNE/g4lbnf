@@ -57,12 +57,14 @@ void LBNEVolumePlacements::adaptTargetFor1p2MW() {
     fTargetFinWidth = 10*mm; // // ajustable via G4 UI data card. 
     fTargetFinWidth /= 2; // we divide by 2:We will place two of them, side by side, center offset of fTargetFinWidth/2. 
     fTargetFinWidthRequired =  fTargetFinWidth;
-    fTargetFinContainerWidth = 2.0*fTargetCTubeOuterRadius + 0.025*mm;
+    fTargetFinContainerWidth = 2.0*fTargetCTubeOuterRadius + 0.010*mm;
     fTargetFinExtraWidth = -1.0*mm; // No additional piece on the side, by defaul 
     fBaffleInnerRadius = 17.0*mm/2.;
     // The longitudinal segmentation of the target will be unchanged. 
     fTargetLengthIntoHorn = fTargetSLengthGraphite - 500.*mm + 25.3; //  Integration drawing 8875.000-ME-363028
     fHorn1RadialSafetyMargin = 0.25*mm;
+    fRotVertical.set(CLHEP::HepRotationX(-90.0*deg));
+    fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
 }
 
 //
@@ -216,6 +218,14 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
                                                  Create(G4String("TargetFinVertExtra")) :  0;						 
     LBNEVolumePlacementData *plTargetFinHeSide = (fTargetFinExtraWidth < 0.) ? 
                                                  Create(G4String("TargetFinVertHeliumSide")) :  0;
+    LBNEVolumePlacementData *plTargetRoundCornerUpstrLeft = (fUseRoundedTargetFins) ?
+                                                           Create(G4String("TargetFinVertHeliumRoundedUpstrLeft")) :  0;	 					 
+    LBNEVolumePlacementData *plTargetRoundCornerUpstrRight = (fUseRoundedTargetFins) ?
+                                                           Create(G4String("TargetFinVertHeliumRoundedUpstrRight")) :  0;
+    LBNEVolumePlacementData *plTargetRoundCornerDownstrLeft = (fUseRoundedTargetFins) ?
+                                                           Create(G4String("TargetFinVertHeliumRoundedDownstrLeft")) :  0;	 					 
+    LBNEVolumePlacementData *plTargetRoundCornerDownstrRight = (fUseRoundedTargetFins) ?
+                                                           Create(G4String("TargetFinVertHeliumRoundedDownstrRight")) :  0;
     G4PVPlacement *vSeg[2];
     const double zCoordTmp = -1.0*plM1->fParams[2]/2.0 + fTargetZOffsetStart;
     int copyNumberT = 0;
@@ -305,10 +315,41 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
 	                            posTmp, plTargetFinHeSide->fCurrent, 
 				          namesSegment[kLeftRight]+G4String("TargetFinVertHeSide_P"), 
 				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+      }
+      if (fUseRoundedTargetFins) {
+	 posTmp[0] = 0.;
+	 posTmp[1] = 0.;
+	 if (kLeftRight == 0) {
+	   posTmp[2] = plTargetUpstrDownstrSegmentLeft->fParams[2]/2. - plTargetRoundCornerDownstrLeft->fParams[1]/2. - 0.001*mm;
+	   std::cerr << " Z shift for round cornres .. DownstrLeft " << posTmp[2] << " half length Target " << 
+	              plTargetUpstrDownstrSegmentLeft->fParams[2]/2. << " cuboid width " << 
+		      plTargetRoundCornerDownstrLeft->fParams[0]/2. << std::endl;
+           new G4PVPlacement(&fRotVertical, posTmp, 
+	                       plTargetRoundCornerDownstrLeft->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertRoundCornerDL_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+	   posTmp[2] *= -1.0;		       
+           new G4PVPlacement(&fRotVertical, posTmp, 
+	                       plTargetRoundCornerUpstrLeft->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertRoundCornerUL_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+	  } else {
+	   posTmp[2] = plTargetUpstrDownstrSegmentRight->fParams[2]/2. - plTargetRoundCornerDownstrRight->fParams[1]/2. - 0.001*mm;
+           new G4PVPlacement(&fRotVertical, posTmp, 
+	                       plTargetRoundCornerDownstrRight->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertRoundCornerDR_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+	   posTmp[2] *= -1.0;		       
+           new G4PVPlacement(&fRotVertical, posTmp, 
+	                       plTargetRoundCornerUpstrRight->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertRoundCornerUR_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+	 }
+					  
       }					  
 //      				  
     }					  
-    // Repeat the last few mantra for the last segment 
+    // Repeat the last few mantra for the last segment ... But we skip the round corner.. 
     if (fTargetFinLengthSplitUpstr > 0.3*mm) {
        std::cerr << " Installing the last target segment upstream of Horn1 .. " << std::endl; 
       LBNEVolumePlacementData *plTargetCoolingTubeLast = Create(G4String("TargetUpstrDownstrCoolingTubeLast"));    
@@ -553,7 +594,7 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
 //				          vTargSegFirst[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
 //      					  
 //
-//   Put back some helium into the container.. 
+//   Put back some helium into the target segment, if target is thinner that the cooling tube diameter. 
 //
         if (plTargetFinHeSide != 0) {
            const double heThick = plTargetFinHeSide->fParams[0];
@@ -566,7 +607,7 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
 				           nameTgtUpDownSegFirst+G4String("TargetFinVertHeSide_P"), 
 				          vTargSegFirst[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
         }					  
-       }
+       } // left/right part of the target. 
      }
      
     // Now place the previously defined standard target segment. Note: they already contain their cooling and 
