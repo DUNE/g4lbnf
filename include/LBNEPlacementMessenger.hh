@@ -80,8 +80,11 @@ private:
 // February 2014: 1.2 MW option. 
 // 
   G4UIcmdWithABool* fUse1p2MW; 
-
-  
+//
+// March 2014: implementing round corners.  Only for the 1.2 MW target.  
+//
+   G4UIcmdWithABool* fUseRoundedTargetFins; 
+   
   void SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *cmd, double value);
   
 };
