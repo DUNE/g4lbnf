@@ -45,10 +45,17 @@
 
 #ifdef G4VIS_USE_OIX
 #include "G4OpenInventorX.hh"
+#include "G4OpenInventorXt.hh"
+#include "G4OpenInventorXtExtended.hh"
 #endif
 
 #ifdef G4VIS_USE_OIWIN32
 #include "G4OpenInventorWin32.hh"
+#endif
+
+#ifdef G4VIS_USE_OPENGLQT
+#include "G4OpenGLImmediateQt.hh"
+#include "G4OpenGLStoredQt.hh"
 #endif
 
 #ifdef G4VIS_USE_VRML
@@ -97,10 +104,17 @@ void LBNEVisManager::RegisterGraphicsSystems () {
 
 #ifdef G4VIS_USE_OIX
   RegisterGraphicsSystem (new G4OpenInventorX);
+  RegisterGraphicsSystem (new G4OpenInventorXt);
+  RegisterGraphicsSystem (new G4OpenInventorXtExtended);
 #endif
 
 #ifdef G4VIS_USE_OIWIN32
   RegisterGraphicsSystem (new G4OpenInventorWin32);
+#endif
+
+#ifdef G4VIS_USE_OPENGLQT
+  RegisterGraphicsSystem (new G4OpenGLImmediateQt);
+  RegisterGraphicsSystem (new G4OpenGLStoredQt);
 #endif
 
 #ifdef G4VIS_USE_VRML
