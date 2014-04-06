@@ -57,7 +57,8 @@ private:
   G4UIcmdWithADouble* fHorn1RadialRescale;   
   G4UIcmdWithADouble* fHorn1LongRescale; 
   G4UIcmdWithAString* fHorn1InnerCondMat;
-  G4UIcmdWithADoubleAndUnit* fHorn1RadialSafetyMargin; 
+  G4UIcmdWithADoubleAndUnit* fHorn1RadialSafetyMargin;
+  G4UIcmdWithABool* fHorn1RadiusBigEnough;  
 //  
   G4UIcmdWithADouble* fHorn2RadialRescale;   
   G4UIcmdWithADouble* fHorn2LongRescale; 
@@ -75,7 +76,15 @@ private:
    G4UIcmdWithAString* fAbsorberGDMLFilename;
  
   G4UIcmdWithABool* fInstallShield; // if true (default), we place roated chunk of steel surround Horns
-  
+//
+// February 2014: 1.2 MW option. 
+// 
+  G4UIcmdWithABool* fUse1p2MW; 
+//
+// March 2014: implementing round corners.  Only for the 1.2 MW target.  
+//
+   G4UIcmdWithABool* fUseRoundedTargetFins; 
+   
   void SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *cmd, double value);
   
 };

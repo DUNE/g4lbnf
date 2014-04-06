@@ -171,7 +171,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fTargetLengthOutsideHorn->SetParameterName("TargetLengthOutsideHorn",true);
      double value = volP->GetTargetLengthIntoHorn(); //  
      double valueL = volP->GetTargetSLengthGraphite(); //  
-     SetMyUnitsAndConditions(fTargetLengthIntoHorn, valueL - value);
+     SetMyUnitsAndConditions(fTargetLengthOutsideHorn, valueL - value);
    }
    {
      fSimpleTargetRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/SimpleTargetRadius", this);
@@ -221,7 +221,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("If true, the NUMI-style target is replaced by a simple cylinder.  \n  ");
      guidance += std::string(" See SimpleTargetLengthWidth (Height) for setting it's dimensions,  \n ");
      fUseSimpleTargetCylinder->SetGuidance(guidance);
-     fUseSimpleTargetCylinder->SetParameterName("UseSimpleBoxTarget",true);
+     fUseSimpleTargetCylinder->SetParameterName("UseSimpleCylindricalTarget",true);
      bool value = volP->GetUseSimpleTargetBox(); //  
      fUseSimpleTargetCylinder->SetDefaultValue(value);
    }
@@ -266,6 +266,18 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fHorn1RadialSafetyMargin->SetParameterName("TargetAndHorn1RadialSafety",true);
      const double valDef = volP->GetHorn1RadialSafetyMargin();
      SetMyUnitsAndConditions(fHorn1RadialSafetyMargin, valDef);
+   }
+    { 
+     fHorn1RadiusBigEnough = new G4UIcmdWithABool("/LBNE/det/TargetAndHorn1RadiusBigEnough", this);
+     G4String guidance(" A back door command to re-adjust the inner conductor radius   \n  ");
+     guidance += std::string(" uspstream of the neck such that the 1 m. long target can be completly inserted .   " ); 
+     guidance += std::string(" in Horn1, to maximize the neutrino flux.  \n");
+     guidance += std::string(" The neck is left unchanged, so there is abrupt and unphysical change of ");
+     guidance += std::string(" of the radius entering the neck.  ");
+     fHorn1RadiusBigEnough->SetGuidance(guidance);
+     fHorn1RadiusBigEnough->SetParameterName("TargetAndHorn1RadiusBigEnough",true);
+     const bool valDef = volP->IsHorn1RadiusBigEnough();
+     fHorn1RadiusBigEnough->SetDefaultValue(valDef);
    }
     {
      fHorn2RadialRescale = new G4UIcmdWithADouble("/LBNE/det/Horn2RadialRescale", this);
@@ -336,6 +348,28 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      const double valDef = volP->GetLengthOfRockDownstreamAlcove();
      SetMyUnitsAndConditions(fLengthOfRockDownstr, valDef);
    }
+   //
+   // 1.2 MW option We keep the above data card as define above, but will have a "modal" flag when we work with the 1.2 MW option. 
+   //
+   { 
+     fUse1p2MW = new G4UIcmdWithABool("/LBNE/det/Use1p2MW", this);
+     G4String guidance("If true, the NUMI-style target will be adapted for 1.2 MW operation, prelimnary design.   \n  ");
+     guidance += std::string(" See DocDB note 8639-v1 by J. Hylen  \n ");
+     fUse1p2MW->SetGuidance(guidance);
+     fUse1p2MW->SetParameterName("Use1p2MW",true);
+     bool value = volP->GetUse1p2MW(); //  
+     fUse1p2MW->SetDefaultValue(value);
+   }
+   { 
+     fUseRoundedTargetFins = new G4UIcmdWithABool("/LBNE/det/UseRoundedTargetFins", this);
+     G4String guidance("If true, the vertical fins will rounded. Only implemented for 1.2 MW option. Default is true.    \n  ");
+     guidance += std::string(" See IHEP target documentation, serial number 3, received on March 26 from J. Hylen  \n ");
+     fUseRoundedTargetFins->SetGuidance(guidance);
+     fUseRoundedTargetFins->SetParameterName("UseRoundedTargetFins",true);
+     bool value = volP->GetUseRoundedTargetFins(); //  
+     fUseRoundedTargetFins->SetDefaultValue(value);
+   }
+  
 }
 // Just to avoid code bloat.. 
 
@@ -433,6 +467,8 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      if (!volP->GetUseSimpleTargetCylinder()) {
        std::cout << " !!! You are channging the radius of the simple cylindrical target, \n, but the " <<  
         " NUMI-style target is still installed. Consider using first the GUI command UseSimpleCylindricalTarget \n";
+     } else {
+       std::cerr << " Setting new target radius to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
      } 
      volP->SetSimpleTargetRadius(cmdWD->GetNewDoubleValue(newValue)); 
    }
@@ -463,12 +499,20 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      const double val =   cmdWD->GetNewDoubleValue(newValue);    
      std::cout << " You are changing the safety margin in the minimum distance between \n";
      std::cout << " the downstream tip of the target and Horn1 inner conductor, from \n"; 
-     std::cout << " the defult of 2.5 mm down to " << val << std::endl;
+     std::cout << " the default of 2.5 mm down to " << val << std::endl;
      if (val < 0.) {
       G4Exception("LBNEPlacementMessenger::SetNewValue ", " ", FatalErrorInArgument,
            " The value the Horn radial safet margin can not be nergative ");
      }      
      volP->SetHorn1RadialSafetyMargin(val);
+   }
+   if (command == fHorn1RadiusBigEnough ) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     const bool val =   cmdWD->GetNewBoolValue(newValue);    
+     std::cout << " The inner conductor radius will be set large enough to accomodate \n";
+     std::cout << " the Helium filled Target container vessel, up the ! 1 m. into the horn1.  \n"; 
+     std::cout << " The default is false  " << val << std::endl;
+     volP->SetHorn1RadiusBigEnough(val);
    }
    
    if (command == fHorn1RadialRescale) {
@@ -510,6 +554,25 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fInstallShield) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetDoInstallShield(cmdB->GetNewBoolValue(newValue.c_str()));
+   }
+   // 1.2 MW option. 
+   if (command == fUse1p2MW) {
+      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+      volP->SetUse1p2MW(cmdB->GetNewBoolValue(newValue.c_str()));
+      std::cout << " You are now using the 1.2 MW design, first version, Feb. 2014. " << std::endl;
+      std::cout << " See LBNE-doc-8639-v1 " << std::endl;
+      if (volP->GetUse1p2MW()) {
+          volP->adaptTargetFor1p2MW();
+	  volP->SegmentTarget();
+      }
+   }
+   if (command == fUseRoundedTargetFins) {
+      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+      volP->SetUseRoundedTargetFins(cmdB->GetNewBoolValue(newValue.c_str()));
+      if (cmdB->GetNewBoolValue(newValue.c_str())) 
+          std::cout << " You are now using the Rounded fins target, at it should be  " << std::endl;
+      else std::cout << " You are now using thestraight edge fins for the target, " << std::endl << 
+                         "  .... you should probably reduce the fins width a few % (1p2MW default thickness) " << std::endl;  
    }
 
 }

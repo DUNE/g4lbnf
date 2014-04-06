@@ -5,10 +5,13 @@
 #
 # Place here the commands that modify the default geometry. 
 # We are at Geant4 stage call "PreInit" 
+#
+# For 1.2 MW operation: 
 # 
-
+/LBNE/det/Use1p2MW True
+#
 /LBNE/det/seHornCurrent 200 kA
-
+#
 /LBNE/det/construct
 #
 #exit

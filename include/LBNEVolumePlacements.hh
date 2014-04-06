@@ -204,7 +204,17 @@ public:
   inline double GetTargetSLengthGraphite() const { return fTargetSLengthGraphite; }
   inline void SetTargetSLengthGraphite(double l) { fTargetSLengthGraphite = l; }
   inline double GetTargetFinWidth() const { return fTargetFinWidth; }
-  inline void SetTargetFinWidth(double l) { fTargetFinWidth = l; }
+  inline void SetTargetFinWidth(double l) { 
+       fTargetFinWidth = l; 
+       if (fUse1p2MW) {
+           fTargetFinWidth /=2.; // since we will place two of them side by side 
+           fTargetFinWidthRequired = fTargetFinWidth; 
+           if (fTargetFinWidth > fTargetCTubeOuterRadius) {
+	      fTargetFinExtraWidth = (fTargetFinWidth - 2.0*fTargetCTubeOuterRadius);
+	      fTargetFinWidth = fTargetCTubeOuterRadius - 0.001*mm;
+	   }
+        }
+  }
   inline double GetTargetDensity() const { return fTargetDensity; }
   inline void SetTargetDensity(double l) { fTargetDensity = l; }
   inline G4String GetTargetMaterialName() const { return fTargetMaterialName; }
@@ -215,6 +225,8 @@ public:
   inline void SetTargetBerylDownstrWindowThick(double t) { fTargetBerylDownstrWindowThick = t;}
   inline void SetHorn1RadialSafetyMargin(double t) { fHorn1RadialSafetyMargin = t;}
   inline double GetHorn1RadialSafetyMargin() const { return fHorn1RadialSafetyMargin;}
+  inline void SetHorn1RadiusBigEnough(bool t) { fHorn1RadiusBigEnough = t;}
+  inline bool IsHorn1RadiusBigEnough() const { return fHorn1RadiusBigEnough;}
   
 //
 // Interface to the Messenger, Horn1 parameters  
@@ -255,7 +267,7 @@ public:
   inline bool GetDoInstallShield() const { return fDoInstallShield;} 
   inline void SetDoInstallShield( bool v) { fDoInstallShield=v;}
   void SegmentTarget(); // Check the target segmentation. Assume fixed Fin size. 
-  
+//      
   void RescaleHorn1Lengthwise();
   void RescaleHorn2Lengthwise();
   void RescaleHorn1Radially();
@@ -274,7 +286,16 @@ public:
      if (eqn >= fHorn2Equations.size()) return -1.;
      return fHorn2Equations[eqn].GetVal(zD);
   }
- 
+//
+// 1.2 MW, Feb 2014
+// 
+  inline bool GetUse1p2MW() const { return fUse1p2MW; }
+  inline void SetUse1p2MW(bool t) { fUse1p2MW = t; }
+//
+  inline bool GetUseRoundedTargetFins() const { return fUseRoundedTargetFins; }
+  inline void SetUseRoundedTargetFins(bool t) { fUseRoundedTargetFins = t; }
+  void adaptTargetFor1p2MW();
+//   
 private:
   // GUI Interface  
   
@@ -285,6 +306,10 @@ private:
   // logical volume in which it is placed.
   
   std::map<G4String, LBNEVolumePlacementData> fSubVolumes;
+  //
+  // A rotation matrix we will use often, to implement the round corners  
+  //
+  G4RotationMatrix fRotVertical;
 
   // Useful lengths/dimensions, gotten from the messenger class, or set internally.  
 
@@ -329,6 +354,9 @@ private:
   // No fTargetX0, Y0:  These would be surveyed point, part of the alignement 
   // realm, i.e. handled in the Surveyor class.
   G4double fTargetFinWidth;
+  G4double fTargetFinWidthRequired;
+  G4double fTargetFinContainerWidth;
+  G4double fTargetFinExtraWidth;
   G4double fTargetFinHeight;
   G4double fTargetFinLength; // 
   G4int fTargetNumFins;
@@ -425,6 +453,10 @@ private:
   G4double fHorn1RadialRescale;
   G4double fHorn1LongRescale;
   G4double fHorn1RadialSafetyMargin;
+  G4double fHorn1RMinAllBG; // 1.2 MW upgrade, insterting the target fully into the horn. 
+  G4double fHorn1RMaxAllBG; // 1.2 MW upgrade, insterting the target fully into the horn. 
+  bool fHorn1RadiusBigEnough; // 1p2 MW design and optimization: set the inner conductor radius sufficiently large such that 
+  // it does not interfere with the Target helium Container tube. 
   
   G4double fHorn1IOTransLength; // Transition Inner to Outer conductors. A container volume (TUBS)
   G4double fHorn1IOTransInnerRad; // Surveyable!. But physically attachached to the top level section. 
@@ -542,7 +574,14 @@ private:
 // Other dimensions in PlaceFinalDecayPipeSnout
 //
   G4String fHorn2InnerCondMat; // so that we can study the relevance of thinning the conductor. 
-
+//
+// 1.2 MW option, February 
+//
+   G4bool fUse1p2MW;
+//
+// Improve accuracy of volumes in target, rounded fins, March 2014
+//
+   G4bool fUseRoundedTargetFins;
 //
 // Connectors and flange downstream used only once,  so we declare and rescale them as we go  
   
@@ -582,8 +621,24 @@ private:
                                 const LBNEVolumePlacementData *plInfo,  G4PVPlacement *vMother );
 									       
   void DeclareHorn2Dims(); 
+  // 
+  // 1.2 MW upgrade.. 
+  // 
+  void PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother);
+  void PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother);
+// 
+// Simple target implementation.. 
+// 
+  void PlaceFinalUpstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother);  
+  void PlaceFinalDownstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother); 
+  void declareTargetFinVertCorners(LBNEVolumePlacementData &info);
   
-  
+  public: 
+  //
+  // Transfer of the radial information about the field to the 1p2 MW new design of Horn1 
+  //
+  inline double GetHorn1RMinAllBG() const {return fHorn1RMinAllBG;} // Big radius of inner conductor, inner radius if 1p2 MW
+  inline double GetHorn1RMaxAllBG() const {return fHorn1RMaxAllBG;}   
 };
 
 #endif

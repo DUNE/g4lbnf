@@ -23,6 +23,7 @@
 #include "LBNERunManager.hh"
 #include "LBNEParticleCode.hh"
 #include "LBNEAnalysis.hh"
+#include "LBNEVolumePlacements.hh"
 
 
 #include "TROOT.h"
@@ -144,6 +145,11 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
   fParticleGun->SetParticleMomentumDirection(beamDirection);
   
   fCurrentPrimaryNo=0;
+  
+  LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
+  bool use1p2MW = volP->GetUse1p2MW();
+  if (use1p2MW) { fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; }
+
 
   G4String spaces = "   ";
   std::cout << spaces << "Configuring the Proton beam..." << std::endl
@@ -422,9 +428,12 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 //            ((dPhi > (M_PI + M_PI/4.)) && (dPhi < (2.0*M_PI - M_PI/4.))))
 //        dPhi = 2.0*M_PI*G4RandFlat::shoot();
 	
+    // Back door to test limits in case of Helium tube misalignments. 
     const double dPhi = 2.0*M_PI*G4RandFlat::shoot();
+//      const double dPhi = 0.;
 //    const double dPhi = -M_PI/2.; // Shooting up, test Hadron Absorber. 
-    const double dx = dr*std::cos(dPhi);
+    double dx = dr*std::cos(dPhi);
+//    if (dx < 0.) dx *=-1.0; // Studying the right side (x > 0.);
     const double dy = dr*std::sin(dPhi);
     const double dz = sqrt(1.0 - (dx*dx + dy*dy));
     G4ThreeVector direction(dx, dy, dz);
@@ -440,8 +449,9 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 //    const double y =  G4RandGauss::shoot(0.0, 1.3e-10);  
 // Back door to study effect of overlap
 //    const double dPhiPos = 2.0*M_PI*G4RandFlat::shoot();
-//    const double x =  G4RandGauss::shoot(0.0, 1.3) + 223.18 * std::sin(dPhiPos);  
-//    const double y =  G4RandGauss::shoot(0.0, 1.3) + 223.18 * std::cos(dPhiPos);  
+//    const double x =  G4RandGauss::shoot(0.0, 0.00001) + 26.0 * std::sin(dPhiPos);  
+//    const double y =  G4RandGauss::shoot(0.0, 0.00001) + 26.0 * std::cos(dPhiPos);
+//    const double x =  0.040*mm;
     const double z =  fZOriginGeantino +  G4RandGauss::shoot(0.0, fSigmaZOriginGeantino);  
     fParticleGun->SetParticlePosition(G4ThreeVector(x, y, z));
     fParticleGun->SetParticleMomentumDirection(direction);

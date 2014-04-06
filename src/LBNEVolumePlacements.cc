@@ -59,6 +59,8 @@ LBNEVolumePlacements *LBNEVolumePlacements::Instance() {
 LBNEVolumePlacements::LBNEVolumePlacements() {
 
    fCheckVolumeOverLapWC = true;
+   fUse1p2MW = false; // We will make this true at some point.. 
+   fHorn1RadiusBigEnough = false; // To fully contain (~ 1 m. long) the target 
    const G4double in = 2.54*cm;
     // declaration of some constant which should not impact the physics at all, 
     // but are needed to build the G4 geometry. 
@@ -99,7 +101,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   
   fTargetMaterialName = G4String("Graphite");
   fTargetDensity =  1.78*g/cm3; // Assume density of POCO ZXF-5Q  graphite
-  
+  fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
   // No fTargetX0, Y0:  These would be surveyed point, part of the alignement 
   // realm, i.e. handled in the Surveyor class.
   fTargetFinHeight = 21.4*mm - 0.005*mm; // It includes half of the cooling tube, which will be inside the fins
@@ -107,7 +109,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
                              // Drawing 7589-01-50-02 
   // The round edges (grinded 
 //  fTargetFinWidth = 6.4*mm;
-  fTargetFinWidth = 7.4*mm; // 6.4 -> 7.4 Per discussion with Jim and Alberto, July 25 2013. 
+  fTargetFinWidth = 7.4*mm; // 6.4 -> 7.4 Per discussion with Jim and Alberto, July 25 2013.
+  fTargetFinWidthRequired =  fTargetFinWidth; // Used only for 1p2MW option..
+  fTargetFinContainerWidth = fTargetFinWidth; // old behavior, prior to 1p2 MW upgrade. 
   fTargetFinLength = 20*mm; // 
    // We add the fin that span the Usptream target and downstream target part. 
   
@@ -254,6 +258,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 // Now configure the target.  Note: this method can be called from the messenger callback, should the 
 // the users decide to run with non-standard target. 
 //
+
+   if (fUse1p2MW) this->adaptTargetFor1p2MW();
+
    this->SegmentTarget(); 
 //
    this->DeclareHorn1Dims();  // See in file LBNEDownstrVolPlacements.cc 
@@ -727,12 +734,21 @@ LBNEVolumePlacementData*
             G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
          }
-          if (name == G4String("TargetUpstrDownstrSegment")) { // 
-            info.fParams[0] = fTargetFinWidth + 0.05*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.05*mm; 
+          if ((name == G4String("TargetUpstrDownstrSegment")) || 
+	      (name == G4String("TargetUpstrDownstrSegmentLeft")) ||
+	      (name == G4String("TargetUpstrDownstrSegmentRight")) ) { //
+	      
+            info.fParams[0] = fTargetFinContainerWidth + 0.025*mm; 
+            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*mm; 
+	    // To avoid having to place bits of graphit in the corner, extend the segment upwards/downwards 
+	    // to completely encompass the cooling tubes. 
+	    if (fUse1p2MW) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
+	    
             info.fParams[2] = fTargetFinLength+ 0.95*fTargetFinSpacingLength ;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
-            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+	    if (!fUse1p2MW) 
+              info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+             else info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
             info.fTypeName = G4String("Box");
          }
           if (name == G4String("TargetUpstrDownstrCoolingTubeLast")) { // 
@@ -750,12 +766,18 @@ LBNEVolumePlacementData*
             G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
          }
-          if (name == G4String("TargetUpstrDownstrSegmentLast")) { // 
-            info.fParams[0] = fTargetFinWidth + 0.2*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.05*mm; 
+          if ((name == G4String("TargetUpstrDownstrSegmentLast")) || 
+	      (name == G4String("TargetUpstrDownstrSegmentLastLeft")) || 
+	      (name == G4String("TargetUpstrDownstrSegmentLastRight"))) { // 
+            info.fParams[0] = fTargetFinContainerWidth + 0.025*mm; 
+            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*mm; 
+ 	    if (fUse1p2MW) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
             info.fParams[2] = fTargetFinLengthSplitUpstr - 0.01*mm;
+	    
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
-            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+	    if (!fUse1p2MW) 
+              info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+             else info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
              info.fTypeName = G4String("Box");
         }
 	 // 
@@ -770,6 +792,110 @@ LBNEVolumePlacementData*
             info.fParams[2] = fTargetFinLength ;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
+            info.fTypeName = G4String("Box");
+    }
+    if (name == G4String("TargetFinVertExtra")) { //  Extra pieces to be place left and right of the center
+             // of the cooling tube. This extends the target transversely 
+	    if (fTargetFinExtraWidth < 0.) {
+                  std::ostringstream mStrStr;
+                  mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
+                  G4String mStr(mStrStr.str());
+                  G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
+	    }                   
+            info.fParams[0] = fTargetFinExtraWidth; 
+            info.fParams[1] = fTargetFinHeight - 0.05*mm; 
+            info.fParams[2] = fTargetFinLength ;
+            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
+            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
+            info.fTypeName = G4String("Box");
+    }
+    if (name == G4String("TargetFinVertHeliumSide")) { //  The fin container is made of graphite, or whatever target material  
+       // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
+       // then the cooling tube radius, which sets the size of the container. 
+            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidthRequired - 0.005*mm; 
+	    if (widthHe < 0.) {
+                  std::ostringstream mStrStr;
+                  mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
+                  G4String mStr(mStrStr.str());
+                  G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
+	    }                   
+            info.fParams[0] = widthHe; 
+            info.fParams[1] = fTargetFinHeight - 0.07*mm; 
+            info.fParams[2] = fTargetFinLength ;
+	    // exclude the round corners.. They will already filled with Helium  This is getting out of hand!.. 
+	    
+	    if (fUseRoundedTargetFins) {
+	       info.fParams[2] -= 2.0*fTargetFinWidthRequired - 0.001*mm;
+	    }
+ 	    std::cerr << " Creating TargetFinVertHeliumSide, width .." << widthHe 
+	              << " heigth " <<  info.fParams[1] << std::endl;
+           G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
+            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+            info.fTypeName = G4String("Box");
+    }
+    if (name.find("TargetFinVertHeliumRounded") != std::string::npos) { //  We carve out the rounded edges
+       // We create 4 distinct volumes, because their orientation differ. 
+       // all of them carved out the same box 
+       info.fParams[0] = fTargetFinContainerWidth - 0.005*mm; 
+       info.fParams[1] = fTargetFinWidthRequired;
+       info.fParams[2] = fTargetFinHeight - 0.010*mm; // Along z. We'll rotate once the volume subtraction is done.
+       std::string aCuboidName(name); aCuboidName += std::string("_Cuboid");
+        // Not really a cuboid, only if 12 mm target width       
+       G4Box* aCuboid = new G4Box(aCuboidName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
+       info.fParams.resize(10);
+       info.fParams[3] = 0.; 
+       info.fParams[4] = fTargetFinWidthRequired; 
+       info.fParams[5] = fTargetFinHeight - 0.0076*mm;
+       if (name == G4String("TargetFinVertHeliumRoundedDownstrLeft")) {
+         info.fParams[6] = 90.*deg;
+	 info.fParams[7] = 180.*deg;
+	 info.fParams[8] = info.fParams[0]/2.;
+	 info.fParams[9] = -info.fParams[1]/2.;
+       } else  if (name == G4String("TargetFinVertHeliumRoundedDownstrRight")) {
+         info.fParams[6] = 0.*deg;
+	 info.fParams[7] = 90.*deg;
+	 info.fParams[8] = -info.fParams[0]/2.;
+	 info.fParams[9] = -info.fParams[1]/2.;
+       } else if (name == G4String("TargetFinVertHeliumRoundedUpstrRight")) {
+         info.fParams[6] = 270.*deg;
+	 info.fParams[7] = 360.*deg;
+	 info.fParams[8] = -info.fParams[0]/2.;
+	 info.fParams[9] = info.fParams[1]/2.;
+       } else  if (name == G4String("TargetFinVertHeliumRoundedUpstrLeft")) {
+         info.fParams[6] = 180.*deg;
+	 info.fParams[7] = 270.*deg;
+	 info.fParams[8] = info.fParams[0]/2.;
+	 info.fParams[9] = info.fParams[1]/2.;
+       }
+       std::string aRodName(name); aRodName += std::string("_Rod");       
+       G4Tubs* aRod = new G4Tubs(aRodName, info.fParams[3], info.fParams[4], info.fParams[5]/2., info.fParams[6], info.fParams[7]);
+       G4ThreeVector xyTrans(info.fParams[8], info.fParams[9], 0.); 
+       G4RotationMatrix Ra;
+       G4Transform3D transform(Ra, xyTrans);  
+       G4SubtractionSolid* subtraction = new G4SubtractionSolid("Box-Cylinder", aCuboid, aRod, transform);
+       info.fCurrent = new G4LogicalVolume(subtraction, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+       info.fTypeName = G4String("Subtration");
+       std::cerr << " Target Rounded Corners, defined for name " << name 
+                 << " Params ";
+       for (int k=0; k != 10; k++) std::cerr << " " << info.fParams[k];
+       std::cerr << std::endl; 
+    }
+    
+    if (name == G4String("TargetFinVertLastHeliumSide")) { //  The fin container might be made of graphite. 
+       // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
+       // then the cooling tube radius, which sets the size of the container. 
+            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidth - 0.005*mm; 
+	    if (widthHe < 0.) {
+                  std::ostringstream mStrStr;
+                  mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
+                  G4String mStr(mStrStr.str());
+                  G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
+	    }                   
+            info.fParams[0] = widthHe; 
+            info.fParams[1] = fTargetFinHeight - 0.07*mm; 
+            info.fParams[2] =  fTargetFinLengthSplitUpstr  - 0.02*mm;
+            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
+            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
             info.fTypeName = G4String("Box");
     }
     if (name == G4String("TargetFinHorizontal")) { // only one of those, fixed size  
@@ -796,14 +922,32 @@ LBNEVolumePlacementData*
             info.fTypeName = G4String("Box");
  // despite being a single copy, do the placement in a separate method. 	    
     }
+    if (name == G4String("TargetFinVertExtraLast")) { //  Extra pieces to be place left and right of the center
+             // of the cooling tube. This extends the target transversely 
+	    if (fTargetFinExtraWidth < 0.) {
+                  std::ostringstream mStrStr;
+                  mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
+                  G4String mStr(mStrStr.str());
+                  G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
+	    }                   
+            info.fParams[0] = fTargetFinExtraWidth; 
+            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.05*mm; 
+            info.fParams[2] = fTargetFinLengthSplitUpstr  - 0.02*mm; // 20 micron safety.;
+            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
+            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
+            info.fTypeName = G4String("Box");
+     }	    
     // Adding 4 new small volumes to include the bit of graphite locate on each of the 4 corner 
     // Oct. 29 2013: 
     // Adding them as well for the last target segment, of the upstream section which has a different length. 
     // Perhaps an overzealous choice: there will also be 4 more such volumes for the first 
     // target segments of the downstream part of the target. 
-    if (name.find("TargetFinVertCorner") != std::string::npos) { // 
+     if (name.find("TargetFinVertCorner") != std::string::npos) { // 
+       if (fUse1p2MW) {
+              this->declareTargetFinVertCorners(info); // simply to avoid too much code in this method. See LBNEVolumePlacementsAdd.cc
+       } else { 
          info.fParams.resize(7);
-         info.fParams[0] = fTargetFinWidth/2. - 0.025*mm; 
+         info.fParams[0] = fTargetFinContainerWidth/2. - 0.025*mm; 
          info.fParams[1] = fTargetCTubeOuterRadius - 0.025*mm; 
          info.fParams[2] = fTargetFinLength ;
  	 info.fParams[3] = 0.;
@@ -824,21 +968,21 @@ LBNEVolumePlacementData*
 	                            info.fParams[3], info.fParams[4], info.fParams[5]/2., 0., 360.0*deg);
 	 G4ThreeVector trans(0., 0., 0.);
         if (name.find("UpLeft") != std::string::npos) { //
-	    trans[0] = fTargetFinWidth/4.; trans[1] = fTargetCTubeOuterRadius/2.; 
+	    trans[0] = fTargetFinContainerWidth/4.; trans[1] = fTargetCTubeOuterRadius/2.; 
 	} else if (name.find("UpRight") != std::string::npos) { 
-	    trans[0] = -fTargetFinWidth/4.; trans[1] = fTargetCTubeOuterRadius/2.;
+	    trans[0] = -fTargetFinContainerWidth/4.; trans[1] = fTargetCTubeOuterRadius/2.;
 	} else if (name.find("DwnLeft") != std::string::npos) {
-	    trans[0] = fTargetFinWidth/4.; trans[1] = -fTargetCTubeOuterRadius/2.;
+	    trans[0] = fTargetFinContainerWidth/4.; trans[1] = -fTargetCTubeOuterRadius/2.;
 	} else if (name.find("DwnRight") != std::string::npos) {
-	    trans[0] = -fTargetFinWidth/4.; trans[1] = -fTargetCTubeOuterRadius/2.;
+	    trans[0] = -fTargetFinContainerWidth/4.; trans[1] = -fTargetCTubeOuterRadius/2.;
 	}    
 	G4RotationMatrix unitMatrix;			
         G4Transform3D transform(unitMatrix, trans);
 	G4SubtractionSolid *aRoundCorner = new G4SubtractionSolid(volumeName, aBox, aTubs, transform);  		
         info.fCurrent = new G4LogicalVolume(aRoundCorner, G4Material::GetMaterial(std::string("Target")), volumeName); 
         info.fTypeName = G4String("G4SubtractionSolid");
-    }
-      
+      }
+    }  
     
     if (name == G4String("TargetAlignmentRingRight")) { // 
 	    info.fParams.resize(5);
@@ -959,8 +1103,17 @@ LBNEVolumePlacementData*
        info.fPosition[2] = 0.; //
        // That was is a surveyed volume, tweaked in PlaceFinal         
       }   
-      if (name == G4String("Horn1TargetFinVertFirst")) { // 
+      if (name == G4String("Horn1TargetFinVertFirst") ) { // 
             info.fParams[0] = fTargetFinWidth; 
+            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.1*mm; 
+            info.fParams[2] = fTargetFinLengthSplitDwnstr  - 0.02*mm; // 20 micron safety. 
+            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
+            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName);
+            info.fTypeName = G4String("Box");
+ // despite being a single copy, do the placement in a separate method. 	    
+      }
+      if (name == G4String("Horn1TargetFinVertExtraFirst")) { // 
+            info.fParams[0] = fTargetFinExtraWidth; 
             info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.1*mm; 
             info.fParams[2] = fTargetFinLengthSplitDwnstr  - 0.02*mm; // 20 micron safety. 
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
@@ -983,23 +1136,47 @@ LBNEVolumePlacementData*
             G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
       }
-      if (name == G4String("Horn1TargetSegmentFirst")) { //
+      if ((name == G4String("Horn1TargetSegmentFirst")) ||
+          (name == G4String("Horn1TargetSegmentFirstLeft")) || 
+	  (name == G4String("Horn1TargetSegmentFirstRight"))) { //
           const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1TargetDownstrHelium"), G4String("Create"));
-            info.fParams[0] = fTargetFinWidth + 0.2*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.05*mm; 
+            info.fParams[0] = fTargetFinContainerWidth + 0.025*mm; 
+            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*mm; 
             info.fParams[2] = fTargetFinLengthSplitDwnstr - 0.01*mm;
+ 	    if (fUse1p2MW) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
-            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+            info.fCurrent = (fUse1p2MW) ?
+	       new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName) :
+	       new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName);
             info.fTypeName = G4String("Box");
 	    info.fPosition[2] = -1.0*plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.010*mm;
       }
-      if (name == G4String("Horn1TargetSegment")) { // A duplicate of the Upstream segment.  Geatn4 does not see the daughter volume 
+      if (name == G4String("Horn1TargetFinVertFirstHeliumSide")) { //  The fin container might be made of graphite. 
+       // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
+       // then the cooling tube radius, which sets the size of the container. 
+            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidth - 0.005*mm; 
+	    if (widthHe < 0.) {
+                  std::ostringstream mStrStr;
+                  mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
+                  G4String mStr(mStrStr.str());
+                  G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
+	    }                   
+            info.fParams[0] = widthHe; 
+            info.fParams[1] = fTargetFinHeight - 0.07*mm; 
+            info.fParams[2] = fTargetFinLengthSplitDwnstr - 0.02*mm; 
+            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
+            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+            info.fTypeName = G4String("Box");
+    }
+     if (name == G4String("Horn1TargetSegment")) { // A duplicate of the Upstream segment.  Geatn4 does not see the daughter volume 
             // above ???
-            info.fParams[0] = fTargetFinWidth + 0.2*mm; 
+            info.fParams[0] = fTargetFinContainerWidth + 0.2*mm; 
             info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.2*mm; 
             info.fParams[2] = fTargetFinLength+ 0.95*fTargetFinSpacingLength ;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
-            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+            info.fCurrent = (fUse1p2MW) ?
+	       new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName) :
+	       new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName);
             info.fTypeName = G4String("Box");
       }
       if (name == G4String("Horn1TargetCoolingTubeDwnRetTit")) { // 
@@ -1059,6 +1236,7 @@ LBNEVolumePlacementData*
         const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1Hall"), G4String("Create"));
 //        info.fParams[0] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 1.5*mm;
 // Above is not optimum if misalignment Use the equation set
+// Improved a bit on March 25 2014. See below.. 
 //  
         const double zMaxDC = fHorn1TopUpstrLength - 3.0*cm;
 //	const size_t iEqn = (zMaxDC < (21.0888*in*fHorn1LongRescale)) ? 0 : 1;
@@ -1068,13 +1246,16 @@ LBNEVolumePlacementData*
         const double rMinEqn2 = fHorn1Equations[1].GetVal(zMaxDC); // Equation 1 or 0
 	const double ratio0vs1 = std::min(1.0, (zMaxDC/(21.0888*in*fHorn1LongRescale)));
         const double rMin = rMinEqn2*ratio0vs1 + (1.0-ratio0vs1)*rMinEqn1;
-	info.fParams[0] = rMin - 0.5*mm;
+//	info.fParams[0] = rMin - 0.5*mm;
+// Too loose !... Leave only 5 microns We get wrong overlap at 2.9 mm offset. 
+	info.fParams[0] = rMin - 0.005*mm;
 	const double rMaxOut = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness +0.050*mm;
 	
-	if (info.fParams[0] <  rMaxOut) {
+	if ((info.fParams[0] <  rMaxOut) && (!fHorn1RadiusBigEnough)) {
 	  std::ostringstream mStrStr; 
 	  mStrStr << " Can't create Horn1TopLevelUpstr, radial clash between Horn1 inner conductor, rMin " <<  
-	    info.fParams[0] << " Target Helium tube + safety = " << rMaxOut << std::endl;
+	    info.fParams[0] << " Target Helium tube + min. safety = " << rMaxOut << std::endl;
+	  mStrStr << " Length into horn " << fTargetLengthIntoHorn  << std::endl;
 	  G4String mStr(mStrStr.str());
           G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
 	} else {
@@ -1363,7 +1544,8 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
 	          << info.fRotation.yz() << std::endl;
         placement=new G4PVPlacement(&info.fRotation, info.fPosition, info.fCurrent, 
 	                             vpName, lMother, false, 0, fCheckVolumeOverLapWC);
-    }			     
+    }
+//    std::cerr << " PlaceFinal, done for volume " << name << std::endl;			     
     info.fIsPlaced = true;
     // Optionally, we could test for overlap after installing each new volume here. 				     
     return placement;			       
@@ -1374,7 +1556,10 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget(G4PVPlacement *mother) {
     // Define in LBNEDetectorConstruction..    
     //Start by defining the top level of the target container volume, which includes the canister (TargetUpstrM0) 
    // and the target section which is outside Horn1 (TargetUpstrM1)
-   
+    if (fUse1p2MW) {
+        this->PlaceFinalUpstrTarget1p2MW(mother);
+	return;
+    } 
     Create("TargetUpstrMTop");
     G4PVPlacement *vMTop = PlaceFinal(std::string("TargetUpstrMTop"), mother);
 //    std::cerr << " TargetUpstrMTop  created and placed ... " << std::endl;
@@ -1875,5 +2060,4 @@ bool LBNEVolumePlacements::CheckOverlaps(const G4PVPlacement *plVol, G4int res, 
 
   return false;
 }
-
 

@@ -39,6 +39,7 @@
 #include "LBNENuWeight.hh"
 #include "LBNEVolumePlacements.hh"
 #include "LBNEDetectorConstruction.hh"
+#include "LBNEQuickPiToNu.hh"
 
 using namespace std;
 
@@ -130,8 +131,28 @@ G4bool LBNEAnalysis::CreateOutput()
 
          LBNERunManager *pRunManager=
           dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-
-	 sprintf(nuNtupleFileName,"%s_%03d.root",
+// Could cause overwrite ! 
+//	 sprintf(nuNtupleFileName,"%s_%03d.root",
+//	   (pRunManager->GetOutputNtpFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
+// The C++ way... 
+//        std::ostringstream ffStrStr; ffStrStr << pRunManager->GetOutputNtpFileName() << "_";
+//        ffStrStr.fill('0'); ffStrStr.width(3);  
+//        ffStrStr << pRunManager->GetCurrentRun()->GetRunID() << ".root" << std::endl;
+//        nuNtupleFileName = ffStrStr.str();
+//	
+// Note: the old code had 50 character to store both the file name and the run number. 
+// Thus, for long paths ( >> 50 chars) both the run number and/or the name of the run could be missing
+// in versions prior to  March 19 2014.  
+// However, this might unlikely, and, if so, the run number appearing in the above string and the 
+// one appearing the Monte-Carlo seed file dould differ.  
+//      (John LoSecco, Paul Lebrun, March 19 2014. ) 
+//
+// However, running on the gird, 50 character is not enough...
+// Extend it to 1024.. 
+// To respect the old behavior, which is indeed confusing, we revert to C, but avoid memory over write. ..
+// Note: it is the full file name that will be truncated to 1023 characters.
+//   
+	 snprintf(nuNtupleFileName, 1023, "%s_%03d.root",
 	   (pRunManager->GetOutputNtpFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
 	 fOutFile = new TFile(nuNtupleFileName,"RECREATE","root ntuple");
 	 std::cerr << "Creating neutrino ntuple: " << nuNtupleFileName << std::endl;
@@ -241,6 +262,11 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
       return; //I have to make some changes so that neutrinos in fluka/mars ntuples don't crash
    }
    
+   // Debugging anomalous abosrption here... 
+   if(LBNEQuickPiToNuVect::Instance()->doIt()) {
+      LBNEQuickPiToNuVect::Instance()->blessPion(parentID, track.GetTotalEnergy(), track.GetMomentum());
+   }
+
    LBNETrajectory* NuParentTrack     = GetParentTrajectory(parentID);
    G4int point_no                    = NuParentTrack->GetPointEntries();
    G4ThreeVector ParentMomentumFinal = NuParentTrack->GetMomentum(point_no-1);
