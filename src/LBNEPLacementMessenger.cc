@@ -72,7 +72,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    fDecayPipeGas  = new G4UIcmdWithAString("/LBNE/det/decayPipeGas",this);
    fDecayPipeGas->SetGuidance("Gas inside of the decay Pipe. Only two options so far, Air or Helium ");
    fDecayPipeGas->SetParameterName("decayPipeGas",true);
-   fDecayPipeGas->SetDefaultValue (G4String("Air"));
+   fDecayPipeGas->SetDefaultValue (G4String("Helium"));
    fDecayPipeGas->AvailableForStates(G4State_PreInit);
    }
 
