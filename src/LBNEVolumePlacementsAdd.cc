@@ -60,8 +60,14 @@ void LBNEVolumePlacements::adaptTargetFor1p2MW() {
     fTargetFinContainerWidth = 2.0*fTargetCTubeOuterRadius + 0.010*mm;
     fTargetFinExtraWidth = -1.0*mm; // No additional piece on the side, by defaul 
     fBaffleInnerRadius = 17.0*mm/2.;
+    // 
     // The longitudinal segmentation of the target will be unchanged. 
-    fTargetLengthIntoHorn = fTargetSLengthGraphite - 500.*mm + 25.3; //  Integration drawing 8875.000-ME-363028
+    // April 11 2014 : set the default the target length outside Horn1 to 450 mm.  
+    // I put it to 500 mm originally because of the presumed need for more tolerance  
+    // near the neck, but 450 mm. is good enough after revision of the Horn1 geometry.. 
+    // 
+//    fTargetLengthIntoHorn = fTargetSLengthGraphite - 500.*mm + 25.3; //  Integration drawing 8875.000-ME-363028
+    fTargetLengthIntoHorn = fTargetSLengthGraphite - 450.*mm + 25.3; //  Integration drawing 8875.000-ME-363028
     fHorn1RadialSafetyMargin = 0.25*mm;
     fRotVertical.set(CLHEP::HepRotationX(-90.0*deg));
     fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
