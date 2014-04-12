@@ -9,7 +9,7 @@
 # For 1.2 MW operation: 
 # 
 /LBNE/det/Use1p2MW True
-/LBNE/det/TargetLengthOutsideHorn 45 cm
+
 #
 /LBNE/det/seHornCurrent 200 kA
 #
