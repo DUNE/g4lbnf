@@ -148,7 +148,8 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
   
   LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
   bool use1p2MW = volP->GetUse1p2MW();
-  if (use1p2MW) { fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; }
+  // Upgrade the beam sigma April 17: also the beam emittance!
+  if (use1p2MW) { fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; fBeamEmittanceX = 34.2012; fBeamEmittanceY = 34.2012;}
 
 
   G4String spaces = "   ";
