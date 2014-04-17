@@ -81,7 +81,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fDecayPipeWallThick = 12.5*mm; // CDR, March 2012, Vol-2, p 3.130 
    fDecayPipeLongPosition = 22.2*m; // From the target, CDR-Vol2, March 2012, Decay pipe section, p. 3.130
    // The above will be overwritten in placing the DecayPipeHall, downstream of the decay pipe snout. 
-   fDecayPipeGas = G4String("Air");
+   fDecayPipeGas = G4String("Helium");
     
    fHorn1Length = 150.0*in; // Oversized.. Drawing 8875 - ME - 363093
    fHorn1DownstreamPlateLength = in*(5); // To be defined later... 
@@ -285,9 +285,13 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //
 // Received on  Sept 27 2013  a new version from Diane Reitzner 
 //
-     fAbsorberGDMLFilename = G4String("./gdml/abs_geomSept13.gdml");
-     
-     fDoInstallShield = true;
+   fUseMarsTargetHorns = false;
+
+   fMarsTargetHornsGDMLFilename = G4String("./gdml/blah.gdml");
+
+   fAbsorberGDMLFilename = G4String("./gdml/abs_geomSept13.gdml");
+   
+   fDoInstallShield = true;
 }
 //
 // Compute the number of segments and adjust the overall length, and the spacing such that 

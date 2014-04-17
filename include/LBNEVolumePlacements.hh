@@ -240,6 +240,12 @@ public:
   inline double GetHorn2LongPosition() const { return fHorn2LongPosition; }
   inline void SetHorn2LongPosition(double l) { fHorn2LongPosition = l; }
 
+  inline bool GetUseMarsTargetHorns() const { return fUseMarsTargetHorns;} 
+  inline void SetUseMarsTargetHorns( bool v) { fUseMarsTargetHorns=v;}
+
+  inline G4String GetMarsTargetHornsGDMLFilename() const { return fMarsTargetHornsGDMLFilename; }
+  inline void SetMarsTargetHornsGDMLFilename(G4String &name) { fMarsTargetHornsGDMLFilename=name; }
+
   inline G4String GetAbsorberGDMLFilename() const { return fAbsorberGDMLFilename; }
   inline void SetAbsorberGDMLFilename(G4String &name) { fAbsorberGDMLFilename=name; }
 //
@@ -585,6 +591,10 @@ private:
 //
 // Connectors and flange downstream used only once,  so we declare and rescale them as we go  
   
+  bool fUseMarsTargetHorns; // a flag to turn on Mars GDML geometry for target and horns
+
+  G4String fMarsTargetHornsGDMLFilename; 
+
   G4String fAbsorberGDMLFilename; 
 //
 // Steel shielding surrounding the horns 

@@ -73,6 +73,10 @@ private:
   
   G4UIcmdWithADoubleAndUnit* fLengthOfRockDownstr;
 
+  G4UIcmdWithABool* fUseMarsTargetHorns; // if true (default is false), we use MARS target and horns rather than usual g4lbne geometry
+
+   G4UIcmdWithAString* fMarsTargetHornsGDMLFilename;
+
    G4UIcmdWithAString* fAbsorberGDMLFilename;
  
   G4UIcmdWithABool* fInstallShield; // if true (default), we place roated chunk of steel surround Horns
