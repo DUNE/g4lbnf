@@ -266,6 +266,11 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    this->DeclareHorn1Dims();  // See in file LBNEDownstrVolPlacements.cc 
    this->DeclareHorn2Dims();  // See in file LBNEDownstrVolPlacements.cc 
    
+       // Details about the plug 
+   fPlugInnerRadius = 0.*mm; // Solid cylinder
+   fPlugOuterRadius = 26.*mm; // To fit inside Horn2
+   fPlugLength = fHorn2Length; // No Drawing
+   fPlugZPosition = 0.;
    // Default file name forthe GDML file describing the Hadron generator. 
 //
 // Ad the decay pipe snout info, this is not very long... 

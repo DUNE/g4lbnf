@@ -215,6 +215,68 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      bool value = volP->GetUseSimpleTargetBox(); //  
      fUseSimpleTargetBox->SetDefaultValue(value);
    }
+    { 
+     fConstructPlug = new G4UIcmdWithABool("/LBNE/det/ConstructPlug", this);
+     G4String guidance("If true, a graphite plug will be placed in the beamline downstream of horn 1.");
+     fConstructPlug->SetGuidance(guidance);
+     fConstructPlug->SetParameterName("ConstructPlug",true);
+     bool value = volP->GetConstructPlug(); //  
+     fConstructPlug->SetDefaultValue(value);
+   }
+   {
+     fPlugLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/PlugLength", this);
+
+     G4String guidance("Length of the beam plug.\n  ");
+     guidance += std::string(" Should the option ConstructPlug be selected,  \n ");
+     fPlugLength->SetGuidance(guidance);
+     fPlugLength->SetParameterName("PlugLength",true);
+     double value = volP->GetPlugLength(); //  
+     SetMyUnitsAndConditions(fPlugLength, value);
+   fPlugLength->SetDefaultUnit ("cm");
+   fPlugLength->SetUnitCandidates ("cm m");
+   fPlugLength->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fPlugOuterRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/PlugOuterRadius", this);
+     G4String guidance("Outer radius of the beam plug.\n  ");
+     guidance += std::string(" Should the option ConstructPlug be selected,  \n");
+     guidance += std::string(" this command sets the outer radius of the plug.\n");
+     guidance += std::string(" It needs to be smaller than the hole in horn2.");
+     fPlugOuterRadius->SetGuidance(guidance);
+     fPlugOuterRadius->SetParameterName("PlugOuterRadius",true);
+     double value = volP->GetPlugOuterRadius(); //  
+     SetMyUnitsAndConditions(fPlugOuterRadius, value);
+   fPlugOuterRadius->SetDefaultUnit ("cm");
+   fPlugOuterRadius->SetUnitCandidates ("cm m");
+   fPlugOuterRadius->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fPlugInnerRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/PlugInnerRadius", this);
+     G4String guidance("Inner radius of the beam plug.\n  ");
+     guidance += std::string(" Should the option ConstructPlug be selected,  \n");
+     guidance += std::string(" this command sets the inner radius of the plug. \n");
+     guidance += std::string(" In general a solid plus should have this set to zero, the default  " ); 
+     fPlugInnerRadius->SetGuidance(guidance);
+     fPlugInnerRadius->SetParameterName("PlugInnerRadius",true);
+     double value = volP->GetPlugInnerRadius(); //  
+     SetMyUnitsAndConditions(fPlugInnerRadius, value);
+   fPlugInnerRadius->SetDefaultUnit ("cm");
+   fPlugInnerRadius->SetUnitCandidates ("cm m");
+   fPlugInnerRadius->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fPlugZPosition = new G4UIcmdWithADoubleAndUnit("/LBNE/det/PlugZPosition", this);
+     G4String guidance("The Z position of the beam plug.\n  ");
+     guidance += std::string(" Should the option ConstructPlug be selected,  \n");
+     guidance += std::string(" this is the shift upstream relative to the downstream end of horn2. \n");
+     fPlugZPosition->SetGuidance(guidance);
+     fPlugZPosition->SetParameterName("PlugZPosition",true);
+     double value = volP->GetPlugZPosition(); //  
+     SetMyUnitsAndConditions(fPlugZPosition, value);
+   fPlugZPosition->SetDefaultUnit ("cm");
+   fPlugZPosition->SetUnitCandidates ("cm m");
+   fPlugZPosition->AvailableForStates(G4State_PreInit);
+   }
 
     { 
      fUseSimpleTargetCylinder = new G4UIcmdWithABool("/LBNE/det/UseSimpleCylindricalTarget", this);
@@ -584,6 +646,14 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetDoInstallShield(cmdB->GetNewBoolValue(newValue.c_str()));
    }
+   if (command == fConstructPlug) {
+     G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetConstructPlug(cmdB->GetNewBoolValue(newValue.c_str()));
+   }
+   if (command == fPlugLength) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetPlugLength(cmdWD->GetNewDoubleValue(newValue));
+   }
    // 1.2 MW option. 
    if (command == fUse1p2MW) {
       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
@@ -603,5 +673,17 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
       else std::cout << " You are now using thestraight edge fins for the target, " << std::endl << 
                          "  .... you should probably reduce the fins width a few % (1p2MW default thickness) " << std::endl;  
    }
+   if (command == fPlugOuterRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetPlugOuterRadius(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fPlugInnerRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetPlugInnerRadius(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fPlugZPosition) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetPlugZPosition(cmdWD->GetNewDoubleValue(newValue));
+   }
 
-}
+   }
