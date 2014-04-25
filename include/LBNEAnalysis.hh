@@ -7,8 +7,10 @@
 #define LBNEANALYSIS_HH
 
 #include "globals.hh"
-#include "LBNETrajectory.hh"
-
+#include "G4Trajectory.hh"
+#include "G4TrajectoryPoint.hh"
+#include "dk2nu/tree/dk2nu.h"
+#include "dk2nu/tree/dkmeta.h"
 //root
 #include "TSystem.h"
 
@@ -24,7 +26,7 @@ class TFile;
 class TTree;
 class G4Track;
 class LBNEDataNtp_t;
-
+class LBNEPrimaryGeneratorAction;
 
 
 class LBNEAnalysis
@@ -37,13 +39,14 @@ public:
    //void book();
    //void finish();
    G4bool CreateOutput();
+   G4bool CreateDk2NuOutput();
    void CloseOutput();
+   void CloseDk2NuOutput();
    void FillNeutrinoNtuple(const G4Track& track);
    void FillTrackingNtuple(const G4Track& track, LBNETrajectory* currTrajectory);
-   void TrackThroughGeometry(const LBNETrajectory* TrackTrajectory);
-   
-   
-   
+   void TrackThroughGeometry(const LBNETrajectory* TrackTrajectory);      
+   void fillDkMeta(); // From runAction, with input from PrimaryGenerator Action
+      
    LBNETrajectory* GetParentTrajectory(G4int parentID);
    LBNETrajectory* GetTrajectory(G4int trackID);
    static LBNEAnalysis* getInstance();
@@ -68,6 +71,7 @@ private:
 // What it should be..    
  //  std::string nuNtupleFileName;
    char nuNtupleFileName[1024];
+   char nuNtupleFileNameDK2Nu[1024]; // New file to support standard complete 
 
    //
    //need this or get a seg fault don't know why
@@ -78,20 +82,31 @@ private:
    TFile* fOutFile;
    TTree* fOutTree;
 
-   
    TFile* nuNtuple;
 
+   TFile* fOutFileDk2Nu; // The new (dk2nu, r487) NTuple file 
+   TTree* fOutTreeDk2Nu;
+   TTree* fOutTreeDk2NuMeta;
    
-      
-   LBNEDataNtp_t *fLBNEOutNtpData;
+   bsim::Dk2Nu*  fDk2Nu;
+   bsim::DkMeta*  fDkMeta;
+            
+   LBNEDataNtp_t *fLBNEOutNtpData; // Not used for Dk2Nu, we rely solely on G4Trajectory and G4TrajectoryPt
    
    
    G4int fcount;
    G4int fentry;
    
-
+   std::vector<G4double> fXdet_near;
+   std::vector<G4double> fYdet_near;
+   std::vector<G4double> fZdet_near;
+   std::vector<G4double> fXdet_far;
+   std::vector<G4double> fYdet_far;
+   std::vector<G4double> fZdet_far;
+   std::vector<G4String> fDetNameNear;
+   std::vector<G4String> fDetNameFar;
    
+   void setDetectorPositions();
 
 };
-
 #endif 
