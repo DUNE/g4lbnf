@@ -63,11 +63,15 @@ void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
    
       LBNETrackingAction::SetPreLBNETrackInformation(aTrack);
       
+    if(fpTrackingManager->GetVerboseLevel() > 2)  std::cerr << " .... ..... about to store trajectory " << std::endl;
+     
       //Store tracks in trajectory container
       fpTrackingManager->SetStoreTrajectory(true);
       fpTrackingManager->SetTrajectory(new LBNETrajectory(aTrack));
       
+      if(fpTrackingManager->GetVerboseLevel() > 2)  std::cerr << " .... ..... did store trajectory " << std::endl;
       LBNETrackingAction::AnalyzeIfNeutrino(aTrack);
+      if(fpTrackingManager->GetVerboseLevel() > 2)  std::cerr << " .... ..... did Analyze if neutrino " << std::endl;
    
    
    
