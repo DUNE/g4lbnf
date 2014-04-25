@@ -69,9 +69,11 @@ private:
    G4UIdirectory*              LBNEOutputDir;
 
    G4UIcmdWithAString*         setNuNtupleFile; 
+   G4UIcmdWithAString*         setDk2NuNtupleFile; 
    G4UIcmdWithAString*         setASCIIFile; 
 
    G4UIcmdWithABool*           CreateOutput;
+   G4UIcmdWithABool*           CreateDk2NuOutput;
    G4UIcmdWithABool*           outputASCIIFile;
 
 
