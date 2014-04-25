@@ -80,6 +80,7 @@ class LBNEPrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
   inline double GetBeamSigmaY() const { return fBeamSigmaY; }
   inline double GetBeamOffsetX() const { return fBeamOffsetX; }
   inline double GetBeamOffsetY() const { return fBeamOffsetY; }
+  inline double GetBeamOffsetZ() const { return fBeamOffsetZ; }
   inline double GetBeamMaxValX() const { return fBeamMaxValX; }
   inline double GetBeamMaxValY() const { return fBeamMaxValY; }
   
@@ -88,6 +89,8 @@ class LBNEPrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
   
   inline double GetBeamEmittanceY() const { return fBeamEmittanceY;} 
   inline double GetBeamBetaFunctionY() const { return fBeamBetaFunctionY;}
+  
+  inline double GetBeamAngleTheta() const { return fBeamAngleTheta; } 
   
 private:
 
