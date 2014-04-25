@@ -86,6 +86,7 @@ private:
 public:
    
    void  SetKillTrackingThreshold(double t) {fKillTrackingThreshold = t;} 
+   double GetKillTrackingThreshold() const {return fKillTrackingThreshold;} 
    G4String GetStudyGeantinoMode() const { return fStudyGeantinoMode; } 
    void SetStudyGeantinoMode(G4String v) {fStudyGeantinoMode = v; }
    void SetKeyVolumeForOutput(G4String v) {fKeyVolumeForOutput = v; }
