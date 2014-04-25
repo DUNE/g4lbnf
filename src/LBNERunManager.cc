@@ -36,6 +36,7 @@ fNptOutputFileName(G4String("")),
 fUseFluka(false),
 fUseMars(false),
 fCreateOutput(true),
+fCreateDk2NuOutput(false),
 fCreateAsciiOutput(false),
 fVerboseLevel(1)
 
@@ -72,13 +73,14 @@ void LBNERunManager::InitializePhysics() {
 
   if (fPhysicsInitializedHere) return;
   
-  G4String physListName = "QGSP_BERT"; // default
+  fPhysicsListName = "QGSP_BERT"; // default
+  
   G4PhysListFactory factory;
   G4VModularPhysicsList *phys = 0;
-  if(factory.IsReferencePhysList(physListName)){
-    phys = factory.GetReferencePhysList(physListName);
+  if(factory.IsReferencePhysList(fPhysicsListName)){
+    phys = factory.GetReferencePhysList(fPhysicsListName);
   } else {
-    G4cout << "Couldn't find physics list name " << physListName << G4endl;
+    G4cout << "Couldn't find physics list name " << fPhysicsListName << G4endl;
     G4cout << "Exiting" << G4endl;
     exit(0);
   }
