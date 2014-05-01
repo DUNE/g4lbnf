@@ -161,7 +161,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
    }
       
    std::cout << std::endl;
-   const bool doLBNEQuickPiToNu = true; // default should be false!.  It will slow down execution otherise. 
+   const bool doLBNEQuickPiToNu = false; // default should be false!.  It will slow down execution otherise. 
    if (doLBNEQuickPiToNu) {
       LBNEQuickPiToNuVect::Instance()->YesDoThis();
       
