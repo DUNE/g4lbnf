@@ -32,7 +32,7 @@
 #include "G4Run.hh"
 #include "G4Version.hh"
 
-//g4numi 
+//g4numi -> g4lbne.. 
 #include "LBNEDataNtp_t.hh"
 #include "LBNEParticleCode.hh"
 #include "LBNEAnalysis.hh"
@@ -42,6 +42,7 @@
 #include "LBNEVolumePlacements.hh"
 #include "LBNEDetectorConstruction.hh"
 #include "LBNEQuickPiToNu.hh"
+#include "dk2nu/tree/calcLocationWeights.h"
 
 using namespace std;
 
@@ -299,7 +300,7 @@ void LBNEAnalysis::fillDkMeta() {
    fDkMeta->beamdydz = NPGA->GetBeamAngleTheta();
    // Detector positions  
    fDkMeta->location.clear();
-   const double mTocm = 100.;
+   const double mTocm = 100./m; // values stored in fZdet_near in G4 units, i.e., mm. Convert to cm. 
    for (size_t kDet=0; kDet != fDetNameNear.size(); kDet++) {
      std::string aName(fDetNameNear[kDet]); aName += std::string("_Near");
      bsim::Location loc(mTocm*fXdet_near[kDet], mTocm*fYdet_near[kDet], mTocm*fZdet_near[kDet], aName);
@@ -674,9 +675,13 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
        a.imat = t->GetMaterialName1rst();
        fDk2Nu->ancestor.push_back(a);
      }
+     // 
+     // Last step : compute the so-called "location weights" for 5 detectors. 
+     //
+     bsim::calcLocationWeights(fDkMeta, fDk2Nu); 
 //     std::cerr << "  Dk2 nu filled ! ... Quit " << std::endl; exit(2);
      
-  }
+  } // on filling the Dk2nu Ntuple. 
   
    unsigned int ndets = fXdet_near.size();
    for(unsigned int idet = 0; idet < ndets; ++idet)
