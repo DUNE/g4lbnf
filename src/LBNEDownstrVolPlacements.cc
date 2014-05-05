@@ -620,7 +620,13 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
    // 
    // Now the dowstream section. 				
    //
-   fHorn1TopDownstrLength -= (fHorn1TopUpstrLength - fHorn1IOTransLength) - 0.010*mm;
+//   std::cerr << " Note: the Horn1 fHorn1TopDownstrLength was declared to be  " 
+//             << fHorn1TopDownstrLength  << " mm " << std::endl;
+   fHorn1TopDownstrLength -= (fHorn1TopUpstrLength + 2.46*in -30.0*mm) - 0.010*mm; // the 2.46 brings to ACTRN1, then to MCZERO with 3 cm . 
+                                                                                   // Drawings 363092 and 363097 
+//   fHorn1TopDownstrLength -= (fHorn1TopUpstrLength - fHorn1IOTransLength) - 0.010*mm; // v2r3 
+//   std::cerr << " Note: the Horn1 fHorn1TopDownstrLength is now " << fHorn1TopDownstrLength 
+//             << " with fHorn1TopUpstrLength " << fHorn1TopUpstrLength << " I hope... " << std::endl;
    LBNEVolumePlacementData *plHDwn = this->Create("Horn1TopLevelDownstr");
    G4PVPlacement *vDown = this->PlaceFinal("Horn1TopLevelDownstr", mother);
    //
@@ -1000,12 +1006,14 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
   {
        G4String nameStr("Horn1OuterTubeDowsntream");
        const double rTmp1 = fHorn1OuterTubeInnerRad;
-       const double rTmp2 = fHorn1OuterTubeOuterRad; // 
-       const double length = plHDwn->fParams[2] - 2.0*mm; 
+       const double rTmp2 = fHorn1OuterTubeOuterRad; //
+       const double deltaZStrip = 43.1*mm; 
+       const double length = plHDwn->fParams[2] - deltaZStrip; 
+       // Subtract the space taken by the screws, i.e. 133.752 - 132.055 (Drawing 363092)
        
        G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
        G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = 0.; // at center...
+       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = - deltaZStrip/2. + 0.100*mm;
        new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
                         vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
   }
