@@ -152,6 +152,18 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   CreateOutput->SetDefaultValue(false);
   CreateOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+  CreateDk2NuOutput = new G4UIcmdWithABool("/LBNE/output/CreateDk2NuOutput",this);
+  CreateDk2NuOutput->SetGuidance("Create Output Ntuple, full Ancestry list based on Dk2nu package (true/false)");
+  CreateDk2NuOutput->SetParameterName("CreateDk2NuOutput",true);
+  CreateDk2NuOutput->SetDefaultValue(false);
+  CreateDk2NuOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+  setDk2NuNtupleFile = new G4UIcmdWithAString("/LBNE/output/OutputDk2NuFileName",this);
+  setDk2NuNtupleFile->SetGuidance("set output ntuple, Dk2Nu (full ancestry) file name");
+  setDk2NuNtupleFile->SetParameterName("fileNameDk2Nu",true);
+  setDk2NuNtupleFile->SetDefaultValue (G4String(""));
+  setDk2NuNtupleFile->AvailableForStates(G4State_PreInit,G4State_Idle);
+
   outputASCIIFile = new G4UIcmdWithABool("/LBNE/output/outputASCIIFile",this);
   outputASCIIFile->SetGuidance("output ASCII file (true/false)");
   outputASCIIFile->SetParameterName("outputASCIIFile",true);
@@ -190,8 +202,10 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
 
    delete         LBNEOutputDir;
    delete         setNuNtupleFile;
+   delete         setDk2NuNtupleFile;
    delete         setASCIIFile;
    delete         CreateOutput;
+   delete         CreateDk2NuOutput;
    delete         outputASCIIFile;
 
 
@@ -321,6 +335,14 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
 
    //
 
+   if (command == setDk2NuNtupleFile)
+   {
+      runManager->SetOutputDk2NuFileName(newValues);
+   }
+   if (command == CreateDk2NuOutput)
+   {
+      runManager->SetCreateDk2NuOutput(CreateDk2NuOutput->GetNewBoolValue(newValues));
+   }
 
   
   

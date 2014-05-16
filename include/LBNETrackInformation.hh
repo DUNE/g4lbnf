@@ -46,7 +46,6 @@ class LBNETrackInformation : public G4VUserTrackInformation
     G4int              decay_code;
     G4int              tgen;
     G4double           Nimpwt;
-
 };
 
 extern G4Allocator<LBNETrackInformation> aTrackInformationAllocator;

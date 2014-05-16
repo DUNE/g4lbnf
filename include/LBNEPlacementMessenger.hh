@@ -36,6 +36,11 @@ private:
   G4UIcmdWithADoubleAndUnit* fBaffleLength;
   G4UIcmdWithADoubleAndUnit* fBaffleInnerRadius;
   G4UIcmdWithADoubleAndUnit* fBaffleZPosition;
+  G4UIcmdWithADoubleAndUnit* fPlugLength;
+  G4UIcmdWithADoubleAndUnit* fPlugInnerRadius;
+  G4UIcmdWithADoubleAndUnit* fPlugOuterRadius;
+  G4UIcmdWithADoubleAndUnit* fPlugZPosition;
+  G4UIcmdWithABool* fConstructPlug;
 //
   G4UIcmdWithADoubleAndUnit* fTargetSLengthGraphite; 
   G4UIcmdWithADoubleAndUnit* fTargetFinWidth; 

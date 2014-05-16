@@ -18,7 +18,9 @@
 #include "G4VisAttributes.hh"
 #include "G4VVisManager.hh"
 #include "G4UnitsTable.hh"
-
+#include "G4VProcess.hh"
+#include "G4ProcessType.hh"
+#include "G4HadronicProcess.hh"
 
 #include "LBNETrackInformation.hh"
 
@@ -43,6 +45,14 @@ LBNETrajectory::LBNETrajectory()
    fNImpWt             = 1.;
    fPreStepVolume      = 0;
    fStepLength         = 0;
+   fMaterialNumber1rst = 0;
+   fVolName1rst        = std::string("");
+   fMaterialNumberLast = 0;
+   fTimeStart = 0.;
+   fPolarization       = G4ThreeVector(0.,0.,0.);
+   fPDGNucleus         = 0;
+   fProcessName        = std::string("");
+   fMaterialName1rst   = std::string("");
 
 }
 //-------------------------------------------------------------------------
@@ -65,7 +75,19 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
    fMomentum           = aTrack->GetMomentum();
    fVertexPosition     = aTrack->GetPosition();
    fParticleMass       = aTrack->GetDefinition()->GetPDGMass();
-
+   if (!aTrack->GetLogicalVolumeAtVertex()) {
+//     std::cerr << " LBNETrajectory::LBNETrajectory No logical volume at vertex... ???    " << std::endl;
+     fMaterialNumber1rst = 0; 
+     fMaterialName1rst = std::string("Unknown"); 
+     fVolName1rst = std::string("Unknown"); 
+   } else {
+     fMaterialNumber1rst = aTrack->GetLogicalVolumeAtVertex()->GetMaterial()->GetIndex(); 
+     fMaterialName1rst = aTrack->GetLogicalVolumeAtVertex()->GetMaterial()->GetName(); 
+     fVolName1rst = aTrack->GetLogicalVolumeAtVertex()->GetName(); 
+   }
+   fTimeStart = aTrack->GetGlobalTime();
+   fPolarization = aTrack->GetPolarization();
+   
    LBNETrackInformation* info = (LBNETrackInformation*)(aTrack->GetUserInformation());
    if (info!=0) 
    {
@@ -75,11 +97,34 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
    }
    else 
    { 
-     fDecayCode = 0;
+   fDecayCode = 0;
      fTgen      = 0; 
      fNImpWt    = 1.;
    }
-
+   // Now the tricky bit: Dk2Nu package wants the process name and the nucleus 
+   if (aTrack->GetCreatorProcess() != 0)
+     fProcessName = aTrack->GetCreatorProcess()->GetProcessName();
+   else fProcessName = std::string ("BeamParticle");
+   // Well, that one was indeed easy. The PDG of the target nucleus now..
+   fPDGNucleus = 0;
+//   if ((aTrack->GetCreatorProcess() != 0) && (aTrack->GetCreatorProcess()->GetProcessType() ==  fHadronic)) {
+//      std::cerr << " Hadronic interaction, what do I do to get the nucleus that got hit?!!!" << std::endl;
+//     exit(2);
+// The goal is dig through the creator process ... but the info is lost.. 
+// 
+//       const G4HadronicProcess *hProc = static_cast<const G4HadronicProcess* >(aTrack->GetCreatorProcess());
+//       std::cerr << " Current interaction length " << hProc->GetCurrentInteractionLength() 
+//                 << " name " << hProc->GetProcessName() << " Process sub type " << hProc->GetProcessSubType() << std::endl;
+//       G4IsoParticleChange *ic =  G4HadronicProcess::GetIsotopeProductionInfo();
+//       if (ic !=0) {
+//         std::cerr << " .... No Isotope production info.. " << std::endl;
+//       } else { 
+//           std::cerr << " .... Isotope is " << ic->GetIsotope() << std::endl; 
+// This access actually causes a crash.. So, the trail is cold regarding getting info about the isotope in questions..
+//  Paul Lebrun, April 2014. 
+//       }
+//   }
+   
 }
 
 //-------------------------------------------------------------------------
@@ -123,6 +168,14 @@ LBNETrajectory::LBNETrajectory(LBNETrajectory & right)
      G4double rightsteplength =(G4double)((*(right.fStepLength))[i]);
      fStepLength->push_back(rightsteplength);
   }
+  fMaterialNumber1rst = right.fMaterialNumber1rst;
+  fVolName1rst        = right.fVolName1rst;
+  fMaterialNumberLast = right.fMaterialNumberLast;
+  fTimeStart = right.fTimeStart;
+  fPolarization       = right.fPolarization;
+  fPDGNucleus = right.fPDGNucleus;
+  fProcessName = right.fProcessName;
+  fMaterialName1rst = right.fMaterialName1rst;
   
 
 }
@@ -172,6 +225,15 @@ LBNETrajectory::LBNETrajectory(const LBNETrajectory* right)
      G4double rightsteplength =(G4double)((*(right->fStepLength))[i]);
      fStepLength->push_back(rightsteplength);
   }
+  fMaterialNumber1rst = right->fMaterialNumber1rst;
+  fVolName1rst        = right->fVolName1rst;
+  fMaterialNumberLast = right->fMaterialNumberLast;
+  fTimeStart = right->fTimeStart;
+  fPolarization       = right->fPolarization;
+  fPDGNucleus = right->fPDGNucleus;
+  fProcessName = right->fProcessName;
+  fMaterialName1rst = right->fMaterialName1rst;
+  
   
 }
 

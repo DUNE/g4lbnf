@@ -74,6 +74,34 @@ class LBNETrajectory : public G4VTrajectory
    { return fNImpWt;}
    virtual G4double GetStepLength(G4int i) const
       {return (*fStepLength)[i];}
+      
+   inline G4int GetMaterialNumber1rst() const 
+   {return fMaterialNumber1rst;}
+   inline void SetMaterialNumber1rst(G4double m)
+   {fMaterialNumber1rst = m;}
+   
+   inline G4int GetMaterialNumberLast() const 
+   {return fMaterialNumberLast;}
+   inline void SetMaterialNumberLast(G4double m)
+    {fMaterialNumberLast = m;}
+   
+   inline G4String GetVolName1rst() const 
+   {return fVolName1rst;}
+   
+   inline G4double GetTimeStart() const 
+   {return fTimeStart;}
+   
+   inline G4ThreeVector GetPolarization() const
+   { return fPolarization;}
+   
+   inline G4int GetPDGNucleus() const {
+    return fPDGNucleus; }
+                                                
+   inline G4String  GetProcessName() const 
+   { return fProcessName; } 
+   
+   inline G4String GetMaterialName1rst() const 
+   { return fMaterialName1rst; }
   
    virtual void ShowTrajectory() const;
    virtual void ShowTrajectory(std::ostream& o) const;
@@ -105,6 +133,17 @@ class LBNETrajectory : public G4VTrajectory
    G4double                         fParticleMass;
    LBNETrajectoryVolumeName*        fPreStepVolume;
    DVec*                            fStepLength;
+// April 2014 : added to support Dk2Nu Ntuple output 
+   G4int	                    fMaterialNumber1rst; // at the first point
+   G4String	                    fVolName1rst; // at the first point
+   G4int	                    fMaterialNumberLast; // at the last recorded point
+   G4double                         fTimeStart;
+   G4ThreeVector                    fPolarization;
+   G4int                            fPDGNucleus; // The nucleus that caused the scatter.. 
+                                                 // if I can find it.. 
+   G4String 			    fProcessName;  // Process name at creation time.
+   G4String 		            fMaterialName1rst; // First material name where the corresponding track 
+                                                       // has been created. 		            
 
 };
 extern G4Allocator<LBNETrajectory> myTrajectoryAllocator;

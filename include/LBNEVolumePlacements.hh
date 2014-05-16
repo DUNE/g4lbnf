@@ -152,6 +152,10 @@ public:
   inline double GetBaffleLength() const  { return fBaffleLength; }
   inline double GetBaffleInnerRadius() const  { return fBaffleInnerRadius; }
   inline double GetBaffleZPosition()  const { return fBaffleZPosition; }
+  inline double GetPlugLength() const  { return fPlugLength; }
+  inline double GetPlugInnerRadius() const  { return fPlugInnerRadius; }
+  inline double GetPlugOuterRadius() const  { return fPlugOuterRadius; }
+  inline double GetPlugZPosition()  const { return fPlugZPosition; }
   
   // Interface to the Detector construction classes, or others..  
    
@@ -183,9 +187,14 @@ public:
   inline void SetBaffleLength(double l) { fBaffleLength = l;}
   inline void SetBaffleInnerRadius(double r) { fBaffleInnerRadius = r;}
   inline void SetBaffleZPosition(double z) { fBaffleZPosition = z;}
+  inline void SetPlugLength(double l) { fPlugLength = l;}
+  inline void SetPlugInnerRadius(double r) { fPlugInnerRadius = r;}
+  inline void SetPlugOuterRadius(double r) { fPlugOuterRadius = r;}
+  inline void SetPlugZPosition(double z) { fPlugZPosition = z;}
 //
 // december 2013: Simple target 
 //
+  inline void SetConstructPlug(bool t) { fConstructPlug = t;}
   inline void SetUseSimpleTargetBox(bool t) { fUseSimpleTargetBox = t;}
   inline void SetUseSimpleTargetCylinder(bool t) { fUseSimpleTargetCylinder = t;}
   inline void SetSimpleTargetRadius(double r) { fSimpleTargetRadius = r;} 
@@ -195,6 +204,7 @@ public:
 //
   inline bool GetUseSimpleTargetBox() const { return fUseSimpleTargetBox;}
   inline bool GetUseSimpleTargetCylinder() const { return fUseSimpleTargetCylinder;}
+  inline bool GetConstructPlug() const { return fConstructPlug;}
   inline double GetSimpleTargetRadius() const {return  fSimpleTargetRadius;} 
   inline double GetSimpleTargetWidth() const { return fSimpleTargetWidth;} 
   inline double GetSimpleTargetHeight() const {return  fSimpleTargetHeight;} 
@@ -335,6 +345,7 @@ private:
   G4double fWaterLayerThickInHorns;
   G4double fHorn1Length; 
   G4double fTargetAndBaffleLengthApprox; 
+  G4double fTargetAndPlugLengthApprox;
   G4double fHorn1DownstreamPlateLength; // Bulkhead, guess work at this point 
   //
   G4double fDistMCZeroToACTRN1Pts; // See drawing 8875.112-MD-363097, with Jim Hylen annotation. 
@@ -343,6 +354,10 @@ private:
   G4double fBaffleOuterRadius;
   G4double fBaffleLength;
   G4double fBaffleZPosition; // With respect to 0. of TargetHallAndHorn1 center (MCZERO) 
+  G4double fPlugInnerRadius;
+  G4double fPlugOuterRadius;
+  G4double fPlugLength;
+  G4double fPlugZPosition; // With respect to 0. of Horn2 center (MCZERO) 
   //
   // Target description.  Variable name 
   // borrowed (inspired, actually) from LBNENumiDataInput, when applicable. 
@@ -446,6 +461,7 @@ private:
   // a simple target, box and/or cylinder 
   //
   G4bool fUseSimpleTargetBox;  
+  G4bool fConstructPlug; 
   G4bool fUseSimpleTargetCylinder;  
   G4double fSimpleTargetLength;
   G4double fSimpleTargetRadius; // not used if box. 

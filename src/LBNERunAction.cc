@@ -149,9 +149,19 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
             G4String mStr(mStrStr.str());
             G4Exception("LBNERunAction::BeginOfRunAction", " ", RunMustBeAborted, mStr.c_str()); 
       } 
+    
+    if(theRunManager -> GetCreateDk2NuOutput()) { 
+      if(!(analysis->CreateDk2NuOutput())) {
+            std::ostringstream mStrStr;
+	    mStrStr << "PROBLEM: FAILED TO OPEN Dk2Nu OUTPUT NTUPLE. Fatal " << std::endl;
+            G4String mStr(mStrStr.str());
+            G4Exception("LBNERunAction::BeginOfRunAction", " ", RunMustBeAborted, mStr.c_str()); 
+      }
+      analysis->fillDkMeta();
+   }
       
    std::cout << std::endl;
-   const bool doLBNEQuickPiToNu = true; // default should be false!.  It will slow down execution otherise. 
+   const bool doLBNEQuickPiToNu = false; // default should be false!.  It will slow down execution otherise. 
    if (doLBNEQuickPiToNu) {
       LBNEQuickPiToNuVect::Instance()->YesDoThis();
       
@@ -225,6 +235,12 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
       std::cout << spaces << "Closing Output File... " << std::endl;
       LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
       analysis->CloseOutput();
+   }
+   if(theRunManager -> GetCreateDk2NuOutput()) 
+   {
+      std::cout << spaces << "Closing Dk2Nu Output File... " << std::endl;
+      LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+      analysis->CloseDk2NuOutput();
    }
    //
    

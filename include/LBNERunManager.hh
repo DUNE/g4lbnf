@@ -33,6 +33,7 @@ public:
 protected:
    bool fGeometryIntializedHere;
    bool fPhysicsInitializedHere;
+   G4String fPhysicsListName; // such that we can write it onto the Dk2Nu Meta tree at a later point. 
    LBNEEventAction *fLBNEEventAction;
    LBNESteppingAction *fLBNESteppingAction;
    LBNEStackingAction *fLBNEStackingAction ;
@@ -44,9 +45,11 @@ protected:
    G4String fMarsOrFlukaInputFileName;
    G4String fAsciiOutputFileName;
    G4String fNptOutputFileName;
+   G4String fDk2NuOutputFileName;
    bool fUseFluka;
    bool fUseMars;
    bool fCreateOutput;
+   bool fCreateDk2NuOutput;
    bool fCreateAsciiOutput;
    int fVerboseLevel;   
   
@@ -69,14 +72,18 @@ public:
    
    inline void SetOutputNtpFileName(G4String &aName) {fNptOutputFileName = aName;} 
    inline G4String  GetOutputNtpFileName() const {return fNptOutputFileName;} 
+   inline void SetOutputDk2NuFileName(G4String &aName) {fDk2NuOutputFileName = aName;} 
+   inline G4String  GetOutputDk2NuFileName() const {return fDk2NuOutputFileName;} 
    inline void SetOutputASCIIFileName(G4String &aName) {fAsciiOutputFileName = aName;} 
    inline G4String  GetOutputASCIIFileName() const {return fAsciiOutputFileName;} 
    
    inline bool GetCreateOutput() const { return fCreateOutput; }
    inline void SetCreateOutput(bool t) { fCreateOutput = t;}
+   inline bool GetCreateDk2NuOutput() const { return fCreateDk2NuOutput; }
+   inline void SetCreateDk2NuOutput(bool t) { fCreateDk2NuOutput = t;}
    inline bool GetCreateASCIIOutput() const { return fCreateAsciiOutput; }
    inline void SetCreateASCIIOutput(bool t) { fCreateAsciiOutput = t;}
-   
+   inline G4String GetPhysicsListName() const {return fPhysicsListName; }
    
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  
 //  Note available in v4.9.3...   
