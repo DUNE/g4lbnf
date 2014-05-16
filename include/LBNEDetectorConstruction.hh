@@ -146,6 +146,8 @@ private:
   G4double fTrackingPlane_Y0;
   void ConstructLBNEHorn(G4int nhorn, G4int nparts, G4int jstart);
   G4double LBNEphornRgivenZ(G4double a, G4double b, G4double c, G4double z);
+  
+  void DropMarsTargetHorns(G4VPhysicalVolume *mother);
 //
 //
 

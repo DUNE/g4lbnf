@@ -292,7 +292,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //
    fUseMarsTargetHorns = false;
 
-   fMarsTargetHornsGDMLFilename = G4String("./gdml/blah.gdml");
+   fMarsTargetHornsGDMLFilename = G4String("./gdml/mars_horns.gdml");
 
    fAbsorberGDMLFilename = G4String("./gdml/abs_geomSept13.gdml");
    
