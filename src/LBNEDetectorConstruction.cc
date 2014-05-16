@@ -350,8 +350,6 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   fPlacementHandler->Create(G4String("Tunnel")); 
   G4VPhysicalVolume* tunnel = fPlacementHandler->PlaceFinal(G4String("Tunnel"), fRock ); // like Rock, oversized. Air. 
 
-  std::cout<<"GETUSEMARSTARGETHORNS "<<fPlacementHandler->GetUseMarsTargetHorns()<<std::endl;
-
   if (!fPlacementHandler->GetUseMarsTargetHorns()) { 
 
     fPlacementHandler->Create(G4String("TargetHallAndHorn1"));
@@ -450,30 +448,8 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   }
   else {
 
-    //
-    // Place the decay Pipe Snout, which contains the window, in case we have Helium gas. 
-    //
-    fPlacementHandler->Create(G4String("DecayPipeSnout")); // Now in Snout region 
-    fPlacementHandler->PlaceFinalDecayPipeSnout((G4PVPlacement*) tunnel);
+    DropMarsTargetHorns(tunnel);
 
-    //   
-    // Place the decay pipe 
-    //   
-    fPlacementHandler->Create(G4String("DecayPipeHall"));
-    G4PVPlacement *vDecayPipe = fPlacementHandler->PlaceFinal(G4String("DecayPipeHall"), tunnel);
-    fPlacementHandler->Create(G4String("DecayPipeConcrete"));
-    fPlacementHandler->Create(G4String("DecayPipeOuterWall"));
-    fPlacementHandler->Create(G4String("DecayPipeWall"));
-    fPlacementHandler->Create(G4String("DecayPipeVolume"));
-    //   fPlacementHandler->Create(G4String("DecayPipeUpstrWindow")); // Now in Snout region 
-    
-    fPlacementHandler->PlaceFinal(G4String("DecayPipeConcrete"), vDecayPipe);
-    fPlacementHandler->PlaceFinal(G4String("DecayPipeOuterWall"), vDecayPipe);
-    fPlacementHandler->PlaceFinal(G4String("DecayPipeWall"), vDecayPipe);
-    fPlacementHandler->PlaceFinal(G4String("DecayPipeVolume"), vDecayPipe);
-    
-    this->ConstructLBNEHadronAbsorber(tunnel);
-   
   }
    
    fHasBeenConstructed = true;
@@ -491,21 +467,22 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
    G4String filename(fPlacementHandler->GetAbsorberGDMLFilename());
    std::ifstream gdmlfile(filename.c_str());
    if (!gdmlfile.is_open()) {
-      std::string mess(" AbsorberGDML file "); 
-      mess += filename + G4String(" could not be found \n");
-      G4Exception("LBNEDetectorConstruction::ConstructLBNEHadronAbsorber", " ", 
-                    FatalErrorInArgument, mess.c_str());
-      return; // perfunctory. 
-      
-    } else {
+     std::string mess(" AbsorberGDML file "); 
+     mess += filename + G4String(" could not be found \n");
+     G4Exception("LBNEDetectorConstruction::ConstructLBNEHadronAbsorber", " ", 
+		 FatalErrorInArgument, mess.c_str());
+     return; // perfunctory. 
+     
+   } else {
      gdmlfile.close();
-    }
-     G4GDMLParser parser;
-     parser.Read( filename );
-//     std::cerr << " And stop after parsing the gdml file " << std::endl; exit(2);
+   }
+   G4GDMLParser parser;
+   parser.Read( filename );
+   //std::cerr << " And stop after parsing the gdml file " << std::endl; exit(2);
+   
      G4LogicalVolume *topAbs = parser.GetVolume( "TOP" );
-     // We dump the volume hierarchy.  Hoopefully not too deep, 
-/*
+     // We dump the volume hierarchy.  Hoopefully not too deep,
+     /*
      for (int i=0; i != topAbs->GetNoDaughters(); ++i) {
         G4VPhysicalVolume *pVol = topAbs->GetDaughter(i);
         G4LogicalVolume *lVol = pVol->GetLogicalVolume();
@@ -905,6 +882,205 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
                        vTopLevel->GetLogicalVolume(), false, 1, true);
 }
 
+void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
+
+  // Place the MARS target and horns
+   G4cout << "Importing mars target/horn gdml file... " << G4endl;
+   
+   G4String filename(fPlacementHandler->GetMarsTargetHornsGDMLFilename());
+   std::ifstream gdmlfile(filename.c_str());
+   if (!gdmlfile.is_open()) {
+      std::string mess(" AbsorberGDML file "); 
+      mess += filename + G4String(" could not be found \n");
+      G4Exception("LBNEDetectorConstruction::DropMarsTargetHorns", " ", 
+                    FatalErrorInArgument, mess.c_str());
+      return; // perfunctory. 
+      
+    } else {
+     gdmlfile.close();
+    }
+     G4GDMLParser parser;
+     parser.Read( filename );
+
+     G4LogicalVolume *topMars = parser.GetVolume( "Marstop" );
+
+    
+     // We dump the volume hierarchy.  Hoopefully not too deep, 
+     for (int i=0; i != topMars->GetNoDaughters(); ++i) {
+        G4VPhysicalVolume *pVol = topMars->GetDaughter(i);
+        G4LogicalVolume *lVol = pVol->GetLogicalVolume();
+	std::cerr << " Top level daughter # " << i << " Name " << lVol->GetName() 
+	          << " at " << pVol->GetObjectTranslation() << std::endl;
+ 	   if (lVol->GetName().find("Airbox") != std::string::npos) {
+	     G4Box *aBox = static_cast<G4Box*>(lVol->GetSolid());
+	     std::cerr << " Airbox size " << aBox->GetXHalfLength() 
+	               << " / " << aBox->GetYHalfLength() << " / " << aBox->GetZHalfLength() << std::endl; 
+	   }
+       for (int ii=0; ii != lVol->GetNoDaughters(); ++ii) {
+          G4VPhysicalVolume *pVol2 = lVol->GetDaughter(ii);
+          G4LogicalVolume *lVol2 = pVol2->GetLogicalVolume();
+	  std::cerr << "  .. 2nd level daughter # " << ii << " Name " << lVol2->GetName()
+	   << " at " << pVol2->GetObjectTranslation() << std::endl;
+	   if (lVol2->GetName().find("Airbox") != std::string::npos) {
+	     G4Box *aBox = static_cast<G4Box*>(lVol2->GetSolid());
+	     std::cerr << " Airbox size " << aBox->GetXHalfLength() 
+	               << " / " << aBox->GetYHalfLength() << " / " << aBox->GetZHalfLength() << std::endl; 
+	   }
+         for (int iii=0; iii != lVol2->GetNoDaughters(); ++iii) {
+           G4VPhysicalVolume *pVol3 = lVol2->GetDaughter(iii);
+           G4LogicalVolume *lVol3 = pVol3->GetLogicalVolume();
+	   std::cerr << "  ... 3rd level daughter # " << iii << " Name " << lVol3->GetName() 
+	    << " at " << pVol3->GetObjectTranslation() << std::endl;
+           for (int i4=0; i4 != lVol3->GetNoDaughters(); ++i4) {
+            G4VPhysicalVolume *pVol4 = lVol3->GetDaughter(i4);
+            G4LogicalVolume *lVol4 = pVol4->GetLogicalVolume();
+	    std::cerr << "  .... 4rth level daughter # " << i4 << " Name " << lVol4->GetName()
+	     << " at " << pVol4->GetObjectTranslation()  << std::endl;
+            for (int i5=0; i5 != lVol4->GetNoDaughters(); ++i5) {
+              G4VPhysicalVolume *pVol5 = lVol4->GetDaughter(i5);
+              G4LogicalVolume *lVol5 = pVol5->GetLogicalVolume();
+	      std::cerr << "  ..... 5rth level daughter # " << i5 << " Name " << lVol5->GetName() 
+	      << " at " << pVol5->GetObjectTranslation()  << std::endl;
+              for (int i6=0; i6 != lVol5->GetNoDaughters(); ++i6) {
+                G4VPhysicalVolume *pVol6 = lVol5->GetDaughter(i6);
+                G4LogicalVolume *lVol6 = pVol6->GetLogicalVolume();
+	        std::cerr << "  ...... 6rth level daughter # " << i6 << " Name " << lVol6->GetName() << std::endl;
+	      }
+	    }
+	  }
+	}
+      }
+    }
+
+     G4LogicalVolume *marsHorn1 = parser.GetVolume( "horn1" );
+
+     const G4Box *horn1Sol = static_cast<const G4Box *>(marsHorn1->GetSolid());
+     const double marsHorn1Width = horn1Sol->GetYHalfLength();
+     const double marsHorn1Height = horn1Sol->GetXHalfLength();
+     const double marsHorn1Length = horn1Sol->GetZHalfLength();
+     std::cerr << " Dimension of horn1 level MARS container, X " << horn1Sol->GetXHalfLength() << 
+	 " Y  "  << horn1Sol->GetYHalfLength() <<   " Z  "  << horn1Sol->GetZHalfLength() << std::endl;
+     std::cerr << " Number of daughters for HORN1 " << marsHorn1->GetNoDaughters() << std::endl;
+     double maxHalfHeight = -1.0;
+     double maxHalfWidth = -1.0;
+     double maxHalfLength = -1.0;
+     for (int i=0; i != marsHorn1->GetNoDaughters(); ++i) {
+       G4VPhysicalVolume *pVol = marsHorn1->GetDaughter(i);
+       G4LogicalVolume *lVol = pVol->GetLogicalVolume();
+       std::cerr << " Daughther " << lVol->GetName();
+       const G4Tubs *aTube = static_cast<const G4Tubs *>(lVol->GetSolid());
+       std::cout<<"ZZZ Solid Name "<<aTube->GetName()<<std::endl;
+       std::cout<<"ZZZ InnerRadius "<<aTube->GetInnerRadius()<<std::endl;
+       std::cout<<"ZZZ OuterRadius "<<aTube->GetOuterRadius()<<std::endl;
+       std::cout<<"ZZZ ZHalfLength "<<aTube->GetZHalfLength()<<std::endl;
+       G4ThreeVector loc = pVol->GetObjectTranslation();
+       std::cerr << " at MARS coordinates " << loc[0] << ", " <<loc[1] << ", " << loc[2] << 
+	 " zLength " << 2.0*aTube->GetZHalfLength() << std::endl;
+       // Compute the maximum height, width.  Note the confusion about  X and Y X is up, vertical, in MArs  
+       if ((std::abs(loc[2]) + aTube->GetZHalfLength()) > maxHalfLength)
+	 maxHalfLength = std::abs(loc[2]) + aTube->GetZHalfLength();
+       if ((std::abs(loc[1]) + aTube->GetOuterRadius()) >  maxHalfWidth)
+	 maxHalfWidth = std::abs(loc[1]) + aTube->GetOuterRadius(); // Width is along X G4lbne orientation, which Y MARS 
+       if ((std::abs(loc[0]) + aTube->GetOuterRadius()) >  maxHalfHeight)
+	 maxHalfHeight = std::abs(loc[0]) + aTube->GetOuterRadius();
+       // Height is along Y G4lbne orientation, which is negative X in MARS 
+     }
+     maxHalfHeight += 5.0*cm;
+     maxHalfWidth += 5.0*cm;
+     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*cm;;
+     std::cerr << " Container volume for MARS, 1/2 width " 
+	       << maxHalfWidth << " 1/2 Height " << maxHalfHeight 
+	     << " 1/2 length " << maxHalfLength << std::endl;
+
+     //std::cerr << " And shorn1 after parsing the gdml file " << std::endl; exit(2);
+
+     G4Box *aMarsBoxHorn1 = new G4Box(G4String("MarsHorn1"), maxHalfWidth, maxHalfHeight, maxHalfLength);
+     G4LogicalVolume *aMarsHorn1L = 
+        new G4LogicalVolume(aMarsBoxHorn1, G4Material::GetMaterial("Air"), G4String("MarsHorn1"));
+     const LBNEVolumePlacementData *plTunnel = 
+       fPlacementHandler->Find(G4String("MarsHorn1"), G4String("Tunnel"), 
+	                         G4String("LBNEDetectorConstruction::DropMarsTargetHorns"));
+     //const double zzz = maxHalfLength + plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 
+     //    std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*cm;
+	
+     double zzz = 0;
+ 	
+     std::cerr << " Position in tunnel (center) " << plTunnel->fPosition[2] 
+	       << " ZPosMars " << zzz <<  std::endl;
+       
+     // One may have to adjust the height of the mars geometry ... not done yet
+
+     //const double yyy = 2.3*m; 
+     const double yyy = 0*m; 
+     G4ThreeVector posHorn1Mars(0., yyy, zzz);
+     
+     new G4PVPlacement(0, posHorn1Mars, aMarsHorn1L, "MarsHorn1", 
+  		     tunnel->GetLogicalVolume(), false, 1, true);
+
+     G4RotationMatrix *marsRot = new G4RotationMatrix;
+     marsRot->rotateZ(-M_PI/2.);
+     for (int i=0; i != marsHorn1->GetNoDaughters(); ++i) {
+       G4VPhysicalVolume *pVol = marsHorn1->GetDaughter(i);
+       G4LogicalVolume *lVol = pVol->GetLogicalVolume();
+       const G4Tubs *aBox = static_cast<const G4Tubs *>(lVol->GetSolid());
+       G4ThreeVector loc = pVol->GetObjectTranslation();
+//       const double yyy = loc[0]  - marsHorn1Height + maxHalfHeight;  
+       double yyy = loc[0] ;  // Up to a sign!!! 
+       const double xxx = loc[1]; // Y G4LBNE = -X Mars. Was centered in MARS, set to 0., o.k.
+         // X G4LBNE = Y Mars. !! Not centered in Mars! Perhaps, ned a shift due to the 
+        // the different size of the mother volume  
+//       const double zzz = loc[2] - marsHorn1Length + maxHalfLength;
+       double zzz = loc[2]; // Setting up this last to avoid air to air volume overlap. 
+       if (lVol->GetName().find("AH_horn1") != std::string::npos) {
+          yyy += 0.1*mm; // To avoid clash.. Cosmetic 
+       // Note: for release v3r0px up to v3r0p10, this was set to 27.9 m 
+	  zzz = loc[2] - 27.0*m; // Also to avoid clash.  Note that this volume is not 
+	                         // in the pion beam, it is up ~ 8 m. above the beam line. 
+       }
+       G4ThreeVector posTmp(xxx, yyy, zzz);
+       std::cerr << " Placing volume " << lVol->GetName() << " at " << posTmp << " 1/2 length (G4 coord)  " 
+	<<  aBox->GetZHalfLength() << std::endl;
+       //std::cerr << "  .... Extend in X " << posTmp[0] - aBox->GetYHalfLength() 
+       //		 << " to " << posTmp[0] + aBox->GetYHalfLength() << std::endl;
+       //std::cerr << "  .... Extend in Y " << posTmp[1] - aBox->GetXHalfLength() 
+       //		 << " to " << posTmp[1] + aBox->GetXHalfLength() << std::endl;
+       //std::cerr << "  .... Extend in Z " << posTmp[2] - aBox->GetZHalfLength() 
+       //		 << " to " << posTmp[2] + aBox->GetZHalfLength() << std::endl;
+       new G4PVPlacement(marsRot, posTmp, lVol, lVol->GetName() + std::string("_P"), aMarsHorn1L, false, 1, true);
+     }
+
+     //
+     // We now clear the MARS horn1, simplify the geometry search 
+     //
+     //marsHorn1->ClearDaughters();
+
+    //
+    // Place the decay Pipe Snout, which contains the window, in case we have Helium gas. 
+    //
+    fPlacementHandler->Create(G4String("DecayPipeSnout")); // Now in Snout region 
+    fPlacementHandler->PlaceFinalDecayPipeSnout((G4PVPlacement*) tunnel);
+
+    //   
+    // Place the decay pipe 
+    //   
+    fPlacementHandler->Create(G4String("DecayPipeHall"));
+    G4PVPlacement *vDecayPipe = fPlacementHandler->PlaceFinal(G4String("DecayPipeHall"), tunnel);
+    fPlacementHandler->Create(G4String("DecayPipeConcrete"));
+    fPlacementHandler->Create(G4String("DecayPipeOuterWall"));
+    fPlacementHandler->Create(G4String("DecayPipeWall"));
+    fPlacementHandler->Create(G4String("DecayPipeVolume"));
+    //   fPlacementHandler->Create(G4String("DecayPipeUpstrWindow")); // Now in Snout region 
+    
+    fPlacementHandler->PlaceFinal(G4String("DecayPipeConcrete"), vDecayPipe);
+    fPlacementHandler->PlaceFinal(G4String("DecayPipeOuterWall"), vDecayPipe);
+    fPlacementHandler->PlaceFinal(G4String("DecayPipeWall"), vDecayPipe);
+    fPlacementHandler->PlaceFinal(G4String("DecayPipeVolume"), vDecayPipe);
+    
+    this->ConstructLBNEHadronAbsorber(tunnel);
+   
+
+
+}
 
 
 LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet):LBNEDetector(LBNEDet)
