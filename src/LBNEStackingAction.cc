@@ -56,6 +56,17 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
       int sign = (particleType->GetPDGEncoding() > 0) ? 1 : -1;
       LBNEQuickPiToNuVect::Instance()->addPion(aTrack->GetTrackID(), sign, aTrack->GetTotalEnergy(), aTrack->GetMomentum());
    }
+   const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
+   // 
+   // If we are in the target, and tally the energy deposition, skip the re-classification done below..  
+   // 
+   if (runUserAction->GetDoComputeEDepInGraphite() && (aTrack->GetVolume() != 0)) {
+     const std::string vName = aTrack->GetVolume()->GetName();
+     if(vName.find("Target") != std::string::npos) return classification;
+   }
+   // 
+   // Now do the reclassification, for CPU speed optimization.. 
+   //
    LBNEStackingAction::KillEMParticles(classification, aTrack);
      //LBNEStackingAction::KillltZeroPzParticles(classification, aTrack);
    LBNEStackingAction::KillThresholdParticles(classification, aTrack);
@@ -98,7 +109,6 @@ void LBNEStackingAction::PrepareNewEvent()
 void LBNEStackingAction::KillEMParticles(G4ClassificationOfNewTrack &classification, 
 					 const G4Track * aTrack)
 {
-
    G4ParticleDefinition * particleType = aTrack->GetDefinition();
    // Discard Gammas, Electrons, ...
    if ( (particleType==G4Gamma::GammaDefinition()       ||
@@ -113,6 +123,12 @@ void LBNEStackingAction::KillEMParticles(G4ClassificationOfNewTrack &classificat
 void LBNEStackingAction::KillltZeroPzParticles(G4ClassificationOfNewTrack& classification, 
 					     const G4Track * aTrack)
 {
+   const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
+   if (runUserAction->GetDoComputeEDepInGraphite() && (aTrack->GetMaterial() != 0)) {
+     const std::string tgt("Target");
+     const std::string tg = aTrack->GetMaterial()->GetName();
+     if (tg == tgt) return; // Don't loose any track, computing E-Loss...  
+   }
   //Discard particles with pz<0
    G4ThreeVector momentum=aTrack->GetMomentumDirection();
    if (momentum[2]<0 && (classification != fKill)) {classification = fKill;}
