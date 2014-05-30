@@ -170,7 +170,13 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   outputASCIIFile->SetDefaultValue (false);
   outputASCIIFile->AvailableForStates(G4State_PreInit,G4State_Idle);
 
-  
+  DoComputeEDepInGraphite = new G4UIcmdWithABool("/LBNE/output/DoComputeEDepInGraphite",this);
+  DoComputeEDepInGraphite->SetGuidance("All tracks kept in graphite, compute total energy deposition ");
+  DoComputeEDepInGraphite->SetParameterName("DoComputeEDepInGraphite",true);
+  DoComputeEDepInGraphite->SetDefaultValue(false);
+  DoComputeEDepInGraphite->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+ 
   //
 
 
@@ -207,7 +213,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         CreateOutput;
    delete         CreateDk2NuOutput;
    delete         outputASCIIFile;
-
+   delete         DoComputeEDepInGraphite;
 
 }
 
@@ -344,6 +350,11 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
       runManager->SetCreateDk2NuOutput(CreateDk2NuOutput->GetNewBoolValue(newValues));
    }
 
+   if (command == DoComputeEDepInGraphite)
+   {
+      const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
+      ra->SetDoComputeEDepInGraphite(DoComputeEDepInGraphite->GetNewBoolValue(newValues));
+   }
   
   
   
