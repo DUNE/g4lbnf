@@ -59,6 +59,7 @@ private:
    G4UIcmdWithABool*           useMarsInput;
    G4UIcmdWithABool*           KillTracking;
    G4UIcmdWithABool*           GenerateOutputNTuple;
+   G4UIcmdWithABool*           DoComputeEDepInGraphite;
 
    //
 
