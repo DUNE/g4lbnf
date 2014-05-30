@@ -24,7 +24,10 @@
 #include "LBNEQuickPiToNu.hh"
 //------------------------------------------------------------------------------
 LBNERunAction::LBNERunAction():
-fVerboseLevel(1)
+fVerboseLevel(1),
+fDoComputeEDepInGraphite(false),
+fMeanEDepInGraphite(0.),
+fRMSEDepInGraphite(0.)
 {
    
    if(fVerboseLevel > 0)
@@ -80,7 +83,8 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
 	     << spaces << "   Saving Random engine status in "<< randomFile << std::endl;
    //
 
-
+   fMeanEDepInGraphite = 0.;
+   fRMSEDepInGraphite = 0.;
    //
    //Open input ntuples set Number of Events to loop over
    //
@@ -243,7 +247,14 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
       analysis->CloseDk2NuOutput();
    }
    //
-   
+   if (fDoComputeEDepInGraphite) { 
+     int numEvts = aRun->GetNumberOfEvent();
+     fMeanEDepInGraphite /= numEvts;
+     double aa = fRMSEDepInGraphite;
+     fRMSEDepInGraphite = (std::sqrt(aa - fMeanEDepInGraphite*fMeanEDepInGraphite*numEvts)/(numEvts - 1));
+     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in target [GeV]  " << fMeanEDepInGraphite/GeV <<
+                   " +- " << fRMSEDepInGraphite/GeV << std::endl;
+   }
    std::cout << "LBNERunAction::EndOfRunAction() - ...completed run termination. " << std::endl;
    std::cout << std::endl;
 
