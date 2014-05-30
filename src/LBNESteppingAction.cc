@@ -49,6 +49,8 @@ LBNESteppingAction::LBNESteppingAction()
  fNumTracksKilledAsStuck=0;
  fNumStepsCurrentTrack=0;
  doStudyParticleThroughHorns=false;
+ fEnergyDepInGraphite = 0.;
+ 
 }
 //----------------------------------------------------------------------
 LBNESteppingAction::~LBNESteppingAction()
@@ -150,6 +152,14 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       if (fStudyGeantinoMode.find("MagTilt") != std::string::npos) StudyCheckMagneticTilts(theStep);
     }
    }
+   // Add energy loss if requested.. 
+   const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
+   if (runUserAction->GetDoComputeEDepInGraphite()) {
+     const std::string tgt("Target");
+     const std::string tg = theStep->GetTrack()->GetMaterial()->GetName();
+     if (tg == tgt) fEnergyDepInGraphite += theStep->GetTotalEnergyDeposit(); 
+   }
+
 }
 
 
@@ -160,6 +170,12 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
 {
 
+   const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction*>(G4RunManager::GetRunManager()->GetUserRunAction());
+   if (runUserAction->GetDoComputeEDepInGraphite()) { 
+     const std::string tgt("Target");
+     const std::string tg = theStep->GetTrack()->GetMaterial()->GetName();
+     if (tgt == tg) return; // we let them go until they escape the target.. 
+   }
    G4Track * theTrack = theStep->GetTrack();
    G4ParticleDefinition * particleDefinition = theTrack->GetDefinition();
    //
