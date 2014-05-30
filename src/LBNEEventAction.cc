@@ -30,6 +30,7 @@ LBNEEventAction::LBNEEventAction()
    {
       std::cout << "LBNEEventAction Constructor Called." << std::endl;
    }
+   
 }
 
 //-------------------------------------------------------------------------------------
@@ -48,6 +49,12 @@ void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
    if(pRunManager->GetVerboseLevel() > 1) 
    { 
       G4cout << "LBNEEventAction::BeginOfEventAction called...Beginning Event #" << evt->GetEventID() << G4endl;
+   }
+   const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
+   if (runUserAction->GetDoComputeEDepInGraphite()) {
+       LBNESteppingAction *stepAction = (LBNESteppingAction *) G4RunManager::GetRunManager()->GetUserSteppingAction();
+       stepAction->ResetEnergyDepInGraphite();
+//       std::cerr << " Ready to tally energy deposition in the graphite ... " << std::endl;
    }
    // This code does not work.. Need to be studied.. 
 //   if (evt->GetEventID() == -2222) {
@@ -82,7 +89,12 @@ void LBNEEventAction::EndOfEventAction(const G4Event* evt)
     }
    if( LBNEQuickPiToNuVect::Instance()->doIt()) LBNEQuickPiToNuVect::Instance()->evtOut();
 
- 
-
+   const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
+   if (runUserAction->GetDoComputeEDepInGraphite()) {
+     const LBNESteppingAction *stepAction = 
+        reinterpret_cast<const LBNESteppingAction *> 
+	        (G4RunManager::GetRunManager()->GetUserSteppingAction());
+     runUserAction->storeEDepInGraphite(stepAction->GetEnergyDepInGraphite());
+   }
 }
 
