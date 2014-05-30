@@ -28,10 +28,21 @@ public:
 private:
    int fVerboseLevel;
    LBNERunActionMessenger* runMessenger;
+   // Global information regarding energy deposition in the target.
+   mutable bool fDoComputeEDepInGraphite;
+   mutable double fMeanEDepInGraphite;
+   mutable double fRMSEDepInGraphite;
    
 public:
-   void SetDebugLevel(bool t) { fVerboseLevel = t; }  
-   bool GetDebugLevel() const { return fVerboseLevel; }  
+   inline void SetDebugLevel(bool t) { fVerboseLevel = t; }  
+   inline bool GetDebugLevel() const { return fVerboseLevel; }  
+   inline void SetDoComputeEDepInGraphite(bool t) const { fDoComputeEDepInGraphite = t;}
+   inline bool GetDoComputeEDepInGraphite() const {return fDoComputeEDepInGraphite;}
+   inline void storeEDepInGraphite(double edep)  const {  /* not really... */
+      fMeanEDepInGraphite += edep;
+      fRMSEDepInGraphite += edep*edep;
+   }
+   
 };
 
 #endif
