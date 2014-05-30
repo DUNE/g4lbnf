@@ -74,6 +74,7 @@ private:
    G4String fKeyVolumeForOutputTo;
    int fEvtIdPrevious; 
    
+   mutable double fEnergyDepInGraphite; 
    
    void StudyAbsorption(const G4Step*); 
    void StudyPropagation(const G4Step*); 
@@ -94,6 +95,8 @@ public:
    void SetStudyParticleThroughHorns(bool t) {doStudyParticleThroughHorns = t;}
    inline int GetNumTracksKilledAsStuck() const { return fNumTracksKilledAsStuck;}
    inline void ResetNumSteps() const {fNumStepsCurrentTrack = 0;} // Not const on mutable. Screw you.. 
+   inline void ResetEnergyDepInGraphite() const { fEnergyDepInGraphite = 0.;} // Same 
+   inline double GetEnergyDepInGraphite() const { return fEnergyDepInGraphite; }
 };
 
 #endif
