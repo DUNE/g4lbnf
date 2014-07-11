@@ -51,7 +51,8 @@ LBNEAnalysis* LBNEAnalysis::instance = 0;
 //------------------------------------------------------------------------------------
 LBNEAnalysis::LBNEAnalysis()
    :fOutFile(0),
-    fOutTree(0)
+    fOutTree(0),
+    fTrackingTree(0)
 {
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
@@ -67,8 +68,8 @@ LBNEAnalysis::LBNEAnalysis()
   
   //g4data = new data_t();
   fLBNEOutNtpData = new LBNEDataNtp_t();
-  
-  
+  fTrackingPlaneData = new LBNEDataNtp_t();  // Not sure what this does?
+
 
   fcount = 0;
   fentry = 0;
@@ -165,6 +166,24 @@ G4bool LBNEAnalysis::CreateOutput()
 	 //fOutTree->Branch("data","data_t",&g4data,32000,1);
          fOutTree = new TTree("nudata","g4lbne Neutrino ntuple");
 	 fOutTree->Branch("data","LBNEDataNtp_t",&fLBNEOutNtpData,32000,1);
+
+	 if (pRunManager->GetCreateTrkPlaneOutput()) {
+	   // create tree for tracking planes
+	   std::cout << spaces << "Creating Tracking Plane Ntuple..." << std::endl;
+	   fTrackingTree = new TTree("trackingdata", "Particles in Tracking Plane");
+	   fTrackingTree->Branch("num", &fNParticles, "fNParticles/I");
+	   fTrackingTree->Branch("trackID", &fTrackID, "fTrackID[fNParticles]/I]");
+	   fTrackingTree->Branch("pdgCode", &fParticlePDG, "fParticlePDG[fNParticles]/I");
+	   fTrackingTree->Branch("ImpWeight", &fNImpWt, "fNImpWt[fNParticles]/D");
+	   fTrackingTree->Branch("positionX", &fParticleX, "fParticleX[fNParticles]/D");
+	   fTrackingTree->Branch("positionY", &fParticleY, "fParticleY[fNParticles]/D");
+	   fTrackingTree->Branch("positionZ", &fParticleZ, "fParticleZ[fNParticles]/D");
+	   fTrackingTree->Branch("momentumX", &fParticleDX, "fParticleDX[fNParticles]/D");
+	   fTrackingTree->Branch("momentumY", &fParticleDY, "fParticleDY[fNParticles]/D");
+	   fTrackingTree->Branch("momentumZ", &fParticleDZ, "fParticleDZ[fNParticles]/D");
+	   fTrackingTree->Branch("mass", &fParticleMass, "fParticleMass[fNParticles]/D");
+	   fTrackingTree->Branch("energy", &fParticleEnergy, "fParticleEnergy[fNParticles]/D");
+	 }
 
 	 return true;
 	 
@@ -324,7 +343,18 @@ void LBNEAnalysis::CloseOutput()
      //{
 	fOutFile->cd();
 	fOutTree->Write();
-	fOutFile->Close();
+
+	if (pRunManager->GetCreateTrkPlaneOutput()){
+	//---tracking plane data 
+   	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
+	fTrackingTree->Write();
+	}
+
+	fOutFile->Close();  
+
+
+
+
 /*
 	if(fOutFile->IsOpen())
 	{
@@ -1150,3 +1180,56 @@ void LBNEAnalysis::setDetectorPositions() {
    
 
 }
+//---------------------------------------------------------------------------- 
+//---- for tracking planes
+void LBNEAnalysis::FillTrackingPlaneData(const G4Step& step){
+
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+
+ if (pRunManager->GetCreateTrkPlaneOutput()){
+
+  if(fNParticles < kMaxP){
+    G4Track *track = step.GetTrack();
+    LBNETrackInformation *info =
+    (LBNETrackInformation*)(track->GetUserInformation());
+    if(info != 0){
+      fNImpWt[fNParticles] = info->GetNImpWt();
+    }
+    G4StepPoint *point = step.GetPostStepPoint();
+    G4ThreeVector pos = point->GetPosition();
+    G4ThreeVector dir = point->GetMomentumDirection();
+    G4ParticleDefinition *def = track->GetDefinition();
+    fParticleX[fNParticles] = pos.x()/m;
+    fParticleY[fNParticles] = pos.y()/m;
+    fParticleZ[fNParticles] = pos.z()/m;
+    fParticleDX[fNParticles] = dir.x();
+    fParticleDY[fNParticles] = dir.y();
+    fParticleDZ[fNParticles] = dir.z();
+    fParticlePDG[fNParticles] = def->GetPDGEncoding();
+    fParticleMass[fNParticles] = def->GetPDGMass();
+    fParticleEnergy[fNParticles] = point->GetKineticEnergy()/GeV;
+    fTrackID[fNParticles] = track->GetTrackID();
+    fNParticles++;
+  }
+  // std::cout << "I stored muon data" << std::endl;
+
+ }// end if track planes is on
+
+}
+
+void LBNEAnalysis::ResetEvent()
+{
+  fNParticles = 0;
+  //  std::cout << "Resetting event" << std::endl;
+}
+
+
+void LBNEAnalysis::FillEvent()
+{
+  if(fNParticles>0){
+    fTrackingTree->Fill();
+    // std::cout << "I filled muon data" << std::endl;
+  }
+}
+

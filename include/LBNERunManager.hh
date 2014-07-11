@@ -51,6 +51,7 @@ protected:
    bool fCreateOutput;
    bool fCreateDk2NuOutput;
    bool fCreateAsciiOutput;
+   bool fCreateTrkPlaneOutput;
    int fVerboseLevel;   
   
 public:
@@ -83,6 +84,8 @@ public:
    inline void SetCreateDk2NuOutput(bool t) { fCreateDk2NuOutput = t;}
    inline bool GetCreateASCIIOutput() const { return fCreateAsciiOutput; }
    inline void SetCreateASCIIOutput(bool t) { fCreateAsciiOutput = t;}
+   inline bool GetCreateTrkPlaneOutput() const { return fCreateTrkPlaneOutput; }
+   inline void SetCreateTrkPlaneOutput(bool t) { fCreateTrkPlaneOutput = t;}
    inline G4String GetPhysicsListName() const {return fPhysicsListName; }
    
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  

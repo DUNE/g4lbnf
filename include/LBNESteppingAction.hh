@@ -8,6 +8,7 @@
 #include <iostream>
 #include "globals.hh"
 #include "G4UserSteppingAction.hh"
+#include "G4LogicalVolume.hh"
 #include "LBNESteppingActionMessenger.hh"
 
 class G4EventManager;
@@ -41,6 +42,8 @@ private:
    LBNERunManager *pRunManager;
    G4EventManager *EvtManager;
    LBNEEventAction *LBNEEvtAct;
+   G4LogicalVolume *TrkPlnLogical;   // tracking plane stuff
+
 //
 // This partly "private code" from P. Lebrun, but could be used as template for other studies. 
 //  Should not hurt if not activated..
@@ -83,9 +86,12 @@ private:
    void dumpStepCheckVolumeAndFields(const G4Step*);
    void StudyParticleThroughHorns(const G4Step*);
    void StudyPionsThroughHorn2(const G4Step*);
+
+
+
    
 public:
-   
+  void CheckInTrackingDetectorPlane(const G4Step *theStep);
    void  SetKillTrackingThreshold(double t) {fKillTrackingThreshold = t;} 
    double GetKillTrackingThreshold() const {return fKillTrackingThreshold;} 
    G4String GetStudyGeantinoMode() const { return fStudyGeantinoMode; } 

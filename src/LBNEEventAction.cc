@@ -77,6 +77,13 @@ void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
      // Also get the seeds May this what we have to save... 
 //     std::cerr << " The seed is now " << CLHEP::HepRandom::getTheSeed() << std::endl;
 //   }
+
+  if (pRunManager->GetCreateTrkPlaneOutput()){
+    //--for tracking planes
+    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+    analysis->ResetEvent();
+  }
+
 }
 
 
@@ -96,5 +103,12 @@ void LBNEEventAction::EndOfEventAction(const G4Event* evt)
 	        (G4RunManager::GetRunManager()->GetUserSteppingAction());
      runUserAction->storeEDepInGraphite(stepAction->GetEnergyDepInGraphite());
    }
+
+   //--for tracking planes
+   if (pRunManager->GetCreateTrkPlaneOutput()){
+    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+    analysis->FillEvent();
+   }
+
 }
 

@@ -451,7 +451,24 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     DropMarsTargetHorns(tunnel);
 
   }
-   
+  
+
+
+
+  //-----tracking planes stuff.  Could add a region in the decay pipe here
+  //    G4Box *detSolid = new G4Box("detSolid",2.75*m, 3.0*m,1.0*cm);
+  //    G4Box *detSolid = new G4Box("detSolid",4.0*m,4.0*m,1.0*cm);
+  //    TrackingPlaneLogical =
+  //     new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"),
+  //			   "detLogical", 0,0,0);
+  //    G4ThreeVector planePos1 = G4ThreeVector(0,0,8.0*m);
+  
+  //--- change this line below to the decay pipe
+  //    G4PVPlacement *pTrackingPlane1 =  new G4PVPlacement(0, planePos1,
+  //		   TrackingPlaneLogical, "trackPln3", HadrBox_log , false, 0);
+
+  
+ 
    fHasBeenConstructed = true;
    
 //  LBNERunManager *aRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
@@ -618,10 +635,52 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
 //		 << " to " << posTmp[2] + aBox->GetZHalfLength() << std::endl;
        new G4PVPlacement(marsRot, posTmp, lVol, lVol->GetName() + std::string("_P"), aHATopL, false, 1, true);
      }
+
+
+      //---Tracking planes--------
+       //-- to place stuff in the absorber, we must first get the
+       // muon alcove region.
+
+     
+       for (int i=0; i != topAbs->GetNoDaughters(); ++i) {
+	 G4VPhysicalVolume *pVol1 = topAbs->GetDaughter(i);
+	 G4LogicalVolume *lVol1 = pVol1->GetLogicalVolume();
+
+	
+	 for (int ii=0; ii != lVol1->GetNoDaughters(); ++ii) {
+	   G4VPhysicalVolume *pVol2 = lVol1->GetDaughter(ii);
+	   G4LogicalVolume *lVol2 = pVol2->GetLogicalVolume();
+	   std::string aVolNameTmp2(lVol2->GetName());
+	   if (aVolNameTmp2 != std::string("AH_Muon_alkair")) continue;
+	   std::cerr << " Found AH_Muon_alk again  ... " << std::endl;
+
+	   G4Box *detSolid = new G4Box("detSolid",2.5*m,2.5*m,1.0*cm);
+      
+	   TrackingPlaneLogical= new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"), "detLogical", 0,0,0);
+
+	   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
+	   posTmp[2] = -6.0*m; // placed right after absorber
+
+           std::cerr << " Placing test planes in absorber hall" << std::endl;                	 
+	   new G4PVPlacement((G4RotationMatrix *) 0,posTmp, TrackingPlaneLogical, 
+			  "trackPln1",lVol2, false, 1, true);          
+
+	   G4ThreeVector posTmp2; posTmp2[0] =0.; posTmp2[1] =0.;
+	   posTmp2[2] = -3.3*m; // placed after blue block     
+	   new G4PVPlacement((G4RotationMatrix *) 0,posTmp2, TrackingPlaneLogical, 
+			  "trackPln2",lVol2, false, 1, true);          
+           std::cerr << " Top level daughter # " << i << " Name " << lVol1->GetName();                	 
+	 }
+       }
+
+
      //
      // We now clear the MARS top absorbers, simplify the geometry search 
      //
      topAbs->ClearDaughters();
+
+     // save logical volume
+     HadrBox_log = aHATopL;
 }
 
 void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mother) {

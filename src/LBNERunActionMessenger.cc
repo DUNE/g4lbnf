@@ -170,6 +170,14 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   outputASCIIFile->SetDefaultValue (false);
   outputASCIIFile->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+  //----tracking planes
+  CreateTrkPlaneOutput = new G4UIcmdWithABool("/LBNE/output/CreateTrkPlaneOutput",this);
+  CreateTrkPlaneOutput->SetGuidance("Create Tracking Plane Output, stores particles passing through test plane (true/false)");
+  CreateTrkPlaneOutput->SetParameterName("CreateTrkPlaneOutput",true);
+  CreateTrkPlaneOutput->SetDefaultValue(false);
+  CreateTrkPlaneOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+
   DoComputeEDepInGraphite = new G4UIcmdWithABool("/LBNE/output/DoComputeEDepInGraphite",this);
   DoComputeEDepInGraphite->SetGuidance("All tracks kept in graphite, compute total energy deposition ");
   DoComputeEDepInGraphite->SetParameterName("DoComputeEDepInGraphite",true);
@@ -213,6 +221,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         CreateOutput;
    delete         CreateDk2NuOutput;
    delete         outputASCIIFile;
+   delete         CreateTrkPlaneOutput;
    delete         DoComputeEDepInGraphite;
 
 }
@@ -348,6 +357,11 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    if (command == CreateDk2NuOutput)
    {
       runManager->SetCreateDk2NuOutput(CreateDk2NuOutput->GetNewBoolValue(newValues));
+   }
+
+   if (command == CreateTrkPlaneOutput)
+   {
+      runManager->SetCreateTrkPlaneOutput(CreateTrkPlaneOutput->GetNewBoolValue(newValues));
    }
 
    if (command == DoComputeEDepInGraphite)

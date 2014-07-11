@@ -76,7 +76,7 @@ private:
    G4UIcmdWithABool*           CreateOutput;
    G4UIcmdWithABool*           CreateDk2NuOutput;
    G4UIcmdWithABool*           outputASCIIFile;
-
+   G4UIcmdWithABool*           CreateTrkPlaneOutput;
 
    //
 

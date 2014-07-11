@@ -47,6 +47,7 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
     fCurrentPrimaryNo(0),
 
     //fTunnelPos(0),
+
     fProtonMomentumMag(120.0*GeV),
     fProtonOrigin(0),
     fProtonMomentum(0),

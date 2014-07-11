@@ -59,6 +59,7 @@ public:
   void SetSimulationType(G4String val) { fSimulationType = val; }
   void SetBeamlineAngle(G4double angle) { fBeamlineAngle = angle; }
   inline G4double GetBeamlineAngle() const { return fBeamlineAngle; }
+  G4LogicalVolume* GetMuonDetectorLogical(){ return TrackingPlaneLogical; }
 
   bool HasBeenConstructed() const {return fHasBeenConstructed; }
 
@@ -236,6 +237,7 @@ private:
   G4LogicalVolume* LVCPipeW[20];
   G4LogicalVolume* HadrBox_log;
   G4LogicalVolume* ShldBox_log;
+  G4LogicalVolume* TrackingPlaneLogical;
 
   // Physical volumes
   //

@@ -37,6 +37,7 @@ fUseFluka(false),
 fUseMars(false),
 fCreateOutput(true),
 fCreateDk2NuOutput(false),
+fCreateTrkPlaneOutput(false),
 fCreateAsciiOutput(false),
 fVerboseLevel(1)
 
