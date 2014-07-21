@@ -231,6 +231,7 @@ public:
   inline void SetTargetMaterialName(G4String &aName) { fTargetMaterialName = aName; }
   inline double GetTargetLengthIntoHorn() const { return fTargetLengthIntoHorn; }
   inline void SetTargetLengthIntoHorn(double l) { fTargetLengthIntoHorn = l; }
+  inline void SetTargetLengthOutsideHorn(double l) { fTargetLengthOutsideHorn = l; }
   inline double GetTargetBerylDownstrWindowThick() const { return fTargetBerylDownstrWindowThick;}
   inline void SetTargetBerylDownstrWindowThick(double t) { fTargetBerylDownstrWindowThick = t;}
   inline void SetHorn1RadialSafetyMargin(double t) { fHorn1RadialSafetyMargin = t;}
@@ -370,6 +371,7 @@ private:
                        // offset with respecto MCZERO, and/or the transition between UpstreamTarget Hall and Horn1 Hall
 		       // **Settable via Messenger. 
   G4double fTargetLengthOutsideHorn; // defined from the above.
+  G4double fTargetLengthOutsideExtra; // Only for the Pseudo Nova option 
   G4double fTargetSLengthDownstrEnd;
   G4double fTargetZOffsetStart; 
   // No fTargetX0, Y0:  These would be surveyed point, part of the alignement 
