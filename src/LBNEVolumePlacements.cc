@@ -60,6 +60,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
    fCheckVolumeOverLapWC = true;
    fUse1p2MW = false; // We will make this true at some point.. 
+   fUsePseudoNova = false;
    fHorn1RadiusBigEnough = false; // To fully contain (~ 1 m. long) the target 
    const G4double in = 2.54*cm;
     // declaration of some constant which should not impact the physics at all, 
@@ -308,7 +309,8 @@ void LBNEVolumePlacements::SegmentTarget() {
   const G4double in = 2.54*cm;
 
   fTargetSLength = fTargetSLengthDownstrEnd + fTargetSLengthGraphite; // Russian drawing 7589-00-00-00 
-  fTargetLengthOutsideHorn = fTargetSLength - fTargetLengthIntoHorn + fTargetFinLength; // why + one fin Transition fin... 
+  if (!fUsePseudoNova) fTargetLengthOutsideHorn = fTargetSLength - fTargetLengthIntoHorn + fTargetFinLength;
+  else fTargetLengthOutsideHorn = fTargetSLength;
   fTargetFinSpacingLength = 0.3*mm; // Nominal value.. 
   double  targetNumFinsNominal = fTargetSLengthGraphite/(fTargetFinLength + fTargetFinSpacingLength); 
   fTargetNumFins = (int) (targetNumFinsNominal + 0.5);
@@ -324,43 +326,53 @@ void LBNEVolumePlacements::SegmentTarget() {
   if (std::abs(oldLength - fTargetSLengthGraphite) > 0.001*fTargetSLengthGraphite)
      std::cout << " LBNEVolumePlacements::segmentTarget: Warning: re-adjust the target length from " <<
         oldLength <<  " to " << fTargetSLengthGraphite << " to get  an integer number of 2 cm long segments " << std::endl;
-  // Compute the number of fins upstream and dowsntream of the break between target and horn1.
+  
+  if (fUsePseudoNova) {	
+    fTargetNumFinsUpstr = fTargetNumFins;
+    fTargetNumFinsInHorn = 0; 
+    fTargetHeContTubeLengthInHorn = 0.;
+    fTargetZ0Upstr = 0.;
+    fTargetZ0Downstr = 0. ;
+  } else {
+    // Compute the number of fins upstream and dowsntream of the break between target and horn1.
    
-  double tempNFins = (fTargetLengthOutsideHorn - fTargetFinSpacingLength) /(fTargetFinLength + fTargetFinSpacingLength);
-  fTargetNumFinsUpstr = (int) tempNFins;
-  fTargetNumFinsInHorn = fTargetNumFins - fTargetNumFinsUpstr; //Note one fin will be split...  	
+    double tempNFins = (fTargetLengthOutsideHorn - fTargetFinSpacingLength) /(fTargetFinLength + fTargetFinSpacingLength);
+    fTargetNumFinsUpstr = (int) tempNFins;
+    fTargetNumFinsInHorn = fTargetNumFins - fTargetNumFinsUpstr; //Note one fin will be split...  	
 //  std::cerr << "  Num Fins Ups /Downstr " << fTargetNumFinsUpstr << " / " << fTargetNumFinsInHorn << std::endl;
-  fTargetFinLengthSplitUpstr = fTargetLengthOutsideHorn - fTargetFinSpacingLength - 
-                               fTargetNumFinsUpstr*(fTargetFinLength + fTargetFinSpacingLength);
-  fTargetFinLengthSplitDwnstr = fTargetFinLength - fTargetFinLengthSplitUpstr;
-  if ((	fTargetFinLengthSplitDwnstr < 0.) ||
-      (	fTargetFinLengthSplitDwnstr > (fTargetFinSpacingLength + fTargetFinLength)) ||
-      (fTargetFinLengthSplitUpstr < 0.) || 
-      (fTargetFinLengthSplitUpstr > (fTargetFinSpacingLength + fTargetFinLength))) {
+    fTargetFinLengthSplitUpstr = fTargetLengthOutsideHorn - fTargetFinSpacingLength - 
+                                 fTargetNumFinsUpstr*(fTargetFinLength + fTargetFinSpacingLength);
+    fTargetFinLengthSplitDwnstr = fTargetFinLength - fTargetFinLengthSplitUpstr;
+    if ((	fTargetFinLengthSplitDwnstr < 0.) ||
+        (	fTargetFinLengthSplitDwnstr > (fTargetFinSpacingLength + fTargetFinLength)) ||
+        (fTargetFinLengthSplitUpstr < 0.) || 
+        (fTargetFinLengthSplitUpstr > (fTargetFinSpacingLength + fTargetFinLength))) {
         // split occurs in a spacing. Set this length to 0., we will not install this target segment
-        std::ostringstream mStrStr; 
-	mStrStr << " Odd length for the splitted fin ..." << fTargetFinLengthSplitUpstr << " Downstr " << 	
-        fTargetFinLengthSplitDwnstr << " tempNFins = " << tempNFins << std::endl;
-	G4String mStr(mStrStr.str());
-        G4Exception("LBNEVolumePlacements::SegmentTarget", " ", JustWarning, mStr.c_str()); 
-	if (fTargetFinLengthSplitUpstr > fTargetFinLength) fTargetFinLengthSplitUpstr = fTargetFinLength;
-	if (fTargetFinLengthSplitDwnstr > fTargetFinLength) fTargetFinLengthSplitDwnstr = fTargetFinLength;
+          std::ostringstream mStrStr; 
+	  mStrStr << " Odd length for the splitted fin ..." << fTargetFinLengthSplitUpstr << " Downstr " << 	
+          fTargetFinLengthSplitDwnstr << " tempNFins = " << tempNFins << std::endl;
+	  G4String mStr(mStrStr.str());
+          G4Exception("LBNEVolumePlacements::SegmentTarget", " ", JustWarning, mStr.c_str()); 
+	  if (fTargetFinLengthSplitUpstr > fTargetFinLength) fTargetFinLengthSplitUpstr = fTargetFinLength;
+	  if (fTargetFinLengthSplitDwnstr > fTargetFinLength) fTargetFinLengthSplitDwnstr = fTargetFinLength;
 	// if lengths are negative, skip the placement
 	
-  }
+    }
+  
   // more deduced variables.. 		       
 //  fTargetHeContTubeLengthInHorn = fTargetLengthIntoHorn + fTargetSLengthDownstrEnd;
-  fTargetHeContTubeLengthInHorn = fTargetLengthIntoHorn + 0.025*mm;
+    fTargetHeContTubeLengthInHorn = fTargetLengthIntoHorn + 0.025*mm;
+    fTargetZ0Upstr = (-1.0* (fTargetSLength - fTargetLengthIntoHorn))/2. ; // Obsolete... 
+    fTargetZ0Downstr = fTargetLengthIntoHorn/2. ;
+  }
+  fTargetAlignRingSpacing *= fTargetSLengthGraphite/953.8*mm; // must fit 5 rings within the prescribed space. 
+//  std::cerr << " Target after segmentation " <<  fTargetSLengthGraphite << std::endl;
   fTargetHeContTubeLengthUpstr = 2.0*in + fTargetCanLength  + fTargetDownstrCanFlangeThick + 
                                  fTargetFlangeThick + fTargetDistFlangeToTargetStart;
-   fTargetAndBaffleLengthApprox = fBaffleLength + fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
+  fTargetAndBaffleLengthApprox = fBaffleLength + fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
 	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*mm + 44.18*in + 
 			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn + 2.0*mm;
 			    // NUMI Drawing 8875.000-ME-363028 with 2 mm margin of error. 
-  fTargetZ0Upstr = (-1.0* (fTargetSLength - fTargetLengthIntoHorn))/2. ;
-  fTargetZ0Downstr = fTargetLengthIntoHorn/2. ;
-  fTargetAlignRingSpacing *= fTargetSLengthGraphite/953.8*mm; // must fit 5 rings within the prescribed space. 
-//  std::cerr << " Target after segmentation " <<  fTargetSLengthGraphite << std::endl;
   
 } 
 
@@ -1200,8 +1212,11 @@ LBNEVolumePlacementData*
              info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Titanium")), volumeName); 
 	   // Two copies will be placed explictely   
      }
-     if (name == G4String("Horn1TargetCoolingTubeDwnRetWater")) { //           
-            const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1TargetDownstrHelium"), G4String("Create"));
+     if (name == G4String("Horn1TargetCoolingTubeDwnRetWater")) { //
+                       
+            const LBNEVolumePlacementData *plInfoM = (fUsePseudoNova) ? 
+	                                             Find(name, G4String("TargetUpstrDownstrHelium"), G4String("Create")) :
+	                                             Find(name, G4String("Horn1TargetDownstrHelium"), G4String("Create"));
 	    info.fParams.resize(5);
             info.fParams[0] = fTargetCTubeReturnDownstrRadInner; 
             info.fParams[1] = fTargetCTubeReturnDownstrRadOuter; 
@@ -1216,7 +1231,9 @@ LBNEVolumePlacementData*
 	       fTargetCTubeReturnDownstrThickWater/2. - fTargetCTubeReturnDownstrThickTitanium/2 - 1.5*mm  ; // leave room for the cap. 
      }
       if (name == G4String("Horn1TargetDownstrHeContainerCap")) { // 
-            const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1TargetDownstrHelium"), G4String("Create"));
+            const LBNEVolumePlacementData *plInfoM = (fUsePseudoNova) ? 
+	                                             Find(name, G4String("TargetUpstrDownstrHelium"), G4String("Create")) :
+	                                             Find(name, G4String("Horn1TargetDownstrHelium"), G4String("Create"));
            info.fParams[0] = 0.; 
            info.fParams[1] = fTargetHeContTubeInnerRadius-0.010*mm; 
            info.fParams[2] = fTargetBerylDownstrWindowThick; // Nominal value 
@@ -1232,7 +1249,7 @@ LBNEVolumePlacementData*
        info.fParams[1] = fHorn1IOTransOuterRad;        
        info.fParams[2] = fHorn1IOTransLength;
        std::cerr << " Params for " << name << " " << info.fParams[0] << " / " << info.fParams[1] 
-		 << " / " << info.fParams[2] << std::endl;
+		 << " / " << info.fParams[2] << "  mother length " << plInfoM->fParams[2] << std::endl;
        G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
        info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
        info.fPosition[2] = -plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.025*mm; //
@@ -1258,9 +1275,10 @@ LBNEVolumePlacementData*
 //	info.fParams[0] = rMin - 0.5*mm;
 // Too loose !... Leave only 5 microns We get wrong overlap at 2.9 mm offset. 
 	info.fParams[0] = rMin - 0.005*mm;
+	if (fUsePseudoNova) info.fParams[0] = 1.0*mm;  // The above equation are not applicable if zMaxDC  ~ fHorn1TopUpstrLength
 	const double rMaxOut = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness +0.050*mm;
 	
-	if ((info.fParams[0] <  rMaxOut) && (!fHorn1RadiusBigEnough)) {
+	if ((!fUsePseudoNova) && (info.fParams[0] <  rMaxOut) && (!fHorn1RadiusBigEnough)) {
 	  std::ostringstream mStrStr; 
 	  mStrStr << " Can't create Horn1TopLevelUpstr, radial clash between Horn1 inner conductor, rMin " <<  
 	    info.fParams[0] << " Target Helium tube + min. safety = " << rMaxOut << std::endl;
