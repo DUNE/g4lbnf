@@ -604,6 +604,13 @@ private:
 // Improve accuracy of volumes in target, rounded fins, March 2014
 //
    G4bool fUseRoundedTargetFins;
+// 
+// July 2014: a logical to declare the target completely out of Horn1, similar to the NuMI Medium energy 
+// setting currently used for Nova. Set when fTargetLengthOutsideHorn is < entire target length. 
+//  If true, Valid only for the 1.2 MW option.  
+//
+   G4bool fUsePseudoNova;
+//    
 //
 // Connectors and flange downstream used only once,  so we declare and rescale them as we go  
   
@@ -664,7 +671,11 @@ private:
   // Transfer of the radial information about the field to the 1p2 MW new design of Horn1 
   //
   inline double GetHorn1RMinAllBG() const {return fHorn1RMinAllBG;} // Big radius of inner conductor, inner radius if 1p2 MW
-  inline double GetHorn1RMaxAllBG() const {return fHorn1RMaxAllBG;}   
+  inline double GetHorn1RMaxAllBG() const {return fHorn1RMaxAllBG;} 
+  //
+  inline void SetUsePseudoNova(bool t) {fUsePseudoNova = t;}
+  inline bool GetUsePseudoNova() const {return fUsePseudoNova;}
+    
 };
 
 #endif
