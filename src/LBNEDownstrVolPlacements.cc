@@ -46,7 +46,7 @@
 void LBNEVolumePlacements::PlaceFinalDownstrTarget(G4PVPlacement *mother) {
     
     if (fUse1p2MW) {
-      PlaceFinalDownstrTarget1p2MW(mother);
+      if (!fUsePseudoNova) PlaceFinalDownstrTarget1p2MW(mother);
       return;
     }
     
@@ -484,7 +484,7 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
 
   fZHorn1ACRNT1Shift = 3.316*in*fHorn1LongRescale; //  Drawing 8875.112-MD-363097
 
-  if (!fHorn1RadiusBigEnough) this->CheckHorn1InnerConductAndTargetRadii();
+  if ((!fUsePseudoNova) && (!fHorn1RadiusBigEnough)) this->CheckHorn1InnerConductAndTargetRadii();
    
   double lengthInnerConductUpstr = fHorn1TopUpstrLength- fHorn1IOTransLength - 0.1*mm; // 100 microns safety margin 
   // Don't need this, but who knows... 
@@ -1053,10 +1053,22 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateHorn1TopLevelUpstr() {
   // Why not simply:
   
   fHorn1TopUpstrLength  =  fTargetHeContTubeLengthInHorn + 7.0*mm;
+  //
+  // Wrong if the entire target is out of Horn1.. 
+  //
+  if (fUsePseudoNova) fHorn1TopUpstrLength = fHorn1IOTransLength + + 3.36*in + 60.0*mm + 3.0*mm; // The 60 mm 
+  // is very arbitrary.  It provide enough space for the weld of the I/O to the most upstream inner conductor 
+  // piece.  Note that, if the target is completly outside Horn1, the raison d'etre 
+  // of the split Upst/Downstream part of the Horn1 goes away.. But the structure of the code 
+  // was there, try to coopt it.. 
+  //
+  
+  
   
 //  std::cerr << "  CreateHorn1TopLevelUpstr : fHorn1IOTransLength " << fHorn1IOTransLength
 //             <<  " fTargetHeContTubeLengthInHorn " << fTargetHeContTubeLengthInHorn 
-//	     <<  " fHorn1TopUpstrLength	" << fHorn1TopUpstrLength << std::endl;		   
+//	     <<  " fHorn1TopUpstrLength	" << fHorn1TopUpstrLength << " and quit " << std::endl;
+//	     exit(2);		   
   double zEnd = fHorn1TopUpstrLength - fHorn1LongRescale*3.0*cm;  // Crappy convention again.. 
   if (zEnd > fHorn1LongRescale*30.3150*in) { // Z (drawing coordinate system) 
      std::ostringstream messStrStr; 
