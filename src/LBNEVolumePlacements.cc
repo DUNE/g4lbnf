@@ -324,7 +324,9 @@ void LBNEVolumePlacements::SegmentTarget() {
   if (deltaNumFins < -0.5) fTargetNumFins--;
 //  std::cerr << " LBNEVolumePlacements::SegmentTarget, total number of segments " << fTargetNumFins << 
 //               " Delta Num fins " << deltaNumFins << std::endl;
-//  std::cerr << " fTargetSLength " << fTargetSLength << " fTargetLengthOutsideHorn " << 	fTargetLengthOutsideHorn << std::endl;     
+//  std::cerr << " fTargetSLength " << fTargetSLength << " fTargetLengthOutsideHorn " << 	fTargetLengthOutsideHorn << std::endl; 
+      
+  if (fUsePseudoNova) fTargetNumFins++; // Add one to compensate for the fin that will be split.. 
   const double oldLength = fTargetSLengthGraphite;
   fTargetSLengthGraphite = fTargetNumFins*fTargetFinLength + (fTargetNumFins-1)*fTargetFinSpacingLength; 
   fTargetFinSpacingLength = (fTargetSLengthGraphite  - fTargetNumFins*fTargetFinLength)/(fTargetNumFins - 1); //   
@@ -726,7 +728,8 @@ LBNEVolumePlacementData*
 	 maxRadIOHorn1 += 2.0*cm;    
          info.fParams[1] = std::max(maxRadIOHorn1, (fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness+ 1.0*cm));
 	        // mother volume, safety factor of 1. 0 cm  
-         info.fParams[2] = fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn - fTargetFinLength; 
+         info.fParams[2] = fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn - fTargetFinLength;
+	 if (fUsePseudoNova) info.fParams[2] += fTargetFinLength; // No need to subtract one fin length, no split, and roon to spare.. 
          G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
          info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
           const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrMTop"), G4String("Create"));
@@ -1240,6 +1243,7 @@ LBNEVolumePlacementData*
            info.fPosition[0] = 0.; info.fPosition[1] = 0.;
            info.fPosition[2] = 	plInfoM->fParams[2]/2 - 
 	       fTargetCTubeReturnDownstrThickWater/2. - fTargetCTubeReturnDownstrThickTitanium/2 - 1.5*mm  ; // leave room for the cap. 
+	   if (fUsePseudoNova) info.fPosition[2] += 0.1*mm; // A bit too tight is the target is not split
      }
       if (name == G4String("Horn1TargetDownstrHeContainerCap")) { // 
             const LBNEVolumePlacementData *plInfoM = (fUsePseudoNova) ? 
