@@ -458,20 +458,11 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
 				  G4String("Horn1TargetCoolingTubeDwnRetTit_PBack"), 
 					vHelium->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
     
-      LBNEVolumePlacementData *plWater = Create("Horn1TargetCoolingTubeDwnRetWater");
+      Create("Horn1TargetCoolingTubeDwnRetWater");
       PlaceFinal("Horn1TargetCoolingTubeDwnRetWater", vHelium); 
-//      posTmp[2] = plWater->fPosition[2];
-//      new G4PVPlacement((G4RotationMatrix *) 0, 
-//				  posTmp, plWater->fCurrent, 
-//				  G4String("Horn1TargetCoolingTubeDwnRetWaterEnd"), 
-//					vHelium->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-       LBNEVolumePlacementData *plCap = Create("Horn1TargetDownstrHeContainerCap");
-       PlaceFinal("Horn1TargetDownstrHeContainerCap", vHelium);					  				  
-//       posTmp[2] = plCap->fPosition[2];
-//       new G4PVPlacement((G4RotationMatrix *) 0, 
-//				  posTmp, plCap->fCurrent, 
-//				  G4String("Horn1TargetCoolingTubeDwnCap"), 
-//					vHelium->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+      
+      Create("Horn1TargetDownstrHeContainerCap");
+      PlaceFinal("Horn1TargetDownstrHeContainerCap", vHelium);					  				  
    }					  				  
     // End for the segment of the target which is outside Horn1
     
