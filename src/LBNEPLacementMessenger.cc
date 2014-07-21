@@ -532,8 +532,31 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    }
    if (command == fTargetLengthOutsideHorn) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
-     double valueL = volP->GetTargetSLengthGraphite(); //  
-     volP->SetTargetLengthIntoHorn(valueL - cmdWD->GetNewDoubleValue(newValue) + 25.3*mm); //last number emprically set 
+     double valueL = volP->GetTargetSLengthGraphite(); //
+     const double lengthReturnFlow = 25.3*mm; //  empirically set.. Needs improvement. Must use variable in VolumePlacements. 
+     double valIH =  valueL - cmdWD->GetNewDoubleValue(newValue) + lengthReturnFlow;
+     if (valIH <  -2*mm) {
+       if (!volP->GetUse1p2MW()) {
+          std::ostringstream mStrStr;
+          mStrStr << " The target is completely retracted from Horn1. We assume a \"Nova-like\" configuration. \n " 
+	           << " However, the 700 kW target is selected. Unsupported for now.... Fatal ";
+          G4String mStr(mStrStr.str());
+          G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
+          
+       } else {
+         std::cout << " The target is completely retracted from Horn1. We assume a \"Nova-like\" configuration." << std::endl;
+	 volP->SetUsePseudoNova(true);
+       }
+     }
+     if ( (valIH <  (lengthReturnFlow + 5.0*mm)) && ( valIH > -2.0*mm)) {
+          std::ostringstream mStrStr;
+          mStrStr << " The target is almost completely retracted from Horn1. " <<
+	          " The Upstream/Downstream arbitrary split cuts into the target end.  " 
+	           << " Unsupported for now.... Fatal ";
+          G4String mStr(mStrStr.str());
+          G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str());          
+     }
+     volP->SetTargetLengthIntoHorn(valIH);
      // to have the first fin target at coord 0.3mm, to follow the convention. 
      volP->SegmentTarget();
    }
