@@ -544,18 +544,20 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
           G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
           
        } else {
-         std::cout << " The target is completely retracted from Horn1. We assume a \"Nova-like\" configuration." << std::endl;
+         std::cout << " The target is completely retracted from Horn1. We assume a \"Nova-like\" configuration. \n " 
+	           << "  ........ valIH " << valIH << " target Length " << valueL << std::endl;
+         volP->SetTargetLengthOutsideHorn(cmdWD->GetNewDoubleValue(newValue) );
 	 volP->SetUsePseudoNova(true);
        }
      }
-     if ( (valIH <  (lengthReturnFlow + 5.0*mm)) && ( valIH > -2.0*mm)) {
+     else if ( (valIH <  (lengthReturnFlow + 5.0*mm)) && ( valIH > -2.0*mm)) {
           std::ostringstream mStrStr;
           mStrStr << " The target is almost completely retracted from Horn1. " <<
 	          " The Upstream/Downstream arbitrary split cuts into the target end.  " 
 	           << " Unsupported for now.... Fatal ";
           G4String mStr(mStrStr.str());
-          G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str());          
-     }
+          G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str());
+     }          
      volP->SetTargetLengthIntoHorn(valIH);
      // to have the first fin target at coord 0.3mm, to follow the convention. 
      volP->SegmentTarget();
