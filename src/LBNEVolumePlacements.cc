@@ -152,6 +152,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   // based on 3 Tubs one titanium, followed by water, followed by titanium
   fTargetCTubeReturnDownstrCutAngleStart = 0.35; 
   fTargetCTubeReturnDownstrCutAngleSize = M_PI - 2.0*fTargetCTubeReturnDownstrCutAngleStart;
+  fTargetLengthOutsideExtra = 0.; // differ from zero only for the Pseudo Nova option. 
   // Above quantity obsolete, use a simple model for the downstream end of the Helium target return 
   // cooling pipe.   
   // We will model the bends in the cooling tube with a simple tubular section, of titanium, filled with water. 
@@ -309,8 +310,12 @@ void LBNEVolumePlacements::SegmentTarget() {
   const G4double in = 2.54*cm;
 
   fTargetSLength = fTargetSLengthDownstrEnd + fTargetSLengthGraphite; // Russian drawing 7589-00-00-00 
-  if (!fUsePseudoNova) fTargetLengthOutsideHorn = fTargetSLength - fTargetLengthIntoHorn + fTargetFinLength;
-  else fTargetLengthOutsideHorn = fTargetSLength;
+  if (!fUsePseudoNova) {
+    fTargetLengthOutsideHorn = fTargetSLength - fTargetLengthIntoHorn + fTargetFinLength;
+  } else {
+      fTargetLengthOutsideExtra = fTargetLengthOutsideHorn - fTargetSLength;
+      fTargetLengthOutsideHorn = fTargetSLength;
+  }
   fTargetFinSpacingLength = 0.3*mm; // Nominal value.. 
   double  targetNumFinsNominal = fTargetSLengthGraphite/(fTargetFinLength + fTargetFinSpacingLength); 
   fTargetNumFins = (int) (targetNumFinsNominal + 0.5);
@@ -370,7 +375,7 @@ void LBNEVolumePlacements::SegmentTarget() {
   fTargetHeContTubeLengthUpstr = 2.0*in + fTargetCanLength  + fTargetDownstrCanFlangeThick + 
                                  fTargetFlangeThick + fTargetDistFlangeToTargetStart;
   fTargetAndBaffleLengthApprox = fBaffleLength + fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
-	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*mm + 44.18*in + 
+	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*mm + 44.18*in + fTargetLengthOutsideExtra +
 			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn + 2.0*mm;
 			    // NUMI Drawing 8875.000-ME-363028 with 2 mm margin of error. 
   
@@ -451,7 +456,10 @@ LBNEVolumePlacementData*
     const double totalLengthUpstr = fTargetAndBaffleLengthApprox + 0.5*cm;
     info.fParams[2] = totalLengthHorn1 + totalLengthUpstr; // so far, we changed nothing. 
      
-    info.fPosition[2] = (info.fParams[2]/2 - totalLengthUpstr + 0.5*cm); // Definiing MCZERO, Drawing 8875. 112-MD-363097, annotated by jim Hylen
+    info.fPosition[2] = (info.fParams[2]/2 - totalLengthUpstr + 0.5*cm); // Defining MCZERO, Drawing 8875. 112-MD-363097, annotated by jim Hylen
+    // Correction for Pseudo Nova: one must shift this volume by the extra length due to the comlete retraction.. 
+    info.fPosition[2] -= fTargetLengthOutsideExtra + 0.00*mm; 
+    // Such that we keep the same global coordinate system. 
     std::cerr << " Placing TargetHallAndHorn1, totalLengthHorn1 " << totalLengthHorn1 
                << " totalLengthUpstr " << totalLengthUpstr << " ZShift " << info.fPosition[2] << std::endl;
     info.fTypeName = G4String("Box");
@@ -491,7 +499,10 @@ LBNEVolumePlacementData*
          info.fParams[1] =  10.*in; // mother volume, must hold the Inner/Outer Horn1 transition. 
          info.fParams[2] = fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
 	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*mm +
-			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn;
+			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + 
+			   fTargetLengthOutsideHorn + fTargetLengthOutsideExtra;
+	 std::cerr << " Length of TargetUpstrMTop " << 	info.fParams[2]	
+	           << " L Ouside Horn1 " << fTargetLengthOutsideHorn + fTargetLengthOutsideExtra << std::endl;   
          G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
          info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial("Air"), volumeName); 
          info.fPosition[2] = plInfo->fParams[2]/2. -info.fParams[2]/2. - 0.01*mm; // Nominal: 
@@ -703,7 +714,7 @@ LBNEVolumePlacementData*
        }
 	 
        if (name == G4String("TargetUpstrM1")) { // Complete container volume in the upstream target hall 
-                                                // to contain whatever if dowstream of the above flange 
+                                                // to contain whatever is dowstream of the above flange 
 						// and upstream of the Horn. 
 	 // The out radius is set by the components of the Horn1 that infringe upstream of MCZERO.
 	 // That is, the Inner to Outer transition piece 
@@ -1297,7 +1308,10 @@ LBNEVolumePlacementData*
 //		 << " / " << plInfoM->fParams[2] << std::endl;
         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
         info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
-        info.fPosition[2] = -plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.005*mm; 
+        info.fPosition[2] = -plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.005*mm;
+	// Correction for Pseudo Nova: Shift by the extra space we now have between the downstream end of the target. 
+	// and  Horn1.
+	info.fPosition[2] += fTargetLengthOutsideExtra;
        // This is a surveyed volume, tweaked in PlaceFinal  
      }
     if (name ==  G4String("Horn1TopLevelDownstr")) {  // A container for the section of inner and outer conductors 
@@ -1311,6 +1325,9 @@ LBNEVolumePlacementData*
        info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
        info.fPosition[2] = -plInfoM->fParams[2]/2. + plInfoC->fParams[2] + info.fParams[2]/2. + 0.005*mm;
        // This is a surveyed volume, tweaked in PlaceFinal  
+	// Correction for Pseudo Nova: Shift by the extra space we now have between the downstream end of the target. 
+	// and  Horn1.
+	info.fPosition[2] += fTargetLengthOutsideExtra;
      }
 
    
