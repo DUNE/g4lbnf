@@ -302,7 +302,7 @@ eventRates::eventRates(std::string user, std::string version, std::string macro,
   end_convert << start_index + n_files;
   end_index_string = end_convert.str();
   
-  ffilename = flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+start_index_string+"To"+end_index_string;
+  ffilename = flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current;
 
   if(n_files==1)
     ffilename = flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+start_index_string;
