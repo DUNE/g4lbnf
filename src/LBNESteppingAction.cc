@@ -867,7 +867,7 @@ G4Track * theTrack = theStep->GetTrack();
         newtrajectory ->AppendStep(theStep);
 
         LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-        analysis->FillTrackingNtuple(*theTrack, newtrajectory);
+        //analysis->FillTrackingNtuple(*theTrack, newtrajectory);
         analysis->FillTrackingPlaneData(*theStep);
 
         delete newtrajectory;
