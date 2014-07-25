@@ -364,19 +364,25 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     LBNEVolumePlacementData *plH1Dat = fPlacementHandler->Create(G4String("Horn1Hall"));
     
     G4VPhysicalVolume* targethorn1Phys = fPlacementHandler->PlaceFinal(G4String("TargetHallAndHorn1"), tunnel);
+    fPlacementHandler->SetTargetHorn1HallPhysPtr(targethorn1Phys);
     //
   
-    G4PVPlacement* upstreamTargetAssPhys = 
+    G4PVPlacement * upstreamTargetAssPhys = 
       fPlacementHandler->PlaceFinal(G4String("UpstreamTargetAssembly"), targethorn1Phys); 
     //
-    fPlacementHandler->PlaceFinalUpstrTarget(upstreamTargetAssPhys);
-    
-    G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1Hall"), targethorn1Phys); 
+    G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1Hall"), targethorn1Phys);
+    fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
     //
-    // We will place the downstream part of the target in a container volume 
+    // We will place the downstream part of the target in a container volume.  To support correct placement of the 
+    // Outer IOC for horn1 if the target is completely retracted, nova -like,
+    // We need to place then first..The place the target... Counter intuitive, due to the 
+    // akward longitudinal split Target and Horn1 for Nova Like ...  
     //
     fPlacementHandler->CreateHorn1TopLevelUpstr();
     G4PVPlacement *vUpstr = fPlacementHandler->PlaceFinal("Horn1TopLevelUpstr", vHorn1);
+    
+    fPlacementHandler->PlaceFinalUpstrTarget(upstreamTargetAssPhys);
+    
     
     fPlacementHandler->PlaceFinalDownstrTarget((G4PVPlacement*) vHorn1);
     
