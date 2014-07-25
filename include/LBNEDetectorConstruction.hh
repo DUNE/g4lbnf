@@ -256,12 +256,15 @@ private:
   G4VSolid* BLK_solid[100];
   G4VSolid* CShld_solid[16];
   G4VSolid* Horn_PM[8];
- 
+  
  public:
  
   inline void SetHornCurrent(G4double val) { fHornCurrent = val; }
   inline double GetHornCurrent() const {return fHornCurrent; }
   inline void SetSkinDepthInnerRad(G4double val) { fSkinDepthInnerRad = val; }
+
+ private:
+   void checkMaterialInHAGDML(const G4LogicalVolume *lVol) const;
 
 };
 #endif
