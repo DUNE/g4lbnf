@@ -531,6 +531,11 @@ private:
   
   std::vector<LBNEHornRadialEquation> fHorn1Equations;
   //
+  // For the Nova-like  option, different volume hierarchy. 
+  // 
+  G4VPhysicalVolume* fTargetHorn1HallPhysPtr;
+  G4PVPlacement* fHorn1HallPhysPtr;
+  //
   // ==========================================================
   // 
   // Horn2 
@@ -677,7 +682,8 @@ private:
   //
   inline void SetUsePseudoNova(bool t) {fUsePseudoNova = t;}
   inline bool GetUsePseudoNova() const {return fUsePseudoNova;}
-    
+  inline void SetTargetHorn1HallPhysPtr(G4VPhysicalVolume *p) { fTargetHorn1HallPhysPtr = p;}
+  inline void SetHorn1HallPhysPtr(G4PVPlacement *p) { fHorn1HallPhysPtr = p;}
 };
 
 #endif
