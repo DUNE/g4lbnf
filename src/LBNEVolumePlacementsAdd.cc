@@ -472,7 +472,10 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
     G4String nameHorn1IO("TargetHorn1TransInnerOuter");
     G4String nameHorn1IOCont(nameHorn1IO + G4String("Cont"));
     Create(nameHorn1IOCont);
-    G4PVPlacement *vHorn1IOCont = PlaceFinal(nameHorn1IOCont, vM1);
+//    G4PVPlacement *motherIOC = fUsePseudoNova ? dynamic_cast<G4PVPlacement *>(fTargetHorn1HallPhysPtr) : vM1;
+    G4PVPlacement *motherIOC = fUsePseudoNova ? fHorn1HallPhysPtr : vM1;
+    std::cerr << " Placing motherIOC, mother volume will be " <<  motherIOC->GetLogicalVolume()->GetName() << std::endl;
+    G4PVPlacement *vHorn1IOCont = PlaceFinal(nameHorn1IOCont, motherIOC);
     for (size_t iPartIO = 0; iPartIO != fTargetHorn1InnerRadsUpstr.size(); iPartIO++) {
       std::ostringstream nameStrStr; nameStrStr << nameHorn1IO << "Part" << iPartIO;
       G4String nameStr(nameStrStr.str());
