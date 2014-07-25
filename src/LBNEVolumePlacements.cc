@@ -1062,12 +1062,27 @@ LBNEVolumePlacementData*
             info.fParams[0] = fTargetHorn1InnerRadsDownstr[0] - 0.2*mm;
             info.fParams[1] = fTargetHorn1InnerRadsDownstr[4] + fTargetHorn1TransThick[4] + 1.*mm; 
             info.fParams[2] = -1.0*fTargetHorn1ZPositions[2] + 0.3*in + 5.0*mm; // few mm safety... 
+//	    if (fUsePseudoNova) !! Will have to be installed in
             G4Tubs* aTubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
 	                           0., 360.0*deg);
             info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Air")), volumeName);
 	    // Pick volume Upstream TargetAssembly. 
-            const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrM1"), G4String("Create"));
-	    info.fPosition[2] = 1.0*plInfo->fParams[2]/2.0  - info.fParams[2]/2 - 0.25*mm; // Appro to a fraction of mm. 
+            const LBNEVolumePlacementData *plInfo = fUsePseudoNova ? 
+	        Find(name, G4String("Horn1Hall"), G4String("Create")) :
+	        Find(name, G4String("TargetUpstrM1"), G4String("Create"));
+	   // Correction for Pseudo Nova: Shifted by the extra space we now have between the downstream end of the target. 
+	   // The mother volume for this container volume will be Horn1Hall, and it will be placed a bit  upstream 
+	   // of the Horn1TopLevelUpstr
+	    if (fUsePseudoNova) {
+	      const LBNEVolumePlacementData *plInfoC = Find(name, G4String("Horn1TopLevelUpstr"), G4String("Create")); // Should be defined...
+	      info.fPosition[2] = plInfoC->fPosition[2] - plInfoC->fParams[2]/2 - info.fParams[2]/2. - 0.5*mm;
+	      std::cerr << " Position of Horn1TopLevelUpstr in Horn1Hall " << plInfoC->fPosition[2] 
+	                << " 1/2 Length of Horn1TopLevelUpstr " << plInfoC->fParams[2]/2. << std::endl;
+	    } else {	
+	      info.fPosition[2] = 1.0*plInfo->fParams[2]/2.0  - info.fParams[2]/2 - 0.25*mm; // Appro to a fraction of mm. 
+	    }
+	    std::cerr << " Setting position for TargetHorn1TransInnerOuterCont, length " << info.fParams[2] 
+	              << " length mother " << plInfo->fParams[2] << " zRel " << info.fPosition[2] << std::endl;
     }
     if (name.find("TargetHorn1TransInnerOuterPart") != std::string::npos) { // Still even more approximate!... 
             size_t nameIndex= name.find("TargetHorn1TransInnerOuterPart") + name.length() - 1;
@@ -1093,7 +1108,8 @@ LBNEVolumePlacementData*
 	      info.fParams[2] = fTargetHorn1Lengths[iPart];
               G4Tubs* aTubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
 	                           0., 360.0*deg);
-              info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Air")), volumeName);
+				   // Use Aluminum !  P.L. July 2014... 
+              info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), volumeName);
 	    }
 	    // Pick container volume . 
             const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetHorn1TransInnerOuterCont"), G4String("Create"));
@@ -1874,7 +1890,10 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget(G4PVPlacement *mother) {
     G4String nameHorn1IO("TargetHorn1TransInnerOuter");
     G4String nameHorn1IOCont(nameHorn1IO + G4String("Cont"));
     Create(nameHorn1IOCont);
-    G4PVPlacement *vHorn1IOCont = PlaceFinal(nameHorn1IOCont, vM1);
+//    G4PVPlacement *motherIOC = fUsePseudoNova ? dynamic_cast<G4PVPlacement *>(fTargetHorn1HallPhysPtr) : vM1;
+    G4PVPlacement *motherIOC = fUsePseudoNova ? fHorn1HallPhysPtr : vM1;
+    std::cerr << " Placing motherIOC, mother volume will be " <<  motherIOC->GetLogicalVolume()->GetName() << std::endl;
+    G4PVPlacement *vHorn1IOCont = PlaceFinal(nameHorn1IOCont, motherIOC);
     for (size_t iPartIO = 0; iPartIO != fTargetHorn1InnerRadsUpstr.size(); iPartIO++) {
       std::ostringstream nameStrStr; nameStrStr << nameHorn1IO << "Part" << iPartIO;
       G4String nameStr(nameStrStr.str());
