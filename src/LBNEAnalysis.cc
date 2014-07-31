@@ -817,7 +817,7 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
 
    }//end while trackID > 0
    //end tracking through geometry
-   std::cerr << " --------------------------- " << std::endl;
+
   //
   //Done. Fill Tree.
   //
