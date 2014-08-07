@@ -1034,10 +1034,7 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
        G4LogicalVolume *lVol = pVol->GetLogicalVolume();
        std::cerr << " Daughther " << lVol->GetName();
        const G4Tubs *aTube = static_cast<const G4Tubs *>(lVol->GetSolid());
-       std::cout<<"ZZZ Solid Name "<<aTube->GetName()<<std::endl;
-       std::cout<<"ZZZ InnerRadius "<<aTube->GetInnerRadius()<<std::endl;
-       std::cout<<"ZZZ OuterRadius "<<aTube->GetOuterRadius()<<std::endl;
-       std::cout<<"ZZZ ZHalfLength "<<aTube->GetZHalfLength()<<std::endl;
+
        G4ThreeVector loc = pVol->GetObjectTranslation();
        std::cerr << " at MARS coordinates " << loc[0] << ", " <<loc[1] << ", " << loc[2] << 
 	 " zLength " << 2.0*aTube->GetZHalfLength() << std::endl;
@@ -1068,7 +1065,7 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
      //const double zzz = maxHalfLength + plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 
      //    std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*cm;
 	
-     double zzz = 0;
+     double zzz = 1.365*m;
  	
      std::cerr << " Position in tunnel (center) " << plTunnel->fPosition[2] 
 	       << " ZPosMars " << zzz <<  std::endl;
@@ -1099,8 +1096,7 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
        if (lVol->GetName().find("AH_horn1") != std::string::npos) {
           yyy += 0.1*mm; // To avoid clash.. Cosmetic 
        // Note: for release v3r0px up to v3r0p10, this was set to 27.9 m 
-	  zzz = loc[2] - 27.0*m; // Also to avoid clash.  Note that this volume is not 
-	                         // in the pion beam, it is up ~ 8 m. above the beam line. 
+	  zzz = loc[2] - 27.0*m; 
        }
        G4ThreeVector posTmp(xxx, yyy, zzz);
        std::cerr << " Placing volume " << lVol->GetName() << " at " << posTmp << " 1/2 length (G4 coord)  " 
@@ -1118,6 +1114,106 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
      // We now clear the MARS horn1, simplify the geometry search 
      //
      //marsHorn1->ClearDaughters();
+
+     
+     // Place Horn 2
+     G4LogicalVolume *marsHorn2 = parser.GetVolume( "horn2" );
+
+     const G4Box *horn2Sol = static_cast<const G4Box *>(marsHorn2->GetSolid());
+     const double marsHorn2Width = horn2Sol->GetYHalfLength();
+     const double marsHorn2Height = horn2Sol->GetXHalfLength();
+     const double marsHorn2Length = horn2Sol->GetZHalfLength();
+     std::cerr << " Dimension of horn2 level MARS container, X " << horn2Sol->GetXHalfLength() << 
+	 " Y  "  << horn2Sol->GetYHalfLength() <<   " Z  "  << horn2Sol->GetZHalfLength() << std::endl;
+     std::cerr << " Number of daughters for HORN2 " << marsHorn2->GetNoDaughters() << std::endl;
+     maxHalfHeight = -1.0;
+     maxHalfWidth = -1.0;
+     maxHalfLength = -1.0;
+     for (int i=0; i != marsHorn2->GetNoDaughters(); ++i) {
+       G4VPhysicalVolume *pVol = marsHorn2->GetDaughter(i);
+       G4LogicalVolume *lVol = pVol->GetLogicalVolume();
+       std::cerr << " Daughther " << lVol->GetName();
+       const G4Tubs *aTube = static_cast<const G4Tubs *>(lVol->GetSolid());
+
+       G4ThreeVector loc = pVol->GetObjectTranslation();
+       std::cerr << " at MARS coordinates " << loc[0] << ", " <<loc[1] << ", " << loc[2] << 
+	 " zLength " << 2.0*aTube->GetZHalfLength() << std::endl;
+       // Compute the maximum height, width.  Note the confusion about  X and Y X is up, vertical, in MArs  
+       if ((std::abs(loc[2]) + aTube->GetZHalfLength()) > maxHalfLength)
+	 maxHalfLength = std::abs(loc[2]) + aTube->GetZHalfLength();
+       if ((std::abs(loc[1]) + aTube->GetOuterRadius()) >  maxHalfWidth)
+	 maxHalfWidth = std::abs(loc[1]) + aTube->GetOuterRadius(); // Width is along X G4lbne orientation, which Y MARS 
+       if ((std::abs(loc[0]) + aTube->GetOuterRadius()) >  maxHalfHeight)
+	 maxHalfHeight = std::abs(loc[0]) + aTube->GetOuterRadius();
+       // Height is along Y G4lbne orientation, which is negative X in MARS 
+     }
+     maxHalfHeight += 5.0*cm;
+     maxHalfWidth += 5.0*cm;
+     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*cm;;
+     std::cerr << " Container volume for MARS, 1/2 width " 
+	       << maxHalfWidth << " 1/2 Height " << maxHalfHeight 
+	     << " 1/2 length " << maxHalfLength << std::endl;
+
+     //std::cerr << " And shorn2 after parsing the gdml file " << std::endl; exit(2);
+
+     G4Box *aMarsBoxHorn2 = new G4Box(G4String("MarsHorn2"), maxHalfWidth, maxHalfHeight, maxHalfLength);
+     G4LogicalVolume *aMarsHorn2L = 
+        new G4LogicalVolume(aMarsBoxHorn2, G4Material::GetMaterial("Air"), G4String("MarsHorn2"));
+     const LBNEVolumePlacementData *plTunnel2 = 
+       fPlacementHandler->Find(G4String("MarsHorn2"), G4String("Tunnel"), 
+	                         G4String("LBNEDetectorConstruction::DropMarsTargetHorns"));
+     //const double zzz = maxHalfLength + plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 
+     //    std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*cm;
+	
+     zzz = 8.365*m;
+ 	
+     std::cerr << " Position in tunnel (center) " << plTunnel2->fPosition[2] 
+	       << " ZPosMars " << zzz <<  std::endl;
+       
+     // One may have to adjust the height of the mars geometry ... not done yet
+
+     //const double yyy = 2.3*m; 
+     const double yyy2 = 0*m; 
+     G4ThreeVector posHorn2Mars(0., yyy2, zzz);
+     
+     new G4PVPlacement(0, posHorn2Mars, aMarsHorn2L, "MarsHorn2", 
+  		     tunnel->GetLogicalVolume(), false, 1, true);
+
+     G4RotationMatrix *marsRot2 = new G4RotationMatrix;
+     marsRot2->rotateZ(-M_PI/2.);
+     for (int i=0; i != marsHorn2->GetNoDaughters(); ++i) {
+       G4VPhysicalVolume *pVol = marsHorn2->GetDaughter(i);
+       G4LogicalVolume *lVol = pVol->GetLogicalVolume();
+       const G4Tubs *aBox = static_cast<const G4Tubs *>(lVol->GetSolid());
+       G4ThreeVector loc = pVol->GetObjectTranslation();
+//       const double yyy = loc[0]  - marsHorn2Height + maxHalfHeight;  
+       double yyy = loc[0] ;  // Up to a sign!!! 
+       const double xxx = loc[1]; // Y G4LBNE = -X Mars. Was centered in MARS, set to 0., o.k.
+         // X G4LBNE = Y Mars. !! Not centered in Mars! Perhaps, ned a shift due to the 
+        // the different size of the mother volume  
+//       const double zzz = loc[2] - marsHorn2Length + maxHalfLength;
+       double zzz = loc[2]; // Setting up this last to avoid air to air volume overlap. 
+       if (lVol->GetName().find("AH_horn2") != std::string::npos) {
+          yyy += 0.1*mm; // To avoid clash.. Cosmetic 
+       // Note: for release v3r0px up to v3r0p10, this was set to 27.9 m 
+	  zzz = loc[2] - 27.0*m; 
+       }
+       G4ThreeVector posTmp(xxx, yyy, zzz);
+       std::cerr << " Placing volume " << lVol->GetName() << " at " << posTmp << " 1/2 length (G4 coord)  " 
+	<<  aBox->GetZHalfLength() << std::endl;
+       //std::cerr << "  .... Extend in X " << posTmp[0] - aBox->GetYHalfLength() 
+       //		 << " to " << posTmp[0] + aBox->GetYHalfLength() << std::endl;
+       //std::cerr << "  .... Extend in Y " << posTmp[1] - aBox->GetXHalfLength() 
+       //		 << " to " << posTmp[1] + aBox->GetXHalfLength() << std::endl;
+       //std::cerr << "  .... Extend in Z " << posTmp[2] - aBox->GetZHalfLength() 
+       //		 << " to " << posTmp[2] + aBox->GetZHalfLength() << std::endl;
+       new G4PVPlacement(marsRot2, posTmp, lVol, lVol->GetName() + std::string("_P"), aMarsHorn2L, false, 1, true);
+     }
+
+     //
+     // We now clear the MARS horn2, simplify the geometry search 
+     //
+     //marsHorn2->ClearDaughters();
 
     //
     // Place the decay Pipe Snout, which contains the window, in case we have Helium gas. 
