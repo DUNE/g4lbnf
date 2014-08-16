@@ -33,6 +33,7 @@ fPhysicsInitializedHere(false),
 fMarsOrFlukaInputFileName(G4String("")),
 fAsciiOutputFileName(G4String("")),
 fNptOutputFileName(G4String("")),
+fPhysicsListName("QGSP_BERT"),
 fUseFluka(false),
 fUseMars(false),
 fCreateOutput(true),
@@ -73,9 +74,7 @@ void LBNERunManager::InitializeGeometry() {
 void LBNERunManager::InitializePhysics() {
 
   if (fPhysicsInitializedHere) return;
-  
-  fPhysicsListName = "QGSP_BERT"; // default
-  
+
   G4PhysListFactory factory;
   G4VModularPhysicsList *phys = 0;
   if(factory.IsReferencePhysList(fPhysicsListName)){

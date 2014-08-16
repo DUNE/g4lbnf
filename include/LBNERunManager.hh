@@ -87,7 +87,8 @@ public:
    inline bool GetCreateTrkPlaneOutput() const { return fCreateTrkPlaneOutput; }
    inline void SetCreateTrkPlaneOutput(bool t) { fCreateTrkPlaneOutput = t;}
    inline G4String GetPhysicsListName() const {return fPhysicsListName; }
-   
+  inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
+  
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  
 //  Note available in v4.9.3...   
    inline void SetNumberOfEventsLBNE( int n ) {nEvents = n;}
