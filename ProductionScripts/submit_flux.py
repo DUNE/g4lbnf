@@ -103,7 +103,7 @@ print "Using GEANT4 physics list",physics_list
 #f.close()
 
 #version = lines[0].strip()[1:]
-version="v3r2p4"
+version="v3r3"
 
 ###################################################
 #
@@ -267,7 +267,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     if options.interactive:
         print "type "+script_filename+" to execute"
     else:
-        os.system("jobsub --opportunistic --OS SL5 -g -L "+logfile+" "+script_filename);
+        os.system("jobsub --opportunistic --OS SL6 -g -L "+logfile+" "+script_filename);
 
     print "DONE"
     
