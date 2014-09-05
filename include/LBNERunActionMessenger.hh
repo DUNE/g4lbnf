@@ -42,6 +42,7 @@ private:
    //
    G4UIdirectory*              LBNERunDir;
    
+   G4UIcmdWithAString*         PhysicsListName;
    G4UIcmdWithAString*         SimulationName;
    G4UIcmdWithAString*         InputNtpTreeName;
    G4UIcmdWithAString*         InputNtpFileName;
