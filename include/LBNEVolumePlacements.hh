@@ -18,6 +18,7 @@
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
 #include "G4PVPlacement.hh"
+#include "G4ExceptionSeverity.hh"
 
 //---------------------------------------------------------------------------// 
 // This class controls the placement of everything within the geometry. 
@@ -124,10 +125,14 @@ public:
   
   G4PVPlacement* PlaceFinal(const G4String &name, G4VPhysicalVolume *mother);
 			       
-  void PlaceFinalUpstrTarget(G4PVPlacement *mother);
+  void PlaceFinalUpstrTarget(G4PVPlacement *mother); // Aug 2014: if NoSplit target, this method name is confusing
+                                                     // As there is downstream target any longer. 
   void PlaceFinalDownstrTarget(G4PVPlacement *mother);
  
   void PlaceFinalHorn1(G4PVPlacement *mother,  G4PVPlacement *motherDownstrTarget);
+  void PlaceFinalNoSplitHorn1(G4PVPlacement *mother, G4PVPlacement *motherTop); //2nd argument is to place plug in Horn1. 
+  void PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother); // For Horn1 Optimization studies.  
+  void UpdateParamsForHorn1MotherPoly();
   
   void PlaceFinalHorn2(G4PVPlacement *mother);
   
@@ -150,6 +155,7 @@ public:
   inline double GetAbsorberHallZ()  const { return fAbsorberHallZ; }
   inline double GetHorn1Length()  const { return fHorn1Length; }
   inline double GetBaffleLength() const  { return fBaffleLength; }
+  inline double GetBaffleWindowThickness() const  { return fBaffleWindowThickness; }
   inline double GetBaffleInnerRadius() const  { return fBaffleInnerRadius; }
   inline double GetBaffleZPosition()  const { return fBaffleZPosition; }
   inline double GetPlugLength() const  { return fPlugLength; }
@@ -191,10 +197,11 @@ public:
   inline void SetPlugInnerRadius(double r) { fPlugInnerRadius = r;}
   inline void SetPlugOuterRadius(double r) { fPlugOuterRadius = r;}
   inline void SetPlugZPosition(double z) { fPlugZPosition = z;}
+  inline void SetConstructPlug(bool t) { fConstructPlug = t;}
+  inline void SetConstructPlugInHorn1(bool t) { fConstructPlugInHorn1 = t;} // Added, August 31 2014. 
 //
 // december 2013: Simple target 
 //
-  inline void SetConstructPlug(bool t) { fConstructPlug = t;}
   inline void SetUseSimpleTargetBox(bool t) { fUseSimpleTargetBox = t;}
   inline void SetUseSimpleTargetCylinder(bool t) { fUseSimpleTargetCylinder = t;}
   inline void SetSimpleTargetRadius(double r) { fSimpleTargetRadius = r;} 
@@ -205,6 +212,7 @@ public:
   inline bool GetUseSimpleTargetBox() const { return fUseSimpleTargetBox;}
   inline bool GetUseSimpleTargetCylinder() const { return fUseSimpleTargetCylinder;}
   inline bool GetConstructPlug() const { return fConstructPlug;}
+  inline bool GetConstructPlugInHorn1() const { return fConstructPlugInHorn1;}
   inline double GetSimpleTargetRadius() const {return  fSimpleTargetRadius;} 
   inline double GetSimpleTargetWidth() const { return fSimpleTargetWidth;} 
   inline double GetSimpleTargetHeight() const {return  fSimpleTargetHeight;} 
@@ -290,6 +298,13 @@ public:
   void RescaleHorn1Radially();
   void RescaleHorn2Radially();
   // Custom stuff for the upstream part of Horn1 
+  //
+  // Custom Horn1, based on a G4Polycone
+  //
+  bool fUseHorn1Polycone; 
+  int fUseHorn1PolyNumInnerPts; 
+  std::vector<G4ThreeVector> fHorn1PolyListRinThickZVects;
+  double fHorn1PolyOuterRadius;
   
   LBNEVolumePlacementData* CreateHorn1TopLevelUpstr();
   
@@ -312,7 +327,57 @@ public:
   inline bool GetUseRoundedTargetFins() const { return fUseRoundedTargetFins; }
   inline void SetUseRoundedTargetFins(bool t) { fUseRoundedTargetFins = t; }
   void adaptTargetFor1p2MW();
-//   
+//
+// August 2014, add arbitrary shaped Polycone. 
+// 
+  inline bool GetUseHorn1Polycone() const { return fUseHorn1Polycone; }
+  inline int GetUseHorn1PolyNumInnerPts() const { return fUseHorn1PolyNumInnerPts; }
+  inline double GetHorn1PolyInnerConductorRadius(size_t numPts) const {
+      if (numPts >= static_cast<size_t>(fUseHorn1PolyNumInnerPts)) {
+        G4Exception("GetHorn1PolyInnerConductorRadius",  " ", FatalErrorInArgument, "Bad Index");
+      }
+      G4ThreeVector v =  fHorn1PolyListRinThickZVects[numPts];
+      return v[0];
+  }
+  inline double GetHorn1PolyInnerConductorThickness(size_t numPts) const {
+      if (numPts >= static_cast<size_t>(fUseHorn1PolyNumInnerPts)) {
+        G4Exception("GetHorn1PolyInnerConductorThickness",  " ", FatalErrorInArgument, "Bad Index");
+      }
+      G4ThreeVector v =  fHorn1PolyListRinThickZVects[numPts];
+      return v[1];
+  }
+  inline double GetHorn1PolyInnerConductorZCoord(size_t numPts) const {
+      if (numPts >= static_cast<size_t>(fUseHorn1PolyNumInnerPts)) {
+        G4Exception("GetHorn1PolyInnerConductorZCoord",  " ", FatalErrorInArgument, "Bad Index");
+      }
+      G4ThreeVector v =  fHorn1PolyListRinThickZVects[numPts];
+      return v[2];
+  }
+  inline double GetHorn1PolyOuterRadius() const { return fHorn1PolyOuterRadius;}
+  //
+  //Settors 
+  //
+  inline void SetUseHorn1Polycone(bool t) { fUseHorn1Polycone = t; }
+  inline void SetUseHorn1PolyNumInnerPts(int n)  { 
+     fUseHorn1PolyNumInnerPts = n; 
+     fHorn1PolyListRinThickZVects.resize(static_cast<size_t>(n));
+  }
+  inline void SetHorn1PolyInnerThreeVect(size_t iP, G4ThreeVector vVal) {
+      if (fHorn1PolyListRinThickZVects.size() < iP) {
+        size_t numMiss = iP - fHorn1PolyListRinThickZVects.size();
+        for (size_t ipp = 0; ipp != numMiss; ipp++) { 
+          G4ThreeVector vNew; vNew[0] = 40.;  vNew[1] = 2; vNew[2] = 400.;
+	  fHorn1PolyListRinThickZVects.push_back(vNew); 
+        }
+      }
+      for (size_t kv=0; kv != 3; kv++) 
+	   fHorn1PolyListRinThickZVects[iP][kv] = vVal[kv];
+  }
+  inline void SetHorn1PolyOuterRadius(double r) { fHorn1PolyOuterRadius = r;}
+  
+  
+
+  
 private:
   // GUI Interface  
   
@@ -354,6 +419,7 @@ private:
   G4double fBaffleInnerRadius;
   G4double fBaffleOuterRadius;
   G4double fBaffleLength;
+  G4double fBaffleWindowThickness;
   G4double fBaffleZPosition; // With respect to 0. of TargetHallAndHorn1 center (MCZERO) 
   G4double fPlugInnerRadius;
   G4double fPlugOuterRadius;
@@ -385,6 +451,8 @@ private:
   G4int fTargetNumFins;
   G4int fTargetNumFinsUpstr;
   G4int fTargetNumFinsInHorn;
+  // Quynh, August 2014. 
+  G4int fTargetNumSphere;
   G4double fTargetFinLengthSplitUpstr; // 
   G4double fTargetFinLengthSplitDwnstr; // 
   G4double fTargetFinSpacingLength; // Averaged over the whole length
@@ -442,6 +510,7 @@ private:
   G4double fTargetHeContTubeInnerRadius;
   G4double fTargetHeContTubeLengthUpstr;
   G4double fTargetHeContTubeLengthInHorn;
+  G4double fTargetHeContTubeLength; // New August/Sept 2014. 
   //
   // derived quantities
   G4double fTargetZ0; // offset with respecto MCZERO 
@@ -464,11 +533,18 @@ private:
   //
   G4bool fUseSimpleTargetBox;  
   G4bool fConstructPlug; 
+  G4bool fConstructPlugInHorn1; 
   G4bool fUseSimpleTargetCylinder;  
   G4double fSimpleTargetLength;
   G4double fSimpleTargetRadius; // not used if box. 
   G4double fSimpleTargetHeight; // not used if cylinder 
   G4double fSimpleTargetWidth; // not used if cylinder 
+  G4double fTotalLengthUpstreamAssembly;
+  G4double fTotalLengthTargetAndHorn1Hall;
+//Quynh, August 2014 
+  G4bool fUseMultiSphereTarget;  
+  G4double fMultiSphereTargetLength; 
+  G4double fMultiSphereTargetRadius;
   //
   // Horn1, excluding the target elements in side the Horn1. 
   //
@@ -640,6 +716,14 @@ private:
   
   const G4LogicalVolume* fTopLogicalVolume;
   //
+  // August 2014: Decide to install the complete Horn1 as a polycone volume to avoid having to split it
+  // 
+  // But, we'd like to keep the existing code as such, so, we start by placing a flag. 
+  bool fHorn1MotherIsPolycone;
+  double fArbitraryOffsetHystericalOne;
+  std::vector<double> fMotherHorn1AllRads;
+  std::vector<double> fMotherHorn1AllLengths; // [0] is the most upstream length.  
+ //
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
   // the error messages.   
@@ -672,6 +756,11 @@ private:
   void PlaceFinalUpstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother);  
   void PlaceFinalDownstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother); 
   void declareTargetFinVertCorners(LBNEVolumePlacementData &info);
+//Quynh add Sphere target choice----------------------------
+  void PlaceFinalUpstrMultiSphereTarget(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother);
+  //
+  void setMotherVolumeForHorn1(); // Simplification of geometry, August/Sept 2013.  
+  void setEntireTargetDims(); // Simplification of geometry, August/Sept 2013.  
   
   public: 
   //
@@ -684,6 +773,19 @@ private:
   inline bool GetUsePseudoNova() const {return fUsePseudoNova;}
   inline void SetTargetHorn1HallPhysPtr(G4VPhysicalVolume *p) { fTargetHorn1HallPhysPtr = p;}
   inline void SetHorn1HallPhysPtr(G4PVPlacement *p) { fHorn1HallPhysPtr = p;}
+  //
+  inline bool GetHorn1MotherIsPolycone() const {return fHorn1MotherIsPolycone;}
+  
+// July-August 2014: Multi-sphere target (Quynh )
+
+  inline void SetUseMultiSphereTarget(bool t) { fUseMultiSphereTarget = t;} 
+  inline void SetMultiSphereTargetLength (double r) {fMultiSphereTargetLength = r;} //Quynh. real target.(2) - July 16 2014
+  inline void SetMultiSphereTargetRadius (double r) {fMultiSphereTargetRadius = r;} //Quynh, P.L., August 2014 
+  inline bool GetUseMultiSphereTarget() const { return fUseMultiSphereTarget;}
+  inline double GetMultiSphereTargetRadius() const {return fMultiSphereTargetRadius;}
+  void AdaptForMultiSphereTarget();
+  void PlaceFinalMultiSphereTarget(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother);  
+	
 };
 
 #endif
