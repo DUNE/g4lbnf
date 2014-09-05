@@ -34,6 +34,7 @@ protected:
    bool fGeometryIntializedHere;
    bool fPhysicsInitializedHere;
    G4String fPhysicsListName; // such that we can write it onto the Dk2Nu Meta tree at a later point. 
+   G4String fPhysicsListNameDefault; //a default value, for possible later usage. P.L., Sept 2014. 
    LBNEEventAction *fLBNEEventAction;
    LBNESteppingAction *fLBNESteppingAction;
    LBNEStackingAction *fLBNEStackingAction ;
@@ -87,7 +88,7 @@ public:
    inline bool GetCreateTrkPlaneOutput() const { return fCreateTrkPlaneOutput; }
    inline void SetCreateTrkPlaneOutput(bool t) { fCreateTrkPlaneOutput = t;}
    inline G4String GetPhysicsListName() const {return fPhysicsListName; }
-  inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
+   inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
   
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  
 //  Note available in v4.9.3...   
