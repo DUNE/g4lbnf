@@ -347,54 +347,75 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   // First create the Target Hall, Pipe Hall, and Absorber Hall, and then
   // connect them together.
   fPlacementHandler->SetTotalLengthOfRock(fRockLength);
-  fPlacementHandler->Create(G4String("Tunnel")); 
+  LBNEVolumePlacementData *plTunnel =fPlacementHandler->Create(G4String("Tunnel")); 
+    std::cerr << " Placement data for volume Tunnel, half length  " 
+              << plTunnel->fParams[2]/2. << " At z  " << plTunnel->fPosition[2] << std::endl;
   G4VPhysicalVolume* tunnel = fPlacementHandler->PlaceFinal(G4String("Tunnel"), fRock ); // like Rock, oversized. Air. 
 
   if (!fPlacementHandler->GetUseMarsTargetHorns()) { 
 
-    fPlacementHandler->Create(G4String("TargetHallAndHorn1"));
+     LBNEVolumePlacementData *plTHAH = fPlacementHandler->Create(G4String("TargetHallAndHorn1"));
+    std::cerr << " Placement data for volume TargetHallAndHorn1, half length  " 
+              << plTHAH->fParams[2]/2. << " At z  " << plTHAH->fPosition[2] << std::endl;
     // 
     // Before placing the container volume for the target region + horn1, define these two volumes, 
     // as these two are adjacent. The boundary is "coordinate zero.", respecting older convention. 
     //
     LBNEVolumePlacementData *plDatUTA = fPlacementHandler->Create(G4String("UpstreamTargetAssembly"));
-    std::cerr << " Placement data for volume UpstreamTargetAssembly, half length  " << plDatUTA->fParams[2]/2. << std::endl;
+    std::cerr << " Placement data for volume UpstreamTargetAssembly, half length  " 
+              << plDatUTA->fParams[2]/2. << " At z  " << plDatUTA->fPosition[2] << std::endl;
     
-    //   
+    // Is this needed ?   
     LBNEVolumePlacementData *plH1Dat = fPlacementHandler->Create(G4String("Horn1Hall"));
     
     G4VPhysicalVolume* targethorn1Phys = fPlacementHandler->PlaceFinal(G4String("TargetHallAndHorn1"), tunnel);
+    std::cerr << " Detector Construction, TargetHallAndHorn1 is placed " << std::endl;
     fPlacementHandler->SetTargetHorn1HallPhysPtr(targethorn1Phys);
-    //
-  
+   //
     G4PVPlacement * upstreamTargetAssPhys = 
-      fPlacementHandler->PlaceFinal(G4String("UpstreamTargetAssembly"), targethorn1Phys); 
+        fPlacementHandler->PlaceFinal(G4String("UpstreamTargetAssembly"), targethorn1Phys); 
+    std::cerr << " Detector Construction, UpstreamTargetAssembly is placed " << std::endl;
+	
     //
-    G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1Hall"), targethorn1Phys);
-    fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
+    if (fPlacementHandler->GetHorn1MotherIsPolycone()) {
+      if (fPlacementHandler->GetUseHorn1Polycone())
+           fPlacementHandler->UpdateParamsForHorn1MotherPoly();
+      LBNEVolumePlacementData *plH1PolyDat = fPlacementHandler->Create(G4String("Horn1PolyM1"));
+      G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1PolyM1"), targethorn1Phys);
+      fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
+      
+      fPlacementHandler->PlaceFinalUpstrTarget((G4PVPlacement*) upstreamTargetAssPhys); 
+              // Method is a misnomer, if after Aug 2014, as the target is no longer split up  
+    
+      fPlacementHandler->PlaceFinalNoSplitHorn1((G4PVPlacement*) vHorn1, (G4PVPlacement*) targethorn1Phys); 
+    
+    } else { // Hopefully Obsolete. 
+      G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1Hall"), targethorn1Phys);
+      fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
     //
     // We will place the downstream part of the target in a container volume.  To support correct placement of the 
     // Outer IOC for horn1 if the target is completely retracted, nova -like,
     // We need to place then first..The place the target... Counter intuitive, due to the 
     // akward longitudinal split Target and Horn1 for Nova Like ...  
     //
-    fPlacementHandler->CreateHorn1TopLevelUpstr();
-    G4PVPlacement *vUpstr = fPlacementHandler->PlaceFinal("Horn1TopLevelUpstr", vHorn1);
+      fPlacementHandler->CreateHorn1TopLevelUpstr();
+      G4PVPlacement *vUpstr = fPlacementHandler->PlaceFinal("Horn1TopLevelUpstr", vHorn1);
     
-    fPlacementHandler->PlaceFinalUpstrTarget(upstreamTargetAssPhys);
+      fPlacementHandler->PlaceFinalUpstrTarget(upstreamTargetAssPhys);
     
     
-    fPlacementHandler->PlaceFinalDownstrTarget((G4PVPlacement*) vHorn1);
+      fPlacementHandler->PlaceFinalDownstrTarget((G4PVPlacement*) vHorn1);
     
-    fPlacementHandler->PlaceFinalHorn1((G4PVPlacement*) vHorn1, vUpstr);  
-    
+      fPlacementHandler->PlaceFinalHorn1((G4PVPlacement*) vHorn1, vUpstr); 
+       
+    } 
     LBNEVolumePlacementData *plH2Dat = fPlacementHandler->Create(G4String("Horn2Hall"));
     
     G4PVPlacement *vHorn2 = fPlacementHandler->PlaceFinal(G4String("Horn2Hall"), tunnel); 
     
     fPlacementHandler->PlaceFinalHorn2(vHorn2);
     
-    // We now turn on the magentic fields 
+    // We now turn on the magnetic fields 
     
     LBNEMagneticFieldHorn *fieldHorn1 = new LBNEMagneticFieldHorn(true);
     fieldHorn1->SetHornCurrent(fHornCurrent);
@@ -402,10 +423,18 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn1); //create a local field		 
     aFieldMgr->SetDetectorField(fieldHorn1); //set the field 
     aFieldMgr->CreateChordFinder(fieldHorn1); //create the objects which calculate the trajectory
-    const LBNEVolumePlacementData *plH1TopDat = 
-      fPlacementHandler->Find("FieldHorn1", "Horn1TopLevelUpstr", "DetectorConstruction");
-    plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
-    plH1TopDat->fCurrent->SetFieldManager(aFieldMgr,true); // The upstream section of the horn as well 
+    if (fPlacementHandler->GetHorn1MotherIsPolycone()) { 
+      const LBNEVolumePlacementData *plH1Dat =
+                 fPlacementHandler->Find("FieldHorn1", "Horn1PolyM1", "DetectorConstruction");
+      plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+    } else { // Obsolete.. 
+      const LBNEVolumePlacementData *plH1TopDat =
+        fPlacementHandler->Find("FieldHorn1", "Horn1TopLevelUpstr", "DetectorConstruction");
+        plH1TopDat->fCurrent->SetFieldManager(aFieldMgr,true); // The upstream section of the horn as well (Obsolete! )  
+      const LBNEVolumePlacementData *plH1Dat =
+        fPlacementHandler->Find("FieldHorn1", "Horn1Hall", "DetectorConstruction");
+        plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true);// The main field.  
+    }
     
     LBNEMagneticFieldHorn *fieldHorn2 = new LBNEMagneticFieldHorn(false);
     fieldHorn2->SetHornCurrent(fHornCurrent);
@@ -421,6 +450,12 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     fPlacementHandler->Create(G4String("Baffle"));
     // This will be a surveyed elements, but let us skip this step for now.    
     fPlacementHandler->PlaceFinal(G4String("Baffle"), upstreamTargetAssPhys);
+    fPlacementHandler->Create(G4String("BaffleWindowUpstr"));
+    // This will be a surveyed elements, but let us skip this step for now.    
+    fPlacementHandler->PlaceFinal(G4String("BaffleWindowUpstr"), upstreamTargetAssPhys);
+    fPlacementHandler->Create(G4String("BaffleWindowDownstr"));
+    // This will be a surveyed elements, but let us skip this step for now.    
+    fPlacementHandler->PlaceFinal(G4String("BaffleWindowDownstr"), upstreamTargetAssPhys);
 
   //
   // Place the decay Pipe Snout, which contains the window, in case we have Helium gas. 
