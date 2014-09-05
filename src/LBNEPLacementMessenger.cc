@@ -184,6 +184,27 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      double value = volP->GetSimpleTargetRadius(); //  
      SetMyUnitsAndConditions(fSimpleTargetRadius, value);
    }
+// August 2014, Quynh added new cards for multi sphere:
+   {
+     fMultiSphereTargetRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/MultiSphereTargetRadius", this);
+     G4String guidance("Radius of the multi sphere target.\n  ");
+     guidance += std::string(" Should the option MultiSphereTargetRadius be selected,  \n ");
+     guidance += std::string(" this command sets the radius of the target. \n");
+     guidance += std::string(" No FNAL Drawing number referenced  " ); 
+     fMultiSphereTargetRadius->SetGuidance(guidance);
+     fMultiSphereTargetRadius->SetParameterName("MultiSphereTargetRadius",true);
+     double value = volP->GetMultiSphereTargetRadius(); //  
+     SetMyUnitsAndConditions(fMultiSphereTargetRadius, value);
+   }
+  { 
+     fUseMultiSphereTarget = new G4UIcmdWithABool("/LBNE/det/UseMultiSphereTarget", this);
+     G4String guidance("If true, the NUMI-style target is replaced by a simple spherical.  \n  ");
+     guidance += std::string(" See MultiSphereTargetLength(Height) for setting it's dimensions,  \n ");
+     fUseMultiSphereTarget->SetGuidance(guidance);
+     fUseMultiSphereTarget->SetParameterName("UseMultiSphereTarget",true);
+     bool value = volP->GetUseMultiSphereTarget(); //defined in LBNEVolumePlacements.hh     
+     fUseMultiSphereTarget->SetDefaultValue(value);
+   }
    {
      fSimpleTargetHeight = new G4UIcmdWithADoubleAndUnit("/LBNE/det/SimpleTargetHeight", this);
      G4String guidance("Height of the simple box-like target.\n  ");
@@ -223,6 +244,14 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      bool value = volP->GetConstructPlug(); //  
      fConstructPlug->SetDefaultValue(value);
    }
+    { 
+     fConstructPlugInHorn1 = new G4UIcmdWithABool("/LBNE/det/ConstructPlugInHorn1", this);
+     G4String guidance("If true, a graphite plug will be placed in the beamline downstream of the neck of Horn1, in Horn1.");
+     fConstructPlugInHorn1->SetGuidance(guidance);
+     fConstructPlugInHorn1->SetParameterName("ConstructPlugInHorn1",true);
+     bool value = volP->GetConstructPlugInHorn1(); //  
+     fConstructPlugInHorn1->SetDefaultValue(value);
+   }
    {
      fPlugLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/PlugLength", this);
 
@@ -241,7 +270,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Outer radius of the beam plug.\n  ");
      guidance += std::string(" Should the option ConstructPlug be selected,  \n");
      guidance += std::string(" this command sets the outer radius of the plug.\n");
-     guidance += std::string(" It needs to be smaller than the hole in horn2.");
+     guidance += std::string(" It needs to be smaller than the hole in horn2, or Horn1 ");
      fPlugOuterRadius->SetGuidance(guidance);
      fPlugOuterRadius->SetParameterName("PlugOuterRadius",true);
      double value = volP->GetPlugOuterRadius(); //  
@@ -268,7 +297,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fPlugZPosition = new G4UIcmdWithADoubleAndUnit("/LBNE/det/PlugZPosition", this);
      G4String guidance("The Z position of the beam plug.\n  ");
      guidance += std::string(" Should the option ConstructPlug be selected,  \n");
-     guidance += std::string(" this is the shift upstream relative to the downstream end of horn2. \n");
+     guidance += std::string(" this is the shift upstream relative to the downstream end of horn2, or Horn1 if In Horn1 \n");
      fPlugZPosition->SetGuidance(guidance);
      fPlugZPosition->SetParameterName("PlugZPosition",true);
      double value = volP->GetPlugZPosition(); //  
@@ -453,6 +482,50 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      bool value = volP->GetUseRoundedTargetFins(); //  
      fUseRoundedTargetFins->SetDefaultValue(value);
    }
+   //
+   // September 2014: adding the arbitrary shaped Horn1 (G4Polycone type )
+   //
+   {
+     fUseHorn1Polycone = new G4UIcmdWithABool("/LBNE/det/UseHorn1Polycone", this);
+     G4String guidance("If true, Horn1 Inner conductor is a simple Polycone. See documentation on the g4lbne wiki for usage.    \n  ");
+     fUseHorn1Polycone->SetGuidance(guidance);
+     fUseHorn1Polycone->SetParameterName("UseHorn1Polycone",true);
+     bool value = volP->GetUseHorn1Polycone(); // 
+     fUseHorn1Polycone->SetDefaultValue(value);
+   }
+   {
+     fUseHorn1PolyNumInnerPts = new G4UIcmdWithAnInteger("/LBNE/det/NumInnerPtsHorn1Polycone", this);
+     G4String guidance("Number of inner points defining the Inner conductor. See documentation on the g4lbne wiki for usage.    \n  ");
+     fUseHorn1PolyNumInnerPts->SetGuidance(guidance);
+     fUseHorn1PolyNumInnerPts->SetParameterName("NumInnerPtsHorn1Polycone",true);
+     fUseHorn1PolyNumInnerPts->SetDefaultValue(10);
+   }
+   {
+     const size_t numCmdsHorn1PolyPts = 20;
+     fHorn1PolyListRinThickZVects.resize(numCmdsHorn1PolyPts);
+     G4String guidance("Inner Conductor pts, rInner, thicknes,, Zlocation See documentation on the g4lbne wiki for usage.      \n  ");
+     for (size_t k=0; k !=numCmdsHorn1PolyPts; k++) {
+       std::ostringstream tmpStrStr; 
+       tmpStrStr << "/LBNE/det/Horn1PolyPt" << k << "RinThickZ";
+       G4String tmpStr(tmpStrStr.str());
+       fHorn1PolyListRinThickZVects[k] = new G4UIcmdWith3VectorAndUnit(tmpStr.c_str(), this);
+       fHorn1PolyListRinThickZVects[k]->SetGuidance(guidance);
+       fHorn1PolyListRinThickZVects[k]->SetParameterName("Horn1PolyPtxxxRin", "Horn1PolyPtxxxThick", "Horn1PolyPtxxxZCoord", true);
+       fHorn1PolyListRinThickZVects[k]->SetDefaultUnit ("mm");
+       fHorn1PolyListRinThickZVects[k]->SetUnitCandidates ("mm cm m");
+     }
+   }
+   {
+     fHorn1PolyOuterRadius =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn1PolyOuterRadius", this);
+     G4String guidance("Horn1 Polycone Outer Radius conductor. See documentation on the g4lbne wiki for usage.    \n  ");
+     fHorn1PolyOuterRadius->SetGuidance(guidance);
+     fHorn1PolyOuterRadius->SetParameterName("Horn1PolyOuterRadius", true);
+     bool value = volP->GetHorn1PolyOuterRadius(); // 
+     fHorn1PolyOuterRadius->SetDefaultValue(value);
+     fHorn1PolyOuterRadius->SetDefaultUnit ("mm");
+     fHorn1PolyOuterRadius->SetUnitCandidates ("mm cm m");
+   }
+
   
 }
 // Just to avoid code bloat.. 
@@ -502,6 +575,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetTargetSLengthGraphite(cmdWD->GetNewDoubleValue(newValue));
      volP->SetSimpleTargetLength(cmdWD->GetNewDoubleValue(newValue)); // Used only if Simple target used.
+     volP->SetMultiSphereTargetLength(cmdWD->GetNewDoubleValue(newValue));//Quynh. real target.(4). should i delete the above line?
      volP->SegmentTarget();
    }
    if (command == fTargetFinWidth) {
@@ -532,9 +606,15 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    }
    if (command == fTargetLengthOutsideHorn) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetTargetLengthOutsideHorn(cmdWD->GetNewDoubleValue(newValue) );
+     /*
+     ** Obsolete, August - Sept 2014. Assume from now on 
      double valueL = volP->GetTargetSLengthGraphite(); //
      const double lengthReturnFlow = 25.3*mm; //  empirically set.. Needs improvement. Must use variable in VolumePlacements. 
+           volP->SetTargetLengthOutsideHorn(cmdWD->GetNewDoubleValue(newValue) );
      double valIH =  valueL - cmdWD->GetNewDoubleValue(newValue) + lengthReturnFlow;
+     // Not sure what to do for the multiSphere target. Need more info about the extra space for return 
+     // flow of Helium.  Also, study precedence of data cards!!!! P.L., August 2014. 
      if (valIH <  -2*mm) {
        if (!volP->GetUse1p2MW()) {
           std::ostringstream mStrStr;
@@ -544,13 +624,17 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
           G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
           
        } else {
-         std::cout << " The target is completely retracted from Horn1. We assume a \"Nova-like\" configuration. \n " 
+         if (volP->GetHorn1MotherIsPolycone()) { // Hopefully obsolete. 
+           std::cout << " The target is completely retracted from Horn1. We assume a \"Nova-like\" configuration. \n " 
 	           << "  ........ valIH " << valIH << " target Length " << valueL << std::endl;
-         volP->SetTargetLengthOutsideHorn(cmdWD->GetNewDoubleValue(newValue) );
-	 volP->SetUsePseudoNova(true);
-       }
+           volP->SetTargetLengthOutsideHorn(cmdWD->GetNewDoubleValue(newValue) );
+	   volP->SetUsePseudoNova(true);
+	 } else { 
+	   volP->SetUsePseudoNova(false); // We no longer use this option, it stays false 
+	 } 	   
+       } 
      }
-     else if ( (valIH <  (lengthReturnFlow + 5.0*mm)) && ( valIH > -2.0*mm)) {
+     else if ((!volP->GetHorn1MotherIsPolycone()) && (valIH <  (lengthReturnFlow + 5.0*mm)) && ( valIH > -2.0*mm)) {
           std::ostringstream mStrStr;
           mStrStr << " The target is almost completely retracted from Horn1. " <<
 	          " The Upstream/Downstream arbitrary split cuts into the target end.  " 
@@ -558,9 +642,18 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
           G4String mStr(mStrStr.str());
           G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str());
      }          
-     volP->SetTargetLengthIntoHorn(valIH);
+//     volP->SetTargetLengthIntoHorn(valIH);
      // to have the first fin target at coord 0.3mm, to follow the convention. 
-     volP->SegmentTarget();
+//     volP->SegmentTarget();
+*/
+   }
+//Quynh, August 2014. 
+   if (command == fUseMultiSphereTarget) {
+     G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetUseMultiSphereTarget(cmdB->GetNewBoolValue(newValue.c_str()));
+     G4String aNameM("Beryllium");
+     volP->SetTargetMaterialName(aNameM);
+     volP->AdaptForMultiSphereTarget();
    }
    if (command == fUseSimpleTargetBox) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
@@ -580,6 +673,17 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        std::cerr << " Setting new target radius to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
      } 
      volP->SetSimpleTargetRadius(cmdWD->GetNewDoubleValue(newValue)); 
+   }
+   if (command == fMultiSphereTargetRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     if (!volP->GetUseMultiSphereTarget()) {
+       std::cout << " !!! You are channging the radius of the multi sphere target, \n, but the " <<  
+        " NUMI-style target is still installed. Consider using first the GUI command UseMultiSphereTarget \n";
+     } else {
+       std::cerr << " Setting new target sphere radii to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+     } 
+     volP->SetMultiSphereTargetRadius(cmdWD->GetNewDoubleValue(newValue)); 
+     volP->AdaptForMultiSphereTarget();
    }
    if (command == fSimpleTargetWidth) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
@@ -675,6 +779,10 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetConstructPlug(cmdB->GetNewBoolValue(newValue.c_str()));
    }
+   if (command == fConstructPlugInHorn1) {
+     G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetConstructPlugInHorn1(cmdB->GetNewBoolValue(newValue.c_str()));
+   }
    if (command == fPlugLength) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetPlugLength(cmdWD->GetNewDoubleValue(newValue));
@@ -710,5 +818,28 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetPlugZPosition(cmdWD->GetNewDoubleValue(newValue));
    }
-
+   //
+   // September 2014: Install the custom Horn1 Polycone. 
+   //
+   if (command == fUseHorn1Polycone) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetUseHorn1Polycone(cmdWD->GetNewBoolValue(newValue));
    }
+   if (command == fUseHorn1PolyNumInnerPts) {
+     G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+     volP->SetUseHorn1PolyNumInnerPts(cmdWD->GetNewIntValue(newValue));
+   }
+   if (command == fHorn1PolyOuterRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHorn1PolyOuterRadius(cmdWD->GetNewDoubleValue(newValue));
+   }
+   for (size_t kCmd=0; kCmd != fHorn1PolyListRinThickZVects.size(); kCmd++) { 
+     if (command == fHorn1PolyListRinThickZVects[kCmd]) {
+       G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (command);
+       G4ThreeVector v = cmdWD->GetNew3VectorValue(newValue);
+       volP->SetHorn1PolyInnerThreeVect(kCmd, v);
+       break;
+     }
+  } 
+
+}
