@@ -42,7 +42,6 @@ public:
       fMeanEDepInGraphite += edep;
       fRMSEDepInGraphite += edep*edep;
    }
-   
 };
 
 #endif
