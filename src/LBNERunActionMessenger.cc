@@ -49,6 +49,11 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   LBNERunDir->SetGuidance("LBNE run management");
 
 
+  PhysicsListName = new G4UIcmdWithAString("/LBNE/run/PhysicsList",this);
+  PhysicsListName->SetGuidance("set The physics List (QGSP_BERT, FTFP_BERT, etc ");
+  PhysicsListName->SetParameterName("PhysicsList",true);
+  PhysicsListName->AvailableForStates(G4State_Idle);
+  
   SimulationName = new G4UIcmdWithAString("/LBNE/run/Simulation",this);
   SimulationName->SetGuidance("set external (fluka/mars) ntuple file name");
   SimulationName->SetParameterName("Simulation",true);
@@ -199,6 +204,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    
    
    delete         LBNERunDir;
+   delete         PhysicsListName;
    delete         SimulationName;
    delete         InputNtpTreeName;
    delete         InputNtpFileName;
@@ -262,6 +268,17 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    if (command == SimulationName)
    {
       std::cerr << " Command Simulation Name obsolete, nothing been done " << std::endl;
+//      LBNEData->SetSimulation(newValues);
+   }
+   if (command == PhysicsListName)
+   {
+      std::cerr << " Physics List Name is now  " << newValues << std::endl;
+//      std::cerr << " .... And quit nonsense physics list  " << std::endl; exit(2);
+      LBNERunManager* runManager = dynamic_cast<LBNERunManager *>(G4RunManager::GetRunManager());
+      runManager->SetPhysicsListName(newValues);
+      runManager->InitializePhysics();
+      std::cerr << " G4 Physics has been re-initialized .... " << std::endl;
+      
 //      LBNEData->SetSimulation(newValues);
    }
    if (command == InputNtpTreeName)
