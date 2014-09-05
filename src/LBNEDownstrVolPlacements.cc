@@ -242,6 +242,10 @@ void LBNEVolumePlacements::RescaleHorn1Lengthwise() {
 //  fHorn1InnerTopUpstrLength *= fHorn1LongRescale;  // ??????????? Check that all the rescale is consistently... 
 //  fHorn1InnerTopDownstrLength  *= fHorn1LongRescale;
   
+//
+// Aug 18 2014., for simplified geometry.   
+  for(std::vector<double>::iterator it = fMotherHorn1AllLengths.begin(); it != fMotherHorn1AllLengths.end(); it++) 
+      (*it) *= fHorn1LongRescale;
   
 }
 
@@ -282,7 +286,11 @@ void LBNEVolumePlacements::RescaleHorn1Radially() { // Note: not all variables a
   // Now we deal with the inner conductor radial equations.
   for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn1Equations.begin();
         it != fHorn1Equations.end(); it++) it->SetRadialRescaleFactor(fHorn1RadialRescale);
-  
+
+//
+// Aug 18 2014., for simplified geometry.   
+  for(std::vector<double>::iterator it = fMotherHorn1AllRads.begin(); it != fMotherHorn1AllRads.end(); it++) 
+      (*it) *= fHorn1RadialRescale;
 }  
 
 void LBNEVolumePlacements::DeclareHorn1Dims() {
@@ -414,8 +422,104 @@ void LBNEVolumePlacements::DeclareHorn1Dims() {
  //
   
 }
-
-
+void LBNEVolumePlacements::setMotherVolumeForHorn1() {
+  const double in = 2.54*cm;
+//  std::cerr << " Entering LBNEVolumePlacements::setMotherVolumeForHorn1, debugging.. " << std::endl;
+  fMotherHorn1AllRads.clear();
+  fMotherHorn1AllLengths.clear();
+  const double epsilR = 0.050*mm;
+  double zCurrent = 0.;
+  fMotherHorn1AllRads.push_back(fHorn1IOTransInnerRad - epsilR);
+  fMotherHorn1AllLengths.push_back(zCurrent);
+  fMotherHorn1AllRads.push_back(fHorn1IOTransInnerRad - epsilR);
+//  zCurrent += fHorn1IOTransLength; // Oversize ? ! Drawing 363092, 363097 says (2.436" +  3.2852"  =  5.752 ) 
+  zCurrent += 5.752*in; ; // Correct...
+  fMotherHorn1AllLengths.push_back(zCurrent);
+  // Up to the neck, equation 
+  const int numSectEq1 = 5;
+  const double lengthEq1 = 12.896*in/numSectEq1; // Drawin 363104 
+  double zz1 = 3.316*in;
+  for(int iSect1 = 0; iSect1 != numSectEq1; iSect1++) {
+    zz1 += lengthEq1;
+    const double rr1 = fHorn1Equations[0].GetVal(zz1) - epsilR - 0.300*mm -0.050*mm*iSect1;// needs a bit more room here, these subsection are too straight..
+    zCurrent += lengthEq1;
+    fMotherHorn1AllRads.push_back(rr1); 
+    fMotherHorn1AllLengths.push_back(zCurrent);
+//    std::cerr << " Polycone Mother, subsection 1 , zz1 " << zz1 << " zCurrent " << zCurrent << " rr1 " << rr1 << std::endl;
+  }
+  const int numSectEq2 = 8;
+  const double lengthEq2 = (4.9799*in + 9.2262*in)/numSectEq2; // Drawing 363104, 363105 
+  for(int iSect2 = 0; iSect2 != numSectEq2; iSect2++) {
+    zz1 += lengthEq2;
+    const double rr2 = fHorn1Equations[1].GetVal(zz1)  - epsilR - 0.8*mm - 0.1*mm*iSect2;// empirical, but it will need to be improved on for 
+                                                          // misalignment studies. 
+    zCurrent += lengthEq2;
+    fMotherHorn1AllRads.push_back(rr2); 
+    fMotherHorn1AllLengths.push_back(zCurrent);
+//    std::cerr << " Polycone Mother, subsection 2 , zz1 " << zz1 << " zCurrent " << zCurrent << " rr2 " << rr2 << std::endl;
+  }
+  // The neck + all the other sections, set to the neck. 
+  const double neckRadius = 0.709*in/2.; // Drawing 363105 
+  fMotherHorn1AllRads.push_back(neckRadius - epsilR);
+  fMotherHorn1AllLengths.push_back(zCurrent);
+  zCurrent += 1.568*in; zz1 += 1.568*in;
+  fMotherHorn1AllRads.push_back(neckRadius - epsilR);
+  fMotherHorn1AllLengths.push_back(zCurrent);
+//  std::cerr << " ... Just downstream of the neck, zz1 = " << zz1 << " zCurrent " << zCurrent << std::endl;
+  // Downstream of the neck.. Equation 4 
+  const int numSectEq4 = 4;
+  const double lengthEq4 = (36.2709 - 31.8827)*in/numSectEq4; // Drawing 363105 
+  for(int iSect4 = 0; iSect4 != numSectEq4; iSect4++) {
+    zz1 += lengthEq4;
+    double rr4 = fHorn1Equations[3].GetVal(zz1)  - epsilR - 0.2*mm - 0.1*mm*iSect4;// empirical, but it will need to be improved on for 
+                                                          // misalignment studies. 
+    if (iSect4 == 0) rr4 = (rr4 + neckRadius)/2.0; // take the average... Not really important, a realistic plug should nevr fit tightly. 
+    zCurrent += lengthEq4;
+    fMotherHorn1AllRads.push_back(rr4); 
+    fMotherHorn1AllLengths.push_back(zCurrent);
+//    std::cerr << " Polycone Mother, subsection 4 , zz1 " << zz1 << " zCurrent " << zCurrent << " rr4 " << rr4 << std::endl;
+  }
+  // Downstream of the neck.. Equation 5 Up to the downstream flange, drawing 363108, 363096
+  const int numSectEq5 = 20;
+  const double lengthEq5 = (117.126 - 36.27097)*in/numSectEq5; // Drawing 363105, 363108 
+  double rLastParabolic = 0.;
+  for(int iSect5 = 0; iSect5 != numSectEq5; iSect5++) {
+    zz1 += lengthEq5;
+    const double rr5 = fHorn1Equations[4].GetVal(zz1)  - epsilR - 1.0*mm - 0.1*mm*iSect5;// empirical, but it will need to be improved on for 
+                                                          // misalignment studies. 
+    zCurrent += lengthEq5;
+    fMotherHorn1AllRads.push_back(rr5); 
+    fMotherHorn1AllLengths.push_back(zCurrent);
+//    std::cerr << " Polycone Mother, subsection 5 , zz1 " << zz1 << " zCurrent " << zCurrent << " rr5 " << rr5 << std::endl;
+    rLastParabolic = rr5;
+  }  
+  zCurrent += 14.244*in + 3.0*cm; // xx cm safe for misalignment Drawing 363093 and 363096  
+  fMotherHorn1AllRads.push_back(rLastParabolic - epsilR);
+  fMotherHorn1AllLengths.push_back(zCurrent);
+  //
+  // Now the outer...
+  // 
+  const double rOut = 16.25*in + 15.0*in + 2.5*cm;
+  fMotherHorn1AllRads.push_back(rOut);
+  fMotherHorn1AllLengths.push_back(zCurrent);
+  fMotherHorn1AllRads.push_back(rOut);
+  fMotherHorn1AllLengths.push_back(0.);
+  //
+  // dump this curve, so we can draw it.
+//  std::ofstream fileOutTmp("./RZCurve_1.txt");
+//  fileOutTmp << " Z R " << std::endl;
+//  for (size_t ii=0 ; ii != fMotherHorn1AllLengths.size(); ii++) {
+//     std::cerr << " Radius At at  Z(StartHorn1) "<< fMotherHorn1AllLengths[ii]  
+//	       << "  is " << fMotherHorn1AllRads[ii] << std::endl;
+//     fileOutTmp <<  " " << fMotherHorn1AllLengths[ii] << " " << fMotherHorn1AllRads[ii] << std::endl;     
+//  }
+//  fileOutTmp.close();
+//  std::cerr << " And quit !!! ... " << std::endl; exit(2);
+}
+//
+// August 2014. Thios will be obsolete code once the  "Horn1MotherIsPolycone" is adopted for good. 
+// See PlaceFinalNoSplitHorn1 method. 
+// 
 void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement *motherHorn1Upstr) {
 
 // 
@@ -526,8 +630,6 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
      std::cerr << " Inner radius for section " << nameStr << " At zzBegin " << zzBegin << " to " << zzEnd 
                << " rMin1 " << rMin1 << " rMin2 " << rMin2 
 	       << " rMax1 " << rMax1 << " rMax2 " << rMax2 << std::endl;
-//     if (fHorn1RadiusBigEnough) std::cerr << " Extended Radii used, rMin  " << fHorn1RMinAllBG 
-//                                          << " to " << fHorn1RMaxAllBG << std::endl;       
      G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
 	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
      G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
@@ -597,7 +699,7 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
    // Outer tube 
    G4String nameStr("Horn1UpstrOutrTube");
    const double lengthOutT =  fHorn1TopUpstrLength - fHorn1IOTransLength -  1.0*mm;; // Make it a bit shorter, it is rounded... 
-   G4Tubs *aTubs = new G4Tubs(nameStr, fHorn1OuterTubeInnerRad, 
+   G4Tubs *aTubs = new G4Tubs(nameStr, fHorn1OuterTubeInnerRad + 0.100*mm, 
                                         fHorn1OuterTubeOuterRad, lengthOutT/2.   , 0., 360.0*deg);
     G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), nameStr);
     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
@@ -798,7 +900,9 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
      }
        // Drawing 8875.112-MD 363105
      fHorn1NeckInnerRadius = rTmp1; // For use in computing the magnetic field 
-     fHorn1NeckOuterRadius = rTmp2; // For use in computing the magnetic field 
+//     fHorn1NeckOuterRadius = rTmp2; // For use in computing the magnetic field 
+// Bug fix, September 2014 : there are no skin depth effect in water!... 
+     fHorn1NeckOuterRadius = rTmp2 - fWaterLayerThickInHorns - 0.025*mm; // For use in computing the magnetic field 
      const double length = fHorn1LongRescale*1.5680*in - 0.050*mm; // last term to absord 
         // small shifts in the upstream part.. 
      G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, 
@@ -1086,12 +1190,26 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateHorn1TopLevelUpstr() {
 void LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii() {
 
   const double in = 2.54*cm;   
-  const LBNEVolumePlacementData *plSmallRing = this->Find(G4String("Check"), 
-                                                    G4String("Horn1TargetDownstrHeContainer"), 
-						    G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
-  const LBNEVolumePlacementData *plLargeRing = this->Find(G4String("Check"), 
-                                                    G4String("Horn1TopLevelUpstr"), 
-						    G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
+  const LBNEVolumePlacementData *plSmallRing;
+  const LBNEVolumePlacementData *plLargeRing;
+  if (!fHorn1MotherIsPolycone) {
+           plSmallRing  = this->Find(G4String("Check"), 
+                                 G4String("Horn1TargetDownstrHeContainer"), 
+                                 G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
+	
+           plLargeRing = this->Find(G4String("Check"), 
+                                  G4String("Horn1TopLevelUpstr"), 
+			          G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
+  } else {
+           plSmallRing  = this->Find(G4String("Check"), 
+                                 G4String("TargetNoSplitHeContainer"), 
+                                 G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
+	
+           plLargeRing = this->Find(G4String("Check"), 
+                                  G4String("Horn1PolyM1"), 
+			          G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
+  
+  }
   const double xOffS = plSmallRing->fPosition[0] + 
                           (plSmallRing->fParams[2]/2.)*plSmallRing->fRotation.xz();	// Assumed misaligned once (withe respect to perfectly 
 			                                                               // aligned (HORN1. ) 					    
@@ -1100,12 +1218,20 @@ void LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii() {
 			  
 			  // We take the full length, the clash is at the downstream end. 
 			  
-  const double xOffL = plLargeRing->fPosition[0] + 
+  double xOffL = plLargeRing->fPosition[0] + 
                           (plLargeRing->fParams[2]/2.)*plLargeRing->fRotation.xz();
 			                                                              					    
-  const double yOffL = plLargeRing->fPosition[1] + 
+  double yOffL = plLargeRing->fPosition[1] + 
                           (plLargeRing->fParams[2]/2.)*plLargeRing->fRotation.yz();
 			  // Same, at the downstream end. But this is only approximate. 
+  if (fHorn1MotherIsPolycone) {
+     double maxLength = -100000.0*m;
+     for (std::vector<double>::const_iterator il = fMotherHorn1AllLengths.begin(); il != fMotherHorn1AllLengths.end(); il++) 
+         if (*il > maxLength ) maxLength = *il;
+     xOffL = plLargeRing->fPosition[0] + maxLength*plLargeRing->fRotation.xz()/2.;
+			                                                              					    
+     yOffL = plLargeRing->fPosition[1] + maxLength*plLargeRing->fRotation.yz()/2.;
+  }	// still approximate. 		  
   const double xOff = xOffS - xOffL;// now translated to ref. frame of the large ring. 
   const double yOff = yOffS - yOffL;
   
