@@ -20,6 +20,7 @@
 #include "G4VTouchable.hh"
 #include "G4TouchableHistory.hh"
 #include "G4EventManager.hh"
+#include "G4FieldManager.hh"
 #include "G4TrackingManager.hh"
 
 #include "LBNETrajectory.hh"
@@ -27,8 +28,7 @@
 #include "LBNEAnalysis.hh"
 #include "LBNEEventAction.hh"
 #include "LBNERunManager.hh"
-#include "G4FieldManager.hh"
-#include "G4Field.hh"
+#include "LBNEMagneticField.hh"
 #include "LBNEVolumePlacements.hh"
 #include "LBNEQuickPiToNu.hh"
 #include "LBNEDetectorConstruction.hh"
@@ -132,8 +132,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
       std::cout << "Event " << evtno << ": LBNESteppingAction::UserSteppingAction() Called." << std::endl;
    }
-
-   if((fStudyGeantinoMode.find("Magn") != std::string::npos) 
+   if((fStudyGeantinoMode.find("Mag") != std::string::npos) 
        && (pRunManager->GetCurrentEvent()->GetEventID() < 5)) 
         this->dumpStepCheckVolumeAndFields(theStep); 
 
@@ -726,7 +725,7 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
       std::ostringstream fNameStrStr; fNameStrStr << "./StepSudiesMagn_Evt" << idEvt << ".txt";
       std::string fNameStr(fNameStrStr.str());
       fOutStepStudy.open(fNameStr.c_str());
-      fOutStepStudy << " x y z xp yp dpt bphi vName " << std::endl;
+      fOutStepStudy << " x y z xp yp dpt bphi radIC radOC factR vName " << std::endl;
       fEvtIdPrevious = idEvt;
   }
   G4StepPoint* prePtr = theStep->GetPreStepPoint();
@@ -751,28 +750,32 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
   const double ptPost = std::sqrt(postVec[0]*postVec[0] + postVec[1]*postVec[1])/GeV;
   fOutStepStudy << " " << ptPost - ptPre;
   // Use our our utility to navigate to find the right field
-  const G4Field *myField = 0;
+  const G4Field *aField = 0;
   if ((postPtr->GetPosition()[2] > -500.) && (postPtr->GetPosition()[2] < 5000.)) {
     LBNEVolumePlacements *aPlacementHandler= LBNEVolumePlacements::Instance();
     const LBNEVolumePlacementData *pl = 
-        aPlacementHandler->Find("FieldHorn1", "Horn1TopLevelUpstr", "DetectorConstruction");
-    myField = pl->fCurrent->GetFieldManager()->GetDetectorField();
+        aPlacementHandler->Find("FieldHorn1", "Horn1PolyM1", "DetectorConstruction");
+    aField = pl->fCurrent->GetFieldManager()->GetDetectorField();
   } else if (postPtr->GetPosition()[2] < 10000.) {
     LBNEVolumePlacements *aPlacementHandler= LBNEVolumePlacements::Instance();
     const LBNEVolumePlacementData *pl = 
-        aPlacementHandler->Find("FieldHorn1", "Horn2Hall", "DetectorConstruction");
-    myField = pl->fCurrent->GetFieldManager()->GetDetectorField();
+        aPlacementHandler->Find("FieldHorn2", "Horn2Hall", "DetectorConstruction");
+    aField = pl->fCurrent->GetFieldManager()->GetDetectorField();
   }
+  const LBNEMagneticFieldHorn *myField = dynamic_cast<const LBNEMagneticFieldHorn *> (aField);
    
   if (myField == 0) {
-   fOutStepStudy << " " << 0.; 
+   fOutStepStudy << " 0. 0. 0. 0. "; 
   } else {
    double pos[3]; for (size_t k=0; k!= 3; ++k) pos[k] = postPtr->GetPosition()[k];
    double bf[3];
    myField->GetFieldValue(pos, &bf[0]);
    fOutStepStudy << " " << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/tesla;
-  }
-  fOutStepStudy << " " << postPtr->GetPhysicalVolume()->GetLogicalVolume()->GetName() << std::endl; 
+   fOutStepStudy << " " << myField->GetEffectiveInnerRad(); 
+   fOutStepStudy << " " << myField->GetEffectiveOuterRad();
+   fOutStepStudy << " " << myField->GetEffectiveSkinDepthFact();
+  } 
+  fOutStepStudy << " " << postPtr->GetPhysicalVolume()->GetLogicalVolume()->GetName() << std::endl;
 }
 
 void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
