@@ -55,6 +55,38 @@ class LBNEMagneticFieldHorn : public G4MagneticField
    G4double fSkinDepthInnerRad;
    G4double  fSkinDepthIIRInv;
    mutable std::ofstream fOutTraj;
+   //
+   // More variable for debugging and checking field values from the stepping Action 
+   //
+   mutable double fEffectiveInnerRad;
+   mutable double fEffectiveOuterRad; // of the inner conductor. 
+   mutable double fEffectiveSkinDepthFact;
+   
+    
+   //
+   // Added vector for Custom Horn1 Polygon. 
+   //
+   bool fUseHorn1Polycone;
+   std::vector<double> fRadsInnerC;
+   std::vector<double> fRadsOuterC;
+   // 
+   inline void fillHorn1PolygonRadii(double z, double *rIn, double *rOut) const {
+     size_t kLow = 0;
+     size_t kHigh = fZDCBegin.size() - 1;
+     for (size_t k=0; k != fZDCBegin.size() - 1; k++) {
+       if ((z >=  fZDCBegin[k]) && (z < fZDCBegin[k+1])) {
+         kLow = k;
+	 kHigh = k+1;
+	 const double dzFrac = (z - fZDCBegin[kLow])/(fZDCBegin[kHigh] - fZDCBegin[kLow]);
+	 *rIn = fRadsInnerC[kLow] + dzFrac*(fRadsInnerC[kHigh] - fRadsInnerC[kLow]);
+	 *rOut = fRadsOuterC[kLow] + dzFrac*(fRadsOuterC[kHigh] - fRadsOuterC[kLow]);
+//	 std::cerr << " .......... z " << z << " k " << k << " rIn " << (*rIn) << " rOut  " << (*rOut) << std::endl;
+	 return;
+       }
+     }
+     *rIn = 1.0e10;
+     *rOut = 2.0e10;
+   }
    
    
    void fillTrajectories(const double Point[3], double bx, double by) const;
@@ -84,6 +116,10 @@ class LBNEMagneticFieldHorn : public G4MagneticField
    inline void SetHornCurrent(G4double ihorn) {fHornCurrent = ihorn;}
    inline G4double GetHornCurrent() const { return fHornCurrent;}
    inline void SetSkinDepthInnerRad(G4double f) {fSkinDepthInnerRad = f; fSkinDepthIIRInv= std::sqrt(2.0)/f;}
+   double GetEffectiveInnerRad() const { return fEffectiveInnerRad;} 
+   double GetEffectiveOuterRad() const { return fEffectiveOuterRad;}
+   double GetEffectiveSkinDepthFact() const { return  fEffectiveSkinDepthFact;}
+   
    
    void dumpField() const;
 
