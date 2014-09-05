@@ -60,12 +60,18 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
   fEqnIndicesOuter.clear();
   fZDCBegin.clear();
   fZDCEnd.clear();
+  fUseHorn1Polycone = false;
   if(amHorn1) { // Use the Placement data to get the relevant Z coordinate to compute the distance to the inner or outer conductor.  
      const double zCDNeckStart = aPlacementHandler->GetHorn1NeckZPosition() - aPlacementHandler->GetHorn1NeckLength()/2.;
      const double zCDNeckEnd = aPlacementHandler->GetHorn1NeckZPosition() + aPlacementHandler->GetHorn1NeckLength()/2.;
      const double zCDFirstRing = 0.544*zCDNeckStart; // transition from drawing equation 1 to 2 .
                                                    // Drawing 8875.112-MD 363104
-     fZDCBegin.push_back(0.); fZDCEnd.push_back(zCDFirstRing); 
+     std::cerr << " Horn1 Magnetized region, check, zCDNeckStart " << zCDNeckStart 
+               <<  " zCDNeckEnd " << zCDNeckEnd << std::endl;
+      //
+     // No Split geometry, August September 2014. Needs Checking..!!!..... 
+     //
+    fZDCBegin.push_back(0.); fZDCEnd.push_back(zCDFirstRing); 
      fEqnIndicesInner.push_back(0); fEqnIndicesOuter.push_back(5);
      fZDCBegin.push_back(zCDFirstRing); fZDCEnd.push_back(zCDNeckStart); 
      fEqnIndicesInner.push_back(1); fEqnIndicesOuter.push_back(5);
@@ -83,6 +89,23 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
      fOuterRadius = aPlacementHandler->GetHorn1OuterTubeOuterRad();
      fZShiftUpstrWorldToLocal = 0.; // by new definition (beginning of Oct. 2013 ) of the geometry. 
      fZShiftDrawingCoordinate = 30.0*mm*aPlacementHandler->GetHorn1LongRescale(); // Drawing 8875.112-MD-363097
+     if (aPlacementHandler->GetUseHorn1Polycone()) {
+       fUseHorn1Polycone = true;
+       fZShiftDrawingCoordinate = 0.; // Check with Geantino here... 
+       fZDCBegin.clear();
+       fRadsInnerC.clear();
+       fRadsOuterC.clear();
+//       std::cerr << " Check coordinates of inner radius of Horn1 Polycone inner conductor... fOuterRadius " << fOuterRadius << std::endl;
+       for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHorn1PolyNumInnerPts()); k++) {
+         fZDCBegin.push_back(aPlacementHandler->GetHorn1PolyInnerConductorZCoord(k) + fZShiftDrawingCoordinate);
+	 const double rIn =  aPlacementHandler->GetHorn1PolyInnerConductorRadius(k);	 
+	 fRadsInnerC.push_back(rIn);
+	 const double rOut = rIn + aPlacementHandler->GetHorn1PolyInnerConductorThickness(k);
+	 fRadsOuterC.push_back(rOut);
+//	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
+       }
+//       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
+     }
   } else {
      const LBNEVolumePlacementData *plDat = aPlacementHandler->Find("Bfield", 
                             "Horn2TopLevel", "LBNEMagneticFieldHorn::LBNEMagneticFieldHorn");
@@ -254,39 +277,47 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
 
    double magBField = current / (5.*r/cm)/10*tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
    
+   double radIC = fHornNeckInnerRadius;
+   double radOC = fHornNeckOuterRadius;
    if ( r > fOuterRadiusEff) {
      const double dr = r - fOuterRadiusEff;
      const double attLength  = std::exp(-dr/fSkinDepth);
      magBField *= attLength;
    } else { 
-     size_t kSelZ = fEqnIndicesInner.size();
-     const double zLocD = zLocal - fZShiftDrawingCoordinate;
-     for (size_t k=0; k != fEqnIndicesInner.size(); ++k) {
-       if (zLocD < fZDCBegin[k]) break;
-       if (zLocD > fZDCEnd[k]) continue; // They are Z ordered.. 
-       kSelZ = k; 
-       break;
-     }
-     if (kSelZ ==  fEqnIndicesInner.size()) return;
-     double radIC = fHornNeckInnerRadius;
-     double radOC = fHornNeckOuterRadius;
-     if (fEqnIndicesInner[kSelZ] != 99) {
-       radIC = (amHorn1) ? aPlacementHandler->GetConductorRadiusHorn1(zLocD,fEqnIndicesInner[kSelZ] ) : 
+     if (fUseHorn1Polycone) { // Custom Horn1, based on polygons 
+       this->fillHorn1PolygonRadii(zLocal, &radIC, &radOC);
+       if (std::abs(radIC) > 1.0e6) return;
+     } else { // Numi style Horn1 (or Horn2) 
+       size_t kSelZ = fEqnIndicesInner.size();
+       const double zLocD = zLocal - fZShiftDrawingCoordinate;
+       for (size_t k=0; k != fEqnIndicesInner.size(); ++k) {
+         if (zLocD < fZDCBegin[k]) break;
+         if (zLocD > fZDCEnd[k]) continue; // They are Z ordered.. 
+         kSelZ = k; 
+         break;
+       }
+       if (kSelZ ==  fEqnIndicesInner.size()) return;
+       if (fEqnIndicesInner[kSelZ] != 99) {
+         radIC = (amHorn1) ? aPlacementHandler->GetConductorRadiusHorn1(zLocD,fEqnIndicesInner[kSelZ] ) : 
                         aPlacementHandler->GetConductorRadiusHorn2(zLocD, fEqnIndicesInner[kSelZ]);
-       radOC = (amHorn1) ? aPlacementHandler->GetConductorRadiusHorn1(zLocD,fEqnIndicesOuter[kSelZ] ) : 
+         radOC = (amHorn1) ? aPlacementHandler->GetConductorRadiusHorn1(zLocD,fEqnIndicesOuter[kSelZ] ) : 
                         aPlacementHandler->GetConductorRadiusHorn2(zLocD, fEqnIndicesOuter[kSelZ]);
+       }
+       if (amHorn1 && aPlacementHandler->IsHorn1RadiusBigEnough()) { // Obsolete.. (Aug, Sept. 2014) 
+         radIC = std::max(radIC, aPlacementHandler->GetHorn1RMinAllBG()); 
+         radOC = std::max(radOC, aPlacementHandler->GetHorn1RMaxAllBG()); 
+       }
+       if ((radIC < 1.0e-3) || (radOC < 1.0e-3)) {
+         std::ostringstream mStrStr;
+         mStrStr << " Wrong equation index at Z " << Point[2] << std::endl;
+         G4String mStr(mStrStr.str());
+         G4Exception("LBNEMagneticFieldHorn::GetFieldValue", " ",  FatalErrorInArgument, mStr.c_str()); 
+         return; 
+       }
      }
-     if (amHorn1 && aPlacementHandler->IsHorn1RadiusBigEnough()) {
-       radIC = std::max(radIC, aPlacementHandler->GetHorn1RMinAllBG()); 
-       radOC = std::max(radOC, aPlacementHandler->GetHorn1RMaxAllBG()); 
-     }
-     if ((radIC < 1.0e-3) || (radOC < 1.0e-3)) {
-       std::ostringstream mStrStr;
-       mStrStr << " Wrong equation index at Z " << Point[2] << std::endl;
-       G4String mStr(mStrStr.str());
-      G4Exception("LBNEMagneticFieldHorn::GetFieldValue", " ",  FatalErrorInArgument, mStr.c_str()); 
-      return; 
-     }
+     fEffectiveInnerRad = radIC;
+     fEffectiveOuterRad = radOC;
+     fEffectiveSkinDepthFact = 1.0;
      // Study of systematic effects. Define an effective radIC wich is large than the physics radIC.
      // We assume here that the finite skin depth matter, and the current density is not 
      // uniform. Simply increase the radIC
@@ -305,7 +336,8 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
      if ((r > radIC) && (r < radOC)) {
         const double surfCyl = radOC*radOC - radIC*radIC;
         const double deltaRSq = (r*r - radIC*radIC);
-	const double factR = deltaRSq/surfCyl;
+	const double factR = deltaRSq/surfCyl;     
+	fEffectiveSkinDepthFact = factR;
        if (fSkinDepthInnerRad > 10.*mm) { // default assume very large skin depth, assume constant current 
                                       // current density .
          magBField *= factR; // Assume uniform current density and apply Amps law. 
@@ -320,7 +352,7 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
      // 
      if (!fCoordinateSet) { 
       fCoordinateSet = true; //done once and only once. 
-	this->dumpField();
+//	this->dumpField();
       }
 //     this->fillTrajectories(Point, Bfield[0],  Bfield[1]);
 //     std::cerr << " Field region at Z " << Point[2] << " r = " << r 
@@ -337,8 +369,8 @@ void LBNEMagneticFieldHorn::dumpField() const {
   double zStart = -500.;
   double zEnd = 4000.;
   double rMax = fOuterRadius + 5.0*mm;
-  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
-  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
+//  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
+//  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
   if (!amHorn1) { zStart = 6000.; zEnd = 11000.; }
   const int numZStep = 1000;
   const int numRStep= 200;
