@@ -14,6 +14,7 @@
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
 #include "G4PVPlacement.hh"
+#include "G4UIcmdWith3VectorAndUnit.hh"
 //
 // Geant User Interface utility for handling the nominal paramtof the geometry. 
 //
@@ -41,6 +42,7 @@ private:
   G4UIcmdWithADoubleAndUnit* fPlugOuterRadius;
   G4UIcmdWithADoubleAndUnit* fPlugZPosition;
   G4UIcmdWithABool* fConstructPlug;
+  G4UIcmdWithABool* fConstructPlugInHorn1;
 //
   G4UIcmdWithADoubleAndUnit* fTargetSLengthGraphite; 
   G4UIcmdWithADoubleAndUnit* fTargetFinWidth; 
@@ -58,6 +60,11 @@ private:
   G4UIcmdWithADoubleAndUnit* fSimpleTargetRadius; // not used if box. 
   G4UIcmdWithADoubleAndUnit* fSimpleTargetHeight; // not used if cylinder 
   G4UIcmdWithADoubleAndUnit* fSimpleTargetWidth; // not used if cylinder 
+  
+//August 2014, Quynh added
+  G4UIcmdWithABool* fUseMultiSphereTarget; 
+  G4UIcmdWithADoubleAndUnit* fMultiSphereTargetRadius;
+
   
   G4UIcmdWithADouble* fHorn1RadialRescale;   
   G4UIcmdWithADouble* fHorn1LongRescale; 
@@ -93,7 +100,15 @@ private:
 // March 2014: implementing round corners.  Only for the 1.2 MW target.  
 //
    G4UIcmdWithABool* fUseRoundedTargetFins; 
-   
+//
+// August, September 2014: Adding the Polycone Horn1 volume, with a maximum of 20 inner points on the Z-plane.
+//
+  G4UIcmdWithABool* fUseHorn1Polycone; 
+  G4UIcmdWithAnInteger* fUseHorn1PolyNumInnerPts; 
+  std::vector<G4UIcmdWith3VectorAndUnit*> fHorn1PolyListRinThickZVects;
+  G4UIcmdWithADoubleAndUnit* fHorn1PolyOuterRadius;
+//  
+  
   void SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *cmd, double value);
   
 };
