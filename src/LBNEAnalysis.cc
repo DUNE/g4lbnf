@@ -42,6 +42,7 @@
 #include "LBNEVolumePlacements.hh"
 #include "LBNEDetectorConstruction.hh"
 #include "LBNEQuickPiToNu.hh"
+#include "dk2nu/tree/readWeightLocations.h"
 #include "dk2nu/tree/calcLocationWeights.h"
 
 using namespace std;
@@ -49,8 +50,9 @@ using namespace std;
 LBNEAnalysis* LBNEAnalysis::instance = 0;
 
 //------------------------------------------------------------------------------------
-LBNEAnalysis::LBNEAnalysis()
-   :fOutFile(0),
+LBNEAnalysis::LBNEAnalysis() :
+    fDk2NuDetectorFileRead(false),
+    fOutFile(0),
     fOutTree(0),
     fTrackingTree(0)
 {
@@ -240,15 +242,15 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 //   
          fDk2Nu  = new bsim::Dk2Nu;
          fDkMeta = new bsim::DkMeta;
-	 snprintf(nuNtupleFileName, 1023, "%s_%03d.root",
+	 snprintf(nuNtupleFileName, 1023, "%s_%03d.dk2nu.root",
 	   (pRunManager->GetOutputDk2NuFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
 	 fOutFileDk2Nu = new TFile(nuNtupleFileName,"RECREATE","root ntuple");
 	 std::cerr << "Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
 	 
          fOutTreeDk2Nu = new TTree("dk2nuTree", "g4lbne neutrino ntuple, dk2Nu format");
-         fOutTreeDk2Nu->Branch("dk2nu", "bsim::Dk2Nu", &fDk2Nu, 32000, 1);
+         fOutTreeDk2Nu->Branch("dk2nu", "bsim::Dk2Nu", &fDk2Nu, 32000, 99);
          fOutTreeDk2NuMeta  = new TTree("dkmetaTree", "g4lbne neutrino ntuple, dk2Nu format, metadata");
-         fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,1);
+         fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,99);
 
 	 return true;
 	 
@@ -318,17 +320,26 @@ void LBNEAnalysis::fillDkMeta() {
    fDkMeta->beamdxdz = 0.;
    fDkMeta->beamdydz = NPGA->GetBeamAngleTheta();
    // Detector positions  
-   fDkMeta->location.clear();
-   const double mTocm = 100./m; // values stored in fZdet_near in G4 units, i.e., mm. Convert to cm. 
-   for (size_t kDet=0; kDet != fDetNameNear.size(); kDet++) {
-     std::string aName(fDetNameNear[kDet]); aName += std::string("_Near");
-     bsim::Location loc(mTocm*fXdet_near[kDet], mTocm*fYdet_near[kDet], mTocm*fZdet_near[kDet], aName);
-     fDkMeta->location.push_back(loc);
-   }
-   for (size_t kDet=0; kDet != fDetNameFar.size(); kDet++) {
-     std::string aName(fDetNameFar[kDet]); aName += std::string("_Far");
-     bsim::Location loc(mTocm*fXdet_far[kDet], mTocm*fYdet_far[kDet], mTocm*fZdet_far[kDet], aName);
-     fDkMeta->location.push_back(loc);
+   if (!fDk2NuDetectorFileRead) {
+     fDkMeta->location.clear();
+     fDk2NuDetectorFileRead=true;
+     std::string aFileName(theRunManager->GetDetectorLocationFileName());
+     if (aFileName == G4String("?")) {
+       aFileName = std::string(getenv("DK2NU")) + std::string("/etc/LBNElocations.txt");
+       std::cerr << "  ... And this file name is  ... " << aFileName << std::endl;
+     }
+     // Is this open? 
+     std::ifstream fStr;
+     fStr.open(aFileName.c_str());
+     if (!fStr.is_open()) {
+       std::cerr << " LBNEAnalysis::LBNEAnalysis::fillDkMeta, with DK2NU set to " << std::string(getenv("DK2NU")) << std::endl;
+       std::cerr << "  can't open detector location file ... " << aFileName << std::endl;
+       G4Exception("LBNEAnalysis::LBNEAnalysis::fillDkMeta", "InvalidSetup", 
+                    FatalErrorInArgument, "Invalid Detector FileName (not found or corrupted)");
+     } else {
+       fStr.close();
+     }
+     bsim::readWeightLocations(aFileName, fDkMeta);
    }
    fOutTreeDk2NuMeta->Fill();
 }
