@@ -69,6 +69,13 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   InputNtpFileName->SetParameterName("extNtupleFileName",true);
   InputNtpFileName->SetDefaultValue (G4String("none"));
   InputNtpFileName->AvailableForStates(G4State_PreInit,G4State_Idle);
+  
+  setDetectorPositionsFile = new G4UIcmdWithAString("/LBNE/run/DetectorPositionFileName",this);
+  setDetectorPositionsFile->SetGuidance("User defined Detector Position file name");
+  setDetectorPositionsFile->SetParameterName("DetectorPositionFileName",true);
+  setDetectorPositionsFile->SetDefaultValue (G4String(""));
+  setDetectorPositionsFile->AvailableForStates(G4State_PreInit,G4State_Idle);
+
 
   DebugLevel = new G4UIcmdWithAnInteger("/LBNE/run/DebugLevel",this);
   DebugLevel->SetGuidance("Output some debugging info. Level sets the importance of the information printed.");
@@ -227,6 +234,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         CreateOutput;
    delete         CreateDk2NuOutput;
    delete         outputASCIIFile;
+   delete         setDetectorPositionsFile;
    delete         CreateTrkPlaneOutput;
    delete         DoComputeEDepInGraphite;
 
@@ -342,7 +350,11 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
 //     LBNEData->SetKillTracking(KillTracking->GetNewBoolValue(newValues));
    }
   
-   //
+    if (command == setDetectorPositionsFile)
+   {
+      runManager->SetDetectorLocationFileName(newValues);
+   }
+  //
    
    //
    //LBNE/output
