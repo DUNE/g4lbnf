@@ -40,6 +40,7 @@ fCreateOutput(true),
 fCreateDk2NuOutput(false),
 fCreateTrkPlaneOutput(false),
 fCreateAsciiOutput(false),
+fDetectorLocationFileName("?"),
 fVerboseLevel(1)
 
 //:primaryGeneratorAction(0)
