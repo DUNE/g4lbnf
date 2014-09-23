@@ -66,6 +66,8 @@ private:
    
 private:
    static LBNEAnalysis* instance;
+  
+   bool fDk2NuDetectorFileRead; 
    
    G4double x;
    G4double y;
@@ -92,7 +94,6 @@ private:
  //  std::string nuNtupleFileName;
    char nuNtupleFileName[1024];
    char nuNtupleFileNameDK2Nu[1024]; // New file to support standard complete 
-
    //
    //need this or get a seg fault don't know why
    //
@@ -131,7 +132,7 @@ private:
    std::vector<G4String> fDetNameNear;
    std::vector<G4String> fDetNameFar;
    
-   void setDetectorPositions();
+   void setDetectorPositions(); // Obsollete if read from Dk2Nu file, as per Robert (Robert, not Rob), Hatcher, Sept 2014. 
 
 };
 #endif 
