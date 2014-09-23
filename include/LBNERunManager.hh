@@ -47,6 +47,7 @@ protected:
    G4String fAsciiOutputFileName;
    G4String fNptOutputFileName;
    G4String fDk2NuOutputFileName;
+   G4String fDetectorLocationFileName;
    bool fUseFluka;
    bool fUseMars;
    bool fCreateOutput;
@@ -89,6 +90,8 @@ public:
    inline void SetCreateTrkPlaneOutput(bool t) { fCreateTrkPlaneOutput = t;}
    inline G4String GetPhysicsListName() const {return fPhysicsListName; }
    inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
+   inline G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
+   inline void SetDetectorLocationFileName(G4String &s) { fDetectorLocationFileName = s;}
   
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  
 //  Note available in v4.9.3...   
