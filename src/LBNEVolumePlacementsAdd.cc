@@ -868,8 +868,8 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
      std::cerr << " Obsolete data card /LBNE/det/TargetAndHorn1RadiusBigEnough used, quit here for good ! " << std::endl;
      G4Exception("LBNEVolumePlacements::PlaceFinalNoSplitHorn1", "InvalidSetup", FatalErrorInArgument, "Wrong data card");
    }
-//   const bool doCheckOverlapNoG4ConsBug = false; // in v4.9.6., this check is worthless.
-   const bool doCheckOverlapNoG4ConsBug = true; 
+   const bool doCheckOverlapNoG4ConsBug = false; // in v4.9.6., this check is worthless.
+//   const bool doCheckOverlapNoG4ConsBug = true; 
     // in v4.9.6., bug corrected by Tatiana, Sept. 3 2014, if G4Cons source file added to this directory..
    
    //
