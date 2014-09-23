@@ -73,6 +73,7 @@ private:
    G4UIcmdWithAString*         setNuNtupleFile; 
    G4UIcmdWithAString*         setDk2NuNtupleFile; 
    G4UIcmdWithAString*         setASCIIFile; 
+   G4UIcmdWithAString*         setDetectorPositionsFile; 
 
    G4UIcmdWithABool*           CreateOutput;
    G4UIcmdWithABool*           CreateDk2NuOutput;
