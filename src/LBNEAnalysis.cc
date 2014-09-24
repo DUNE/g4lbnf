@@ -477,6 +477,7 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
    G4ThreeVector beta_vec            = ParentMomentumFinal/Parent_energy;
    G4double partial                  = gamma*(beta_vec*NuMomentum);
    G4double enuzr                    = gamma*(track.GetTotalEnergy())-partial; //neutrino energy in parent rest frame
+   G4double enuzrInGeV               = gamma*((track.GetTotalEnergy()-partial)/GeV); //neutrino energy in parent rest frame
    
    //fill histograms, ntuples,...
 
@@ -621,8 +622,11 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
      fDk2Nu->potnum = G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();
      LBNETrackInformation* info = (LBNETrackInformation*)(track.GetUserInformation());
      
+//     bsim::NuRay myNu(NuMomentum[0]/GeV, NuMomentum[1]/GeV, NuMomentum[2]/GeV, 
+//                      track.GetTotalEnergy()/GeV, info->GetNImpWt());
      bsim::NuRay myNu(NuMomentum[0]/GeV, NuMomentum[1]/GeV, NuMomentum[2]/GeV, 
-                      track.GetTotalEnergy()/GeV, info->GetNImpWt());
+                      track.GetTotalEnergy()/GeV, 1); // Sept 24, we do not place the importance weight here.. 
+//     std::cerr << " NuMomentum, Pz  in GeV " << NuMomentum[2]/GeV << " in nuray " << 	myNu.pz << std::endl;      
      fDk2Nu->nuray.push_back(myNu);
      fDk2Nu->decay.norig=Norig; // Same convention as in G4LBNE old Ntuple, i..e, as above
      fDk2Nu->decay.ndecay=NuParentTrack->GetDecayCode(); // See details in LBNESteppingAction::CheckDecay
@@ -661,7 +665,7 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
        fDk2Nu->decay.muparpz = -9999999.;
        fDk2Nu->decay.mupare =  -9999999.; 
      }  
-     fDk2Nu->decay.necm = enuzr; // See above. I presume carry-over from NuMi
+     fDk2Nu->decay.necm = enuzrInGeV; // Now in GeV... 
      fDk2Nu->decay.nimpwt = info->GetNImpWt(); // duplicate info, to ease analysis. Per Robert Hatcher directive, April 24 2014. 
      // ancestry info. 
      // start by counting the depth of the tree.
