@@ -352,6 +352,9 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
               << plTunnel->fParams[2]/2. << " At z  " << plTunnel->fPosition[2] << std::endl;
   G4VPhysicalVolume* tunnel = fPlacementHandler->PlaceFinal(G4String("Tunnel"), fRock ); // like Rock, oversized. Air. 
 
+  if (fPlacementHandler->GetHorn1MotherIsPolycone()  && fPlacementHandler->GetUseHorn1Polycone())
+           fPlacementHandler->UpdateParamsForHorn1MotherPoly(); // This could change the length of Horn1.. 
+
   if (!fPlacementHandler->GetUseMarsTargetHorns()) { 
 
      LBNEVolumePlacementData *plTHAH = fPlacementHandler->Create(G4String("TargetHallAndHorn1"));
@@ -379,7 +382,6 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     //
     if (fPlacementHandler->GetHorn1MotherIsPolycone()) {
       if (fPlacementHandler->GetUseHorn1Polycone())
-           fPlacementHandler->UpdateParamsForHorn1MotherPoly();
       LBNEVolumePlacementData *plH1PolyDat = fPlacementHandler->Create(G4String("Horn1PolyM1"));
       G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1PolyM1"), targethorn1Phys);
       fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
