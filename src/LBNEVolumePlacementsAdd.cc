@@ -1424,8 +1424,9 @@ void LBNEVolumePlacements::UpdateParamsForHorn1MotherPoly() {
   fMotherHorn1AllLengths.push_back(zLast);
   fMotherHorn1AllRads.push_back(rOut);
   fMotherHorn1AllLengths.push_back(0.);
-//  std::cerr << " LBNEVolumePlacements::UpdateParamsForHorn1MotherPoly, total length of Horn1 " << 
-//            zLast << std::endl; 
+  fHorn1Length = zLast + 1.0*mm;
+  std::cerr << " LBNEVolumePlacements::UpdateParamsForHorn1MotherPoly, total length of Horn1 " << 
+            zLast << std::endl; 
 }
 
 void LBNEVolumePlacements::PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother) {
@@ -1452,8 +1453,8 @@ void LBNEVolumePlacements::PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother) {
     kBack++;
   }
   innerZs[0] += 0.025*mm;
-  innerZs[fUseHorn1PolyNumInnerPts-1] -= 0.025*mm; // To fit inside.. 
-  innerZs[fUseHorn1PolyNumInnerPts] -= 0.025*mm; // To fit inside.. 
+  innerZs[fUseHorn1PolyNumInnerPts-1] -= 0.050*mm; // To fit inside.. 
+  innerZs[fUseHorn1PolyNumInnerPts] -= 0.050*mm; // To fit inside.. 
   innerZs[2*fUseHorn1PolyNumInnerPts -1] += 0.025*mm; // To fit inside.. 
   std::vector<double> zz(innerZs);
   G4String vNameInner("Horn1PolyInnerC");
