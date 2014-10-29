@@ -123,7 +123,7 @@ print "Using GEANT4 physics list",physics_list
 #f.close()
 
 #version = lines[0].strip()[1:]
-version="v3r3p1"
+version="v3r3p2"
 
 ###################################################
 #
