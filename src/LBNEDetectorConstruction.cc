@@ -462,9 +462,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   //
   // Place the decay Pipe Snout, which contains the window, in case we have Helium gas. 
   //
-  fPlacementHandler->Create(G4String("DecayPipeSnout")); // Now in Snout region 
-  fPlacementHandler->PlaceFinalDecayPipeSnout((G4PVPlacement*) tunnel);
-
+  if (!fPlacementHandler->GetRemoveDecayPipeSnout()) {
+    fPlacementHandler->Create(G4String("DecayPipeSnout")); // Now in Snout region 
+    fPlacementHandler->PlaceFinalDecayPipeSnout((G4PVPlacement*) tunnel);
+  }
   //   
   // Place the decay pipe 
   //   
