@@ -107,7 +107,10 @@ private:
   G4UIcmdWithAnInteger* fUseHorn1PolyNumInnerPts; 
   std::vector<G4UIcmdWith3VectorAndUnit*> fHorn1PolyListRinThickZVects;
   G4UIcmdWithADoubleAndUnit* fHorn1PolyOuterRadius;
+//
+// October 2014: Remove the decay pipe snout to leave more space to extend Horns.. 
 //  
+  G4UIcmdWithABool* fRemoveDecayPipeSnout; 
   
   void SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *cmd, double value);
   
