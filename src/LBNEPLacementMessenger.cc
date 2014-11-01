@@ -525,6 +525,17 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fHorn1PolyOuterRadius->SetDefaultUnit ("mm");
      fHorn1PolyOuterRadius->SetUnitCandidates ("mm cm m");
    }
+   //
+   // October 2014: Adding the option of removing the decay pipe snout to leave more room for extend horns
+   //
+   {
+     fRemoveDecayPipeSnout = new G4UIcmdWithABool("/LBNE/det/RemoveDecayPipeSnout", this);
+     G4String guidance("If true, We will not place the decay pipe snout in fron of the entrance of decay pipe    \n  ");
+     fRemoveDecayPipeSnout->SetGuidance(guidance);
+     fRemoveDecayPipeSnout->SetParameterName("RemoveDecayPipeSnout",true);
+     bool value = volP->GetRemoveDecayPipeSnout(); // 
+     fRemoveDecayPipeSnout->SetDefaultValue(value);
+   }
 
   
 }
@@ -840,6 +851,13 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetHorn1PolyInnerThreeVect(kCmd, v);
        break;
      }
-  } 
-
+  }
+  //
+  // With a caveat: we may not have the room for decay pipe snout, so we remove it..  
+  //
+   if (command == fRemoveDecayPipeSnout) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetRemoveDecayPipeSnout(cmdWD->GetNewBoolValue(newValue));
+   }
+  
 }
