@@ -724,6 +724,9 @@ private:
   std::vector<double> fMotherHorn1AllRads;
   std::vector<double> fMotherHorn1AllLengths; // [0] is the most upstream length.  
  //
+ // October 2014: logical flag to build (or not) the decay Pipe snout, such that we have more room to place 
+ // the Horns 
+ bool fRemoveDecayPipeSnout;
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
   // the error messages.   
@@ -784,7 +787,10 @@ private:
   inline bool GetUseMultiSphereTarget() const { return fUseMultiSphereTarget;}
   inline double GetMultiSphereTargetRadius() const {return fMultiSphereTargetRadius;}
   void AdaptForMultiSphereTarget();
-  void PlaceFinalMultiSphereTarget(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother);  
+  void PlaceFinalMultiSphereTarget(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother); 
+   
+  inline bool GetRemoveDecayPipeSnout() const {return fRemoveDecayPipeSnout;}
+  inline void SetRemoveDecayPipeSnout(bool t) { fRemoveDecayPipeSnout = t;}
 	
 };
 
