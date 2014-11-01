@@ -66,13 +66,17 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fUsePseudoNova = false;
    fConstructPlug = false;
    fConstructPlugInHorn1 = false;
+   fRemoveDecayPipeSnout = false; // By default, we have the decay pipe snout, but 
+                                  // if we optimize the Horn 1/2, then we may not have room for it. 
+				  // We simplify our life by removing temporarely. See G4UI card of the same name. 
    fUseHorn1Polycone = false; // By default, we still use the NuMI Horn1 
                               // It's mother is now a Polycone, but the inner conductor 
 			      // is still based on the set of equation froun in drawing 36309x 
 			      // However, a simple polycone based Horn1 is available. 
 			      // See wiki page for details 
 			      // September 2014. 
-   fHorn1RadiusBigEnough = false; // To fully contain (~ 1 m. long) the target 
+   fHorn1RadiusBigEnough = false; // To fully contain (~ 1 m. long) the target.  October 2014: a rather stale command...
+                                  // No longer recommended for use. 
    // Simplify the geometry to support the construction of a Horn1 that can be be easily rescaled. 
    fHorn1MotherIsPolycone = true;
    fArbitraryOffsetHystericalOne = 25.3*mm;
@@ -308,11 +312,15 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //
 // Ad the decay pipe snout info, this is not very long... 
 //
-   fDecayPipeWindowZLocation = fHorn2LongPosition + 201.484*in; 
+   fDecayPipeWindowZLocation = fHorn2LongPosition +  (fHorn2LongRescale-1.0)*fHorn2Length + 201.484*in; 
 //
      // The above has been kindly measured off the actual drawing 2251.000-ME-487107, by Glenn Waver, 
      // Sept 2013. It is the distance between the apex of the window 
-     // and the point W.P. H.E. ACRNT2, which the entrance of Horn2. 
+     // and the point W.P. H.E. ACRNT2, which the entrance of Horn2.
+     // We add to that the extra length of Horn2, should it be rescaled. 
+     // However, if so, it is best to leave the decay pipe snout aside, until the 
+     // the optimization of the Horn's dimensions and location is settled 
+     // The RemoveDecayPipeSnout G4UI card has been introduced, late October 2014.  
      //
    fDecayPipeWindowRadiusBeryl = 7.874*in/2.0;
    fDecayPipeWindowRadiusAlum = 33.0*in/2.0;
@@ -536,7 +544,8 @@ LBNEVolumePlacementData*
        fTotalLengthUpstreamAssembly = fBaffleLength +  fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
 	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*mm + 2.0*fBaffleWindowThickness + 
 			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart; 
-       info.fParams[2] = fHorn1Length + 1.0*cm + fTargetLengthOutsideHorn + fTotalLengthUpstreamAssembly; //To be adjusted..
+       info.fParams[2] = fHorn1Length + 1.0*cm + fTargetLengthOutsideHorn + 
+                         fTotalLengthUpstreamAssembly ; //To be adjusted..
        fTotalLengthTargetAndHorn1Hall = info.fParams[2];
     }
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
@@ -1758,18 +1767,24 @@ LBNEVolumePlacementData*
   } // End of Horn2  
   if (name.find("DecayPipe") == 0) {
     if (name == G4String("DecayPipeHall")) { // Surveyable, for ease of convenience, let us do it at this level. 
-       const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));       
-       const LBNEVolumePlacementData *plInfoS = Find(name, G4String("DecayPipeSnout"), G4String("Create"));
+       const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));
        for (size_t k=0; k != 2; ++k) 
-        info.fParams[k] = plInfoTunnel->fParams[k] - 50.*cm; // 50 cm misalignement unlikely. 
-        info.fParams[2] = fDecayPipeLength + 4.0*cm; // Add extra margin, 2 on each side, as there will 
+          info.fParams[k] = plInfoTunnel->fParams[k] - 50.*cm; // 50 cm misalignement unlikely. 
+       info.fParams[2] = fDecayPipeLength + 4.0*cm; // Add extra margin, 2 on each side, as there will 
 	                                                         // be the container volume  
-        G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
-        info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName);
+       G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
+       info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName);
 	// we decide to place the decay pipe after the snout, and save 
-	fDecayPipeLongPosition = plInfoS->fPosition[2] + plInfoS->fParams[2]/2.;
+       if (!fRemoveDecayPipeSnout) {              
+            const LBNEVolumePlacementData *plInfoS = Find(name, G4String("DecayPipeSnout"), G4String("Create"));
+	    fDecayPipeLongPosition = plInfoS->fPosition[2] + plInfoS->fParams[2]/2.;
+       } else {
+	   fDecayPipeLongPosition = 17.3*m; //Fixed !!! See "Location Plans and List of Drawing, LBNE CD1 review, CDR-30" 
+	   std::cerr << " The decay pipe will start " << fDecayPipeLongPosition 
+	             << " meters from the start of Horn1 " << std::endl; 
+       }
 	// longitudinal position of the entrance of the decay pipe hall. 
-        info.fPosition[2] = info.fParams[2]/2. +  fDecayPipeLongPosition + 2.0*cm;
+       info.fPosition[2] = info.fParams[2]/2. +  fDecayPipeLongPosition + 2.0*cm;
       
     }
     if (name == G4String("DecayPipeConcrete")) {
