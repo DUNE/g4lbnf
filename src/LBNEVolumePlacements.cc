@@ -333,10 +333,18 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //
    fUseMarsTargetHorns = false;
 
-   fMarsTargetHornsGDMLFilename = G4String("./gdml/mars_horns.gdml");
+   char* g4lbne_path = getenv("G4LBNE_DIR");
+   if(g4lbne_path == NULL) {
+     std::cout<<"You have not set $G4LBNE_DIR.... I'm assuming it's your current working directory.  Please set $G4LBNE_DIR to the top level directory of your g4lbne installation if that's not the case."<<std::endl;
+       g4lbne_path = ".";
+   }
 
-   fAbsorberGDMLFilename = G4String("./gdml/abs_geomSept13.gdml");
+   fMarsTargetHornsGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/mars_horns.gdml");
    
+   fAbsorberGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/abs_geomSept13.gdml");
+   
+   std::cout << "Using absorber gdml file here: " << fAbsorberGDMLFilename <<std::endl;
+
    fDoInstallShield = true;
    
    std::cerr << " Removing the shields until the position of Horn1 is confirmed !!! " << std::endl;

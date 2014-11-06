@@ -51,6 +51,8 @@ parser.add_option("-o", "--output_dir", dest="output_dir",
 parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
                   help="Run interactively", default=False)
 parser.add_option("-s", "--histsonly", dest="histsonly",action="store_true",help="Generate histograms from previously generate flux",default=False)
+parser.add_option("-t", "--notuples", dest="notuples",action="store_true",help="Don't write ntuple output",default=False)
+parser.add_option("-k", "--keepcurrent", dest="keepcurrent",action="store_true",help="Keep the horn current magnitude in the original template macro; polarity will still be changed",default=False)
 
 (options, args) = parser.parse_args()
 
@@ -76,6 +78,10 @@ if not os.path.exists(g4lbne_setup):
     sys.exit()
     
 macro_template = options.g4lbne_dir+"/macros/"+options.macro+".mac"
+if options.macro.startswith("Optimizations"):
+    splitmacro = options.macro.split("-")
+    print splitmacro
+    macro_template = options.g4lbne_dir+"/macros/Optimizations/"+splitmacro[1]+"/"+splitmacro[1]+"_"+splitmacro[2]+".mac"
 if not os.path.exists(macro_template):
     print "I can't find a macro at "+macro_template
     sys.exit()
@@ -120,6 +126,9 @@ print "Using macro template:",macro_template
 print "Output will be written to:",options.output_dir
 if options.histsonly:
     print "Generating histograms only, from previously generated flux"
+if options.notuples:
+    print "Will only write histogram output -- no nutples"
+
 
 ###################################################
 #
@@ -183,6 +192,8 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         for s in oldmac.xreadlines():
             if s.find("/LBNE/output/OutputNtpFileName")>=0:
                 newmac.write("/LBNE/output/OutputNtpFileName "+temp_dir+file_prefix+"\n")
+            elif s.find("/LBNE/output/OutputDk2NuFileName")>=0:
+                newmac.write("/LBNE/output/OutputDk2NuFileName "+temp_dir+file_prefix+"_Dk2Nu\n")
             elif s.find("/LBNE/rndm/setRndmSeed")>=0:
                 newmac.write("/LBNE/rndm/setRndmSeed "+str(i)+"\n")
             elif s.find("/LBNE/run/setRunID")>=0:
@@ -190,7 +201,19 @@ for i in range(int(options.first_job),int(options.last_job)+1):
             elif s.find("/LBNE/run/NEvents")>=0:
                 newmac.write("/LBNE/run/NEvents "+str(options.n_events)+"\n")
             elif s.find("/LBNE/det/seHornCurrent")>=0:
-                newmac.write("/LBNE/det/seHornCurrent "+str(options.horn_current)+" kA \n")
+                if options.keepcurrent:
+                    splitline = s.split()
+                    print "HORNCURRENT",options.horn_current,"SPLITLINE1",splitline[1]
+                    print "HC<0",float(options.horn_current) < 0
+                    if float(options.horn_current) < 0 and not splitline[1].strip().startswith("-"):
+                        newmac.write("/LBNE/det/seHornCurrent "+"-"+splitline[1]+" \n")
+                        print "BLLLLL"
+                    elif float(options.horn_current) > 0 and splitline[1].startswith("-"):
+                        newmac.write("/LBNE/det/seHornCurrent "+splitline[1][1:]+" \n")
+                    else:
+                        newmac.write(s)
+                else:
+                    newmac.write("/LBNE/det/seHornCurrent "+str(options.horn_current)+" kA \n")             
                 horn_current_set = True
             else:
                 newmac.write(s);
@@ -214,6 +237,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
 
     # copy the output
     ntuple_output = file_prefix+"_"+str(i).zfill(3)+".root";
+    dk2nu_output = file_prefix+"_Dk2Nu_"+str(i).zfill(3)+".root";
     ndhisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEND.root";
     fdhisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD.root";
     ndfmchisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEND_fastmc.root";
@@ -221,8 +245,9 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     ndglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEND_globes_flux.txt";
     fdglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD_globes_flux.txt";
 
-    if not options.histsonly:
+    if not options.histsonly and not options.notuples:
         wrapper.write("ifdh cp "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
+        wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
     else:
         wrapper.write("ifdh cp "+flux_dir+ntuple_output+" "+ temp_dir+ntuple_output+"\n")
     # make histograms
@@ -249,6 +274,8 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         os.remove(logfile)
     if os.path.exists(ntuple_output):
         os.remove(ntuple_output);
+    if os.path.exists(dk2nu_output):
+        os.remove(dk2nu_output);
     if os.path.exists(ndhisto_output):
         os.remove(ndhisto_output);
     if os.path.exists(fdhisto_output):
@@ -267,7 +294,8 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     if options.interactive:
         print "type "+script_filename+" to execute"
     else:
-        os.system("jobsub --opportunistic --OS SL6 -g -L "+logfile+" "+script_filename);
+#        stat_code = os.system("jobsub_submit.py  -M --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne file:///`pwd`/monitoring_test.sh --opportunistic --OS=SL6 -g -L "+logfile+" "+script_filename);
+        os.system("jobsub_submit.py  -M --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne -L "+logfile+" file:///"+script_filename);
 
     print "DONE"
     
