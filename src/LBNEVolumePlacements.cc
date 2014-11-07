@@ -583,7 +583,8 @@ LBNEVolumePlacementData*
     if (fHorn1MotherIsPolycone) {
         info.fParams[2] = fTotalLengthUpstreamAssembly;
         info.fPosition[2] =-plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.5*mm;
-	info.fPosition[2] += fTargetLengthOutsideExtra;
+	if (!fUseHorn1Polycone) info.fPosition[2] += fTargetLengthOutsideExtra;
+	//Not so if we have the simple Custom Horn1. November 9 2014.. 
     }	
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
     info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName); 
@@ -1746,6 +1747,8 @@ LBNEVolumePlacementData*
         info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Air")), volumeName); 
 	const double lastCorrOnHorn1 = 9.99*mm*fHorn1LongRescale;
         info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - lastCorrOnHorn1; // Probably needs corrections.
+	// Indeed... No need for this last correction.. if Custom Horn1. November 7 2014. 
+	if (fUseHorn1Polycone)  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - 0.005*mm;
       }
   
   } // End of Horn1
