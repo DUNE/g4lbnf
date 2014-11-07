@@ -383,6 +383,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     if (fPlacementHandler->GetHorn1MotherIsPolycone()) {
       LBNEVolumePlacementData *plH1PolyDat = fPlacementHandler->Create(G4String("Horn1PolyM1"));
       G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1PolyM1"), targethorn1Phys);
+      std::cerr << " Horn1PolyM1 Half Length " << plH1PolyDat->fParams[2]/2. << " At position " << plH1PolyDat->fPosition[2] << std::endl;
       fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
       
       fPlacementHandler->PlaceFinalUpstrTarget((G4PVPlacement*) upstreamTargetAssPhys); 
