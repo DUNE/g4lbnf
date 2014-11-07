@@ -1452,17 +1452,31 @@ void LBNEVolumePlacements::PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother) {
     innerZs[kBack] = fHorn1PolyListRinThickZVects[kk][2];
     kBack++;
   }
-  innerZs[0] += 0.025*mm;
-  innerZs[fUseHorn1PolyNumInnerPts-1] -= 0.050*mm; // To fit inside.. 
-  innerZs[fUseHorn1PolyNumInnerPts] -= 0.050*mm; // To fit inside.. 
-  innerZs[2*fUseHorn1PolyNumInnerPts -1] += 0.025*mm; // To fit inside.. 
+//  std::cerr << " Dump of the inner Conductor Coords " << std::endl;
+//  for (size_t k=0; k!= innerZs.size(); k++) {
+//    std::cerr << " Pts " << k << " r " << innerRads[k] << " l " << innerZs[k] << std::endl; 
+//  }
   std::vector<double> zz(innerZs);
   G4String vNameInner("Horn1PolyInnerC");
-  for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= plInfoM->fParams[2]/2.; 
-//  std::cerr << " Dump of the inner Conductor Coords " << std::endl;
+//
+// Move the most upstream end and downstream inwards to avoid overlaps 
+//
+  double absZmax = -1.0e9;
+  for (std::vector<double>::const_iterator il = zz.begin(); il != zz.end(); il++) {
+    if (std::abs((*il)) > absZmax) absZmax = std::abs((*il));
+  }
+  for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) {
+     *il -= absZmax/2.; 
+    (*il) *= 0.9999; // to fit inside
+  }   
+  innerRads[fUseHorn1PolyNumInnerPts-1] -= 0.050*mm; // To fit inside.. 
+  innerRads[fUseHorn1PolyNumInnerPts] -= 0.050*mm; // To fit inside.. 
+  innerRads[0] -= 0.050*mm; // To fit inside.. 
+  innerRads[2*fUseHorn1PolyNumInnerPts-1] -= 0.050*mm; // To fit inside.. 
+//  std::cerr << " Dump of the inner Conductor Coords, after adjustment to fit inside " << std::endl;
 //  for (size_t k=0; k!= zz.size(); k++) {
 //    std::cerr << " Pts " << k << " r " << innerRads[k] << " l " << zz[k] << std::endl; 
-//  }      
+//  }
   G4Polycone* aPCon = new G4Polycone(vNameInner, 0.*deg, 360.0*deg, static_cast<int>(zz.size()), 
 	                                    &innerRads[0], &zz[0]);
   G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;   posTmp[2] = 0.;  
@@ -1473,10 +1487,7 @@ void LBNEVolumePlacements::PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother) {
                         mother->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	      
   if (std::abs(fWaterLayerThickInHorns) > 0.00002*mm) {
     std::vector<double> zzW(zz);
-    zzW[0] += 0.005*mm; // to fit inside. 
-    zzW[fUseHorn1PolyNumInnerPts-1] -= 0.005*mm; // to fit inside. 
-    zzW[fUseHorn1PolyNumInnerPts] -= 0.005*mm; // To fit inside.. 
-    zzW[2*fUseHorn1PolyNumInnerPts -1] += 0.005*mm; // To fit inside.. 
+//    for (std::vector<double>::iterator il = zzW.begin(); il != zzW.end(); il++) (*il) *= 0.9999; // to fit inside
     G4String vNameInnerW("Horn1PolyInnerCWaterL");
     std::vector<double> innerRadsW(innerRads);
     for (size_t kR=0; kR != static_cast<size_t>(fUseHorn1PolyNumInnerPts); kR++) {
@@ -1485,13 +1496,17 @@ void LBNEVolumePlacements::PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother) {
     for (size_t kR=fUseHorn1PolyNumInnerPts; kR != 2*static_cast<size_t>(fUseHorn1PolyNumInnerPts); kR++) {
       innerRadsW[kR] -= 0.0025*mm;
     }
+    innerRadsW[fUseHorn1PolyNumInnerPts-1] -= 0.050*mm; // To fit inside.. 
+    innerRadsW[fUseHorn1PolyNumInnerPts] -= 0.050*mm; // To fit inside.. 
+    innerRadsW[0] -= 0.050*mm; // To fit inside.. 
+    innerRadsW[2*fUseHorn1PolyNumInnerPts-1] -= 0.050*mm; // To fit inside.. 
     G4Polycone* aPCon = new G4Polycone(vNameInnerW, 0.*deg, 360.0*deg, static_cast<int>(zzW.size()), 
 	                                    &innerRadsW[0], &zzW[0]);
     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;   posTmp[2] = 0.;  
     G4LogicalVolume *pCurrent = new G4LogicalVolume(aPCon, 
                                                   G4Material::GetMaterial(std::string("Water")), vNameInner);
     new G4PVPlacement((G4RotationMatrix *) 0, 
-                          posTmp, pCurrent, vNameInner + std::string("_P"), 
+                          posTmp, pCurrent, vNameInnerW + std::string("_P"), 
                         vInC->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	      
   }
   //
@@ -1499,7 +1514,7 @@ void LBNEVolumePlacements::PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother) {
   //
   const double rOuterInner = fHorn1PolyOuterRadius - 0.250*25.4*mm - 0.1*mm;
   const double rOuterOuter = fHorn1PolyOuterRadius - 0.1*mm;
-  const double lengthOT = fHorn1PolyListRinThickZVects[fUseHorn1PolyNumInnerPts-1][2] - 0.050*mm;
+  const double lengthOT = fHorn1PolyListRinThickZVects[fUseHorn1PolyNumInnerPts-1][2] - 1.0*mm;
   G4String nameOT("Horn1OuterC");
   G4Tubs *aTubs = new G4Tubs(nameOT, rOuterInner, rOuterOuter, lengthOT/2., 0., 360.0*deg);
   G4LogicalVolume *pCurrentOT = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameOT);
