@@ -6,6 +6,7 @@
 # Place here the commands that modify the default geometry. 
 # We are at Geant4 stage call "PreInit" 
 #
+#
 # For 1.2 MW operation: 
 # 
 /LBNE/det/Use1p2MW True
@@ -21,8 +22,7 @@
 # We are at Geant4 stage "idle" 
 #
 /event/verbose 0
-/tracking/verbose 0
-#
+/tracking/verbose 0 
 #
 # Primary vertex setting 
 #
@@ -36,11 +36,13 @@
 # many particles(protons) to use during the simulation. To be consistent 
 # with past neutrino ntuples each run uses 500000 or 100000 protons
 #
-/LBNE/run/NEvents 50
-/LBNE/output/OutputNtpFileName test2_xxx
+/LBNE/run/NEvents 5000
+/LBNE/output/OutputNtpFileName testDk2Nuv2c_xxx
 /LBNE/output/CreateDk2NuOutput True
-/LBNE/output/OutputDk2NuFileName testDk2Nu_xxx
+/LBNE/output/OutputDk2NuFileName testDk2Nuv2c_xxx
+#/LBNE/run/DetectorPositionFileName /lbne/app/users/lebrun/work2/dev2/repo/myNearDetectors.txt
 #
+#/LBNE/output/DoComputeEDepInGraphite true
 # This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
 #
 /tracking/verbose 0
