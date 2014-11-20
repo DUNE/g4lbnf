@@ -76,7 +76,7 @@ private:
    G4String fKeyVolumeForOutput;
    G4String fKeyVolumeForOutputTo;
    int fEvtIdPrevious; 
-   
+  
    mutable double fEnergyDepInGraphite; 
    
    void StudyAbsorption(const G4Step*); 
@@ -86,9 +86,7 @@ private:
    void dumpStepCheckVolumeAndFields(const G4Step*);
    void StudyParticleThroughHorns(const G4Step*);
    void StudyPionsThroughHorn2(const G4Step*);
-
-
-
+  
    
 public:
   void CheckInTrackingDetectorPlane(const G4Step *theStep);
