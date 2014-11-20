@@ -41,6 +41,8 @@ private:
    G4UIcmdWithADoubleAndUnit*    SetHornCurrent;
    G4UIcmdWithADoubleAndUnit*    SetSkinDepthInnerRad;
 
+  
+   G4UIcmdWithADoubleAndUnit*    ZCoordForPerfectFocusing;
 
 };
 
