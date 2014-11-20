@@ -69,6 +69,7 @@ private:
   G4UIcmdWithADouble* fHorn1RadialRescale;   
   G4UIcmdWithADouble* fHorn1LongRescale; 
   G4UIcmdWithAString* fHorn1InnerCondMat;
+  G4UIcmdWithAString* fHorn1AllCondMat;
   G4UIcmdWithADoubleAndUnit* fHorn1RadialSafetyMargin;
   G4UIcmdWithABool* fHorn1RadiusBigEnough;  
 //  
@@ -76,6 +77,7 @@ private:
   G4UIcmdWithADouble* fHorn2LongRescale; 
   G4UIcmdWithADoubleAndUnit* fHorn2LongPosition; // from the origin MCZero to the middle of Horn 2 
   G4UIcmdWithAString* fHorn2InnerCondMat;
+  G4UIcmdWithAString* fHorn2AllCondMat;
 //
   G4UIcmdWithADoubleAndUnit* fDecayPipeLength;
   G4UIcmdWithADoubleAndUnit* fDecayPipeRadius;
