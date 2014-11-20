@@ -42,6 +42,11 @@ LBNEStackingAction::~LBNEStackingAction()
 G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * aTrack)
 {
    
+   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
+//   std::cerr << " G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack, ptr track " 
+//             << (void*) aTrack << " info " <<  (void*) oldTrInfo << std::endl;
+//   if (oldTrInfo != 0) std::cerr << " ... PFFlag " << oldTrInfo->GetPFFlag() << std::endl;
+
   G4ClassificationOfNewTrack classification = fUrgent;
   G4ParticleDefinition * particleType = aTrack->GetDefinition();
 
