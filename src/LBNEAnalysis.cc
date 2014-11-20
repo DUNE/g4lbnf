@@ -477,8 +477,7 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
    G4ThreeVector beta_vec            = ParentMomentumFinal/Parent_energy;
    G4double partial                  = gamma*(beta_vec*NuMomentum);
    G4double enuzr                    = gamma*(track.GetTotalEnergy())-partial; //neutrino energy in parent rest frame
-   G4double enuzrInGeV               = gamma*((track.GetTotalEnergy()-partial)/GeV); //neutrino energy in parent rest frame
-   
+   G4double enuzrInGeV               = enuzr/GeV; //neutrino energy in parent rest frame, in GeV 
    //fill histograms, ntuples,...
 
    if (pRunManager->GetCreateOutput()) {
@@ -698,7 +697,7 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
        a.startx = x1rst[0]/cm; 
        a.starty = x1rst[1]/cm; 
        a.startz = x1rst[2]/cm;
-       a.startt = t->GetTimeStart();
+       a.startt = t->GetTimeStart(); // ? Units? 
        G4ThreeVector p1rst = t->GetMomentum(0);
        a.startpx = p1rst[0]/GeV; 
        a.startpy = p1rst[1]/GeV; 
@@ -721,11 +720,17 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
        fDk2Nu->ancestor.push_back(a);
      }
      // 
-     // Last step : compute the so-called "location weights" for 5 detectors. 
+     // Last step : compute the so-called "location weights" for 3 detectors. 
      //
      bsim::calcLocationWeights(fDkMeta, fDk2Nu); 
 //     std::cerr << "  Dk2 nu filled ! ... Quit " << std::endl; exit(2);
-     
+     // 
+     // Check the weights..
+     //
+//     std::cerr << " Weight and energy for E [G4]  = " << track.GetTotalEnergy()/GeV << " GeV " << std::endl;
+//     for (size_t kDet = 0; kDet != 3; kDet++ ) { 
+//       std::cerr << " E [GeV] " << fDk2Nu->nuray[kDet].E << " Weight " << fDk2Nu->nuray[kDet].wgt << std::endl; 
+//     } 
   } // on filling the Dk2nu Ntuple. 
   
    unsigned int ndets = fXdet_near.size();
