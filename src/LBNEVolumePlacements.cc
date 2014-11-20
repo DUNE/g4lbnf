@@ -1383,7 +1383,7 @@ LBNEVolumePlacementData*
 	      info.fParams[4] = fTargetHorn1Lengths[iPart];
               G4Cons* aCons = new G4Cons(volumeName, info.fParams[0], info.fParams[1], info.fParams[2], info.fParams[3],
 	                              info.fParams[4]/2., 0., 360.0*deg);
-              info.fCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Aluminum")), volumeName);
+              info.fCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
               info.fTypeName = G4String("Cons");
 	    } else { 
               info.fParams[0] = fTargetHorn1InnerRadsUpstr[iPart];
@@ -1392,7 +1392,8 @@ LBNEVolumePlacementData*
               G4Tubs* aTubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
 	                           0., 360.0*deg);
 				   // Use Aluminum !  P.L. July 2014... 
-              info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), volumeName);
+	      		   
+              info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
 	    }
 	    // Pick container volume . 
             const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetHorn1TransInnerOuterCont"), G4String("Create"));
@@ -1434,7 +1435,7 @@ LBNEVolumePlacementData*
 	      info.fParams[4] = fTargetHorn1Lengths[iPart];
               G4Cons* aCons = new G4Cons(volumeName, info.fParams[0], info.fParams[1], info.fParams[2], info.fParams[3],
 	                              info.fParams[4]/2., 0., 360.0*deg);
-              info.fCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Aluminum")), volumeName);
+              info.fCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
               info.fTypeName = G4String("Cons");
 	    } else { 
               info.fParams[0] = fTargetHorn1InnerRadsUpstr[iPart];
@@ -1443,7 +1444,7 @@ LBNEVolumePlacementData*
               G4Tubs* aTubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
 	                           0., 360.0*deg);
 				   // Use Aluminum !  P.L. July 2014... 
-              info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), volumeName);
+              info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
 	    }
 	    // Pick container volume . 
             const LBNEVolumePlacementData *plInfo = Find(name, G4String("UpstrHorn1TransInnerOuterCont"), G4String("Create"));
