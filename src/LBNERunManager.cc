@@ -24,6 +24,7 @@
 #include "G4VEnergyLossProcess.hh"
 #include "G4VModularPhysicsList.hh"
 #include "G4PhysListFactory.hh"
+#include "LBNEPerfectFocusProcess.hh"
 
 //------------------------------------------------------------------------------------
 LBNERunManager::LBNERunManager():
@@ -288,8 +289,23 @@ void LBNERunManager::InitializePhysics() {
    } else {
      std::cout << " Expecting to be able to turn on the beam at this stage " << std::endl;
    } 
+ // Implementation of Perfect Focusing: as a genuiune G4Process. 
+//
+  G4ParticleDefinition  *piPlus = particleTable->FindParticle(211);
+  LBNEPerfectFocusProcess *pfProc = new LBNEPerfectFocusProcess();
+  G4ProcessManager *piPlusProcM = piPlus->GetProcessManager();
+  piPlusProcM->AddDiscreteProcess(pfProc);
+  G4ParticleDefinition  *piMinus = particleTable->FindAntiParticle(211);
+  G4ProcessManager *piMinusProcM = piMinus->GetProcessManager();
+  piMinusProcM->AddDiscreteProcess(pfProc);
+  G4ParticleDefinition  *kPlus = particleTable->FindParticle(321);
+  G4ProcessManager *kPlusProcM = kPlus->GetProcessManager();
+  kPlusProcM->AddDiscreteProcess(pfProc);
+  G4ParticleDefinition  *kMinus = particleTable->FindAntiParticle(321);
+  G4ProcessManager *kMinusProcM = kMinus->GetProcessManager();
+  kMinusProcM->AddDiscreteProcess(pfProc);
+  
  }
-
 void LBNERunManager::BeamOn(G4int n_event,const char* macroFile,G4int n_select)
 {
   G4bool runOn(true);
