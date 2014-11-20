@@ -415,6 +415,7 @@ void LBNEVolumePlacements::DeclareHorn1Dims() {
  // This is just a tube. 
  //
   fHorn1InnerCondMat = G4String("Aluminum");  
+  fHorn1AllCondMat = G4String("Aluminum");  
  // Then, conical sections, all in a tube that has an inner radius of the neck, our radius 
  // 
  // To compute all that, we need to locate the target first.. 
@@ -571,7 +572,7 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
 	                              fHorn1UpstrOuterIOTransLengths[k]/2., 0., 360.0*deg);
      G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;  
      posTmp[2] = -1.0*(plTrUpst->fParams[2])/2. + fHorn1UpstrOuterIOTransPositions[k];			      
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), nameStr);
+     G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStr);
      new G4PVPlacement(	(G4RotationMatrix *) 0,	posTmp, pCurrent, nameStr + std::string("_P"), 
                         vTrUpst->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	      
    }
@@ -701,7 +702,7 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
    const double lengthOutT =  fHorn1TopUpstrLength - fHorn1IOTransLength -  1.0*mm;; // Make it a bit shorter, it is rounded... 
    G4Tubs *aTubs = new G4Tubs(nameStr, fHorn1OuterTubeInnerRad + 0.100*mm, 
                                         fHorn1OuterTubeOuterRad, lengthOutT/2.   , 0., 360.0*deg);
-    G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), nameStr);
+    G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStr);
     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
     posTmp[2] = -1.0*(plHUpst->fParams[2])/2. + fHorn1IOTransLength + lengthOutT/2. + 0.25*mm;			      
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
@@ -713,7 +714,7 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
    const double rTmpOutFlUpstrInner = fHorn1OuterTubeOuterRad + 0.1*mm;
    const double rTmpOutFlUpstrOuter = rTmpOutFlUpstrInner + 2.5*in; // Still a guess.. Probably a bit oversized.  
    aTubs = new G4Tubs(nameStrOutFlUpstr,  rTmpOutFlUpstrInner, rTmpOutFlUpstrOuter, lengthOutFlUpstr/2.0, 0., 360.0*deg);
-   pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), nameStrOutFlUpstr);
+   pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStrOutFlUpstr);
    posTmp[0] = 0.; posTmp[1] = 0.;
    posTmp[2] = -1.0*(plHUpst->fParams[2])/2. + fHorn1IOTransLength + lengthOutT/2. + 1.0*mm;			      
    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrOutFlUpstr + std::string("_P"), 
@@ -1116,7 +1117,7 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
        // Subtract the space taken by the screws, i.e. 133.752 - 132.055 (Drawing 363092)
        
        G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), nameStr);
+       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStr);
        G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = - deltaZStrip/2. + 0.100*mm;
        new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
                         vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
@@ -1128,7 +1129,7 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
        const double rTmp2 = 23.5*in/2.; // 
        const double length = 3.0*in; 
        G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), nameStr);
+       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStr);
        G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; 
 //       posTmp[2] = plHDwn->fParams[2]/2. - fHorn1LongRescale*2.0*in; // Approximate.. 
 // A bit too approximate.. It ended up being downstream of the outer tube. 
@@ -1534,6 +1535,7 @@ void LBNEVolumePlacements::DeclareHorn2Dims() {
  // So, done at construction time. 
  //
   fHorn2InnerCondMat = G4String("Aluminum");
+  fHorn2AllCondMat = G4String("Aluminum");
   
 }
 void LBNEVolumePlacements::RescaleHorn2Lengthwise() {
@@ -1662,7 +1664,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
           G4Tubs* tubsPart = new G4Tubs(nStr, fHorn2UpstrOuterIOTransRadsOne[kOut], 
 	                                      fHorn2UpstrOuterIOTransRadsTwo[kOut], 
 					      fHorn2UpstrOuterIOTransLengths[kOut]/2., 0., 360.0*deg);
-          G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial("Aluminum"), nStr);
+          G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
           G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; 
 	  posTmp[2] = - fHorn2PartsLengths[kPart]/2 + fHorn2UpstrOuterIOTransPositions[kOut];
           new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
@@ -1902,7 +1904,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
       const double leff = (fHorn2PartsLengths[kPart] - 0.040*mm);
       G4Tubs* tubsPart = new G4Tubs(nStr, fHorn2OuterTubeInnerRad, fHorn2OuterTubeOuterRad,
          leff/2.0, 0., 360.0*deg);
-      G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial("Aluminum"), nStr);
+      G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
       G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; posTmp[2] =0.; 
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
@@ -1916,7 +1918,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
       const double leff = fHorn2LongRescale*96.5*mm;
       G4Tubs* tubsPart = new G4Tubs(nStr, fHorn2OuterTubeInnerRad, fHorn2OuterTubeOuterRad,
          leff/2.0, 0., 360.0*deg);
-      G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial("Aluminum"), nStr);
+      G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
       G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
       posTmp[2] = fHorn2PartsLengths[0]/2.0 - leff/2.0 - 0.010*mm;
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
@@ -1932,7 +1934,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
   G4String nStr("Horn2DownstrOuterFlange");
   G4Tubs* tubsOF1 = new G4Tubs(nStr, fHorn2OuterTubeOuterRad + 1.0*mm, 
                                 fHorn2OuterTubeOuterRadMax-1.0*mm, 0.50*in, 0., 360.0*deg);
-  G4LogicalVolume *tubsL = new G4LogicalVolume(tubsOF1, G4Material::GetMaterial("Aluminum"), nStr);
+  G4LogicalVolume *tubsL = new G4LogicalVolume(tubsOF1, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
   posTmp[2] = plInfoH2Top->fParams[2]/2 - fHorn2LongRescale*0.6*in; // approximate location
   new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
@@ -2057,7 +2059,7 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
 //  std::cerr <<  " LBNEVolumePlacements::Horn2InstallSpiderHanger, radii of the rings.. " << rTmp1 << "  " << rTmp2 << std::endl;
 //  std::cerr <<  " .... Volume name ...  " << nameStr << " ... Aud quit !!! " << std::endl; exit(2);
   G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
-  G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Aluminum")), nameStr);
+  G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn2AllCondMat), nameStr);
   G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
   posTmp[2] = fHorn2LongRescale*in*(-0.0180); // computed from drawing 8875.112MD-363388 			   
   new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
@@ -2071,7 +2073,7 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
   const double thickH = 0.184*2*in; 
   G4Box *aBoxRiser = new G4Box(nameStr2, widthH/2., heightRiser/2.0, thickH/2.0);  
   G4LogicalVolume *pCurrentRiser = 
-    new G4LogicalVolume(aBoxRiser, G4Material::GetMaterial(std::string("Aluminum")), nameStr2);
+    new G4LogicalVolume(aBoxRiser, G4Material::GetMaterial(fHorn2AllCondMat), nameStr2);
     
   G4String nameStr3(nameStrH); nameStr3 += G4String("Hanger");
   const double heightH = fHorn2OuterTubeInnerRad - rTmp2 - 1.0*mm - heightRiser;
@@ -2080,7 +2082,7 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
   const double thickH2 = 0.031*in; 
   G4Box *aBoxHanger = new G4Box(nameStr3, widthH2/2., heightH/2.0, thickH2/2.0);  
   G4LogicalVolume *pCurrentHanger = 
-    new G4LogicalVolume(aBoxHanger, G4Material::GetMaterial(std::string("Aluminum")), nameStr3);
+    new G4LogicalVolume(aBoxHanger, G4Material::GetMaterial(fHorn2AllCondMat), nameStr3);
   
   for (int iRot=0; iRot != 3; iRot++) {
     std::ostringstream rnStrStr; rnStrStr << "_" << (iRot+1);
