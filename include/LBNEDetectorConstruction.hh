@@ -256,13 +256,22 @@ private:
   G4VSolid* BLK_solid[100];
   G4VSolid* CShld_solid[16];
   G4VSolid* Horn_PM[8];
-  
+
+ //
+ // For the implementation of perfect focusing.  : The z coord where it is applied. 
+ // Default value is very large (but a valid double precision) 
+ //
+ double fZCoordForPerfectFocusing; 
+ 
+   
  public:
  
   inline void SetHornCurrent(G4double val) { fHornCurrent = val; }
   inline double GetHornCurrent() const {return fHornCurrent; }
   inline void SetSkinDepthInnerRad(G4double val) { fSkinDepthInnerRad = val; }
-
+  inline void SetZCoordForPerfectFocusing(double z) {fZCoordForPerfectFocusing = z;}
+  inline double GetZCoordForPerfectFocusing() const {return fZCoordForPerfectFocusing;}
+  
  private:
    void checkMaterialInHAGDML(const G4LogicalVolume *lVol) const;
 
