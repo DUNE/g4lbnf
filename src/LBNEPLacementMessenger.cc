@@ -107,6 +107,17 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String value = volP->GetHorn1InnerConductorMaterial(); //  
      fHorn1InnerCondMat->SetDefaultValue(value);
    }
+   {
+     fHorn1AllCondMat = new G4UIcmdWithAString("/LBNE/det/Horn1AllConductorMaterial", this);
+     G4String guidance("Material for the All conductors in Horn1 (inner and outer)   \n  ");
+     guidance += std::string(" Aluminum is the base line and default. This option should only be used \n");
+     guidance += std::string(" for studying the relevance of the material budget.  \n  " );
+     guidance += std::string(" That is, run with a fictious Horn with air or vacuum as material carrying 200kA   \n  " );      
+     fHorn1AllCondMat->SetGuidance(guidance);
+     fHorn1AllCondMat->SetParameterName("Horn1AllCondMaterial",true);
+     G4String value = volP->GetHorn1AllConductorMaterial(); //  
+     fHorn1AllCondMat->SetDefaultValue(value);
+   }
 
    {
      fTargetSLengthGraphite = new G4UIcmdWithADoubleAndUnit("/LBNE/det/GraphiteTargetLength", this);
@@ -410,7 +421,18 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String value = volP->GetHorn2InnerConductorMaterial(); //  
      fHorn2InnerCondMat->SetDefaultValue(value);
    }
-  
+    {
+     fHorn2AllCondMat = new G4UIcmdWithAString("/LBNE/det/Horn2AllConductorMaterial", this);
+     G4String guidance("Material for all conductors, inner, outer, I/O transition, etc..   \n  ");
+     guidance += std::string(" Aluminum is the base line and default. This option should only be used \n");
+     guidance += std::string(" for studying the relevance of the material budget.  \n  " );
+     guidance += std::string(" That is, run with a fictious Horn with air or vacuum as material carrying 200kA   \n  " );      
+     fHorn2AllCondMat->SetGuidance(guidance);
+     fHorn2AllCondMat->SetParameterName("Horn2AllCondMaterial",true);
+     G4String value = volP->GetHorn2AllConductorMaterial(); //  
+     fHorn2AllCondMat->SetDefaultValue(value);
+   }
+ 
     { 
      fUseMarsTargetHorns = new G4UIcmdWithABool("/LBNE/det/UseMarsTargetHorns", this);
      G4String guidance("If true (default is false) use GDML geometry exported from MARS rather than standard G4LBNE target/horns  \n  ");
@@ -718,6 +740,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
               << " for the Horn1 Inner Conductor material " << std::endl;
     volP->SetHorn1InnerConductorMaterial(newValue);
    }
+   if (command == fHorn1AllCondMat) {
+    std::cout << " You are now using non-standard material " << newValue 
+              << " for all of the Horn1 Conductors (inner, outer, I/O transition.. " << std::endl;
+    volP->SetHorn1InnerConductorMaterial(newValue);
+    volP->SetHorn1AllConductorMaterial(newValue);
+   }
    if (command == fHorn1RadialSafetyMargin ) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      const double val =   cmdWD->GetNewDoubleValue(newValue);    
@@ -763,6 +791,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
     std::cout << " You are now using non-standard material " << newValue 
               << " for the Horn2 Inner Conductor material " << std::endl;
     volP->SetHorn2InnerConductorMaterial(newValue);
+   }
+   if (command == fHorn2AllCondMat) {
+    std::cout << " You are now using non-standard material " << newValue 
+              << " for all of the Horn2 Conductor material " << std::endl;
+    volP->SetHorn2InnerConductorMaterial(newValue);
+    volP->SetHorn2AllConductorMaterial(newValue);
    }
    if (command == fHorn2LongPosition) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
