@@ -152,6 +152,8 @@ public:
   inline G4String GetDecayPipeGas() const {return fDecayPipeGas; }
   inline G4String GetHorn1InnerConductorMaterial() const {return fHorn1InnerCondMat; }
   inline G4String GetHorn2InnerConductorMaterial() const {return fHorn2InnerCondMat; }
+  inline G4String GetHorn1AllConductorMaterial() const {return fHorn1AllCondMat; }
+  inline G4String GetHorn2AllConductorMaterial() const {return fHorn2AllCondMat; }
   inline double GetAbsorberHallZ()  const { return fAbsorberHallZ; }
   inline double GetHorn1Length()  const { return fHorn1Length; }
   inline double GetBaffleLength() const  { return fBaffleLength; }
@@ -187,6 +189,8 @@ public:
   inline void SetDecayPipeGas(G4String &name) {fDecayPipeGas = name;}
   inline void SetHorn1InnerConductorMaterial(G4String &name) {fHorn1InnerCondMat = name;}
   inline void SetHorn2InnerConductorMaterial(G4String &name) {fHorn2InnerCondMat = name;}
+  inline void SetHorn1AllConductorMaterial(G4String &name) {fHorn1AllCondMat = name;}
+  inline void SetHorn2AllConductorMaterial(G4String &name) {fHorn2AllCondMat = name;}
   inline void SetTotalLength(double l) {fTotalLength=l;} // dangerous! Possible conflict with length of rock downstream 
   inline void SetWaterLayerThickInHorns(double l) { fWaterLayerThickInHorns = l;}
   inline void SetHorn1Length(double l) { fHorn1Length = l;}
@@ -604,6 +608,7 @@ private:
   G4double fHorn1InnerConnectorPosition;
   
   G4String fHorn1InnerCondMat; // so that we can study the relevance of thinning the conductor. 
+  G4String fHorn1AllCondMat; // so that we can study the relevance of thinning the conductor. 
   
   std::vector<LBNEHornRadialEquation> fHorn1Equations;
   //
@@ -665,6 +670,9 @@ private:
   G4double fHorn2ZEndIC; // Z coordinate of the end of the inner conductor, rescaled is need be.
   G4double fHorn2DeltaZEntranceToZOrigin;
 //
+  G4String fHorn2InnerCondMat; // so that we can study the relevance of thinning the conductor. 
+  G4String fHorn2AllCondMat; // so that we can study the relevance of thinning the conductor. 
+//
 // ===========================================
 //
 //
@@ -678,7 +686,6 @@ private:
 // 
 // Other dimensions in PlaceFinalDecayPipeSnout
 //
-  G4String fHorn2InnerCondMat; // so that we can study the relevance of thinning the conductor. 
 //
 // 1.2 MW option, February 
 //
