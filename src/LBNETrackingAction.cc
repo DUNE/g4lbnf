@@ -39,6 +39,18 @@ LBNETrackingAction::~LBNETrackingAction()
 //--------------------------------------------------------------------------------------
 void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
 {
+   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
+//     std::cerr << " LBNETrackingAction::PreUserTrackingAction, track ID " << aTrack->GetTrackID() 
+//             << " Track Ptr " << (void *) aTrack   << " User info " << oldTrInfo << std::endl;
+//   if ((oldTrInfo != 0) && (oldTrInfo->GetPFFlag() == 1)) {
+//     std::cerr << " ............. skip, job done in LBNEPerfectFocusProcess " << std::endl;
+//     return;
+//   }
+   // 
+   //
+   // This was a track whose Pt has been set to zero, and redefine. No further information is needed. 
+   //
+
    G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
    if(fpTrackingManager->GetVerboseLevel() > 1)
    {
@@ -120,6 +132,7 @@ void LBNETrackingAction::PostUserTrackingAction(const G4Track* aTrack)
 //--------------------------------------------------------------------------------------
 void LBNETrackingAction::SetPreLBNETrackInformation(const G4Track* aTrack)
 {
+
    if(fpTrackingManager->GetVerboseLevel() > 3)
    {
       G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
@@ -173,6 +186,7 @@ void LBNETrackingAction::SetPostLBNETrackInformation(const G4Track* aTrack)
 	 LBNETrackInformation* newinfo = new LBNETrackInformation();
 	 newinfo->SetTgen(tgen+1); // set generation of daughter particles
 	 newinfo->SetNImpWt(nimpwt); // set weight of the new track equal to parent weight
+	 newinfo->SetPFFlag(info->GetPFFlag()); // set weight of the new track equal to parent weight
 	(*SecVector)[ii]->SetUserInformation(newinfo);
       }
    }
@@ -202,5 +216,4 @@ void LBNETrackingAction::AnalyzeIfNeutrino(const G4Track* aTrack)
       analysis->FillNeutrinoNtuple(*aTrack);
      } 
 }
-
 
