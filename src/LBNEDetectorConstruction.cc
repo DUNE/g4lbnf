@@ -71,6 +71,12 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
 //  Construct(); Not yet!  Need to read the data card first... 
   fHornCurrent = 200.*ampere*1000; // in kA, defined via Detector GUImessenger if need be
   fSkinDepthInnerRad = 1.0e10*mm; // infinitly long skin depth. (assume in default ) 
+// 
+// for Perfect Focusing setting.. All Pions tracks withh be destroyed and recereated with px = py =pz 
+// in Stepping Action, should the Post Step Z coord. be greater than.. 
+//
+   fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *m; // There...  
+ 
 }
 
 
@@ -1333,6 +1339,16 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
    SetSkinDepthInnerRad->SetDefaultValue (1.0e10*mm);
    SetSkinDepthInnerRad->AvailableForStates(G4State_PreInit);
    }
+   {
+   ZCoordForPerfectFocusing  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/ZCoordForPerfectFocusing",this);
+   std::string aGuidance("The Z-location at which the perfect focusing process set the track polar angle to zero \n ");
+   ZCoordForPerfectFocusing->SetGuidance(aGuidance.c_str());
+   ZCoordForPerfectFocusing->SetParameterName("ZCoordForPerfectFocusing", true);
+   ZCoordForPerfectFocusing->SetDefaultUnit ("m");
+   ZCoordForPerfectFocusing->SetUnitCandidates ("mm cm m");
+   ZCoordForPerfectFocusing->SetDefaultValue (1.0e103);
+   ZCoordForPerfectFocusing->AvailableForStates(G4State_PreInit);
+   }
 	
 }
 
@@ -1347,6 +1363,7 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
    delete ConstructCmd;
    delete SetHornCurrent;
    delete SetSkinDepthInnerRad;
+   delete ZCoordForPerfectFocusing;
 }
 
 
@@ -1370,6 +1387,10 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
    if (command == SetSkinDepthInnerRad) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      LBNEDetector->SetSkinDepthInnerRad(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == ZCoordForPerfectFocusing) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     LBNEDetector->SetZCoordForPerfectFocusing(cmdWD->GetNewDoubleValue(newValue));
    }
 }
 	
