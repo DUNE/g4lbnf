@@ -31,5 +31,4 @@ class LBNETrackingAction : public G4UserTrackingAction
    G4EventManager *EvtManager;
    LBNEEventAction *LBNEEvtAct;
 };
-
 #endif
