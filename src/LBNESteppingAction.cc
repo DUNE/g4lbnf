@@ -23,6 +23,7 @@
 #include "G4FieldManager.hh"
 #include "G4TrackingManager.hh"
 
+#include "LBNETrackInformation.hh"
 #include "LBNETrajectory.hh"
 #include "LBNETrackInformation.hh"
 #include "LBNEAnalysis.hh"
@@ -137,7 +138,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
         this->dumpStepCheckVolumeAndFields(theStep); 
 
    LBNESteppingAction::KillNonNuThresholdParticles(theStep);
-      
+
    LBNESteppingAction::CheckDecay(theStep);
    if (LBNEQuickPiToNuVect::Instance()->doIt()) StudyPionsThroughHorn2(theStep);
    if (fOutStudy.is_open()) {
@@ -159,7 +160,17 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
      const std::string tg = theStep->GetTrack()->GetMaterial()->GetName();
      if (tg == tgt) fEnergyDepInGraphite += theStep->GetTotalEnergyDeposit(); 
    }
-
+  // 
+  // Adding checks for Perfect Focsuing..
+  //
+  const G4Track *theTrack = theStep->GetTrack();
+  const G4DynamicParticle *pDef = theTrack->GetDynamicParticle();
+  const int pId = pDef->GetDefinition()->GetPDGEncoding();
+//  if (((std::abs(pId) == 211) || (std::abs(pId) == 321)) && (theStep->GetPreStepPoint()->GetPosition()[2] < 2000.*mm)) {
+//      const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(theTrack->GetUserInformation());
+//      std::cerr << " Pion or Kaon, Id " << theTrack->GetTrackID() << "  at " << theStep->GetPreStepPoint()->GetPosition() 
+//                << " Momentum " << theTrack->GetMomentum() << " Flag " << oldTrInfo->GetPFFlag() << std::endl;
+//  }
 
   if (pRunManager->GetCreateTrkPlaneOutput()){
     //---tracking planes
@@ -877,7 +888,4 @@ G4Track * theTrack = theStep->GetTrack();
       }
     }
   }
-
-
-
 }
