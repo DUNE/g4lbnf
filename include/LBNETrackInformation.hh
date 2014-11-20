@@ -16,12 +16,15 @@ class LBNETrackInformation : public G4VUserTrackInformation
   public:
     LBNETrackInformation();
     LBNETrackInformation(const LBNETrackInformation* aTrackInfo);
+    LBNETrackInformation(const LBNETrackInformation& aTrackInfo);
+    LBNETrackInformation(LBNETrackInformation* aTrackInfo);
+    LBNETrackInformation(LBNETrackInformation& aTrackInfo);
     virtual ~LBNETrackInformation();
   
     inline void *operator new(size_t);
     inline void operator delete(void *aTrackInfo);
-    inline int operator ==(const LBNETrackInformation& right) const
-    {return (this==&right);}
+    LBNETrackInformation & operator =(const LBNETrackInformation& right);
+    LBNETrackInformation & operator =(LBNETrackInformation& right);
 
     inline G4int GetDecayCode() const 
     {return decay_code;}
@@ -46,6 +49,12 @@ class LBNETrackInformation : public G4VUserTrackInformation
     G4int              decay_code;
     G4int              tgen;
     G4double           Nimpwt;
+    G4int              fPerfectFocusingFlag;
+    
+  public:
+  
+     inline int GetPFFlag() const { return  fPerfectFocusingFlag; } 
+     inline void SetPFFlag(int f) { fPerfectFocusingFlag = f; } 
 };
 
 extern G4Allocator<LBNETrackInformation> aTrackInformationAllocator;
