@@ -57,6 +57,7 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
 
     fTgen(-99),
     fType(-99),
+    fMuGeantinoCnt(0),
     fWeight(1.0),
     fCorrectForAngle(true),
     fBeamOnTarget(false),
@@ -87,7 +88,11 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
     fZOriginGeantino(-515.), // Upstream of target.
     fSigmaZOriginGeantino(100.), // Upstream of target.
     fPolarAngleGeantino(.005),
-    fPolarAngleGeantinoMin(0.)
+    fPolarAngleGeantinoMin(0.),
+    fZOriginForMuGeantino(G4ThreeVector(0., 0., 0.)),
+    fYOriginForMuGeantino(G4ThreeVector(0., 0., 0.)),
+    fMomentumForMuGeantino(G4ThreeVector(7.5, 0., 0.)),
+    fAngleForMuGeantino(G4ThreeVector(0.01, 0., 0.))
 {
    fRunManager       =(LBNERunManager*)LBNERunManager::GetRunManager();
    fPrimaryMessenger = new LBNEPrimaryMessenger(this);
@@ -436,29 +441,64 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 //    const double dPhi = -M_PI/2.; // Shooting up, test Hadron Absorber. 
     double dx = dr*std::cos(dPhi);
 //    if (dx < 0.) dx *=-1.0; // Studying the right side (x > 0.);
-    const double dy = dr*std::sin(dPhi);
-    const double dz = sqrt(1.0 - (dx*dx + dy*dy));
+    double dy = dr*std::sin(dPhi);
+    double dz = sqrt(1.0 - (dx*dx + dy*dy));
     G4ThreeVector direction(dx, dy, dz);
 //
 // Store it a proton internally to lbne d/s  ... Messy: 
     fProtonN = fCurrentPrimaryNo;
     
     fTgen=0;
-    const double x =  G4RandGauss::shoot(0.0, 1.3);  
-    const double y =  G4RandGauss::shoot(0.0, 1.3);  
+//    const double x =  G4RandGauss::shoot(0.0, 1.3);  
+//    const double y =  G4RandGauss::shoot(0.0, 1.3);  
 // Back door to study tile of Horn1 via magentic effect. Take a point source at = 0.
-//    const double x =  G4RandGauss::shoot(0.0, 1.3e-10);  
-//    const double y =  G4RandGauss::shoot(0.0, 1.3e-10);  
+    double x =  G4RandGauss::shoot(0.0, 1.3e-10);  
+    double y =  G4RandGauss::shoot(0.0, 1.3e-10);  
 // Back door to study effect of overlap
 //    const double dPhiPos = 2.0*M_PI*G4RandFlat::shoot();
 //    const double x =  G4RandGauss::shoot(0.0, 0.00001) + 26.0 * std::sin(dPhiPos);  
 //    const double y =  G4RandGauss::shoot(0.0, 0.00001) + 26.0 * std::cos(dPhiPos);
 //    const double x =  0.040*mm;
-    const double z =  fZOriginGeantino +  G4RandGauss::shoot(0.0, fSigmaZOriginGeantino);  
+    double z =  fZOriginGeantino +  G4RandGauss::shoot(0.0, fSigmaZOriginGeantino);
+    //
+    // November 2014: scan in either Z, Y, angle or momentum. 
+    //
+    bool doScanInZPos = (fZOriginForMuGeantino[2] > 0.001);  
+    bool doScanInYPos = (fYOriginForMuGeantino[2] > 0.001);  
+    bool doScanInMomentum = (fMomentumForMuGeantino[2] > 0.001);  
+    bool doScanInAngle = (fAngleForMuGeantino[2] > 0.001);
+    if (doScanInZPos || doScanInYPos ||  doScanInMomentum ||  doScanInAngle) {
+      const int evtId = fMuGeantinoCnt;
+      direction[0] = 0.;
+      dy = fAngleForMuGeantino[0];      
+      if (doScanInAngle) dy += (evtId)*fAngleForMuGeantino[1];
+      dz = std::sqrt(1.0 - dy*dy);
+      direction = G4ThreeVector(0., dy, dz);
+      x = 0.;
+      y = fYOriginForMuGeantino[0];
+      if (doScanInYPos) y += (evtId)*fYOriginForMuGeantino[1];
+      z = fZOriginForMuGeantino[0];
+      if (doScanInZPos) z += (evtId)*fZOriginForMuGeantino[1];
+      double pMu = fMomentumForMuGeantino[0];
+      if (doScanInMomentum) pMu += (evtId)*fMomentumForMuGeantino[1];
+      fProtonMomentumMag = std::sqrt(pMu*pMu + (105.658*105.658*MeV*MeV)); // misnomer.. 
+      if (fPtForMuGeantino[2] > 1.) { // Per request from Jim H. and Alberto, scan either in Z position of momentum, 
+                                      // but at a fixed Pt 
+        const double Pt = fPtForMuGeantino[0];
+	const double pTotal = std::sqrt(pMu*pMu + Pt*Pt); // pMu is Pz, here..
+        direction = G4ThreeVector(0., Pt/pTotal, pMu/pTotal);
+        fProtonMomentumMag = std::sqrt(pTotal*pTotal + (105.658*105.658*MeV*MeV)); // misnomer.. 
+      }
+       fMuGeantinoCnt++;
+//      std::cerr << " fAngleForMuGeantino .. " << fAngleForMuGeantino << " dy " << dy << std::endl;
+    }
+//    std::cerr << " Z Particle position.. .. " <<  z << std::endl;
     fParticleGun->SetParticlePosition(G4ThreeVector(x, y, z));
     fParticleGun->SetParticleMomentumDirection(direction);
 //    std::cerr << " Muon Vertex " << G4ThreeVector(x, y, z) << " direction " << direction << std::endl;
-    if (fUseMuonGeantino) fParticleGun->SetParticleEnergy(fProtonMomentumMag); // back door use of the proton momentum data card. 
+    if (fUseMuonGeantino) fParticleGun->SetParticleEnergy(fProtonMomentumMag -  (105.658*MeV));
+     // back door use of the proton momentum data card.,
+                            // or see above, for scanning on pMu..This is the kinetic energy of the gun, not the total energy. . 
     fParticleGun->GeneratePrimaryVertex(anEvent);
 }
 
