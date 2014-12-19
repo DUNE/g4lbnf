@@ -391,6 +391,18 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fHorn2RadialRescale->SetParameterName("Horn2RadialRescale",true);
      fHorn2RadialRescale->SetDefaultValue(1.0);
     }
+    {
+     fHorn2RadialRescaleCst = new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn2RadialRescaleCst", this);
+     G4String guidance("The new radial coordinates will now be = radialRescale*r_old + RadialRescaleCst \n  ");
+     guidance += std::string(" More specifically, all (excluding target elements in Horn2) will be rescale by  \n");
+     guidance += std::string(" that linear function.   \n");
+     guidance += std::string(" FNAL Drawing number 8875.112 MD-363383 " ); 
+     fHorn2RadialRescaleCst->SetGuidance(guidance);
+     fHorn2RadialRescaleCst->SetParameterName("Horn2RadialRescaleCst",true);
+     fHorn2RadialRescaleCst->SetDefaultUnit ("mm");
+     fHorn2RadialRescaleCst->SetUnitCandidates ("cm mm m");
+     fHorn2RadialRescaleCst->SetDefaultValue(0.0); // Identity relation, by default. 
+    }
     { 
      fHorn2LongRescale = new G4UIcmdWithADouble("/LBNE/det/Horn2LongRescale", this);
      G4String guidance("A ratio between the actual lengths for this run over the nominal values for Horn2 \n  ");
@@ -780,6 +792,11 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fHorn2RadialRescale) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetHorn2RadialRescale(cmdWD->GetNewDoubleValue(newValue));
+     volP->RescaleHorn2Radially();
+   }
+   if (command == fHorn2RadialRescaleCst) {
+     G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+     volP->SetHorn2RadialRescaleCst(cmdWD->GetNewDoubleValue(newValue));
      volP->RescaleHorn2Radially();
    }
    if (command == fHorn2LongRescale) {
