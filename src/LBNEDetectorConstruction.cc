@@ -4,6 +4,7 @@
 
 #include <fstream>
 #include <vector>
+#include <string>
 
 #include "LBNEDetectorConstruction.hh"
 
@@ -932,7 +933,7 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
    const double heightTop = plMother->fParams[1] - 10.0*cm;
    G4String topNameBetween = G4String("Horn1ToHorn2Corridor");
    G4Box *topBox = new G4Box(topNameBetween, widthTop/2., heightTop/2.,lengthTop/2.);
-   G4LogicalVolume *topLevVol = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")), topNameBetween); 
+   G4LogicalVolume *topLevVol = new G4LogicalVolume(topBox, G4Material::GetMaterial(G4String("Air")), topNameBetween); 
    G4ThreeVector posTopLevel (0., 0., 0.5*(zStart + zEnd));
    G4PVPlacement *vTopLevel = new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
                                                 topLevVol , topNameBetween + std::string("_P"),
@@ -1342,6 +1343,9 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
    {
    ZCoordForPerfectFocusing  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/ZCoordForPerfectFocusing",this);
    std::string aGuidance("The Z-location at which the perfect focusing process set the track polar angle to zero \n ");
+   aGuidance += std::string(" If this Z  is > 0. , we trigger the instantaneous foucing at this Z  \n");
+   aGuidance += std::string(" else, Z < 0., we trigger the instantaneous foucing at the radius of Target Canister  \n");
+   aGuidance += std::string(" which, for the LBNE 1.2 MW option is 17.6 mm  \n");
    ZCoordForPerfectFocusing->SetGuidance(aGuidance.c_str());
    ZCoordForPerfectFocusing->SetParameterName("ZCoordForPerfectFocusing", true);
    ZCoordForPerfectFocusing->SetDefaultUnit ("m");
@@ -1390,7 +1394,20 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
    }
    if (command == ZCoordForPerfectFocusing) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
-     LBNEDetector->SetZCoordForPerfectFocusing(cmdWD->GetNewDoubleValue(newValue));
+     double val = cmdWD->GetNewDoubleValue(newValue);
+     LBNEDetector->SetZCoordForPerfectFocusing(val);
+     if (val < 0.) {
+       std::cout << " You have chosen a near perfect focus exiting the target Helium containment vessel " << std::endl;
+       std::cout << " This only make sens if the real horn current is vanishlingly small.. " << std::endl;
+       LBNEDetector->SetHornCurrent(2.0e-11);
+       std::cout << " ...Done.. Also, Horn's conductors are made of air " << std::endl;
+       LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
+       G4String matAir("Air");
+       volP->SetHorn1InnerConductorMaterial(matAir);
+       volP->SetHorn1AllConductorMaterial(matAir);
+       volP->SetHorn2InnerConductorMaterial(matAir);
+       volP->SetHorn2AllConductorMaterial(matAir);
+     }
    }
 }
 	
