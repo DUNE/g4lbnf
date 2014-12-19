@@ -45,14 +45,21 @@ private:
   LBNEPerfectFocusProcess(const LBNEPerfectFocusProcess&);
   LBNEPerfectFocusProcess& operator = (const LBNEPerfectFocusProcess &right);
 
-  
+//  
 // No data member, as there are no internal parameters to this process.. 
 // Except one, the Z at which the perfect focusing occurs.. 
-// 
-   double fZCoordForPerfectFocusing;
-   mutable double zAtTrigger; // The z position where we change the mean free path to trigger the focusing.
-   mutable double zStart; // The z Startup position of the track. 
+// Late December 2014, implement the perfect focusing process exiting the target region, 
+//  triggered by fZCoordForPerfectFocusing< 0. 
 //
+   double fZCoordForPerfectFocusing;
+   double fRCoordOutOfTargetSq;
+   mutable double fZAtTrigger; // The z position where we change the mean free path to trigger the focusing.
+   mutable double fZStart; // The z Startup position of the track. 
+   mutable double fRAtTriggerSq; // The r position where we change the mean free path to trigger the focusing.
+   mutable double fRStartSq; // The z Startup position of the track. 
+   mutable LBNEPerfectFocusParticleChange* fParticleChange; // We got to manage the memory oursefl here.. 
+//
+   double GetFreePath(const G4Track &track, G4double previousStepSize); // to avoid cloning code in Phys. Inter Length and mean Free path. 
 };
 
 #endif
