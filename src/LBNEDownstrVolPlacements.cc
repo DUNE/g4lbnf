@@ -1414,6 +1414,7 @@ void LBNEVolumePlacements::DeclareHorn2Dims() {
   
   const double in = 2.54*cm;
   fHorn2RadialRescale = 1.0;
+  fHorn2RadialRescaleCst = 0.0;
   fHorn2LongRescale = 1.0;
   
   fHorn2PartsLengths.resize(7);
@@ -1561,18 +1562,31 @@ void LBNEVolumePlacements::RescaleHorn2Lengthwise() {
 }
   
 void LBNEVolumePlacements::RescaleHorn2Radially() {
-    for (size_t i=0; i!= fHorn2PartsRadii.size(); i++) 
-       fHorn2PartsRadii[i] *= fHorn2RadialRescale;       
+//    std::cerr << " LBNEVolumePlacements::RescaleHorn2Radially, fHorn2RadialRescale = " << fHorn2RadialRescale 
+//              << "fHorn2RadialRescaleCst " << fHorn2RadialRescaleCst << std::endl;
+    for (size_t i=0; i!= fHorn2PartsRadii.size(); i++) {
+       fHorn2PartsRadii[i] *= fHorn2RadialRescale; 
+       fHorn2PartsRadii[i] += fHorn2RadialRescaleCst; 
+    }      
     fHorn2OuterTubeOuterRad *= fHorn2RadialRescale;
+    fHorn2OuterTubeOuterRad += fHorn2RadialRescaleCst;
     fHorn2OuterTubeOuterRadMax *= fHorn2RadialRescale;
+    fHorn2OuterTubeOuterRadMax += fHorn2RadialRescaleCst;
     fHorn2OuterTubeInnerRad *= fHorn2RadialRescale;
-    for (size_t i=0; i!= fHorn2UpstrOuterIOTransRadsOne.size(); i++) 
+    fHorn2OuterTubeInnerRad += fHorn2RadialRescaleCst;
+    for (size_t i=0; i!= fHorn2UpstrOuterIOTransRadsOne.size(); i++) {  
       fHorn2UpstrOuterIOTransRadsOne[i] *= fHorn2RadialRescale;
-    for (size_t i=0; i!= fHorn2UpstrOuterIOTransRadsTwo.size(); i++) 
+      fHorn2UpstrOuterIOTransRadsOne[i] += fHorn2RadialRescaleCst;
+    }
+    for (size_t i=0; i!= fHorn2UpstrOuterIOTransRadsTwo.size(); i++) { 
       fHorn2UpstrOuterIOTransRadsTwo[i] *= fHorn2RadialRescale;
+      fHorn2UpstrOuterIOTransRadsTwo[i] += fHorn2RadialRescaleCst;
+    }
   // Now we deal with the inner conductor radial equations.
   for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn2Equations.begin();
         it != fHorn2Equations.end(); it++) it->SetRadialRescaleFactor(fHorn2RadialRescale);
+  for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn2Equations.begin();
+        it != fHorn2Equations.end(); it++) it->SetRadialRescaleFactorCst(fHorn2RadialRescaleCst);
       
 }
 
@@ -2137,6 +2151,7 @@ rCoeff(rc),
 zCoeff(zc),
 rOff(rOff),
 rResc(1.0),
+rRescCst(0.),
 zResc(1.0)
 { ; } 
 
@@ -2156,7 +2171,7 @@ double LBNEHornRadialEquation::GetVal(double z) const {
   } 
  const double radius = parabolic ? (std::sqrt(argR) + rOff) : argR;
 // return radius*zResc*inchDef; v3r0p10
- return radius*rResc*inchDef;
+ return (radius*rResc*inchDef + rRescCst); // Dec 16: add a constant term for this linear transform 
 }
 
 void LBNEHornRadialEquation::test1() const {
