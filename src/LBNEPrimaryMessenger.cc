@@ -4,6 +4,7 @@
 #include "G4UIdirectory.hh"
 #include "G4UIcmdWithAnInteger.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
+#include "G4UIcmdWith3VectorAndUnit.hh"
 #include "G4UIcmdWithADouble.hh"
 #include "G4UIcmdWithAString.hh"
 #include "G4UIcmdWithABool.hh"
@@ -189,6 +190,51 @@ LBNEPrimaryMessenger::LBNEPrimaryMessenger(LBNEPrimaryGeneratorAction* RA)
   fGeantinoZOriginSigma->SetUnitCandidates ("mm cm m");
   fGeantinoZOriginSigma->AvailableForStates(G4State_Idle);
 
+  fMuGeantinoZOriginScan  = 
+     new G4UIcmdWith3VectorAndUnit("/LBNE/primary/mugeantinoScanZOrigin",this);
+  fMuGeantinoZOriginScan->SetGuidance("Z Scan on the origin of the neutrino ");
+  fMuGeantinoZOriginScan->SetParameterName("mugeantinoScanZOriginInit", "mugeantinoScanZOriginStep", "mugeantinoScanZOriginFlag", true);
+  fMuGeantinoZOriginScan->SetDefaultValue (G4ThreeVector(0., 0.000, 0.)); // Z start, z Step, flag (0 = no, 1 = scan ) 
+  fMuGeantinoZOriginScan->SetDefaultUnit ("mm");
+  fMuGeantinoZOriginScan->SetUnitCandidates ("mm cm m");
+  fMuGeantinoZOriginScan->AvailableForStates(G4State_Idle);
+
+  fMuGeantinoAngleScan  = 
+     new G4UIcmdWith3VectorAndUnit("/LBNE/primary/mugeantinoScanAngle",this);
+  fMuGeantinoAngleScan->SetGuidance("Angle Scan on the origin of the neutrino "); // in Y, actually.. 
+  fMuGeantinoAngleScan->SetParameterName("mugeantinoScanAlngleInit", "mugeantinoScanAlngleStep", "mugeantinoScanAlngleFlag", true);
+  fMuGeantinoAngleScan->SetDefaultValue (G4ThreeVector(0.01, 0.0001, 0.)); //  
+  fMuGeantinoAngleScan->SetDefaultUnit ("radian");
+  fMuGeantinoAngleScan->SetUnitCandidates ("radian");
+  fMuGeantinoAngleScan->AvailableForStates(G4State_Idle);
+
+  fMuGeantinoMomentumScan  = 
+     new G4UIcmdWith3VectorAndUnit("/LBNE/primary/mugeantinoScanMomentum",this);
+  fMuGeantinoMomentumScan->SetGuidance("Momentum Scan on the origin of the neutrino ");
+  fMuGeantinoMomentumScan->SetParameterName("mugeantinoScanMomentumInit", "mugeantinoScanMomentumStep","mugeantinoScanMomentumFlag", true);
+  fMuGeantinoMomentumScan->SetDefaultValue (G4ThreeVector(10., 0.000, 0.)); // Z start, z Step, flag (0 = no, 1 = scan ) 
+  fMuGeantinoMomentumScan->SetDefaultUnit ("GeV");
+  fMuGeantinoMomentumScan->SetUnitCandidates ("MeV GeV");
+  fMuGeantinoMomentumScan->AvailableForStates(G4State_Idle);
+
+  fMuGeantinoPtScan  = 
+     new G4UIcmdWith3VectorAndUnit("/LBNE/primary/mugeantinoScanPt",this);
+  fMuGeantinoPtScan->SetGuidance("Pt Scan on the origin of the neutrino ");
+  fMuGeantinoPtScan->SetParameterName("mugeantinoScanPtInit", "mugeantinoScanPtStep","mugeantinoScanPtFlag", true);
+  fMuGeantinoPtScan->SetDefaultValue (G4ThreeVector(10., 0.000, 0.)); // Z start, z Step, flag (0 = no, 1 = scan ) 
+  fMuGeantinoPtScan->SetDefaultUnit ("GeV");
+  fMuGeantinoPtScan->SetUnitCandidates ("MeV GeV");
+  fMuGeantinoPtScan->AvailableForStates(G4State_Idle);
+
+  fMuGeantinoYOriginScan  = 
+     new G4UIcmdWith3VectorAndUnit("/LBNE/primary/mugeantinoScanYOrigin",this);
+  fMuGeantinoYOriginScan->SetGuidance("Y Scan on the origin of the neutrino ");
+  fMuGeantinoYOriginScan->SetParameterName("mugeantinoScanZOriginInit", "mugeantinoScanZOriginStep","mugeantinoScanZOriginFlag", true);
+  fMuGeantinoYOriginScan->SetDefaultValue (G4ThreeVector(0., 0.000, 0.)); // Z start, z Step, flag (0 = no, 1 = scan ) 
+  fMuGeantinoYOriginScan->SetDefaultUnit ("mm");
+  fMuGeantinoYOriginScan->SetUnitCandidates ("mm cm m");
+  fMuGeantinoYOriginScan->AvailableForStates(G4State_Idle);
+
 }
 
 LBNEPrimaryMessenger::~LBNEPrimaryMessenger()
@@ -210,6 +256,12 @@ LBNEPrimaryMessenger::~LBNEPrimaryMessenger()
   delete fGeantinoOpeningAngle;
   delete fGeantinoZOrigin;
   delete fGeantinoZOriginSigma;
+  delete fMuGeantinoZOriginScan;
+  delete fMuGeantinoAngleScan; 
+  delete fMuGeantinoMomentumScan; 
+  delete fMuGeantinoPtScan; 
+  delete fMuGeantinoYOriginScan; 
+  
 }
 
 void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
@@ -273,6 +325,21 @@ void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
   } else if (cmd ==  fGeantinoZOriginSigma ) {
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       fPrimaryAction->SetSigmaZOriginGeantino( cmdWD->GetNewDoubleValue(val));   
+  } else if (cmd ==  fMuGeantinoZOriginScan ) {
+      G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (cmd);
+      fPrimaryAction->SetZOriginForMuGeantinoScan( cmdWD->GetNew3VectorValue(val));   
+  } else if (cmd ==  fMuGeantinoMomentumScan ) {
+      G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (cmd);
+      fPrimaryAction->SetMomentumForMuGeantinoScan( cmdWD->GetNew3VectorValue(val));   
+  } else if (cmd ==  fMuGeantinoPtScan ) {
+      G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (cmd);
+      fPrimaryAction->SetPtForMuGeantinoScan( cmdWD->GetNew3VectorValue(val));   
+  } else if (cmd ==  fMuGeantinoAngleScan ) {
+      G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (cmd);
+      fPrimaryAction->SetAngleForMuGeantinoScan( cmdWD->GetNew3VectorValue(val));   
+  } else if (cmd ==  fMuGeantinoYOriginScan ) {
+      G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (cmd);
+      fPrimaryAction->SetYOriginForMuGeantinoScan( cmdWD->GetNew3VectorValue(val));   
    } else if (cmd ==  fUseGeantino ) {
       if (fPrimaryAction->GetUseMuonGeantino()) {
         G4Exception("LBNEPrimaryMessenger", "Inconsistency in particle choice ", FatalException,
