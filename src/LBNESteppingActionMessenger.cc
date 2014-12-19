@@ -49,7 +49,7 @@ LBNESteppingActionMessenger::LBNESteppingActionMessenger(LBNESteppingAction* RA)
   
  GenerateParticleOuputHorns  = new G4UIcmdWithABool("/LBNE/stepping/generateParticlesFluxThroughHorns",this);
  GenerateParticleOuputHorns->SetGuidance(
-  "Save bulky ASCII file with 6D phase info for high energy (> 1.GeV at Horn1 exit, Horn2 entrance and exits ");
+  "Save bulky ASCII file with 6D phase info for muons, for instance, for z < 15000. ");
  GenerateParticleOuputHorns->SetParameterName("ParticleFluxInfo",true);
  GenerateParticleOuputHorns->SetDefaultValue (false);
  GenerateParticleOuputHorns->AvailableForStates(G4State_Idle);
