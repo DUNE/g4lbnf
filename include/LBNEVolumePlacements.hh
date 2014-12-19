@@ -89,11 +89,13 @@ class LBNEHornRadialEquation  {
       double zCoeff;
       double rOff;
       double rResc;
+      double rRescCst;
       double zResc;
       
   public:    
     inline void SetLongRescaleFactor(double r) {zResc = r;}
     inline void SetRadialRescaleFactor(double r) {rResc = r;}
+    inline void SetRadialRescaleFactorCst(double r) {rRescCst = r;}
 
 };
 
@@ -252,7 +254,7 @@ public:
   inline bool IsHorn1RadiusBigEnough() const { return fHorn1RadiusBigEnough;}
   
 //
-// Interface to the Messenger, Horn1 parameters  
+// Interface to the Messenger, Horn1 and Horn2 parameters  
 //
   inline void SetHorn1LongRescale(double r) {fHorn1LongRescale = r;}  
   inline double GetHorn1LongRescale() const {return fHorn1LongRescale;}  
@@ -260,6 +262,7 @@ public:
   inline double GetHorn2LongRescale() const {return fHorn2LongRescale;}  
   inline void SetHorn2LongRescale(double r) {fHorn2LongRescale = r;}  
   inline void SetHorn2RadialRescale(double r) {fHorn2RadialRescale = r;}  
+  inline void SetHorn2RadialRescaleCst(double r) {fHorn2RadialRescaleCst = r;}  
   inline double GetHorn2LongPosition() const { return fHorn2LongPosition; }
   inline void SetHorn2LongPosition(double l) { fHorn2LongPosition = l; }
 
@@ -622,6 +625,7 @@ private:
   // Horn2 
   //
   G4double fHorn2RadialRescale;
+  G4double fHorn2RadialRescaleCst;  // Added Dec. 16 2014 
   G4double fHorn2LongRescale;
   G4double fHorn2LongPosition; // with data cards... 
   //
