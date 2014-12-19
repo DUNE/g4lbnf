@@ -116,7 +116,8 @@ private:
   G4ThreeVector fParticlePosition;
 
   G4int    fTgen;
-  G4int    fType; 
+  G4int    fType;
+  G4int    fMuGeantinoCnt;  
   G4double fWeight;
   
   G4bool   fCorrectForAngle;
@@ -156,6 +157,16 @@ private:
   G4double fSigmaZOriginGeantino;
   G4double fPolarAngleGeantino;
   G4double fPolarAngleGeantinoMin;
+//
+// For muon scans ..
+//
+  G4ThreeVector fZOriginForMuGeantino;
+  G4ThreeVector fYOriginForMuGeantino;
+  G4ThreeVector fMomentumForMuGeantino;
+  G4ThreeVector fPtForMuGeantino;
+  G4ThreeVector fAngleForMuGeantino;
+
+
    
    //double                  DoubleRand() {return 2*G4UniformRand()-1.;}
 public: 
@@ -173,7 +184,18 @@ public:
    double GetBetaFunctionvsBeamEnergy(double pz); 
                          // quadratic interpolation, based on the e-mail from 
                                      // John Jostone. 
-   
+   inline void SetZOriginForMuGeantinoScan(G4ThreeVector v) {fZOriginForMuGeantino = v;}
+   inline void SetYOriginForMuGeantinoScan(G4ThreeVector v) {fYOriginForMuGeantino = v;}
+   inline void SetMomentumForMuGeantinoScan(G4ThreeVector v) {fMomentumForMuGeantino = v;}
+   inline void SetPtForMuGeantinoScan(G4ThreeVector v) {fPtForMuGeantino = v;}
+   inline void SetAngleForMuGeantinoScan(G4ThreeVector v) {fAngleForMuGeantino = v;}
+
+   inline G4ThreeVector GetZOriginForMuGeantinoScan() const { return fZOriginForMuGeantino;}
+   inline G4ThreeVector GetYOriginForMuGeantinoScan() const { return fYOriginForMuGeantino;}
+   inline G4ThreeVector GetMomentumForMuGeantinoScan() const { return fMomentumForMuGeantino;}
+   inline G4ThreeVector GetPtForMuGeantinoScan() const { return fPtForMuGeantino;}
+   inline G4ThreeVector GetAngleForMuGeantinoScan() const { return fAngleForMuGeantino;}
+
 };
 
 #endif
