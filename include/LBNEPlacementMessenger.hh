@@ -73,7 +73,9 @@ private:
   G4UIcmdWithADoubleAndUnit* fHorn1RadialSafetyMargin;
   G4UIcmdWithABool* fHorn1RadiusBigEnough;  
 //  
-  G4UIcmdWithADouble* fHorn2RadialRescale;   
+  G4UIcmdWithADouble* fHorn2RadialRescale; 
+// December 16 2014:  The mapping will now be Rnew = rOld* fHorn2RadialRescale + fHorn2RadialRescaleCst  
+  G4UIcmdWithADoubleAndUnit* fHorn2RadialRescaleCst;
   G4UIcmdWithADouble* fHorn2LongRescale; 
   G4UIcmdWithADoubleAndUnit* fHorn2LongPosition; // from the origin MCZero to the middle of Horn 2 
   G4UIcmdWithAString* fHorn2InnerCondMat;
