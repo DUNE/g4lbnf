@@ -66,7 +66,20 @@ LBNESteppingAction::~LBNESteppingAction()
 //----------------------------------------------------------------------
 void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 {
-
+ // 
+ // Temporary timing study: kill the track outside the target region,
+ //
+// { 
+//   G4StepPoint *prePtr = theStep->GetPostStepPoint();
+//   G4ThreeVector posT = prePtr->GetPosition();
+//   const double rrSq = posT[0]*posT[0] + posT[1]*posT[1];
+//   G4Track *theTrack = theStep->GetTrack();
+//   if (rrSq > 310.) {
+//      if (posT[2] < 2500.) theTrack->SetTrackStatus(fStopAndKill);
+//   } else {
+//     if (posT[2] > 2500.) theTrack->SetTrackStatus(fStopAndKill);
+//   }
+// }
  // Killing tracks that are stuck on a boundary crossing 
  // This should not happen if the geometry has no overlap and is strictly 
  // correct.  For the nominal case, except for the hadron absorver, 
@@ -450,7 +463,7 @@ void LBNESteppingAction::OpenAscii(const char *fname) {
    } else if (fStudyGeantinoMode.find("MagTilt") != std::string::npos) {
      fOutStudy << " id x y z xp yp zp  " << std::endl;
    } else if (doStudyParticleThroughHorns) {
-     fOutStudy << " evt id x y z px py pz " << std::endl;
+     fOutStudy << " evt id sNum x y z px py pz " << std::endl;
    }
    fOutStudy.flush();
    std::cerr << " LBNESteppingAction::OpenAscii " << std::string(fname) << std::endl;
@@ -793,14 +806,37 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
 
    G4Track * theTrack = theStep->GetTrack();
    if (theTrack == 0) return;
-//   std::cerr << " Into LBNESteppingAction::StudyParticleThroughHorns, step length " 
-//             << theStep->GetStepLength() << std::endl;
+   //
+   // Simplified version for animation with muons...
+   //
+   if (theTrack->GetPosition()[2] > 15000.) return;
+   G4ThreeVector direction = theTrack->GetMomentumDirection();
+   const double eTot = theTrack->GetTotalEnergy();
+   const double mass= theTrack->GetParticleDefinition()->GetPDGMass();
+   const double pTot = std::sqrt(eTot*eTot - mass*mass);
+   fOutStudy << " " << pRunManager->GetCurrentEvent()->GetEventID(); 
+   fOutStudy << " " << theTrack->GetParticleDefinition()->GetPDGEncoding();
+   const int stepNum = theTrack->GetCurrentStepNumber();
+   fOutStudy << " " << stepNum;
+   if (stepNum < 2) {
+     for (int k=0; k != 3; k++) fOutStudy << " " << theTrack->GetVertexPosition()[k];
+     for (int k=0; k != 3; k++) fOutStudy << " " << 0.001*pTot*theTrack->GetVertexMomentumDirection()[k];
+     fOutStudy <<  std::endl;   
+     fOutStudy << " " << pRunManager->GetCurrentEvent()->GetEventID(); 
+     fOutStudy << " " << theTrack->GetParticleDefinition()->GetPDGEncoding();
+     fOutStudy << " " << stepNum;
+   }
+   for (int k=0; k != 3; k++) fOutStudy << " " << theTrack->GetPosition()[k];
+   for (int k=0; k != 3; k++) fOutStudy << " " << 0.001*pTot*direction[k];
+   fOutStudy <<  std::endl;   
+   return;
+
    G4StepPoint* prePtr = theStep->GetPreStepPoint();
-   if (prePtr == 0) return;
-   if (prePtr->GetPhysicalVolume() == 0) return;
    G4StepPoint* postPtr = theStep->GetPostStepPoint();
+   if (prePtr->GetPhysicalVolume() == 0) return;
    if (postPtr == 0) return;
    if (postPtr->GetPhysicalVolume() == 0) return;
+   //
    G4LogicalVolume *volPost = postPtr->GetPhysicalVolume()->GetLogicalVolume();
    G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();
    std::string volNamePost(volPost->GetName());
@@ -814,15 +850,11 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
    if ((volNamePre.find("Horn2") != std::string::npos) && 
        (volNamePost == std::string("Tunnel"))) ofInterest=true;
    if (!ofInterest) return;
-   const double eTot = theTrack->GetTotalEnergy();
-   const double mass= theTrack->GetParticleDefinition()->GetPDGMass();
-   const double pTot = std::sqrt(eTot*eTot - mass*mass);
    if (pTot < 1.*GeV) return;
    if (pTot > 50.*GeV) return;
    fOutStudy << " " << pRunManager->GetCurrentEvent()->GetEventID(); 
    fOutStudy << " " << theTrack->GetParticleDefinition()->GetPDGEncoding();
    for (int k=0; k != 3; k++) fOutStudy << " " << postPtr->GetPosition()[k];
-   G4ThreeVector direction = theTrack->GetMomentumDirection();
    for (int k=0; k != 3; k++) fOutStudy << " " << 0.001*pTot*direction[k];
    fOutStudy << std::endl;
 
