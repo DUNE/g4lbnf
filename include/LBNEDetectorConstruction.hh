@@ -262,7 +262,7 @@ private:
  // Default value is very large (but a valid double precision) 
  //
  double fZCoordForPerfectFocusing; 
- 
+ mutable double fRCoordOutOfTarget;  // Mutable, because set as we are building the geometry.. 
    
  public:
  
@@ -271,6 +271,8 @@ private:
   inline void SetSkinDepthInnerRad(G4double val) { fSkinDepthInnerRad = val; }
   inline void SetZCoordForPerfectFocusing(double z) {fZCoordForPerfectFocusing = z;}
   inline double GetZCoordForPerfectFocusing() const {return fZCoordForPerfectFocusing;}
+  inline void SetRCoordOutOfTarget(double r) const {fRCoordOutOfTarget = r;} // Pseudo Const, G4User inheritance too strict.. 
+  inline double GetRCoordOutOfTarget() const {return fRCoordOutOfTarget;}
   
  private:
    void checkMaterialInHAGDML(const G4LogicalVolume *lVol) const;
