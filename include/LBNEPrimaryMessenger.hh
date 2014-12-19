@@ -9,6 +9,7 @@
 class G4UIdirectory;
 class G4UIcmdWithAnInteger;
 class G4UIcmdWithADoubleAndUnit;
+class G4UIcmdWith3VectorAndUnit;
 class G4UIcmdWithADouble;
 class G4UIcmdWithAString;
 class G4UIcmdWithABool;
@@ -46,6 +47,12 @@ private:
   G4UIcmdWithADoubleAndUnit*    fGeantinoOpeningAngleMin;
   G4UIcmdWithADoubleAndUnit*    fGeantinoZOrigin;
   G4UIcmdWithADoubleAndUnit*    fGeantinoZOriginSigma;
+  // More utilities for muon scans 
+  G4UIcmdWith3VectorAndUnit*    fMuGeantinoZOriginScan; 
+  G4UIcmdWith3VectorAndUnit*    fMuGeantinoAngleScan; 
+  G4UIcmdWith3VectorAndUnit*    fMuGeantinoMomentumScan; 
+  G4UIcmdWith3VectorAndUnit*    fMuGeantinoYOriginScan; 
+  G4UIcmdWith3VectorAndUnit*    fMuGeantinoPtScan; 
 };
 
 #endif
