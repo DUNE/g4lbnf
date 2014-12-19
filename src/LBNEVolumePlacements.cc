@@ -943,6 +943,11 @@ LBNEVolumePlacementData*
 	 std::cerr << " Creating TargetNoSplitM1 ... " << std::endl;					 
          info.fParams[0] = 0.;
          info.fParams[1] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 0.1*mm; // August 2014, tighter 
+	 // December 16 2014: save this radius for Perfect Focusing studies. 
+	 LBNERunManager *pRunManager=static_cast<LBNERunManager*> (LBNERunManager::GetRunManager());
+         const LBNEDetectorConstruction *pDetTmp = 
+	    static_cast<const LBNEDetectorConstruction*> (pRunManager->GetUserDetectorConstruction());
+	 pDetTmp->SetRCoordOutOfTarget(fTargetHeContTubeInnerRadius); // mutable here, casting away constness... 
          info.fParams[2] = fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetSLength + 0.01*mm;
          G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
          info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
