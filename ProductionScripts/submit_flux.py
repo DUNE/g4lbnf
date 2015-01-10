@@ -109,7 +109,7 @@ print "Using GEANT4 physics list",physics_list
 #f.close()
 
 #version = lines[0].strip()[1:]
-version="v3r3p2"
+version="v3r3p3"
 
 ###################################################
 #
@@ -295,7 +295,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         print "type "+script_filename+" to execute"
     else:
 #        stat_code = os.system("jobsub_submit.py  -M --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne file:///`pwd`/monitoring_test.sh --opportunistic --OS=SL6 -g -L "+logfile+" "+script_filename);
-        os.system("jobsub_submit.py  -M --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne -L "+logfile+" file:///"+script_filename);
+        os.system("jobsub_submit.py  --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne -L "+logfile+" file:///"+script_filename);
 
     print "DONE"
     
