@@ -1786,14 +1786,15 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
         }
        } // Parts surrounding the neck. 
        // Weld Only the downstream one. The upstream part is comprise in the previous volume 
-       if (std::abs(fHorn2RadialRescaleCst) < 1.0e-10*mm) {
+//       if (std::abs(fHorn2RadialRescaleCst) < 1.0e-10*mm) {
+       {
           std::ostringstream nameStrStr; nameStrStr << "Horn2NeckPart" << kPart << "WeldDownstr";
           G4String nameStr(nameStrStr.str());
 	  const double weldLength = 2.0 * 0.386*in; // double the length to include the part on the next volume 
-	  const double zzEndForWeld = zEndDrawingsSubP2[3] + 0.50*mm; 
-	  const double radius = fHorn2Equations[8].GetVal(zzEndForWeld) + fWaterLayerThickInHorns + 0.0025;
-	  std::cerr << " Debugging bad Radial Cst.. zzEndForWeld " <<  zzEndForWeld << " radius " << radius 
-	            << " kPart " << std::endl;
+	  const double zzEndForWeld = fHorn2LongRescale*zEndDrawingsSubP2[3]*in + 0.50*mm; 
+	  const double radius = fHorn2Equations[3].GetVal(zzEndForWeld) + fWaterLayerThickInHorns + 0.025; // Using equation e8, drawing 363387
+//	  std::cerr << " Debugging bad Radial Cst.. zzEndForWeld " <<  zzEndForWeld << " radius " << radius 
+//	            << " kPart " << kPart << std::endl;
 	  const double thick = 0.0775*in; 
           G4Tubs* tubsPart = new G4Tubs(nameStr, radius, (radius+thick), weldLength/2., 0., 360.0*deg);
           G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
