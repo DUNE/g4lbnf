@@ -1794,7 +1794,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
 	  const double zzEndForWeld = fHorn2LongRescale*zEndDrawingsSubP2[3]*in + 0.50*mm; 
 	  const double radius = fHorn2Equations[3].GetVal(zzEndForWeld) + fWaterLayerThickInHorns + 0.025; // Using equation e8, drawing 363387
 //	  std::cerr << " Debugging bad Radial Cst.. zzEndForWeld " <<  zzEndForWeld << " radius " << radius 
-//	            << " kPart " << kPart << std::endl;
+//	            << " kPart " << kPart << " name " << nameStr << std::endl;
 	  const double thick = 0.0775*in; 
           G4Tubs* tubsPart = new G4Tubs(nameStr, radius, (radius+thick), weldLength/2., 0., 360.0*deg);
           G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
@@ -1903,6 +1903,8 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
 	  else zzEndForWeld += 0.50*mm; 
 	  const double radius = fHorn2Equations[eqnOuter].GetVal(zzEndForWeld) + fWaterLayerThickInHorns + 0.0025; 
 	  const double thick = 0.0775*in; 
+//	  std::cerr << " Debugging bad Radial Cst.. zzEndForWeld " <<  zzEndForWeld << " radius " << radius 
+//	            << " kPart " << kPart << " name " << nameStr << std::endl;
           G4Tubs* tubsPart = new G4Tubs(nameStr, radius, (radius+thick), weldLength/2., 0., 360.0*deg);
           G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
           G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
