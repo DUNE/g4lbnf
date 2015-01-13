@@ -54,6 +54,11 @@ protected:
    bool fCreateDk2NuOutput;
    bool fCreateAsciiOutput;
    bool fCreateTrkPlaneOutput;
+   bool fCreateTrkPlaneH1Output; //Amit Bashyal
+   bool fCreateTrkPlaneH2Output;  //Amit Bashyal
+   bool fCreateTrkPlaneDPOutput;   //Amit Bashyal
+   bool fCreateTrackingOutput;
+   bool fCreateTargetOutput;  //Amit Bashyal
    int fVerboseLevel;   
   
 public:
@@ -92,7 +97,14 @@ public:
    inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
    inline G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
    inline void SetDetectorLocationFileName(G4String &s) { fDetectorLocationFileName = s;}
-  
+    inline bool GetCreateTargetOutput() const {return fCreateTargetOutput;}
+   inline void SetCreateTargetOutput(bool t) {fCreateTargetOutput = t;}
+    inline bool GetCreateTrkPlaneH1Output() const {return fCreateTrkPlaneH1Output;}
+   inline bool GetCreateTrkPlaneH2Output() const {return fCreateTrkPlaneH2Output;}
+   inline bool GetCreateTrkPlaneDPOutput() const {return fCreateTrkPlaneDPOutput;}
+   inline void SetCreateTrkPlaneH1Output (bool t) {fCreateTrkPlaneH1Output = t;}     
+   inline void SetCreateTrkPlaneH2Output (bool t) {fCreateTrkPlaneH2Output = t;}
+   inline void SetCreateTrkPlaneDPOutput (bool t) {fCreateTrkPlaneDPOutput = t;}
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  
 //  Note available in v4.9.3...   
    inline void SetNumberOfEventsLBNE( int n ) {nEvents = n;}
