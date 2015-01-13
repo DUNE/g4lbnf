@@ -1674,7 +1674,7 @@ void LBNEAnalysis::FillTrackingPlaneH2Data(const G4Step& step){
     fH2ParticleEnergy = point->GetTotalEnergy()/GeV;
     fH2TrackID = track->GetTrackID();
     
-        std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
+  //      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
 
     
     fH2NParticles++;
