@@ -40,6 +40,10 @@ fUseMars(false),
 fCreateOutput(true),
 fCreateDk2NuOutput(false),
 fCreateTrkPlaneOutput(false),
+fCreateTrkPlaneH1Output(true), //Amit Bashyal To turn on and off the Horn 1 output
+fCreateTrkPlaneH2Output(true),  //Amit Bashyal To turn on and off the Horn 2 output
+fCreateTrkPlaneDPOutput(true),  //Amit Bashyal To turn on and off the Decay Pipe output
+fCreateTargetOutput(true),  //Amit Bashyal To turn on and off the Target Output
 fCreateAsciiOutput(false),
 fDetectorLocationFileName("?"),
 fVerboseLevel(1)
