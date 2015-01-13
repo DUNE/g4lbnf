@@ -204,6 +204,78 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
    }
   }
 
+if(pRunManager->GetCreateTargetOutput()){
+	  
+            CheckInTargetOutput(theStep);
+	    }
+ /*       
+if(pRunManager->GetCreateTrkPlaneDPOutput()){
+
+ 	   CheckInTrackingDetectorDPPlane(theStep);
+}   
+*/
+
+// To stepping method to save the particle info that makes through the tracking plane at the end of Horn1 and horn 2. Amit Bashyal
+ if (pRunManager->GetCreateTrkPlaneH1Output()){
+    //---tracking planes
+    TrkPlnH1Logical =
+	 ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
+	  ->GetUserDetectorConstruction())->GetHorn1PlaneLogical();
+
+   G4StepPoint *postStep = theStep->GetPostStepPoint();
+   if(postStep->GetPhysicalVolume()){
+        G4LogicalVolume *postStepVolume =
+	  postStep->GetPhysicalVolume()->GetLogicalVolume();
+        if(postStepVolume){
+	 // std::cout << postStepVolume->GetName() << std::endl;	  
+          if(postStepVolume == TrkPlnH1Logical){
+	  
+            CheckInTrackingDetectorH1Plane(theStep);
+	    }
+        }
+   }
+}
+
+if (pRunManager->GetCreateTrkPlaneH2Output()){
+    //---tracking planes
+    TrkPlnH2Logical =
+	 ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
+	  ->GetUserDetectorConstruction())->GetHorn2PlaneLogical();
+
+   G4StepPoint *postStep = theStep->GetPostStepPoint();
+   if(postStep->GetPhysicalVolume()){
+        G4LogicalVolume *postStepVolume =
+	  postStep->GetPhysicalVolume()->GetLogicalVolume();
+        if(postStepVolume){
+	  //  std::cout << postStepVolume->GetName() << std::endl;	  
+          if(postStepVolume == TrkPlnH2Logical){
+            CheckInTrackingDetectorH2Plane(theStep);
+	    }
+        }
+   }
+}
+//Although the tracking plane at the end of Decay Pipe has been created and the method to save the particle info is set, the Hadron monitor is likely to
+// be in this position.
+if (pRunManager->GetCreateTrkPlaneDPOutput()){
+    //---tracking planes
+    TrkPlnDPLogical =
+	 ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
+	  ->GetUserDetectorConstruction())->GetDecayPipePlaneLogical();
+
+   G4StepPoint *postStep = theStep->GetPostStepPoint();
+   if(postStep->GetPhysicalVolume()){
+        G4LogicalVolume *postStepVolume =
+	  postStep->GetPhysicalVolume()->GetLogicalVolume();
+        if(postStepVolume){
+	  //  std::cout << postStepVolume->GetName() << std::endl;	  
+          if(postStepVolume == TrkPlnDPLogical){
+            CheckInTrackingDetectorDPPlane(theStep);
+	    }
+        }
+   }
+}
+
+
 }
 
 
@@ -915,6 +987,177 @@ G4Track * theTrack = theStep->GetTrack();
         LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
         //analysis->FillTrackingNtuple(*theTrack, newtrajectory);
         analysis->FillTrackingPlaneData(*theStep);
+
+        delete newtrajectory;
+      }
+    }
+  }
+}
+
+
+void LBNESteppingAction::CheckInTargetOutput(const G4Step *theStep)
+{
+G4Track * theTrack = theStep->GetTrack();
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
+std::string preStepPointName =
+theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetMaterial()->GetName();
+//std::string postStepPointName = 
+//theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+std::stringstream endName, posvolname;
+endName<<"Target";
+posvolname<<"TargetHallandHorn1";
+if(preStepPointName.find(endName.str())!=std::string::npos)
+//if(preStepPointName==postStepPointName) return;
+//if(preStepPointName!=postStepPointName)
+{
+//theTrack->SetTrackStatus(fStopAndKill);
+G4VTrajectory* currTrajectory = 0;
+      currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
+
+      if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
+
+      LBNETrajectory* currLBNETrajectory = 0;
+      currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
+
+      if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
+
+      LBNETrajectory* newtrajectory = 0;
+      newtrajectory = new LBNETrajectory(*currLBNETrajectory);
+      if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
+            
+      newtrajectory ->AppendStep(theStep);
+
+      LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+      analysis->FillTargetOutputData(*theStep);
+      
+      delete newtrajectory;
+}
+}	
+
+
+// Amit Bashyal
+void LBNESteppingAction::CheckInTrackingDetectorH1Plane(const G4Step *theStep)
+{
+  //  std::cout << "I am here" << std::endl;
+G4Track * theTrack = theStep->GetTrack();
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
+    theStep->GetPostStepPoint()->GetPhysicalVolume()){
+    G4LogicalVolume *preStepVolume =
+    theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    G4LogicalVolume *postStepVolume =
+   theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+   if(postStepVolume == TrkPlnH1Logical){
+      if(preStepVolume != TrkPlnH1Logical){
+        G4VTrajectory* currTrajectory = 0;
+        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
+
+        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
+
+        LBNETrajectory* currLBNETrajectory = 0;
+        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
+  if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
+
+        LBNETrajectory* newtrajectory = 0;
+        newtrajectory = new LBNETrajectory(*currLBNETrajectory);
+        if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
+
+        newtrajectory ->AppendStep(theStep);
+	
+   if(!theTrack->GetNextVolume())
+{
+theTrack->SetTrackStatus(fStopAndKill);
+std::cout<<"particle goes out of the world volume, killed"<<std::endl;
+getchar();
+}
+        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+      //  analysis->FillTrackingPlaneH1Data(*theTrack, newtrajectory);
+        // std::cout<<"Filling H1Trackingplane Ntuples"<<std::endl;
+        analysis->FillTrackingPlaneH1Data(*theStep, newtrajectory);
+
+       delete newtrajectory;
+     }
+    }
+  }
+
+}
+//Amit Bashyal
+void LBNESteppingAction::CheckInTrackingDetectorH2Plane(const G4Step *theStep)
+{
+  //  std::cout << "I am here" << std::endl;
+G4Track * theTrack = theStep->GetTrack();
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
+    theStep->GetPostStepPoint()->GetPhysicalVolume()){
+    G4LogicalVolume *preStepVolume =
+    theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    G4LogicalVolume *postStepVolume =
+    theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    if(postStepVolume == TrkPlnH2Logical){
+      if(preStepVolume != TrkPlnH2Logical){
+        G4VTrajectory* currTrajectory = 0;
+        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
+
+        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
+
+        LBNETrajectory* currLBNETrajectory = 0;
+        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
+  if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
+
+        LBNETrajectory* newtrajectory = 0;
+        newtrajectory = new LBNETrajectory(*currLBNETrajectory);
+        if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
+
+        newtrajectory ->AppendStep(theStep);
+
+        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+        analysis->FillTrackingPlaneH2Data(*theStep);
+        //analysis->FillTrackingPlaneH2Data(*theStep);
+
+        delete newtrajectory;
+      }
+    }
+  }
+}
+//Amit Bashyal
+void LBNESteppingAction::CheckInTrackingDetectorDPPlane(const G4Step *theStep)
+{
+  //  std::cout << "I am here" << std::endl;
+G4Track * theTrack = theStep->GetTrack();
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
+    theStep->GetPostStepPoint()->GetPhysicalVolume()){
+    G4LogicalVolume *preStepVolume =
+    theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    G4LogicalVolume *postStepVolume =
+    theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    if(postStepVolume == TrkPlnDPLogical){
+      if(preStepVolume != TrkPlnDPLogical){
+        G4VTrajectory* currTrajectory = 0;
+        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
+
+        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
+
+        LBNETrajectory* currLBNETrajectory = 0;
+        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
+  if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
+
+        LBNETrajectory* newtrajectory = 0;
+        newtrajectory = new LBNETrajectory(*currLBNETrajectory);
+        if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
+
+        newtrajectory ->AppendStep(theStep);
+
+        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+        //analysis->FillTrackingNtuple(*theTrack, newtrajectory);
+        analysis->FillTrackingPlaneDPData(*theStep);
 
         delete newtrajectory;
       }
