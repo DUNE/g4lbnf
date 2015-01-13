@@ -43,7 +43,10 @@ private:
    G4EventManager *EvtManager;
    LBNEEventAction *LBNEEvtAct;
    G4LogicalVolume *TrkPlnLogical;   // tracking plane stuff
-
+   G4LogicalVolume *TrkPlnH1Logical; //tracking plane in the end of Horn1
+   G4LogicalVolume *TrkPlnH2Logical; //tracking plane in the end of Horn2
+   G4LogicalVolume  *DecayPipeHall;
+   G4LogicalVolume *TrkPlnDPLogical;   //tracking plane at the end of DecayPipe
 //
 // This partly "private code" from P. Lebrun, but could be used as template for other studies. 
 //  Should not hurt if not activated..
@@ -89,6 +92,10 @@ private:
   
    
 public:
+ void CheckInTrackingDetectorH1Plane(const G4Step *theStep);
+  void CheckInTrackingDetectorH2Plane(const G4Step *theStep);
+  void CheckInTrackingDetectorDPPlane(const G4Step *theStep);
+  void CheckInTargetOutput(const G4Step *theStep);
   void CheckInTrackingDetectorPlane(const G4Step *theStep);
    void  SetKillTrackingThreshold(double t) {fKillTrackingThreshold = t;} 
    double GetKillTrackingThreshold() const {return fKillTrackingThreshold;} 
