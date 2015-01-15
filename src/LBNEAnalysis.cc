@@ -55,7 +55,11 @@ LBNEAnalysis::LBNEAnalysis() :
     fDk2NuDetectorFileRead(false),
     fOutFile(0),
     fOutTree(0),
-    fTrackingTree(0)
+    fTrackingTree(0),
+    fHorn1TrackingTree(0),
+    fHorn2TrackingTree(0),
+    fDPTrackingTree(0),
+    fTargetOutputTree()   
 {
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
@@ -505,25 +509,25 @@ void LBNEAnalysis::CloseOutput()
 if(pRunManager->GetCreateTrkPlaneH1Output()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	fHorn1TrackingTree->Write();
+	if (fHorn1TrackingTree != 0) fHorn1TrackingTree->Write();
 	}
 
 if (pRunManager->GetCreateTrkPlaneH2Output()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	fHorn2TrackingTree->Write();
+	if (fHorn2TrackingTree != 0) fHorn2TrackingTree->Write();
 	}
 if
 (pRunManager->GetCreateTrkPlaneDPOutput()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	fDPTrackingTree->Write();
+	if (fDPTrackingTree != 0) fDPTrackingTree->Write();
 	}
 
 if (pRunManager->GetCreateTargetOutput()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	fTargetOutputTree->Write();
+	if (fTargetOutputTree != 0) fTargetOutputTree->Write();
 	}
 
 
@@ -1585,7 +1589,7 @@ void LBNEAnalysis::FillTrackingPlaneH1Data(const G4Step& step,LBNETrajectory* cu
        
     
     fH1NParticles++;
-    fHorn1TrackingTree->Fill();
+    if (fHorn1TrackingTree != 0) fHorn1TrackingTree->Fill();
  // }
   // std::cout << "I stored muon data" << std::endl;
 
@@ -1678,7 +1682,7 @@ void LBNEAnalysis::FillTrackingPlaneH2Data(const G4Step& step){
 
     
     fH2NParticles++;
-    fHorn2TrackingTree->Fill();
+    if (fHorn2TrackingTree != 0) fHorn2TrackingTree->Fill();
 
   //}
 
