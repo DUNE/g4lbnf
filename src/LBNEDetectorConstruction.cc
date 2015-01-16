@@ -486,6 +486,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
    fPlacementHandler->Create(G4String("DecayPipeWall"));
    fPlacementHandler->Create(G4String("DecayPipeVolume"));
    //   fPlacementHandler->Create(G4String("DecayPipeUpstrWindow")); // Now in Snout region 
+   this->ConstructLBNEDecayPipeTrackingPlane(tunnel); //Amit Bashyal
    
    fPlacementHandler->PlaceFinal(G4String("DecayPipeConcrete"), vDecayPipe);
    fPlacementHandler->PlaceFinal(G4String("DecayPipeOuterWall"), vDecayPipe);
