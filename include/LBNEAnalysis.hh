@@ -117,17 +117,6 @@ private:
    double fH1PProductionDX;
    double fH1PProductionDY;
    double fH1PProductionDZ;
-   double fH1muparpx;
-   double fH1muparpy;
-   double fH1muparpz;
-   double fH1mupare;
-   double fH1pdPx;
-   double fH1pdPy;
-   double fH1pdPz;
-   double fH1ppdxdz;
-   double fH1ppdydz;
-   double fH1pppz;
-   double fH1Necm;
    std::string fH1CProcess;
    G4ThreeVector NuMomentum;
    int fH1NParticles;
@@ -157,17 +146,6 @@ private:
    double fH2PProductionDX;
    double fH2PProductionDY;
    double fH2PProductionDZ;
-   double fH2muparpx;
-   double fH2muparpy;
-   double fH2muparpz;
-   double fH2mupare;
-   double fH2pdPx;
-   double fH2pdPy;
-   double fH2pdPz;
-   double fH2ppdxdz;
-   double fH2ppdydz;
-   double fH2pppz;
-   double fH2Necm;
    G4String fH2CProcess;
    int fH2CNProcess;
    int fH2NParticles;
@@ -198,17 +176,6 @@ private:
    double fDPPProductionDY;
    double fDPPProductionDZ;
    int fDPNParticles;
-    double fDPmuparpx;
-   double fDPmuparpy;
-   double fDPmuparpz;
-   double fDPmupare;
-   double fDPpdPx;
-   double fDPpdPy;
-   double fDPpdPz;
-   double fDPppdxdz;
-   double fDPppdydz;
-   double fDPpppz;
-   double fDPNecm;
    //Variables to Study the Particles coming out of Target Amit Bashyal
    
    int fTTrackID;
@@ -221,17 +188,6 @@ private:
    double fTParticlePX;
    double fTParticlePY;
    double fTParticlePZ;
-   double fTmuparpx;
-   double fTmuparpy;
-   double fTmuparpz;
-   double fTmupare;
-   double fTpdPx;
-   double fTpdPy;
-   double fTpdPz;
-   double fTppdxdz;
-   double fTppdydz;
-   double fTpppz;
-   double fTNecm;
    int fTNParticles;
   
   G4double noProtons;
