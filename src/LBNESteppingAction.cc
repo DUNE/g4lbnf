@@ -254,7 +254,7 @@ if (pRunManager->GetCreateTrkPlaneH2Output()){
         }
    }
 }
-//Although the tracking plane at the end of Decay Pipe has been created and the method to save the particle info is set, the Hadron monitor is likely to
+//Although the tracking plane at the end (or start) of Decay Pipe has been created and the method to save the particle info is set, the Hadron monitor is likely to
 // be in this position.
 if (pRunManager->GetCreateTrkPlaneDPOutput()){
     //---tracking planes
