@@ -61,6 +61,11 @@ private:
    G4UIcmdWithABool*           KillTracking;
    G4UIcmdWithABool*           GenerateOutputNTuple;
    G4UIcmdWithABool*           DoComputeEDepInGraphite;
+   G4UIcmdWithABool*           TrackingPlaneHorn1Output;
+   G4UIcmdWithABool*           TrackingPlaneHorn2Output;
+   G4UIcmdWithABool*           TrackingPlaneDecayPipeOutput;
+   G4UIcmdWithABool*           ParticlefromTargetOutput;
+ 
 
    //
 
