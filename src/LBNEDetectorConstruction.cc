@@ -489,7 +489,13 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
    fPlacementHandler->PlaceFinal(G4String("DecayPipeWall"), vDecayPipe);
    fPlacementHandler->PlaceFinal(G4String("DecayPipeVolume"), vDecayPipe);
    
-   this->ConstructLBNEHadronAbsorber(tunnel);
+   //Define geometry absorber from /LBNE/det/ConstructSimpAbsorber true/false option
+   if (this->fConstructSimpAbsorber){
+     this->ConstructLBNEHadronAbsorberSimple(tunnel);
+   }
+   else{
+     this->ConstructLBNEHadronAbsorber(tunnel);
+   }
    
    if (fPlacementHandler->GetDoInstallShield()) { 
      this->ConstructLBNEShieldingHorn1(targethorn1Phys);
@@ -733,6 +739,198 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
      // save logical volume
      HadrBox_log = aHATopL;
 }
+
+void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolume *mother)
+{
+
+   //*************************** Start creating ********************************
+  //Define dynamically measure for Steel and Concrete volumes 
+  G4double SteelWidth=this->GetDwStrAbsSteelWidth();
+  G4double ConcWidth=this->GetDwStrAbsConcreteWidth();
+  
+   //Container Absorber(Air) (those measures are hard-coded but it would be better to define them dynamically)
+   G4double air_box_x = 16.223*m;
+   G4double air_box_y = 19.355*m;
+   G4double air_box_z = 20*m;
+
+
+   G4Box *air_Box = new G4Box("AirBox",air_box_x/2,air_box_y/2,air_box_z/2);
+   G4ThreeVector air_posBox; air_posBox[0] =0.; air_posBox[1] =0.45*m; air_posBox[2] = 231.0*m;
+
+   G4LogicalVolume *air_logBox = 
+     new G4LogicalVolume(air_Box, G4Material::GetMaterial("Air"), G4String("LogicalVAirBox"),0,0,0);
+   
+   //fRotBeamlineAngle is the rotational matrix that defines the rotation of the beam; if we want to tilt the absorber we use it, otherwise we use "(G4RotationMatrix *)0"
+     new G4PVPlacement(&fRotBeamlineAngle,air_posBox,air_logBox, 
+       "PhysAirBox",mother->GetLogicalVolume(), false, 1, true);
+   
+   air_logBox->SetVisAttributes(GetMaterialVisAttrib("Air"));
+  
+   //Set Attributes of Container(Air)
+   /*G4VisAttributes *airBox_Att = new G4VisAttributes(G4Colour(G4Colour::Yellow()));
+   airBox_Att->G4VisAttributes::SetForceWireframe(true);
+   air_logBox->SetVisAttributes(airBox_Att);*/
+  
+
+   //------------------------------ Define Absorber Volumes ------------------------------------------------
+   
+   //~~~~~ Absorber (concrete volume) ~~~~~~~
+   G4double AH_ConcreteX = 10.23*m;
+   G4double AH_ConcreteY = 12.125*m;
+   G4double AH_ConcreteZ = 6.24*m+SteelWidth+ConcWidth;
+
+   G4Box *ConcreteBox1= new G4Box("ConcreteBox1",AH_ConcreteX/2,AH_ConcreteY/2,AH_ConcreteZ/2);
+
+   G4Box *box1 = new G4Box("box1",3.5/2*m, 4.05/2*m,5*m );
+   G4SubtractionSolid *AH_Concrete= new G4SubtractionSolid("AH_Concrete",ConcreteBox1,box1,0,G4ThreeVector(0.,0.1*m,-4.37*m-AH_ConcreteZ/2));
+   
+   G4ThreeVector posAH_Concrete; posAH_Concrete[0] =0.; posAH_Concrete[1] =0.4*m; posAH_Concrete[2] =AH_ConcreteZ/2-air_box_z/2;
+  
+   G4ThreeVector posAH_AirBox1; posAH_AirBox1[0] =0.; posAH_AirBox1[1] =0.1*m; posAH_AirBox1[2] = (0.63/2)*m-AH_ConcreteZ/2;
+  
+   G4LogicalVolume *AH_ConcreteLV= 
+     new G4LogicalVolume(AH_Concrete, G4Material::GetMaterial("Concrete"), G4String("LV_AHConcrete"),0,0,0);
+   new G4PVPlacement((G4RotationMatrix *) 0,posAH_Concrete,AH_ConcreteLV, 
+   "PV_AHConcrete",air_logBox, false, 1, true);
+   
+   //AH_ConcreteLV->SetVisAttributes(GetMaterialVisAttrib("Concrete"));
+
+   //Set Attributes Absorber(concrete)
+   G4VisAttributes *AHConcrete_Att = new G4VisAttributes(G4Colour(G4Colour::Magenta()));
+   AHConcrete_Att->G4VisAttributes::SetForceWireframe(true);
+   AH_ConcreteLV->SetVisAttributes(AHConcrete_Att);
+   //----------------------------end Vol #1-----------------
+
+
+   //~~~~~ Daughter 1 (steel volume) ~~~~~~~
+   
+   G4double AH_ShieldStlX = 5.46*m;
+   G4double AH_ShieldStlY = 5.59*m;
+   G4double AH_ShieldStlZ = 5.41*m+SteelWidth;
+
+   G4Box *AH_ShieldStl= new G4Box("AH_ShieldStl",AH_ShieldStlX/2,AH_ShieldStlY/2,AH_ShieldStlZ/2);
+   
+
+   G4ThreeVector posAH_ShieldStl; posAH_ShieldStl[0] =0.; posAH_ShieldStl[1] =0.; posAH_ShieldStl[2] =AH_ShieldStlZ/2-AH_ConcreteZ/2+0.63*m; //0.63m is the width of concrete front hole
+
+   G4LogicalVolume *AH_ShieldStlLV= 
+     new G4LogicalVolume(AH_ShieldStl,/*G4Material::GetMaterial("Air")*/G4Material::GetMaterial("Slab_Stl"), G4String("LV_AHShieldStl"),0,0,0);
+   new G4PVPlacement((G4RotationMatrix *) 0,posAH_ShieldStl,AH_ShieldStlLV, 
+		     "PV_AHShieldStl",AH_ConcreteLV, false, 1, true);
+   // AH_ShieldStlLV->SetVisAttributes(GetMaterialVisAttrib("Iron"));
+
+   //Set Atrributes Absorber(steel)
+   G4VisAttributes *AHShieldStl_Att = new G4VisAttributes(G4Colour(0.,1.,0.));
+   AHShieldStl_Att->G4VisAttributes::SetForceWireframe(true);
+   AH_ShieldStlLV->SetVisAttributes(AHShieldStl_Att);
+   //----------------------------end Vol #2-----------------
+   //--- volume 3 is no longer used.
+
+   //~~~~~ GrandDaughter 1 (Al hole volume) ~~~~~~~
+
+   G4double AH_AlholeX = 1.96*m;
+   G4double AH_AlholeY = 2.18*m;
+   G4double AH_AlholeZ = 1.83*m;
+
+   G4Box *AH_Alhole= new G4Box("AH_Alhole",AH_AlholeX/2,AH_AlholeY/2,AH_AlholeZ/2);
+
+   //Create Polycone volume
+   G4double al = (-1.83/2)*m;
+   G4double posZ [8];posZ[0]=al; posZ[1]=al+0.305*m; posZ[2]=al+0.305*m;posZ[3]=al+0.610*m;posZ[4]=al+0.610*m;posZ[5]=0.305*m;posZ[6]=0.305*m;posZ[7]=0.915*m;
+   G4double Irad [8];Irad[0]=0.; Irad[1]=0.; Irad[2]=0.;Irad[3]=0.;Irad[4]=0.;Irad[5]=0.;Irad[6]=0.;Irad[7]=0.;
+   G4double Orad [8];Orad[0]=0.365*m; Orad[1]=0.365*m; Orad[2]=0.615*m;Orad[3]=0.615*m;Orad[4]=0.5*m;Orad[5]=0.5*m;Orad[6]=0.365*m;Orad[7]=0.365*m;
+   G4Polycone* pcone = new G4Polycone("pcone", 0.,2*M_PI*rad,8,posZ,Irad,Orad);
+
+   G4ThreeVector posAH_Alhole; posAH_Alhole[0] =0.; posAH_Alhole[1] =0.; posAH_Alhole[2] =AH_AlholeZ/2-AH_ShieldStlZ/2;
+
+   G4LogicalVolume *AH_AlholeLV= 
+     new G4LogicalVolume(AH_Alhole, G4Material::GetMaterial("Aluminum"), G4String("LV_AHAlhole"),0,0,0);
+   new G4PVPlacement((G4RotationMatrix *) 0,posAH_Alhole,AH_AlholeLV, 
+		     "PV_AHAlhole",AH_ShieldStlLV, false, 1, true);
+   
+    
+    G4LogicalVolume *AH_AirholeLV= 
+     new G4LogicalVolume(pcone, G4Material::GetMaterial("Air"), G4String("LV_AHAirhole"),0,0,0);
+    new G4PVPlacement((G4RotationMatrix *) 0,G4ThreeVector(0,0,0),AH_AirholeLV, 
+    "PV_AHAirhole",AH_AlholeLV, false, 1, true);
+ 
+
+   //Set Atrributes Absorber(Al hole)
+   G4VisAttributes *AHAlhole_Att = new G4VisAttributes(G4Colour(0.,192.,255.));
+   AHAlhole_Att->G4VisAttributes::SetForceWireframe(true);
+   AH_AlholeLV->SetVisAttributes(AHAlhole_Att);
+   //----------------------------end Vol #4-----------------
+
+
+   //~~~~~ GrandDaughter 2 (Al core volume) ~~~~~~~
+   G4double AH_AlcoreX = 1.52*m;
+   G4double AH_AlcoreY = 1.52*m;
+   G4double AH_AlcoreZ = 2.46*m;
+
+   G4Box *AH_Alcore= new G4Box("AH_Alcore",AH_AlcoreX/2,AH_AlcoreY/2,AH_AlcoreZ/2);
+   
+
+   G4ThreeVector posAH_Alcore; posAH_Alcore[0] =0.; posAH_Alcore[1] =-0.2*m; posAH_Alcore[2] =AH_AlcoreZ/2-AH_ShieldStlZ/2+AH_AlholeZ;
+
+   G4LogicalVolume *AH_AlcoreLV= 
+     new G4LogicalVolume(AH_Alcore,G4Material::GetMaterial("Aluminum"), G4String("LV_AHAlcore"),0,0,0);
+   new G4PVPlacement((G4RotationMatrix *) 0,posAH_Alcore,AH_AlcoreLV, 
+		     "PV_AHAlcore",AH_ShieldStlLV, false, 1, true);
+
+   //Set Atrributes Absorber(Al hole)
+   G4VisAttributes *AHAlcore_Att = new G4VisAttributes(G4Colour(0.,0.,1.));
+   AHAlcore_Att->G4VisAttributes::SetForceWireframe(true);
+   AH_AlcoreLV->SetVisAttributes(AHAlcore_Att);
+   //----------------------------end Vol #5-----------------
+
+
+ //~~~~~ GrandDaughter 3 (Steel absorber volume) ~~~~~~~
+   G4double AH_SteelX = 1.52*m;
+   G4double AH_SteelY = 1.52*m;
+   G4double AH_SteelZ = 1.22*m;
+
+   G4Box *AH_Steel= new G4Box("Ah_Steel",AH_SteelX/2,AH_SteelY/2,AH_SteelZ/2);
+
+   G4ThreeVector posAH_Steel; posAH_Steel[0] =0.; posAH_Steel[1] =-0.2*m; posAH_Steel[2] =AH_SteelZ/2-AH_ShieldStlZ/2+(AH_AlholeZ+AH_AlcoreZ);
+
+   G4LogicalVolume *AH_SteelLV= 
+     new G4LogicalVolume(AH_Steel, G4Material::GetMaterial("Slab_Stl"), G4String("LV_AHSteel"),0,0,0);
+   new G4PVPlacement((G4RotationMatrix *) 0,posAH_Steel,AH_SteelLV, 
+		     "PV_AHSteel",AH_ShieldStlLV, false, 1, true);
+
+   //Set Atrributes Absorber(steel)
+   G4VisAttributes *AHSteel_Att = new G4VisAttributes(G4Colour(1.,0.,0.));
+   AHSteel_Att->G4VisAttributes::SetForceWireframe(true);
+   AH_SteelLV->SetVisAttributes(AHSteel_Att);
+   //----------------------------end Vol #6-----------------
+
+
+   //~~~~~Tracking Planes ~~~~~~~
+   //Position of planes is dynamically coded so that they are 2.7m apart from each other and 4m away from the end of the absorber and surround the Blueblock. 
+   //If you change geometry of "simple detector" consider changing those measures (2.7m and 4m). 
+    G4Box *detSolid = new G4Box("detSolid",2.5*m,2.5*m,1.0*cm);
+      
+   TrackingPlaneLogical= new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"), "detLogical", 0,0,0);
+
+   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =-0.45*m;
+   posTmp[2] = ConcWidth+4*m; // placed right after absorber
+   std::cerr << " Placing test planes in absorber hall" << std::endl;                	 
+   new G4PVPlacement((G4RotationMatrix *) 0,posTmp, TrackingPlaneLogical, 
+			  "trackPln1",air_logBox, false, 1, true);          
+
+   G4ThreeVector posTmp2; posTmp2[0] =0.; posTmp2[1] =-0.45*m;
+   posTmp2[2] =posTmp[2]+2.7*m; // placed after blue block     
+   new G4PVPlacement((G4RotationMatrix *) 0,posTmp2, TrackingPlaneLogical, 
+   "trackPln2",air_logBox, false, 1, true);
+
+  // G4VPhysicalVolume *trackerPhysBox =
+  //  new G4VPhysicalVolume((G4RotationMatrix *)0,posBox,"TrackerBox",logBox, mother->GetLogicalVolume(), false, 1, true);         
+   
+	   //**********************DONE**************************
+	
+}
+//end simpler Absorber
+
 
 void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mother) {
 
@@ -1282,9 +1480,13 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
     fPlacementHandler->PlaceFinal(G4String("DecayPipeWall"), vDecayPipe);
     fPlacementHandler->PlaceFinal(G4String("DecayPipeVolume"), vDecayPipe);
     
-    this->ConstructLBNEHadronAbsorber(tunnel);
-   
-
+   //!!: Define geometry absorber from /LBNE/det/ConstructSimpAbsorber true/false option
+    if (this->fConstructSimpAbsorber){
+     this->ConstructLBNEHadronAbsorberSimple(tunnel);
+    }
+    else{
+     this->ConstructLBNEHadronAbsorber(tunnel);
+    }
 
 }
 
@@ -1321,6 +1523,27 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
    ConstructCmd->SetGuidance("if you changed geometrical value(s).");
    ConstructCmd->AvailableForStates(G4State_PreInit);
   
+    //Messenger for simple geometry of absorber
+    ConstructSimpAbsorber = new G4UIcmdWithABool("/LBNE/det/ConstructSimpAbsorber",this);
+    ConstructSimpAbsorber->SetParameterName("Simple Absorber",true);
+    ConstructSimpAbsorber->SetGuidance("Set geometry of Hadron Absorber. If true simulate simple version of absorber");
+    ConstructSimpAbsorber->SetDefaultValue(false);
+    ConstructSimpAbsorber->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+    DwStrAbsSteelWidth = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DwStrAbsSteelWidth",this);
+    DwStrAbsSteelWidth->SetParameterName("Steel Downstr Width",true);
+    DwStrAbsSteelWidth->SetGuidance("Define the downstream width (m) of the steel volume in the simple geometry of absorber. Default value is ...");
+    LBNEDetector->SetDwStrAbsSteelWidth(1.865*m);
+    DwStrAbsSteelWidth->SetDefaultUnit("m");
+    DwStrAbsSteelWidth->AvailableForStates(G4State_PreInit);
+
+    DwStrAbsConcreteWidth = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DwStrAbsConcreteWidth",this);
+    DwStrAbsConcreteWidth->SetParameterName("Concrete Downstr Width",true);
+    DwStrAbsConcreteWidth->SetGuidance("Define the downstream width (m) of the concrete volume in the simple geometry of absorber. Default value is ...");
+    LBNEDetector->SetDwStrAbsConcreteWidth(1.33*m);
+    DwStrAbsConcreteWidth ->SetDefaultUnit("m");
+    DwStrAbsConcreteWidth->AvailableForStates(G4State_PreInit);
+
    new G4UnitDefinition("kiloampere" , "kA", "Electric current", 1000.*ampere);   
    SetHornCurrent = new
      G4UIcmdWithADoubleAndUnit("/LBNE/det/seHornCurrent",this);
@@ -1361,6 +1584,9 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
 
    delete detDir;
    delete LBNEDir;
+   delete ConstructSimpAbsorber;
+   delete DwStrAbsConcreteWidth;
+   delete DwStrAbsSteelWidth;
    delete ConstructTarget;
    delete SetBeamlineAngle;
    delete UpdateCmd;
@@ -1373,6 +1599,29 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
 
 void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
 {
+
+   //Turn on and off simple geometry
+   //Note: ConstructSimpAbsorber defined in LBNEDetectorMessemger.hh
+   //      SetConstructSimpAbsorber and fConstructSimpAbsorber defined in LBNEDetectorConstruction.hh
+   if ( command == ConstructSimpAbsorber ) 
+     {
+       LBNEDetector->SetConstructSimpAbsorber(ConstructSimpAbsorber->GetNewBoolValue(newValue));
+     }
+   
+   if ( command == DwStrAbsSteelWidth )
+     {
+       G4UIcmdWithADoubleAndUnit* cmdSteelDwStr = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       LBNEDetector->SetDwStrAbsSteelWidth(cmdSteelDwStr->GetNewDoubleValue(newValue));  
+       //G4double SteelWidth = LBNEDetector->GetDwStrAbsSteelWidth();
+     }
+ 
+
+    if ( command == DwStrAbsConcreteWidth)
+     {
+       G4UIcmdWithADoubleAndUnit* cmdConcreteDwStr = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       LBNEDetector->SetDwStrAbsConcreteWidth(cmdConcreteDwStr->GetNewDoubleValue(newValue));
+       // G4double ConcWidth = LBNEDetector->GetDwStrAbsConcreteWidth();
+     }
 
   if ( command == UpdateCmd ) 
    {

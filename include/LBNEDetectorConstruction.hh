@@ -63,6 +63,10 @@ public:
 
   bool HasBeenConstructed() const {return fHasBeenConstructed; }
 
+  //Set boolean for simple geometry of Absorber
+  void SetConstructSimpAbsorber(G4bool aBool) { fConstructSimpAbsorber = aBool; }
+
+
 private:
 
    bool fHasBeenConstructed; // The construct method has been called (only once per run...) 
@@ -103,7 +107,11 @@ private:
   bool fCheckOverlaps; // Obsolete, handled in LBNEVolumePlacements
   bool fConstructTarget;
   G4String fSimulationType;
-  
+  bool fConstructSimpAbsorber;
+  // Define steel, concrete downstream width of absorber and simple geometry variables
+  G4double fDwStrAbsSteelWidth; 
+  G4double fDwStrAbsConcreteWidth;
+ 
   void PrintDetectorGeometry();
   void PrintDetectorGeometry(const G4String &desc, 
            const G4String &name);
@@ -125,6 +133,7 @@ private:
 
   void ConstructLBNEBaffle();
   void ConstructLBNEDecayPipe();
+  void ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolume* vPhys); //simpler absorber
   void ConstructLBNEHadronAbsorber(G4VPhysicalVolume* vPhys);
   void ConstructLBNEShieldingHorn1(G4VPhysicalVolume* vPhys); // And target 
   void ConstructLBNEShieldingHorn2(G4PVPlacement* vPhys);
@@ -273,6 +282,14 @@ private:
   inline double GetZCoordForPerfectFocusing() const {return fZCoordForPerfectFocusing;}
   inline void SetRCoordOutOfTarget(double r) const {fRCoordOutOfTarget = r;} // Pseudo Const, G4User inheritance too strict.. 
   inline double GetRCoordOutOfTarget() const {return fRCoordOutOfTarget;}
+
+   // Define downstream width of concrete and steel for simple geometry of absorber
+  inline void SetDwStrAbsConcreteWidth(G4double l) { fDwStrAbsConcreteWidth = l;}
+  inline void SetDwStrAbsSteelWidth(G4double l) { fDwStrAbsSteelWidth = l;}
+  
+  inline double GetDwStrAbsConcreteWidth() const { return fDwStrAbsConcreteWidth;}
+  inline double GetDwStrAbsSteelWidth() const { return fDwStrAbsSteelWidth;}
+
   
  private:
    void checkMaterialInHAGDML(const G4LogicalVolume *lVol) const;

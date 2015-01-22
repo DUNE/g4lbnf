@@ -41,6 +41,10 @@ private:
    G4UIcmdWithADoubleAndUnit*    SetHornCurrent;
    G4UIcmdWithADoubleAndUnit*    SetSkinDepthInnerRad;
 
+   G4UIcmdWithABool*           ConstructSimpAbsorber;  // simplified absorber  
+   G4UIcmdWithADoubleAndUnit*  DwStrAbsSteelWidth;
+   G4UIcmdWithADoubleAndUnit*  DwStrAbsConcreteWidth;
+
   
    G4UIcmdWithADoubleAndUnit*    ZCoordForPerfectFocusing;
 
