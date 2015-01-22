@@ -29,6 +29,7 @@ class LBNEDataNtp_t;
 class LBNEPrimaryGeneratorAction;
 
 const int kMaxP = 10000;
+const int HkMaxP = 100000000;
 
 class LBNEAnalysis
 {
@@ -49,6 +50,10 @@ public:
    void fillDkMeta(); // From runAction, with input from PrimaryGenerator Action
 
    void FillTrackingPlaneData(const G4Step& aStep);  //---- for tracking planes
+   void FillTrackingPlaneH1Data(const G4Step& aStep,LBNETrajectory* currTrajectory);
+   void FillTrackingPlaneH2Data(const G4Step& aStep);
+   void FillTrackingPlaneDPData(const G4Step& aStep);
+   void FillTargetOutputData(const G4Step& aStep);
 
    LBNETrajectory* GetParentTrajectory(G4int parentID);
    LBNETrajectory* GetTrajectory(G4int trackID);
@@ -87,9 +92,111 @@ private:
    double fParticleDY[kMaxP];
    double fParticleDZ[kMaxP];
    int fNParticles;
+// Variables to store the Horn 1 tracking plane info. Amit Bashyal
+ int fH1TrackID;
+   int fH1ParticlePDG;
+   double fH1NImpWt;
+   int fH1DParticlePDG;
+   int fH1DTrackID;
+   double fH1ParticleX;
+   double fH1ParticleY;
+   double fH1ParticleZ;
+   double fH1ParticleEnergy;
+   double fH1ParticleMass;
+   double fH1ParticleDX;
+   double fH1ParticleDY;
+   double fH1ParticleDZ;
+   double fH1ParticlePX;
+   double fH1ParticlePY;
+   double fH1ParticlePZ;
+   double fH1ParticlePXPZ;
+   double fH1ParticlePYPZ;
+   double fH1PProductionX;
+   double fH1PProductionY;
+   double fH1PProductionZ;
+   double fH1PProductionDX;
+   double fH1PProductionDY;
+   double fH1PProductionDZ;
+   std::string fH1CProcess;
+   G4ThreeVector NuMomentum;
+   int fH1NParticles;
+   
+  //----- variables to store the tracking plane info in Horn2 Plane Amit Bashyal
+  //  for each track it makes one entry per particle per tracking plane. There
+  //  can also be multiple particles per event. 
+   int fH2TrackID;
+   int fH2ParticlePDG;
+   double fH2NImpWt;
+   double fH2ParticleX;
+   double fH2ParticleY;
+   double fH2ParticleZ;
+   double fH2ParticleEnergy;
+   double fH2ParticleMass;
+   double fH2ParticleDX;
+   double fH2ParticleDY;
+   double fH2ParticleDZ;
+   double fH2ParticlePX;
+   double fH2ParticlePY;
+   double fH2ParticlePZ;
+   double fH2ParticlePXPZ;
+   double fH2ParticlePYPZ;
+   double fH2PProductionX;
+   double fH2PProductionY;
+   double fH2PProductionZ;
+   double fH2PProductionDX;
+   double fH2PProductionDY;
+   double fH2PProductionDZ;
+   G4String fH2CProcess;
+   int fH2CNProcess;
+   int fH2NParticles;
 
+//Variables to be stored in the Decay Pipe Tracking Plane. All the Variables are
+// not used as they are not useful for this study.  Amit Bashyal
+  int fDPTrackID;
+  int fDPParentID;
+   int fDPParticlePDG;
+   double fDPNImpWt;
+   double fDPParticleX;
+   double fDPParticleY;
+   double fDPParticleZ;
+   double fDPParticleEnergy;
+   double fDPParticleMass;
+   double fDPParticleDX;
+   double fDPParticleDY;
+   double fDPParticleDZ;
+   double fDPParticlePX;
+   double fDPParticlePY;
+   double fDPParticlePZ;
+   double fDPParticlePXPZ;
+   double fDPParticlePYPZ;
+   double fDPPProductionX;
+   double fDPPProductionY;
+   double fDPPProductionZ;
+   double fDPPProductionDX;
+   double fDPPProductionDY;
+   double fDPPProductionDZ;
+   int fDPNParticles;
+   //Variables to Study the Particles coming out of Target Amit Bashyal
+   
+   int fTTrackID;
+   int fTParentID;
+   double fTParticleX;
+   double fTParticleY;
+   double fTParticleZ;
+   int fTParticlePDG;
+   double fTParticleEnergy;
+   double fTParticlePX;
+   double fTParticlePY;
+   double fTParticlePZ;
+   int fTNParticles;
+  
+  G4double noProtons;
 
-   G4double noProtons;
+ TTree* fHorn1TrackingTree; //Tree for Horn1 Tracking Plane Data
+  TTree* fHorn2TrackingTree;
+  TTree* fDPTrackingTree;
+  TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
+ 
 // What it should be..    
  //  std::string nuNtupleFileName;
    char nuNtupleFileName[1024];

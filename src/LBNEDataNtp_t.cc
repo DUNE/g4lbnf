@@ -84,9 +84,23 @@ void LBNEDataNtp_t::Clear()
    tptype      = -999;
    tgen        = -999;
    
+//Added By Amit Bashyal:
 
-
-  
+  h1posx      =-99999.;
+   h1posy      =-99999.;
+   h1posz      =-99999.;
+   h2posx      =-99999.;
+   h2posy      =-99999.;
+   h2posz      =-99999.;
+   h1trackid   =-9999.;
+   h2trackid   =-9999.;
+   h1momx      =-9999.;
+   h1momy      =-9999.;
+   h1momz      =-9999.;
+   h2momx      =-9999.;
+   h2momy      =-9999.;
+   h2momz      =-9999.;
+ //------------------------------------------------- 
   for( Int_t index=0; index<5; ++index)
   {
     NdxdzNear[index] = -99999.;

@@ -54,6 +54,32 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   PhysicsListName->SetParameterName("PhysicsList",true);
   PhysicsListName->AvailableForStates(G4State_Idle);
   
+  //Data Card to enable and disable the Tracking plane outputs Amit Bashyal
+  
+  TrackingPlaneHorn1Output = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneHorn1output",this);
+  TrackingPlaneHorn1Output->SetGuidance("set the tracking plane output on and off ");
+  TrackingPlaneHorn1Output->SetParameterName("TrackingPlaneHorn1output",true);
+  TrackingPlaneHorn1Output->SetDefaultValue (false);
+  TrackingPlaneHorn1Output->AvailableForStates(G4State_Idle);
+  
+  TrackingPlaneHorn2Output = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneHorn2output",this);
+  TrackingPlaneHorn2Output->SetGuidance("set the tracking plane output on and off ");
+  TrackingPlaneHorn2Output->SetParameterName("TrackingPlaneHorn2output",true);
+  TrackingPlaneHorn2Output->SetDefaultValue (false);
+  TrackingPlaneHorn2Output->AvailableForStates(G4State_Idle);
+  
+  TrackingPlaneDecayPipeOutput = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneDecayPipeoutput",this);
+  TrackingPlaneDecayPipeOutput->SetGuidance("set the tracking plane output on and off ");
+  TrackingPlaneDecayPipeOutput->SetParameterName("TrackingPlaneDecayPipeoutput",true);
+  TrackingPlaneDecayPipeOutput->SetDefaultValue (false);
+  TrackingPlaneDecayPipeOutput->AvailableForStates(G4State_Idle);
+  
+  ParticlefromTargetOutput = new G4UIcmdWithABool("/LBNE/run/ParticlefromTargetoutput",this);
+  ParticlefromTargetOutput->SetGuidance("set the tracking plane output on and off ");
+  ParticlefromTargetOutput->SetParameterName("ParticlefromTargetoutput",true);
+  ParticlefromTargetOutput->SetDefaultValue (false);
+  ParticlefromTargetOutput->AvailableForStates(G4State_Idle);
+  
   SimulationName = new G4UIcmdWithAString("/LBNE/run/Simulation",this);
   SimulationName->SetGuidance("set external (fluka/mars) ntuple file name");
   SimulationName->SetParameterName("Simulation",true);
@@ -212,6 +238,11 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    
    delete         LBNERunDir;
    delete         PhysicsListName;
+   delete         TrackingPlaneHorn1Output;
+   delete         TrackingPlaneHorn2Output;
+   delete         ParticlefromTargetOutput;
+   delete         TrackingPlaneDecayPipeOutput;
+
    delete         SimulationName;
    delete         InputNtpTreeName;
    delete         InputNtpFileName;
@@ -289,6 +320,23 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
       
 //      LBNEData->SetSimulation(newValues);
    }
+   if (command == TrackingPlaneHorn1Output)
+   {
+     runManager->SetCreateTrkPlaneH1Output(TrackingPlaneHorn1Output->GetNewBoolValue(newValues));
+     }
+    if (command == TrackingPlaneHorn2Output)
+   {
+     runManager->SetCreateTrkPlaneH2Output(TrackingPlaneHorn2Output->GetNewBoolValue(newValues));
+     } 
+     if (command == TrackingPlaneDecayPipeOutput)
+   {
+     runManager->SetCreateTrkPlaneDPOutput(TrackingPlaneDecayPipeOutput->GetNewBoolValue(newValues));
+     }
+     if (command == ParticlefromTargetOutput)
+   {
+     runManager->SetCreateTargetOutput(ParticlefromTargetOutput->GetNewBoolValue(newValues));
+     } 
+   
    if (command == InputNtpTreeName)
    {
       std::ostringstream mStrStr;

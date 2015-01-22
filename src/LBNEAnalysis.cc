@@ -31,6 +31,7 @@
 #include "G4TransportationManager.hh"
 #include "G4Run.hh"
 #include "G4Version.hh"
+#include "G4VProcess.hh"
 
 //g4numi -> g4lbne.. 
 #include "LBNEDataNtp_t.hh"
@@ -54,7 +55,11 @@ LBNEAnalysis::LBNEAnalysis() :
     fDk2NuDetectorFileRead(false),
     fOutFile(0),
     fOutTree(0),
-    fTrackingTree(0)
+    fTrackingTree(0),
+    fHorn1TrackingTree(0),
+    fHorn2TrackingTree(0),
+    fDPTrackingTree(0),
+    fTargetOutputTree(0)   
 {
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
@@ -185,6 +190,101 @@ G4bool LBNEAnalysis::CreateOutput()
 	   fTrackingTree->Branch("momentumZ", &fParticleDZ, "fParticleDZ[fNParticles]/D");
 	   fTrackingTree->Branch("mass", &fParticleMass, "fParticleMass[fNParticles]/D");
 	   fTrackingTree->Branch("energy", &fParticleEnergy, "fParticleEnergy[fNParticles]/D");
+	 }
+ if (pRunManager->GetCreateTrkPlaneH1Output()) {
+	   // create tree for Horn 1 tracking planes Amit Bashyal   
+	   std::cout << spaces << "Creating Horn1 Tracking Plane Ntuple..." << std::endl;
+	   fHorn1TrackingTree = new TTree("H1trackingdata", "Particles in Horn1 Tracking Plane");
+	   fHorn1TrackingTree->Branch("nH1P", &fH1NParticles, "fH1NParticles/I");
+	   fHorn1TrackingTree->Branch("trackID", &fH1TrackID, "fH1TrackID/I]");
+	   fHorn1TrackingTree->Branch("pdgCode", &fH1ParticlePDG, "fH1ParticlePDG/I");
+	   fHorn1TrackingTree->Branch("H1ImpWeight", &fH1NImpWt, "fH1NImpWt/D");
+	   fHorn1TrackingTree->Branch("H1positionX", &fH1ParticleX, "fH1ParticleX/D");
+	   fHorn1TrackingTree->Branch("H1positionY", &fH1ParticleY, "fH1ParticleY/D");
+	   fHorn1TrackingTree->Branch("H1positionZ", &fH1ParticleZ, "fH1ParticleZ/D");
+	   fHorn1TrackingTree->Branch("H1momentumdirX", &fH1ParticleDX, "fH1ParticleDX/D");
+	   fHorn1TrackingTree->Branch("H1momentumdirY", &fH1ParticleDY, "fH1ParticleDY/D");
+	   fHorn1TrackingTree->Branch("H1momentumdirZ", &fH1ParticleDZ, "fH1ParticleDZ/D");
+	   fHorn1TrackingTree->Branch("mass", &fH1ParticleMass, "fH1ParticleMass/D");
+	   fHorn1TrackingTree->Branch("energy", &fH1ParticleEnergy, "fH1ParticleEnergy/D");
+	   fHorn1TrackingTree->Branch("H1momentumX",&fH1ParticlePX,"fH1ParticlePX/D");
+	   fHorn1TrackingTree->Branch("H1momentumY",&fH1ParticlePY,"fH1ParticlePY/D");
+	   fHorn1TrackingTree->Branch("H1momentumZ",&fH1ParticlePZ,"fH1ParticlePZ/D");
+	   fHorn1TrackingTree->Branch("H1PXPZ",&fH1ParticlePXPZ,"fH1ParticlePXPZ/D");
+	   fHorn1TrackingTree->Branch("H1PYPZ",&fH1ParticlePYPZ,"fH1ParticlePYPZ/D");
+           fHorn1TrackingTree->Branch("H1PProductionX",&fH1PProductionX,"fH1PProductionX/D");
+           fHorn1TrackingTree->Branch("H1PProductionY",&fH1PProductionY,"fH1PProductionY/D");
+           fHorn1TrackingTree->Branch("H1PProductionZ",&fH1PProductionZ,"fH1PProductionZ/D");   
+	   fHorn1TrackingTree->Branch("H1PmomentumdirX",&fH1PProductionDX,"fH1PProductionDX/D");
+           fHorn1TrackingTree->Branch("H1PmomentmdirY",&fH1PProductionDY,"fH1PProductionDY/D");
+           fHorn1TrackingTree->Branch("H1PmomentumdirZ",&fH1PProductionDZ,"fH1PProductionDZ/D");
+	   }
+	   	
+		
+          if (pRunManager->GetCreateTrkPlaneDPOutput()) {
+	  // Create Planes for Decay Pipe End Tracking Plane Amit Bashyal
+	   fDPTrackingTree = new TTree("DecayPipetrackingdata", "Particles Making to the Decay Pipe");
+          std::cout<<spaces<<"Creating DecaypipeOutput Ntuples"<<std::endl;
+	   fDPTrackingTree->Branch("DPPProductionX",&fDPPProductionX,"fDPPProductionX/D");
+           fDPTrackingTree->Branch("DPPProductionY",&fDPPProductionY,"fDPPProductionY/D");
+           fDPTrackingTree->Branch("DPPProductionZ",&fDPPProductionZ,"fDPPProductionZ/D");
+	   fDPTrackingTree->Branch("DPPtrackID", &fDPTrackID, "fDPTrackID/I]");
+	   fDPTrackingTree->Branch("DPParentID", &fDPParentID, "fDPParentID/I]");
+	   fDPTrackingTree->Branch("DPenergy", &fDPParticleEnergy, "fDPParticleEnergy/D");
+           fDPTrackingTree->Branch("DPpositionX", &fDPParticleX, "fDPParticleX/D");
+	   fDPTrackingTree->Branch("DPpositionY", &fDPParticleY, "fDPParticleY/D");
+	   fDPTrackingTree->Branch("DPpositionZ", &fDPParticleZ, "fDPParticleZ/D");
+	   fDPTrackingTree->Branch("DPmomentumX",&fDPParticlePX,"fDPParticlePX/D");
+	   fDPTrackingTree->Branch("DPmomentumY",&fDPParticlePY,"fDPParticlePY/D");
+	   fDPTrackingTree->Branch("DPmomentumZ",&fDPParticlePZ,"fDPParticlePZ/D");
+	   fDPTrackingTree->Branch("DPpdgCode", &fDPParticlePDG, "fDPParticlePDG/I");
+	   
+	   }
+	    if (pRunManager->GetCreateTargetOutput()) {
+	    std::cout<<spaces<<"Creating TargetOutPut Ntuples"<<std::endl;
+	   fTargetOutputTree = new TTree("TargetOutputData", "Particles Produced in the Target");
+	   fTargetOutputTree->Branch("TtrackID", &fTTrackID, "fTTrackID/I]");
+	   fTargetOutputTree->Branch("TpdgCode", &fTParticlePDG, "fTParticlePDG/I");
+           fTargetOutputTree->Branch("TpositionX", &fTParticleX, "fTParticleX/D");
+	   fTargetOutputTree->Branch("TpositionY", &fTParticleY, "fTParticleY/D");
+	   fTargetOutputTree->Branch("TpositionZ", &fTParticleZ, "fTParticleZ/D");
+	   fTargetOutputTree->Branch("Tenergy", &fTParticleEnergy, "fTParticleEnergy/D");
+	   fTargetOutputTree->Branch("TmomentumX",&fTParticlePX,"fTParticlePX/D");
+	   fTargetOutputTree->Branch("TmomentumY",&fTParticlePY,"fTParticlePY/D");
+	   fTargetOutputTree->Branch("TmomentumZ",&fTParticlePZ,"fTParticlePZ/D");   
+
+	 }
+	 
+     //    fOutTree->Branch("horn2data","LBNEDataNtp_t",&fLBNEOutNtpData,32000,1);
+	 if  (pRunManager->GetCreateTrkPlaneH2Output()) {
+	   // create tree for Horn 2 tracking planes
+	   std::cout << spaces << "Creating Horn2 Tracking Plane Ntuple..." << std::endl;
+	   fHorn2TrackingTree = new TTree("H2trackingdata", "Particles in Horn2 Tracking Plane");
+	   fHorn2TrackingTree->Branch("nH2P", &fH2NParticles, "fH2NParticles/I");
+	   fHorn2TrackingTree->Branch("trackID", &fH2TrackID, "fH2TrackID/I]");
+	   fHorn2TrackingTree->Branch("pdgCode", &fH2ParticlePDG, "fH2ParticlePDG/I");
+	   fHorn2TrackingTree->Branch("H2ImpWeight", &fH2NImpWt, "fH2NImpWt/D");
+	   fHorn2TrackingTree->Branch("H2positionX", &fH2ParticleX, "fH2ParticleX/D");
+	   fHorn2TrackingTree->Branch("H2positionY", &fH2ParticleY, "fH2ParticleY/D");
+	   fHorn2TrackingTree->Branch("H2positionZ", &fH2ParticleZ, "fH2ParticleZ/D");
+	   fHorn2TrackingTree->Branch("H2momentumdirX", &fH2ParticleDX, "fH2ParticleDX/D");
+	   fHorn2TrackingTree->Branch("H2momentumdirY", &fH2ParticleDY, "fH2ParticleDY/D");
+	   fHorn2TrackingTree->Branch("H2momentumdirZ", &fH2ParticleDZ, "fH2ParticleDZ/D");
+	   fHorn2TrackingTree->Branch("mass", &fH2ParticleMass, "fH2ParticleMass/D");
+	   fHorn2TrackingTree->Branch("energy", &fH2ParticleEnergy, "fH2ParticleEnergy/D");
+	   fHorn2TrackingTree->Branch("H2momentumX",&fH2ParticlePX,"fH2ParticlePX/D");
+	   fHorn2TrackingTree->Branch("H2momentumY",&fH2ParticlePY,"fH2ParticlePY/D");
+	   fHorn2TrackingTree->Branch("H2momentumZ",&fH2ParticlePZ,"fH2ParticlePZ/D");
+           fHorn2TrackingTree->Branch("H2PXPZ",&fH2ParticlePXPZ,"fH2ParticlePXPZ/D");
+	   fHorn2TrackingTree->Branch("H2PYPZ",&fH2ParticlePYPZ,"fH2ParticlePYPZ/D");
+	   fHorn2TrackingTree->Branch("H2PProductionX",&fH2PProductionX,"fH2PProductionX/D");
+           fHorn2TrackingTree->Branch("H2PProductionY",&fH2PProductionY,"fH2PProductionY/D");
+           fHorn2TrackingTree->Branch("H2PProductionZ",&fH2PProductionZ,"fH2PProductionZ/D");
+	   fHorn2TrackingTree->Branch("H2PmomentumdirX",&fH2PProductionDX,"fH2PProductionDX/D");
+           fHorn2TrackingTree->Branch("H2PmomentumdirY",&fH2PProductionDY,"fH2PProductionDY/D");
+           fHorn2TrackingTree->Branch("H2PmomentumdirZ",&fH2PProductionDZ,"fH2PProductionDZ/D");
+           fHorn2TrackingTree->Branch("H2CNProcess",&fH2CNProcess,"fH2CNProcess/I");
+
 	 }
 
 	 return true;
@@ -361,8 +461,35 @@ void LBNEAnalysis::CloseOutput()
 	fTrackingTree->Write();
 	}
 
-	fOutFile->Close();  
 
+	  
+if(pRunManager->GetCreateTrkPlaneH1Output()){
+	//---tracking plane data 
+   	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
+	if (fHorn1TrackingTree != 0) fHorn1TrackingTree->Write();
+	}
+
+if (pRunManager->GetCreateTrkPlaneH2Output()){
+	//---tracking plane data 
+   	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
+	if (fHorn2TrackingTree != 0) fHorn2TrackingTree->Write();
+	}
+if
+(pRunManager->GetCreateTrkPlaneDPOutput()){
+	//---tracking plane data 
+   	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
+	if (fDPTrackingTree != 0) fDPTrackingTree->Write();
+	}
+
+if (pRunManager->GetCreateTargetOutput()){
+	//---tracking plane data 
+   	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
+	if (fTargetOutputTree != 0) fTargetOutputTree->Write();
+	}
+
+
+
+fOutFile->Close();
 
 
 
@@ -784,6 +911,113 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
         fLBNEOutNtpData->NWtFar[idet]   = nu_wght;
      }
     }
+    
+    
+    //Horn info starts here Amit Bashyal
+if(pRunManager->GetCreateOutput()){
+
+   G4int numberOfPoints            = NuParentTrack->GetPointEntries();
+  // std::cout<<NuParentTrack->GetPDGEncoding()<<std::endl;
+   G4ThreeVector ParticlePosition1 = NuParentTrack->GetPoint(0)->GetPosition();
+     // std::cout<<ParticlePosition1/cm<<std::endl;
+   for (G4int ii=numberOfPoints-1; ii > -1; --ii)
+   {
+      
+      G4String prevolname = NuParentTrack->GetPreStepVolumeName(ii);
+      
+      G4String postvolname = "";
+      if(ii < numberOfPoints-1) postvolname = NuParentTrack->GetPreStepVolumeName(ii+1);
+      //std::cout<<postvolname<<std::endl;
+      G4ThreeVector ParticleMomentum = NuParentTrack->GetMomentum(ii);  
+      //std::cout<<ParticleMomentum<<"   "<<"eventid"<<fLBNEOutNtpData->evtno<<"   "<<"trackid "<<NuParentTrack->GetTrackID()<<std::endl;            
+      G4ThreeVector ParticlePosition = NuParentTrack->GetPoint(ii)->GetPosition();
+      //G4ThreeVector PostParticlePosition = 0;
+  /*    if(ii<numberOfPoints-1){
+      G4ThreeVector PostParticlePosition = NuParentTrack->GetPoint(ii+1)->GetPosition();
+      float_t Dispz = PostParticlePosition[2]/mm - ParticlePosition[2]/mm;
+      float_t H1Dispz =3429.61 - ParticlePosition[2]/mm;
+      float_t H2Dispz = 10224.1 - ParticlePosition[2]/mm;
+      float_t H1t = H1Dispz/Dispz;
+      float_t H2t = H2Dispz/Dispz;
+     // std::cout<<H1t<<"   "<<H2t<<std::endl;
+      float_t x1 = ParticlePosition[0]/mm;
+      float_t x2 = PostParticlePosition[0]/mm;
+      float_t  x = x2-x1;
+      float_t y1 = ParticlePosition[1]/mm;
+      float_t y2 = PostParticlePosition[1]/mm;
+      float_t  y = y2-y1;
+      float_t z1 = ParticlePosition[2]/mm;
+      float_t z2 = PostParticlePosition[2]/mm;
+      //std::cout<<z2<<"   "<<z1<<std::endl;
+      float_t  z = z2-z1;
+      
+      if(z2>3429.61&&z1<3429.61){
+      float_t H1x = x1+x*H1t;
+      float_t H1y = y1+y*H1t;
+      std::cout<<H1y<<"   "<<H1x<<std::endl;
+      if((H1x>-200&&H1x<200)&&(H1y>-200&&H1y<200)){
+      fLBNEOutNtpData->h1posx = H1x/10;
+      fLBNEOutNtpData->h1posy = H1y/10;
+      fLBNEOutNtpData->h1posz = 3429.61/10;
+      fLBNEOutNtpData ->h1trackid = NuParentTrack->GetTrackID();
+
+      }
+      }
+      if(z2>10224.1&&z1<10224.1){
+      float_t H2x = x1+x*H2t;
+      float_t H2y = y1+y*H2t;
+      if((H2x>-1000&&H2x<1000)&&(H2y>-1000&&H2y<1000)){
+      fLBNEOutNtpData->h2posx = H2x/10;
+      fLBNEOutNtpData->h2posy = H2y/10;
+      fLBNEOutNtpData->h2posz = 10224.1/10;
+      fLBNEOutNtpData ->h2trackid = NuParentTrack->GetTrackID();
+      }
+      }
+      }*/
+      
+      
+          // float_t steplength = TrackTrajectory->GetStepLength(ii);              
+      if (((numberOfPoints - ii) < 3) || (ii < 2))
+      {
+      //++count;
+      //if(count > 1)
+//      std::cout << "eventid: " << fLBNEOutNtpData->evtno << " trackid: " << trackID << " ii = " << ii 
+//      << " particle = " << TrackTrajectory->GetParticleName()
+//      << " prestepvolname = " << prevolname << " postvolname = " << postvolname 
+//      << " steplength = " << steplength/mm << " mm" << std::endl;
+      }
+    
+           //
+      //particle created in the target
+      // For the neutrino ancestors passing through Horn 1 end plane Amit Bashyal
+      if (prevolname.contains("Horn1TrackingPlane"))
+      {
+	 fLBNEOutNtpData -> h1posx = ParticlePosition[0]/cm;
+	 fLBNEOutNtpData -> h1posy = ParticlePosition[1]/cm;
+	 fLBNEOutNtpData -> h1posz = ParticlePosition[2]/cm;
+	 fLBNEOutNtpData -> h1momx = ParticleMomentum[0]/GeV;
+	 fLBNEOutNtpData -> h1momy = ParticleMomentum[1]/GeV;
+	 fLBNEOutNtpData -> h1momz = ParticleMomentum[2]/GeV;
+	 fLBNEOutNtpData ->h1trackid = NuParentTrack->GetTrackID();
+      }
+      
+      if(prevolname.contains("Horn2TrackingPlane"))
+      { //For the Neutrino Ancestors passing through Horn 2 end plane Amit Bashyal
+	 fLBNEOutNtpData -> h2posx = ParticlePosition[0]/cm;
+	 fLBNEOutNtpData -> h2posy = ParticlePosition[1]/cm;
+	 fLBNEOutNtpData -> h2posz = ParticlePosition[2]/cm;
+	 fLBNEOutNtpData -> h2momx = ParticleMomentum[0]/GeV;
+	 fLBNEOutNtpData -> h2momy = ParticleMomentum[1]/GeV;
+	 fLBNEOutNtpData -> h2momz = ParticleMomentum[2]/GeV;
+         fLBNEOutNtpData ->h2trackid = NuParentTrack->GetTrackID();
+      }
+      
+      
+      }
+      }
+      
+// Horn info ends here.
+
    //end far det
 
 
@@ -1238,9 +1472,255 @@ void LBNEAnalysis::FillTrackingPlaneData(const G4Step& step){
 
 }
 
+// The ntuples for the Horn 1 end plane are generated here. Amit Bashyal
+void LBNEAnalysis::FillTrackingPlaneH1Data(const G4Step& step,LBNETrajectory* currTrajectory){
+
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+
+ if (pRunManager->GetCreateTrkPlaneH1Output()){
+
+    G4Track *track = step.GetTrack();
+
+    
+    LBNETrackInformation *info =
+    (LBNETrackInformation*)(track->GetUserInformation());
+    if(info != 0){
+      fH1NImpWt = info->GetNImpWt();
+    }
+    G4ParticleDefinition *def = track->GetDefinition();
+    fH1ParticlePDG = def->GetPDGEncoding();
+
+    G4StepPoint *point = step.GetPostStepPoint();
+    G4ThreeVector pos = point->GetPosition();
+    G4ThreeVector mom = point->GetMomentum();
+    G4int parentID                   = track->GetTrackID();
+
+
+    const G4ThreeVector ppoint = track->GetVertexPosition();
+    const G4ThreeVector pmom = track->GetVertexMomentumDirection();
+    fH1PProductionDX = pmom.x();
+    fH1PProductionDY = pmom.y();
+    fH1PProductionDZ = pmom.z();
+    fH1PProductionX = ppoint.x()/cm;
+    fH1PProductionY = ppoint.y()/cm;
+    fH1PProductionZ = ppoint.z()/cm;
+    fH1ParticlePX = mom.x()/GeV;
+    fH1ParticlePY = mom.y()/GeV;
+    fH1ParticlePZ = mom.z()/GeV;
+    fH1ParticlePXPZ = mom[0]/mom[2];
+    fH1ParticlePYPZ = mom[1]/mom[2]; 
+    G4ThreeVector dir = point->GetMomentumDirection();
+    fH1ParticleX = pos.x()/cm;
+    fH1ParticleY = pos.y()/cm;
+    fH1ParticleZ = pos.z()/cm;
+    fH1ParticleDX = dir.x();
+    fH1ParticleDY = dir.y();
+    fH1ParticleDZ = dir.z();
+    fH1ParticleMass = def->GetPDGMass();
+    fH1ParticleEnergy = point->GetTotalEnergy()/GeV;
+    fH1TrackID = track->GetTrackID();
+    
+       
+    
+    fH1NParticles++;
+    if (fHorn1TrackingTree != 0) fHorn1TrackingTree->Fill();
+ // }
+  // std::cout << "I stored muon data" << std::endl;
+
+ }// end if track planes is on
+
+}
+//The ntuples for Horn2 End plane are generated here. Amit Bashyal
+void LBNEAnalysis::FillTrackingPlaneH2Data(const G4Step& step){
+
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+
+ if (pRunManager->GetCreateTrkPlaneH2Output()){
+
+//  if(fH2NParticles < HkMaxP){
+    G4Track *track = step.GetTrack();
+    LBNETrackInformation *info =
+    (LBNETrackInformation*)(track->GetUserInformation());
+    if(info != 0){
+      fH2NImpWt = info->GetNImpWt();
+    }
+    
+        if(track->GetCreatorProcess()!=0){
+    
+    fH2CProcess = track->GetCreatorProcess()->GetProcessName();
+    if( fH2CProcess.contains("alphaInelastic"))fH2CNProcess = 1;
+    else if(fH2CProcess.contains("AntiLambdaInelastic"))fH2CNProcess = 2;
+    else if(fH2CProcess.contains("AntiNeutronInelastic"))fH2CNProcess = 3;
+    else if(fH2CProcess.contains("AntiProtonInelastic"))fH2CNProcess = 4;
+    else if(fH2CProcess.contains("AntiSigmaMinusInelastic"))fH2CNProcess = 5;
+    else if(fH2CProcess.contains("AntiSigmaPlusInelastic"))fH2CNProcess = 6;
+    else if(fH2CProcess.contains("AntiXiMinusInelastic"))fH2CNProcess = 7;
+    else if(fH2CProcess.contains("Decay"))fH2CNProcess = 8;
+    else if(fH2CProcess.contains("hadElastic"))fH2CNProcess = 9;
+    else if(fH2CProcess.contains("KaonMinusInelastic"))fH2CNProcess = 10;
+    else if(fH2CProcess.contains("KaonZeroLInelastic"))fH2CNProcess = 11;
+    else if(fH2CProcess.contains("KaonZeroSInelastic"))fH2CNProcess = 12;
+    else if(fH2CProcess.contains("LambdaInelastic"))fH2CNProcess = 13;
+    else if(fH2CProcess.contains("NeutronInelastic"))fH2CNProcess = 14;
+    else if(fH2CProcess.contains("PionMinusInelastic"))fH2CNProcess = 15;
+    else if(fH2CProcess.contains("PionPlusInelastic"))fH2CNProcess = 16;
+    else if(fH2CProcess.contains("ProtonInelastic"))fH2CNProcess = 17;
+    else if(fH2CProcess.contains("SigmaMinusInelastic"))fH2CNProcess = 18;
+    else if(fH2CProcess.contains("SigmaPlusInelastic"))fH2CNProcess = 19;
+    else if(fH2CProcess.contains("XiMinusInelastic"))fH2CNProcess = 20;
+    else if(fH2CProcess.contains("XiZeroInelastic"))fH2CNProcess = 21;
+    else if(fH2CProcess.contains("tInelastic"))fH2CNProcess = 22;
+
+    else fH2CNProcess = 25;
+    
+    }
+    else{
+    fH2CProcess = "NA";
+    fH2CNProcess = 0;
+    }
+    
+    
+    const G4ThreeVector ppoint = track->GetVertexPosition();
+     const G4ThreeVector pmom = track->GetVertexMomentumDirection();
+    fH2PProductionDX = pmom.x();
+    fH2PProductionDY = pmom.y();
+    fH2PProductionDZ = pmom.z();
+    G4StepPoint *point = step.GetPostStepPoint();
+    G4ThreeVector pos = point->GetPosition();
+    G4ThreeVector dir = point->GetMomentumDirection();
+    G4ParticleDefinition *def = track->GetDefinition();
+    G4ThreeVector mom = point->GetMomentum();
+    fH2PProductionX = ppoint.x()/cm;
+    fH2PProductionY = ppoint.y()/cm;
+    fH2PProductionZ = ppoint.z()/cm;
+    fH2ParticlePX = mom.x()/GeV;
+    fH2ParticlePY = mom.y()/GeV;
+    fH2ParticlePZ = mom.z()/GeV;
+    fH2ParticlePXPZ = mom[0]/mom[2];
+    fH2ParticlePYPZ = mom[1]/mom[2]; 
+    fH2ParticleX = pos.x()/cm;
+    fH2ParticleY = pos.y()/cm;
+    fH2ParticleZ = pos.z()/cm;
+    fH2ParticleDX = dir.x();
+    fH2ParticleDY = dir.y();
+    fH2ParticleDZ = dir.z();
+    fH2ParticlePDG = def->GetPDGEncoding();
+    fH2ParticleMass = def->GetPDGMass();
+    fH2ParticleEnergy = point->GetTotalEnergy()/GeV;
+    fH2TrackID = track->GetTrackID();
+    
+  //      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
+
+    
+    fH2NParticles++;
+    if (fHorn2TrackingTree != 0) fHorn2TrackingTree->Fill();
+
+  //}
+
+ }// end if track planes is on
+
+}
+
+//The ntuples for Decay Pipe End plane are created here. Amit Bashyal
+void LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){
+
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+
+ if (pRunManager->GetCreateTrkPlaneDPOutput()){
+
+    G4Track *track = step.GetTrack();
+   // LBNETrajectory *ptrack = (LBNETrajectory*)(track->GetTrajectory());
+    LBNETrackInformation *info =
+    (LBNETrackInformation*)(track->GetUserInformation());
+    if(info != 0){
+      fDPNImpWt = info->GetNImpWt();
+    }
+    G4StepPoint *point = step.GetPostStepPoint();
+    G4ThreeVector pos = point->GetPosition();
+    G4ThreeVector mom = point->GetMomentum();
+    const G4ThreeVector ppoint = track->GetVertexPosition();
+    const G4ThreeVector pmom = track->GetVertexMomentumDirection();
+    fDPPProductionDX = pmom.x();
+    fDPPProductionDY = pmom.y();
+    fDPPProductionDZ = pmom.z();
+    fDPPProductionX = ppoint.x()/cm;
+    fDPPProductionY = ppoint.y()/cm;
+    fDPPProductionZ = ppoint.z()/cm;
+    fDPParticlePX = mom.x()/GeV;
+    fDPParticlePY = mom.y()/GeV;
+    fDPParticlePZ = mom.z()/GeV;
+    fDPParticlePXPZ = mom[0]/mom[2];
+    fDPParticlePYPZ = mom[1]/mom[2]; 
+    G4ThreeVector dir = point->GetMomentumDirection();
+    G4ParticleDefinition *def = track->GetDefinition();
+    fDPParticleX = pos.x()/cm;
+    fDPParticleY = pos.y()/cm;
+    fDPParticleZ = pos.z()/cm;
+    fDPParticleDX = dir.x();
+    fDPParticleDY = dir.y();
+    fDPParticleDZ = dir.z();
+    fDPParticlePDG = def->GetPDGEncoding();
+    fDPParticleMass = def->GetPDGMass();
+    fDPParticleEnergy = point->GetTotalEnergy()/GeV;
+    fDPTrackID = track->GetTrackID();
+    fDPParentID = track->GetParentID();
+    fDPNParticles++;
+   if (fDPTrackingTree!= 0) fDPTrackingTree->Fill();
+
+ }// end if track planes is on
+
+}
+// I tried to write the ntuples for the particles coming out of the target without implementing any target plane. However, because the LBNE target is made up of
+// small segments, the info of same particle is stored multiple times as it enters from one segment of the target to the another segment.
+// At this point, it is unreliable. Amit Bashyal
+void LBNEAnalysis::FillTargetOutputData(const G4Step& step){
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+ if (pRunManager->GetCreateTargetOutput()){
+
+  if(fTNParticles < HkMaxP){
+    G4Track *track = step.GetTrack();
+   // LBNETrajectory *ptrack = (LBNETrajectory*)(track->GetTrajectory());
+    LBNETrackInformation *info =
+    (LBNETrackInformation*)(track->GetUserInformation());
+//    if(info != 0){
+  //    fTNImpWt = info->GetNImpWt();
+   // }
+    G4String prematerial = step.GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetMaterial()->GetName();
+    G4String posmaterial = step.GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetMaterial()->GetName();  
+    G4StepPoint *point = step.GetPostStepPoint();
+    G4ThreeVector pos = point->GetPosition();
+    G4ThreeVector mom = point->GetMomentum();
+    fTParticlePX = mom.x()/GeV;
+    fTParticlePY = mom.y()/GeV;
+    fTParticlePZ = mom.z()/GeV;
+    fTParticleX = pos.x()/cm;
+    fTParticleY = pos.y()/cm;
+    fTParticleZ = pos.z()/cm;
+    G4ParticleDefinition *def = track->GetDefinition();
+    fTParticlePDG = def->GetPDGEncoding();
+    fTParticleEnergy = point->GetTotalEnergy()/GeV;
+    fTTrackID = track->GetTrackID();
+    fTParentID = track->GetParentID();
+    fTNParticles++;
+  }
+ // fTargetOutputTree->Fill();
+
+
+ }// end if track planes is on
+
+}
+
 void LBNEAnalysis::ResetEvent()
 {
+  fH1NParticles = 0;
+  fH2NParticles = 0;
   fNParticles = 0;
+  fDPNParticles = 0;
+  fTNParticles = 0;
   //  std::cout << "Resetting event" << std::endl;
 }
 
@@ -1249,7 +1729,11 @@ void LBNEAnalysis::FillEvent()
 {
   if(fNParticles>0){
     fTrackingTree->Fill();
-    // std::cout << "I filled muon data" << std::endl;
-  }
+}
+
+ if(fTNParticles>0){
+    fTargetOutputTree->Fill();
+}
+
 }
 

@@ -167,6 +167,22 @@ public:
    Float_t tpz;
    Int_t    tptype;
    Int_t    tgen;
+//----------------------------------Created By Amit Bashyal-----------
+   Float_t  h1posx;
+   Float_t  h1posy;
+   Float_t  h1posz;
+   Float_t  h2posx;
+   Float_t  h2posy;
+   Float_t  h2posz;
+   Float_t  h1momx;
+   Float_t  h1momy;
+   Float_t  h1momz;
+   Float_t  h2momx;
+   Float_t  h2momy;
+   Float_t  h2momz;   
+   Int_t    h1trackid;
+   Int_t    h2trackid;
+//-----------------------------------------------------//
 
 
 private:
