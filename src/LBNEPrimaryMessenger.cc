@@ -235,6 +235,15 @@ LBNEPrimaryMessenger::LBNEPrimaryMessenger(LBNEPrimaryGeneratorAction* RA)
   fMuGeantinoYOriginScan->SetUnitCandidates ("mm cm m");
   fMuGeantinoYOriginScan->AvailableForStates(G4State_Idle);
 
+  fInputFlukaFileName = new G4UIcmdWithAString("/LBNE/run/InputFlukaFileName",this);
+  std::string aGuideFluka("Set the input fluka ntuple file name. \n");
+  aGuideFluka +=  std::string("Proton beam will be off, we will generate hadrons from Fluka file \n");
+  aGuideFluka +=  std::string("Note: No checks are done on the consistency of Fluka vs this Geant geometry \n");
+  fInputFlukaFileName->SetGuidance(aGuideFluka.c_str());
+  fInputFlukaFileName->SetParameterName("extNtupleFileName",true);
+  fInputFlukaFileName->SetDefaultValue (G4String("none"));
+  fInputFlukaFileName->AvailableForStates(G4State_PreInit,G4State_Idle);
+  
 }
 
 LBNEPrimaryMessenger::~LBNEPrimaryMessenger()
@@ -261,6 +270,7 @@ LBNEPrimaryMessenger::~LBNEPrimaryMessenger()
   delete fMuGeantinoMomentumScan; 
   delete fMuGeantinoPtScan; 
   delete fMuGeantinoYOriginScan; 
+  delete fInputFlukaFileName;
   
 }
 
@@ -380,6 +390,10 @@ void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       fPrimaryAction->SetBeamEmittanceY(cmdWD->GetNewDoubleValue(val));
       fPrimaryAction->SetUseCourantSniderParams(true);
+   }
+   else if (cmd == fInputFlukaFileName)
+   {
+      fPrimaryAction->OpenNtupleFLUKAASCII(val.c_str());
    }
    
 }
