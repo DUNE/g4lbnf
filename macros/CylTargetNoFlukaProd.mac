@@ -24,6 +24,9 @@
 #
 # We are at Geant4 stage "idle" 
 #
+/LBNE/generator/beamSigmaX 0.00001 mm
+/LBNE/generator/beamSigmaY 0.00001 mm
+#
 /event/verbose 0
 /tracking/verbose 0
 #
