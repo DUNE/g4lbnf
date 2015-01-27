@@ -1,0 +1,66 @@
+#-----------------------------------------------------------------------------------
+#
+# An example script for running the Standard Neutrino Beam simulation in G4LBNE
+# using a Geant4 generated proton beam. P. Lebrun
+#
+# Place here the commands that modify the default geometry. 
+# We are at Geant4 stage call "PreInit" 
+#
+# For 1.2 MW operation: 
+# 
+/LBNE/det/Use1p2MW True
+
+#
+/LBNE/det/seHornCurrent 200 kA
+/LBNE/det/UseSimpleCylindricalTarget True
+/LBNE/det/SimpleTargetRadius 6.999 mm
+/LBNE/det/GraphiteTargetLength 950 mm
+/LBNE/det/TargetLengthOutsideHorn 45. cm
+#
+/LBNE/det/construct
+#
+#exit
+/run/initialize
+#
+# We are at Geant4 stage "idle" 
+#
+/event/verbose 0
+/tracking/verbose 0
+#
+#
+# Primary vertex setting 
+#
+# Allows the RunID, which is included in the
+# output file name(s), to be set at runtime.
+#
+/LBNE/run/setRunID RanCra
+/LBNE/rndm/setRndmSeed RanCra
+#
+## Running New Fluka
+#/LBNE/run/InputFlukaFileName /lbne/app/users/lebrun/fluka/install/output.dat
+#
+# Same geometry, no Fluka..
+#
+#/LBNE/run/InputFlukaFileName theFlukaName
+#
+# If NOT using an external hadron file then this establishes how 
+# many particles(protons) to use during the simulation. To be consistent 
+# with past neutrino ntuples each run uses 500000 or 100000 protons
+#
+#/LBNE/run/NEvents 100000
+/LBNE/run/NEvents 500000
+/LBNE/output/OutputNtpFileName OutNF_genProd
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName OutNFD_genProd
+#
+# This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
+#
+/run/beamOn 
+#
+exit
+#
+#NOTE: To debug problems grep for "PROBLEM" in the output of the simulation
+# "PROBLEM" statements are printed when there is a problem.
+#
+
+
