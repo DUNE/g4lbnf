@@ -184,10 +184,11 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
     
 //  Horizontal fin for beam alignment. Most important thing in the canister, in terms of material budget 
 
-    std::string nameTmp11("TargetFinHorizontal");
-    Create(nameTmp11);
-    PlaceFinal(nameTmp11, vM0);
-    
+    if ((!fUseSimpleTargetCylinder) &&  (!fUseSimpleTargetBox)) { 
+      std::string nameTmp11("TargetFinHorizontal");
+      Create(nameTmp11);
+       PlaceFinal(nameTmp11, vM0);
+    }
     // Done with the target canister..Now assemble the upstream part of the target it self. (Upstream of the horn1)  
     std::string tUpDown("TargetUpstrDownstr"); 
     if (fHorn1MotherIsPolycone) tUpDown = std::string("TargetNoSplit");
