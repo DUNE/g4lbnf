@@ -53,6 +53,8 @@ private:
   G4UIcmdWith3VectorAndUnit*    fMuGeantinoMomentumScan; 
   G4UIcmdWith3VectorAndUnit*    fMuGeantinoYOriginScan; 
   G4UIcmdWith3VectorAndUnit*    fMuGeantinoPtScan; 
+  // Place the Input file info here rather than in the run manager.. 
+  G4UIcmdWithAString*           fInputFlukaFileName;
 };
 
 #endif
