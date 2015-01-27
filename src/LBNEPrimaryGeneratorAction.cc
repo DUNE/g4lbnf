@@ -100,6 +100,10 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
    G4int n_particle = 1;
    fParticleGun = new G4ParticleGun(n_particle);
    //
+   // New default situation: for the 1.2 MW option.. 
+   //
+    fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; fBeamBetaFunctionX = 110.9; fBeamBetaFunctionY = 110.9;
+   //
    // Test the estimate fo the beta function 
    //
 //   std::cerr << " Pz BetaFunc " << std::endl;
@@ -154,10 +158,10 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
   
   fCurrentPrimaryNo=0;
   
-  LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
-  bool use1p2MW = volP->GetUse1p2MW();
+//  LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
+//  bool use1p2MW = volP->GetUse1p2MW();
   // Upgrade the beam sigma April 17: also the beam emittance!
-  if (use1p2MW) { fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; fBeamBetaFunctionX = 110.9; fBeamBetaFunctionY = 110.9;}
+//  if (use1p2MW) { fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; fBeamBetaFunctionX = 110.9; fBeamBetaFunctionY = 110.9;}
 
 
   G4String spaces = "   ";
