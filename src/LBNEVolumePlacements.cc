@@ -378,13 +378,14 @@ void LBNEVolumePlacements::SegmentTarget() {
 //  std::cerr << " fTargetSLength " << fTargetSLength << " fTargetLengthOutsideHorn " << 	fTargetLengthOutsideHorn << std::endl; 
       
   if (fUsePseudoNova) fTargetNumFins++; // Add one to compensate for the fin that will be split.. 
-  const double oldLength = fTargetSLengthGraphite;
-  fTargetSLengthGraphite = fTargetNumFins*fTargetFinLength + (fTargetNumFins-1)*fTargetFinSpacingLength; 
-  fTargetFinSpacingLength = (fTargetSLengthGraphite  - fTargetNumFins*fTargetFinLength)/(fTargetNumFins - 1); //   
-  if (std::abs(oldLength - fTargetSLengthGraphite) > 0.001*fTargetSLengthGraphite)
-     std::cout << " LBNEVolumePlacements::segmentTarget: Warning: re-adjust the target length from " <<
+  if ((!fUseSimpleTargetCylinder) && (!fUseSimpleTargetBox)) {  
+    const double oldLength = fTargetSLengthGraphite;
+    fTargetSLengthGraphite = fTargetNumFins*fTargetFinLength + (fTargetNumFins-1)*fTargetFinSpacingLength; 
+    fTargetFinSpacingLength = (fTargetSLengthGraphite  - fTargetNumFins*fTargetFinLength)/(fTargetNumFins - 1); //   
+    if (std::abs(oldLength - fTargetSLengthGraphite) > 0.001*fTargetSLengthGraphite)
+       std::cout << " LBNEVolumePlacements::segmentTarget: Warning: re-adjust the target length from " <<
         oldLength <<  " to " << fTargetSLengthGraphite << " to get  an integer number of 2 cm long segments " << std::endl;
-  
+  }
   if (fUsePseudoNova) {	
     fTargetNumFinsUpstr = fTargetNumFins;
     fTargetNumFinsInHorn = 0; 
