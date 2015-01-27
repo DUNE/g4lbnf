@@ -291,37 +291,47 @@ void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
 
   if(cmd == fBeamOffsetXCmd){
     fPrimaryAction->SetBeamOffsetX(fBeamOffsetXCmd->GetNewDoubleValue(val));   
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fBeamOffsetYCmd){
     fPrimaryAction->SetBeamOffsetY(fBeamOffsetYCmd->GetNewDoubleValue(val));   
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fBeamSigmaXCmd){
     fPrimaryAction->SetBeamSigmaX(fBeamSigmaXCmd->GetNewDoubleValue(val)); 
     fPrimaryAction->SetUseJustSigmaCoord(true); 
     fPrimaryAction->SetUseCourantSniderParams(false);
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fBeamSigmaYCmd){
     fPrimaryAction->SetBeamSigmaY(fBeamSigmaYCmd->GetNewDoubleValue(val));   
     fPrimaryAction->SetUseJustSigmaCoord(true); 
     fPrimaryAction->SetUseCourantSniderParams(false);
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fBeamMaxValXCmd){
     fPrimaryAction->SetBeamMaxValX(fBeamMaxValXCmd->GetNewDoubleValue(val));   
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fBeamMaxValYCmd){
     fPrimaryAction->SetBeamMaxValY(fBeamMaxValYCmd->GetNewDoubleValue(val));   
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fBeamThetaCmd){
     fPrimaryAction->SetBeamTheta(fBeamThetaCmd->GetNewDoubleValue(val));   
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fBeamPhiCmd){
     fPrimaryAction->SetBeamPhi(fBeamPhiCmd->GetNewDoubleValue(val));   
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fCorrectForAngleCmd){
     fPrimaryAction->SetCorrectForAngle(fCorrectForAngleCmd->GetNewBoolValue(val));
+    fPrimaryAction->SetProtonBeam();
   }
   if(cmd == fBeamOnTargetCmd){
     fPrimaryAction->SetBeamOnTarget(fBeamOnTargetCmd->GetNewBoolValue(val));
+    fPrimaryAction->SetProtonBeam();
   }
   if (cmd == fGeantinoOpeningAngle) {
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
@@ -369,27 +379,32 @@ void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
       double bf = fPrimaryAction->GetBetaFunctionvsBeamEnergy(pz);
       fPrimaryAction->SetBeamBetaFunctionX(bf);
       fPrimaryAction->SetBeamBetaFunctionY(bf);
+      fPrimaryAction->SetProtonBeam();
    }
    
    else if (cmd ==  fBeamBetaFunctionX ) {
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       fPrimaryAction->SetBeamBetaFunctionX(cmdWD->GetNewDoubleValue(val));
       fPrimaryAction->SetUseCourantSniderParams(true);
+      fPrimaryAction->SetProtonBeam();
    }
    else if (cmd ==  fBeamBetaFunctionY ) {
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       fPrimaryAction->SetBeamBetaFunctionY(cmdWD->GetNewDoubleValue(val));
       fPrimaryAction->SetUseCourantSniderParams(true);
+      fPrimaryAction->SetProtonBeam();
    }
    else if (cmd ==  fBeamEmittanceX ) {      
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       fPrimaryAction->SetBeamEmittanceX(cmdWD->GetNewDoubleValue(val));
       fPrimaryAction->SetUseCourantSniderParams(true);
+      fPrimaryAction->SetProtonBeam();
    }
    else if (cmd ==  fBeamEmittanceY ) {      
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       fPrimaryAction->SetBeamEmittanceY(cmdWD->GetNewDoubleValue(val));
       fPrimaryAction->SetUseCourantSniderParams(true);
+      fPrimaryAction->SetProtonBeam();
    }
    else if (cmd == fInputFlukaFileName)
    {
