@@ -25,13 +25,15 @@ class LBNEPrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
   void GeneratePrimaries(G4Event* anEvent);
   void GenerateG4ProtonBeam(G4Event* anEvent);
   void GenerateBeamFromInput(G4Event* anEvent);
+  void GenerateFlukaPrimary(G4Event* anEvent);
   void Geantino(G4Event* anEvent);
 
   G4ParticleGun* GetParticleGun() {return fParticleGun;};
   void SetProtonBeam();
   
   G4bool OpenNtuple(G4String ntupleName);
-  void CloseNtuple();
+  G4bool OpenNtupleFLUKAASCII(G4String ntupleName); // New, January 2015, P.Lebrun
+  void CloseNtuple(); // Will also 
 
   G4int GetNoOfPrimaries()                { return fNoOfPrimaries; }    
 
@@ -101,6 +103,9 @@ private:
   
   TFile *fInputFile;
   TTree *fInputTree;
+  std::ifstream fFlukaASCII;
+  size_t maxLengthForFlukaLine=1000;
+  char *lineForFluka;
 
   G4int fProtonN;  
   G4int fNoOfPrimaries;
