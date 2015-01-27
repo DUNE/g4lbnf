@@ -41,6 +41,7 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
 
     fInputFile(0),
     fInputTree(0),
+    lineForFluka(0), 
 
     fProtonN(0),
     fNoOfPrimaries(0),
@@ -113,6 +114,7 @@ LBNEPrimaryGeneratorAction::~LBNEPrimaryGeneratorAction()
 {
   delete fPrimaryMessenger;
   delete fParticleGun;
+  if (lineForFluka != 0) free(lineForFluka);
 }
 //---------------------------------------------------------------------------------------
 void LBNEPrimaryGeneratorAction::SetProtonBeam()
@@ -203,9 +205,31 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
   }
   
 }
+G4bool LBNEPrimaryGeneratorAction::OpenNtupleFLUKAASCII(G4String ntupleName)
+{
+   if (fFlukaASCII.is_open())  fFlukaASCII.close();
+   fFlukaASCII.open(ntupleName.c_str());
+   if (!fFlukaASCII.is_open()) {
+      G4Exception("LBNEPrimaryGeneratorAction::OpenNtupleFLUKAASCII", " ", 
+                FatalErrorInArgument, " Fluka Input file is not open, unexpected and fatal " );
+    }
+  lineForFluka = static_cast<char*>(malloc(maxLengthForFlukaLine));  
+  fFlukaASCII.getline(lineForFluka, maxLengthForFlukaLine);
+  if (!fFlukaASCII.good()) {
+   G4Exception("LBNEPrimaryGeneratorAction::OpenNtupleFLUKAASCII", " ", 
+                FatalErrorInArgument, " Fluka Input file no longer accessible " );
+  }
+  if (fFlukaASCII.eof()) {
+   fFlukaASCII.close();
+   G4Exception("LBNEPrimaryGeneratorAction::GenerateFlukaPrimary", " ", 
+                FatalErrorInArgument, " Fluka Input file is empty....  " );
+  }
+  //
+  // The first line if the Header for R.. 
+  // 
+  return true;
 
-
-
+}
 //---------------------------------------------------------------------------------------
 G4bool LBNEPrimaryGeneratorAction::OpenNtuple(G4String ntupleName)
 {
@@ -254,7 +278,7 @@ G4bool LBNEPrimaryGeneratorAction::OpenNtuple(G4String ntupleName)
 //---------------------------------------------------------------------------------------
 void LBNEPrimaryGeneratorAction::CloseNtuple()
 {
-
+   if (fFlukaASCII.is_open()) fFlukaASCII.close();
    if(!fInputFile) return;
 
    if(fInputFile && fInputFile -> IsOpen())
@@ -320,8 +344,9 @@ void LBNEPrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
       if (fUseGeantino || fUseMuonGeantino ) {
         LBNEPrimaryGeneratorAction::Geantino(anEvent);
       }
-      else
-      {
+      else if (fFlukaASCII.is_open()) {
+         LBNEPrimaryGeneratorAction::GenerateFlukaPrimary(anEvent); 
+      } else {
 	 LBNEPrimaryGeneratorAction::GenerateG4ProtonBeam(anEvent);
       }
       
@@ -341,8 +366,6 @@ void LBNEPrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
 //---------------------------------------------------------------------------------------
 void LBNEPrimaryGeneratorAction::GenerateG4ProtonBeam(G4Event* anEvent)
 {
-
-   
 
 // If nothing else is set, use a proton beam
     G4double x0 = 0.;
@@ -444,6 +467,7 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
     double dy = dr*std::sin(dPhi);
     double dz = sqrt(1.0 - (dx*dx + dy*dy));
     G4ThreeVector direction(dx, dy, dz);
+//    std::cerr << " ... dr  " << dr << " direction " << direction << std::endl;
 //
 // Store it a proton internally to lbne d/s  ... Messy: 
     fProtonN = fCurrentPrimaryNo;
@@ -505,6 +529,9 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 
 
 //---------------------------------------------------------------------------------------
+// 
+// Old interface... 
+// 
 void LBNEPrimaryGeneratorAction::GenerateBeamFromInput(G4Event* anEvent)
 {
     /*
@@ -585,5 +612,59 @@ void LBNEPrimaryGeneratorAction::GenerateBeamFromInput(G4Event* anEvent)
     fParticleGun->SetParticleMomentum(G4ThreeVector(px,py,pz));
     fParticleGun->GeneratePrimaryVertex(anEvent);
 
+}
+//
+// New Fluka interface 
+//
+void LBNEPrimaryGeneratorAction::GenerateFlukaPrimary(G4Event* anEvent) {
+  if (!fFlukaASCII.is_open()) {
+   G4Exception("LBNEPrimaryGeneratorAction::GenerateFlukaPrimary", " ", 
+                FatalErrorInArgument, " Fluka Input file is not open, unexpected and fatal " );
+  }
+  fFlukaASCII.getline(lineForFluka, maxLengthForFlukaLine);
+  if (!fFlukaASCII.good()) {
+   G4Exception("LBNEPrimaryGeneratorAction::GenerateFlukaPrimary", " ", 
+                RunMustBeAborted, " Fluka Input file no longer accessible " );
+		return;
+  }
+  if (fFlukaASCII.eof()) {
+   fFlukaASCII.close();
+   G4Exception("LBNEPrimaryGeneratorAction::GenerateFlukaPrimary", " ", 
+                RunMustBeAborted, " Fluka Input file at EOF, no more events to generate " );
+		return;
+  }
+  std::string llStr(lineForFluka);
+  std::istringstream llStrStr(llStr);  
+  G4ThreeVector beamPosition(0., 0., 0.);
+  for (size_t k=0; k !=3; k++) { llStrStr >> beamPosition[k]; beamPosition[k] *= 1.0*cm; } 
+  fParticleGun->SetParticlePosition(beamPosition);  
+  G4ThreeVector partMomentum(0.,0.,0.);
+  for (size_t k=0; k !=3; k++) { llStrStr >> partMomentum[k]; partMomentum[k] *= 1.0*GeV; }
+  G4ThreeVector beamDirection(partMomentum);
+  double pTotTmp = beamDirection.mag();
+  for (size_t k=0; k !=3; k++) beamDirection[k] /= pTotTmp;
+  fParticleGun->SetParticleMomentumDirection(beamDirection);   
+  int particleID = 0;
+  llStrStr >> particleID;
+  G4ParticleTable *pTable=G4ParticleTable::GetParticleTable();
+  G4ParticleDefinition* pDef = pTable->FindParticle(particleID);
+  fParticleGun->SetParticleDefinition(pDef);
+  const double pMass = pDef->GetPDGMass();
+  const double eTot = std::sqrt(pMass*pMass + pTotTmp*pTotTmp);  
+  fParticleGun->SetParticleEnergy(eTot - pMass);
+  // Note: In the original version of fluka user routine fluscw.f, the weight was determined as: 
+  //
+  //       if ((totp.gt.30.) .or. (totp .lt. pmin1)) then  ! calculate weight
+  //          mywei = 1.
+  //       else
+  //          mywei = 30./totp
+  //       endif
+  // Where totp is the total momentum of the particle. 
+  // Not sure if this is still relevant..!
+  //
+  fWeight = 1.0; 
+  fParticleGun->GeneratePrimaryVertex(anEvent);
+
+  
 }
 
