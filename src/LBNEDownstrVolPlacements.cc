@@ -1553,8 +1553,8 @@ void LBNEVolumePlacements::RescaleHorn2Lengthwise() {
   for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn2Equations.begin();
         it != fHorn2Equations.end(); it++) it->SetLongRescaleFactor(fHorn2LongRescale);
 	
-  fHorn1NeckLength *= fHorn1LongRescale;
-  fHorn1NeckZPosition *= fHorn1LongRescale;
+  fHorn2NeckLength *= fHorn2LongRescale;
+  fHorn2NeckZPosition *= fHorn2LongRescale;
   // We also have to move the decay pipe snout, as Horn2 is longer.. 
   fDecayPipeWindowZLocation = fHorn2LongPosition + (fHorn2LongRescale-1.0)*fHorn2Length + 201.484*25.4*mm; 
 
