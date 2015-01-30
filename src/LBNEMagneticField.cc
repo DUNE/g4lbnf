@@ -66,8 +66,8 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
      const double zCDNeckEnd = aPlacementHandler->GetHorn1NeckZPosition() + aPlacementHandler->GetHorn1NeckLength()/2.;
      const double zCDFirstRing = 0.544*zCDNeckStart; // transition from drawing equation 1 to 2 .
                                                    // Drawing 8875.112-MD 363104
-     std::cerr << " Horn1 Magnetized region, check, zCDNeckStart " << zCDNeckStart 
-               <<  " zCDNeckEnd " << zCDNeckEnd << std::endl;
+//     std::cerr << " Horn1 Magnetized region, check, zCDNeckStart " << zCDNeckStart 
+//               <<  " zCDNeckEnd " << zCDNeckEnd << std::endl;
       //
      // No Split geometry, August September 2014. Needs Checking..!!!..... 
      //
