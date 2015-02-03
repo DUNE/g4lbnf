@@ -351,6 +351,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
          fOutTreeDk2Nu->Branch("dk2nu", "bsim::Dk2Nu", &fDk2Nu, 32000, 99);
          fOutTreeDk2NuMeta  = new TTree("dkmetaTree", "g4lbne neutrino ntuple, dk2Nu format, metadata");
          fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,99);
+	 std::cerr << "Done Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
 
 	 return true;
 	 
@@ -425,7 +426,16 @@ void LBNEAnalysis::fillDkMeta() {
      fDk2NuDetectorFileRead=true;
      std::string aFileName(theRunManager->GetDetectorLocationFileName());
      if (aFileName == G4String("?")) {
-       aFileName = std::string(getenv("DK2NU")) + std::string("/etc/LBNElocations.txt");
+       char *dk2nuDirC = getenv("DK2NU");
+       if (dk2nuDirC == 0) {
+         dk2nuDirC = getenv("DK2NU_DIR");
+	 if (dk2nuDirC == 0) {
+          G4Exception("LBNEAnalysis::LBNEAnalysis::fillDkMeta", "InvalidSetup", 
+                    FatalErrorInArgument, 
+		    "Environmental variable DK2NU_DIR or DK2NU not set, can't find default Det. loc. file ");
+	 }
+       }
+       aFileName = std::string(dk2nuDirC) + std::string("/etc/LBNElocations.txt");
        std::cerr << "  ... And this file name is  ... " << aFileName << std::endl;
      }
      // Is this open? 
