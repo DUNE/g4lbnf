@@ -336,7 +336,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    char* g4lbne_path = getenv("G4LBNE_DIR");
    if(g4lbne_path == NULL) {
      std::cout<<"You have not set $G4LBNE_DIR.... I'm assuming it's your current working directory.  Please set $G4LBNE_DIR to the top level directory of your g4lbne installation if that's not the case."<<std::endl;
-       g4lbne_path = ".";
+       g4lbne_path = static_cast<char *>(malloc(4));
+       strncpy(g4lbne_path, "./\0",3);
    }
 
    fMarsTargetHornsGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/mars_horns.gdml");
@@ -1266,7 +1267,8 @@ LBNEVolumePlacementData*
     // target segments of the downstream part of the target. 
      if (name.find("TargetFinVertCorner") != std::string::npos) { // 
        if (fUse1p2MW) {
-              this->declareTargetFinVertCorners(info); // simply to avoid too much code in this method. See LBNEVolumePlacementsAdd.cc
+//              this->declareTargetFinVertCorners(info); // simply to avoid too much code in this method. See LBNEVolumePlacementsAdd.cc
+// Obsolete.. 
        } else { 
          info.fParams.resize(7);
          info.fParams[0] = fTargetFinContainerWidth/2. - 0.025*mm; 
@@ -1452,8 +1454,6 @@ LBNEVolumePlacementData*
 				   // Use Aluminum !  P.L. July 2014... 
               info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
 	    }
-	    // Pick container volume . 
-            const LBNEVolumePlacementData *plInfo = Find(name, G4String("UpstrHorn1TransInnerOuterCont"), G4String("Create"));
 	    info.fPosition[0] = 0.; info.fPosition[1] = 0.; 
 	    info.fPosition[2] = fTargetHorn1ZPositions[iPart];
       }
@@ -2416,7 +2416,8 @@ const LBNEVolumePlacementData* LBNEVolumePlacements::Find(const G4String &name,
   std::map<G4String, LBNEVolumePlacementData>::const_iterator itM = fSubVolumes.find(G4String(motherName));
   if (itM == fSubVolumes.end()) {
       std::ostringstream mStrStr;
-      mStrStr << " Internal error for " << name << " to be placed in " << motherName << "; mother not found " << std::endl;
+      mStrStr << " Internal error for " << name << " to be placed in " 
+              << motherName << "; mother not found " << "  descriptor " << G4String(descr) <<  std::endl;
       G4String mStr(mStrStr.str());
       G4String origin("LBNEVolumePlacements::Find");    
       G4Exception(origin, " ", FatalErrorInArgument, mStr.c_str());
