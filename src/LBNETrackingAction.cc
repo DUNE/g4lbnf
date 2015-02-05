@@ -27,6 +27,7 @@ LBNETrackingAction::LBNETrackingAction()
   pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
   NPGA=(LBNEPrimaryGeneratorAction*)pRunManager->GetUserPrimaryGeneratorAction();
  // No message, fpTrackingManager pointer not set yet ..
+  doImportanceWeightSelection = true; // Per G4Numi tradition.. 
 }
 //--------------------------------------------------------------------------------------
 LBNETrackingAction::~LBNETrackingAction()
@@ -35,11 +36,56 @@ LBNETrackingAction::~LBNETrackingAction()
    {
       std::cout << "LBNETrackingAction Destructor Called." << std::endl;
    }
-}
+}    
+void LBNETrackingAction::OpenHadronAtVertex() const { // Pseudo const.. 
+   if (fOutHadronAtVectex.is_open()) {
+     std::cerr << " From LBNETrackingAction::OpenHadronAtVertex, file already opened, fatal... " << std::endl;
+     exit(2);
+   }
+   // Set a file name that can be unique.. Particularly, tailored for the use on FermiGrid
+   // But not mandated. 
+   int clusterNum = 0;
+   int procNum =0;
+   const char *clusterEnv = getenv("CLUSTER");
+   if (clusterEnv != 0) clusterNum = atoi(clusterEnv);
+   const char *procEnv = getenv("PROCESS");
+   if (procEnv != 0) procNum = atoi(procEnv);
+   std::string fName("./hadronFluxPreTrackingASCII.txt");
+   if ((clusterNum != 0) || (procNum != 0)) {
+//     const char *userEnv = getenv("USER"); // assume it always works
+//     std::string aUserStr(userEnv); 
+     std::ostringstream fNStrStr; 
+     fNStrStr << "./hadronFluxAtPreTrackingASCII_" 
+              << clusterNum << "_" << procNum << ".txt";
+     fName = fNStrStr.str();
+   }
+   fOutHadronAtVectex.open(fName.c_str());
+   fOutHadronAtVectex << " Evt X Y Z Px Py Pz Id " << std::endl;
+   std::cout << " LBNETrackingAction::OpenHadronAtVertex, Opening file " << 
+        fName << std::endl;
+   
+} 
+
 //--------------------------------------------------------------------------------------
 void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
 {
-   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
+
+   if (fOutHadronAtVectex.is_open()) {
+      int myPid = aTrack->GetParticleDefinition()->GetPDGEncoding();
+      if ((std::abs(myPid) == 211) || (myPid == 2212)) {     
+        double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += aTrack->GetMomentum()[k]*aTrack->GetMomentum()[k];
+        double pTot = std::sqrt(pTotSq)/GeV;
+        if ((myPid == 2212) || ((pTot > 0.050) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
+	  int evtId = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
+	  fOutHadronAtVectex << " " << evtId;
+          for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << aTrack->GetPosition()[k];
+          for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << (aTrack->GetMomentum()[k])/GeV;
+          fOutHadronAtVectex  << " " << myPid << std::endl; 
+	} 
+      
+     }
+   }
+//   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
 //     std::cerr << " LBNETrackingAction::PreUserTrackingAction, track ID " << aTrack->GetTrackID() 
 //             << " Track Ptr " << (void *) aTrack   << " User info " << oldTrInfo << std::endl;
 //   if ((oldTrInfo != 0) && (oldTrInfo->GetPFFlag() == 1)) {
@@ -51,7 +97,7 @@ void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
    // This was a track whose Pt has been set to zero, and redefine. No further information is needed. 
    //
 
-   G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
+//   G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
    if(fpTrackingManager->GetVerboseLevel() > 1)
    {
       G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
@@ -107,9 +153,18 @@ void LBNETrackingAction::PostUserTrackingAction(const G4Track* aTrack)
 	 delete trackinfo;
       }
    }
-
-   
-
+// 
+// specific checks for impotance weight. 
+//
+//   if (std::abs(aTrack->GetParticleDefinition()->GetPDGEncoding()) == 211) { 
+//    G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
+//    LBNETrackInformation *trInfo = reinterpret_cast<LBNETrackInformation*> (aTrack->GetUserInformation());  
+//    if (trInfo != 0) std::cerr << "LBNETrackingAction::PostUserTrackingAction, Event " << evtno 
+//               << " Track ID " << aTrack->GetTrackID() << " Imp Weight " << trInfo->GetNImpWt() << std::endl;
+//    else  std::cerr << "LBNETrackingAction::PostUserTrackingAction, Event " << evtno 
+//               << " Track ID " << aTrack->GetTrackID() << " has no weight " << std::endl;       
+//    
+//   }
    LBNETrackingAction::SetPostLBNETrackInformation(aTrack);
 
 
@@ -150,11 +205,15 @@ void LBNETrackingAction::SetPreLBNETrackInformation(const G4Track* aTrack)
       {
 	 info->SetTgen(NPGA->GetTgen());
 	 info->SetNImpWt(NPGA->GetWeight());
+	 if (doImportanceWeightSelection) info->SetNImpWt(NPGA->GetWeight()); // set weight of the new track equal to parent weight
+	 else info->SetNImpWt(1.0);
+//         std::cerr << " LBNETrackingAction::SetPreLBNETrackInformation, setting imp weight " << NPGA->GetWeight() << std::endl;
       }
       else
       {
 	 info->SetTgen(1);
 	 info->SetNImpWt(1.);
+//         std::cerr << " LBNETrackingAction::SetPreLBNETrackInformation, setting imp weight to 1 " << std::endl;
       }
       G4Track* theTrack = (G4Track*)aTrack;
       theTrack->SetUserInformation(info);
@@ -173,7 +232,7 @@ void LBNETrackingAction::SetPostLBNETrackInformation(const G4Track* aTrack)
 		<< ": NumiTrackingAction::SetPostNumiTrackInformation() Called." 
 		<< std::endl;
    }
-
+   
    // set tgen(secondary) = tgen(parent)+1
    LBNETrackInformation* info = (LBNETrackInformation*)(aTrack->GetUserInformation());
    if (info!=0) 
@@ -185,9 +244,20 @@ void LBNETrackingAction::SetPostLBNETrackInformation(const G4Track* aTrack)
       {
 	 LBNETrackInformation* newinfo = new LBNETrackInformation();
 	 newinfo->SetTgen(tgen+1); // set generation of daughter particles
-	 newinfo->SetNImpWt(nimpwt); // set weight of the new track equal to parent weight
+	 if (doImportanceWeightSelection) newinfo->SetNImpWt(nimpwt); // set weight of the new track equal to parent weight
+	 else newinfo->SetNImpWt(1.0);
 	 newinfo->SetPFFlag(info->GetPFFlag()); // set weight of the new track equal to parent weight
 	(*SecVector)[ii]->SetUserInformation(newinfo);
+	// The above algorithm makes sense, but, in most cases, is a waste of time, as it assign a weight 
+	// to electrons, ions, etc,, that were collected while the track moved though the beam line
+	// Performance could be improved.. 
+	// 
+//         if (doImportanceWeightSelection &&  
+//	     ((*SecVector)[ii]->GetDynamicParticle()->GetParticleDefinition()->GetPDGEncoding() == 211)) {
+//	   std::cerr << " LBNETrackingAction::SetPostLBNETrackInformation, setting imp weight " 
+//	             << nimpwt << " E " << (*SecVector)[ii]->GetTotalEnergy() 
+//		     << " name " << (*SecVector)[ii]->GetDynamicParticle()->GetParticleDefinition()->GetParticleName() <<  std::endl;
+//         }
       }
    }
 }
