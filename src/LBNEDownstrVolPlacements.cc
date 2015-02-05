@@ -552,7 +552,7 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
      G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
      G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;  
      posTmp[2] = -1.0*(plTrUpst->fParams[2])/2. + fHorn1UpstrZPositions[k];			      
-     const G4PVPlacement *plHorn1IO = new G4PVPlacement((G4RotationMatrix *) 0,	posTmp, pCurrent, nameStr + std::string("_P"), 
+     new G4PVPlacement((G4RotationMatrix *) 0,	posTmp, pCurrent, nameStr + std::string("_P"), 
                         vTrUpst->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
 // Debugging misshaped volume, Oct 28 2013. 
 //     if (k == 3) {
@@ -594,10 +594,8 @@ void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement 
   double lengthInnerConductUpstr = fHorn1TopUpstrLength- fHorn1IOTransLength - 0.1*mm; // 100 microns safety margin 
   // Don't need this, but who knows... 
 //  const double lengthInnerConductCoverTgt = lengthInnerConductUpstr; // 100 microns safety margin 
-  bool increaseNeckRadius = false;
   if (lengthInnerConductUpstr > (31.305*in*fHorn1LongRescale)) {
-    std::cerr << " Target fully engaged in Horn1, we will increase the neck's radius .. " << std::endl;
-    increaseNeckRadius = true;
+    std::cerr << " Target fully engaged in Horn1, Length of InnerConductUpstr capped at 31.305*in*fHorn1LongRescale " << std::endl;
     lengthInnerConductUpstr = (31.305*in*fHorn1LongRescale);
   }
   int numSubSect = GetNumberOfInnerHornSubSections(0, 0., lengthInnerConductUpstr, 10);
