@@ -44,6 +44,7 @@ LBNESteppingAction::LBNESteppingAction()
  }
  pMessenger = new LBNESteppingActionMessenger(this); 
  fEvtIdPrevious = -1;
+ doGenerateHadronFluxFromTargetASCII = false;
  fStudyGeantinoMode=G4String("none");
  fKeyVolumeForOutput=G4String("blank");
  fKeyVolumeForOutputTo=G4String("blank");
@@ -116,7 +117,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
  
    // Debugging the bad neutrons in 4.9.6.p02 
 
-   G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
+//   G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
 
 //   if (evtno == 32135) {
 //     const G4Track* aTrack= theStep->GetTrack(); 
@@ -151,7 +152,9 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
         this->dumpStepCheckVolumeAndFields(theStep); 
 
    LBNESteppingAction::KillNonNuThresholdParticles(theStep);
-
+   
+   if (doGenerateHadronFluxFromTargetASCII) this->FillHadronFluxFromTargetASCII(theStep);
+   
    LBNESteppingAction::CheckDecay(theStep);
    if (LBNEQuickPiToNuVect::Instance()->doIt()) StudyPionsThroughHorn2(theStep);
    if (fOutStudy.is_open()) {
@@ -176,9 +179,9 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
   // 
   // Adding checks for Perfect Focsuing..
   //
-  const G4Track *theTrack = theStep->GetTrack();
-  const G4DynamicParticle *pDef = theTrack->GetDynamicParticle();
-  const int pId = pDef->GetDefinition()->GetPDGEncoding();
+//  const G4Track *theTrack = theStep->GetTrack();
+//  const G4DynamicParticle *pDef = theTrack->GetDynamicParticle();
+//  const int pId = pDef->GetDefinition()->GetPDGEncoding();
 //  if (((std::abs(pId) == 211) || (std::abs(pId) == 321)) && (theStep->GetPreStepPoint()->GetPosition()[2] < 2000.*mm)) {
 //      const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(theTrack->GetUserInformation());
 //      std::cerr << " Pion or Kaon, Id " << theTrack->GetTrackID() << "  at " << theStep->GetPreStepPoint()->GetPosition() 
@@ -435,7 +438,7 @@ void LBNESteppingAction::CheckDecay(const G4Step * theStep)
 }
 
 //----------------------------------------------------------------------
-void LBNESteppingAction::CheckInHornEndPlane(const G4Step * theStep, G4int nhorn)
+void LBNESteppingAction::CheckInHornEndPlane(const G4Step * theStep)
 {
 
    G4Track * theTrack = theStep->GetTrack();
@@ -957,7 +960,6 @@ void LBNESteppingAction::StudyPionsThroughHorn2 (const G4Step* theStep) {
 void LBNESteppingAction::CheckInTrackingDetectorPlane(const G4Step *theStep)
 {
   //  std::cout << "I am here" << std::endl;
-G4Track * theTrack = theStep->GetTrack();
 
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
 
@@ -997,7 +999,6 @@ G4Track * theTrack = theStep->GetTrack();
 
 void LBNESteppingAction::CheckInTargetOutput(const G4Step *theStep)
 {
-G4Track * theTrack = theStep->GetTrack();
 
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
 std::string preStepPointName =
@@ -1076,7 +1077,7 @@ getchar();
         LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
       //  analysis->FillTrackingPlaneH1Data(*theTrack, newtrajectory);
         // std::cout<<"Filling H1Trackingplane Ntuples"<<std::endl;
-        analysis->FillTrackingPlaneH1Data(*theStep, newtrajectory);
+        analysis->FillTrackingPlaneH1Data(*theStep);
 
        delete newtrajectory;
      }
@@ -1088,7 +1089,6 @@ getchar();
 void LBNESteppingAction::CheckInTrackingDetectorH2Plane(const G4Step *theStep)
 {
   //  std::cout << "I am here" << std::endl;
-G4Track * theTrack = theStep->GetTrack();
 
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
 
@@ -1128,8 +1128,6 @@ G4Track * theTrack = theStep->GetTrack();
 void LBNESteppingAction::CheckInTrackingDetectorDPPlane(const G4Step *theStep)
 {
   //  std::cout << "I am here" << std::endl;
-G4Track * theTrack = theStep->GetTrack();
-
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
 
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
@@ -1163,4 +1161,59 @@ G4Track * theTrack = theStep->GetTrack();
       }
     }
   }
+}
+void LBNESteppingAction::InitiateHadronFluxFromTargetASCII() const {
+   doGenerateHadronFluxFromTargetASCII=true;
+   // Set a file name that can be unique.. Particularly, tailored for the use on FermiGrid
+   // But not mandated. 
+   int clusterNum = 0;
+   int procNum =0;
+   const char *clusterEnv = getenv("CLUSTER");
+   if (clusterEnv != 0) clusterNum = atoi(clusterEnv);
+   const char *procEnv = getenv("PROCESS");
+   if (procEnv != 0) procNum = atoi(procEnv);
+   std::string fName("./hadronFluxFromTargetASCII.txt");
+   if ((clusterNum != 0) || (procNum != 0)) {
+//     const char *userEnv = getenv("USER"); // assume it always works
+//     std::string aUserStr(userEnv); 
+     std::ostringstream fNStrStr; 
+     fNStrStr << "./hadronFluxFromTargetASCII_" 
+              << clusterNum << "_" << procNum << ".txt";
+     fName = fNStrStr.str();
+   }
+   if (fStrHadronFluxFromTargetASCII.is_open()) fStrHadronFluxFromTargetASCII.close();
+   fStrHadronFluxFromTargetASCII.open(fName.c_str());
+   fStrHadronFluxFromTargetASCII << " X Y Z Px Py Pz Id " << std::endl;
+   std::cout << " LBNESteppingAction::InitiateHadronFluxFromTargetASCII, Opening file " << 
+        fName << std::endl;
+   
+}
+void LBNESteppingAction::FillHadronFluxFromTargetASCII(const G4Step *theStep) const {
+
+   G4Track * theTrack = theStep->GetTrack();
+   if (theTrack->GetPosition()[2] > 3500.) return; // Hopefully, the target is not longer.. 
+   G4StepPoint* prePtr = theStep->GetPreStepPoint();
+   if (prePtr == 0) return;
+   G4StepPoint* postPtr = theStep->GetPostStepPoint();
+   if (postPtr == 0) return;
+   if (postPtr->GetPhysicalVolume() == 0) return;
+   if (prePtr->GetPhysicalVolume() == 0) return;
+   G4LogicalVolume *volPost = postPtr->GetPhysicalVolume()->GetLogicalVolume();
+   G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();
+   std::string volNamePost(volPost->GetName());
+   std::string volNamePre(volPre->GetName());
+   if (((volNamePost.find("TargetNoSplitHelium") != std::string::npos) || 
+        (volNamePost.find("TargetNoSplitHeCont") != std::string::npos)) && 
+       (volNamePre.find("TargetUsptreamSimpleCyl") != std::string::npos)) {
+     double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += theTrack->GetMomentum()[k]*theTrack->GetMomentum()[k];
+     if (pTotSq < 2500) return;
+     for (int k=0; k != 3; k++) fStrHadronFluxFromTargetASCII << " " << postPtr->GetPosition()[k];
+     for (int k=0; k != 3; k++) fStrHadronFluxFromTargetASCII << " " << (theTrack->GetMomentum()[k])/GeV;
+     fStrHadronFluxFromTargetASCII << " " << theTrack->GetParticleDefinition()->GetPDGEncoding(); 
+     fStrHadronFluxFromTargetASCII << std::endl;
+     //
+     // To speed up the detection of missing pion (with respect to FLUKA)
+     //
+//     theTrack->SetTrackStatus(fStopAndKill);
+   }
 }
