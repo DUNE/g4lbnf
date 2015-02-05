@@ -50,7 +50,7 @@ public:
    void fillDkMeta(); // From runAction, with input from PrimaryGenerator Action
 
    void FillTrackingPlaneData(const G4Step& aStep);  //---- for tracking planes
-   void FillTrackingPlaneH1Data(const G4Step& aStep,LBNETrajectory* currTrajectory);
+   void FillTrackingPlaneH1Data(const G4Step& aStep);
    void FillTrackingPlaneH2Data(const G4Step& aStep);
    void FillTrackingPlaneDPData(const G4Step& aStep);
    void FillTargetOutputData(const G4Step& aStep);
