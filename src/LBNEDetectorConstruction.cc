@@ -375,8 +375,8 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     std::cerr << " Placement data for volume UpstreamTargetAssembly, half length  " 
               << plDatUTA->fParams[2]/2. << " At z  " << plDatUTA->fPosition[2] << std::endl;
     
-    // Is this needed ?   
-    LBNEVolumePlacementData *plH1Dat = fPlacementHandler->Create(G4String("Horn1Hall"));
+    // Is this needed ?  I guess so.. but plH1Dat is not used anywhere.. for reference only..  
+    fPlacementHandler->Create(G4String("Horn1Hall"));
     
     G4VPhysicalVolume* targethorn1Phys = fPlacementHandler->PlaceFinal(G4String("TargetHallAndHorn1"), tunnel);
     std::cerr << " Detector Construction, TargetHallAndHorn1 is placed " << std::endl;
@@ -609,9 +609,9 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
 */       
     
      const G4Box *topSol = static_cast<const G4Box *>(topAbs->GetSolid());
-     const double marsTopWidth = topSol->GetYHalfLength();
-     const double marsTopHeight = topSol->GetXHalfLength();
-     const double marsTopLength = topSol->GetZHalfLength();
+//     const double marsTopWidth = topSol->GetYHalfLength(); // Used for debugging only, so comment out for now.. 
+//     const double marsTopHeight = topSol->GetXHalfLength();
+//     const double marsTopLength = topSol->GetZHalfLength();
      std::cerr << " Dimension of top level Hadron absorber MARS container, X " << topSol->GetXHalfLength() << 
 	 " Y  "  << topSol->GetYHalfLength() <<   " Z  "  << topSol->GetZHalfLength() << std::endl;
      std::cerr << " Number of daughters for TOP " << topAbs->GetNoDaughters() << std::endl;
@@ -669,7 +669,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
      for (int i=0; i != topAbs->GetNoDaughters(); ++i) {
        G4VPhysicalVolume *pVol = topAbs->GetDaughter(i);
        G4LogicalVolume *lVol = pVol->GetLogicalVolume();
-       const G4Box *aBox = static_cast<const G4Box *>(lVol->GetSolid());
+//       const G4Box *aBox = static_cast<const G4Box *>(lVol->GetSolid());
        G4ThreeVector loc = pVol->GetObjectTranslation();
 //       const double yyy = loc[0]  - marsTopHeight + maxHalfHeight;  
        double yyy = loc[0] ;  // Up to a sign!!! 
@@ -1021,7 +1021,7 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mo
 
 //Construct the Tracking plane at the end of Horn 1 Amit Bashyal
 void LBNEDetectorConstruction::ConstructLBNEHorn1TrackingPlane(G4VPhysicalVolume *mother) {
-   const double in = 25.48*mm;
+
    const G4String nameM = mother->GetLogicalVolume()->GetName();
    if(nameM != G4String("Tunnel")){
      std::cerr
@@ -1049,6 +1049,10 @@ std::cerr
    G4PVPlacement *vTopLevel = new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
                                                 TrackingPlaneH1Logical,"Horn1TrackingPlane_P",
                                                 mother->GetLogicalVolume(), false, 1, true);
+    if(vTopLevel == 0){
+      std::cerr << " Can't place Horn1 tracking plane.. Unexpected.. " << std::endl; // This error should never occur.. 
+    }
+  						
 }
 
 
@@ -1085,7 +1089,7 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother
    posTmp[1] = -horn2Height  - bHeight/2.; 
    // MCZERO is G4 coordinate 0.0, the center of tunnel, so the above number needs to be corrected for the 
    // shift in the center of the mother volume  
-   const double zShift = -1.0*plTop->fPosition[2];
+//   const double zShift = -1.0*plTop->fPosition[2];
 //   const double yCorr = -1.0*zShift*std::sin(fBeamlineAngle); v3r0p8
    const double yCorr = 0; // directly measured of the drawing 
    posTmp[1]  += yCorr;
@@ -1142,7 +1146,6 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother
 
 //Call the Function to construct the Horn2 tracking plane Amit Bashyal
 void LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume *mother) {
-   const double in = 25.48*mm;
    const G4String nameM = mother->GetLogicalVolume()->GetName();
    std::cerr<<"Logical Volumes are as follows: "<<nameM<<std::endl;
    if(nameM != G4String("Tunnel")){
@@ -1150,9 +1153,10 @@ void LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume
      <<"Unexpected Mother Volume in LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume *mother)"<<std::endl;
       exit(2);
    }
-    const LBNEVolumePlacementData *plMother = 
-         fPlacementHandler->Find(G4String("Horn2TrackingPlane"), nameM, 
-	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
+   // Mother Placement not used in this context? Probably O.K.  Paul Lebrun, Fer. 2015 
+//    const LBNEVolumePlacementData *plMother = 
+//         fPlacementHandler->Find(G4String("Horn2TrackingPlane"), nameM, 
+//	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
    const LBNEVolumePlacementData *plH2 = 
          fPlacementHandler->Find(G4String("Horn2TrackingPlane"), G4String("Horn2Hall"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
@@ -1168,7 +1172,7 @@ std::cerr
       <<"The value of Z in Horn2Plane is:" << z<<"   "<< plH2->fPosition[2]<<"   "<<plH2->fParams[2]<<std::endl;
 std::cerr
      <<"Width of Horn2TrackingPlane is:" <<widthTop/2<<" Height of Horn2TrackingPlane is: "<<heightTop/2<<std::endl;
-   G4PVPlacement *vTopLevel = new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
+    new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
                                                 TrackingPlaneH2Logical,"Horn2TrackingPlane_P",
                                                 mother->GetLogicalVolume(), false, 1, true);
 }
@@ -1262,7 +1266,6 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
 }
 void LBNEDetectorConstruction::ConstructLBNEDecayPipeTrackingPlane(G4VPhysicalVolume *mother) 
     {
-   const double in = 25.48*mm;
    const G4String nameM = mother->GetLogicalVolume()->GetName();
    if(nameM != G4String("Tunnel")){
      std::cerr
@@ -1287,7 +1290,7 @@ std::cerr
       <<"The value of Z in DecayPipePlane is:" << z<<"   "<< plD1->fPosition[2]<<"   "<<plD1->fParams[2]<<std::endl;
 std::cerr
      <<" Half Width of DecayPipeTrackingPlane is (mm):" <<widthTop/2<<"Half Height of DecayPipeTrackingPlane is (mm): "<<heightTop/2<<std::endl;
-   G4PVPlacement *vTopLevel = new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
+   new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
                                                 TrackingPlaneDPLogical,"DecayPipeTrackingPlane_P",
                                                 mother->GetLogicalVolume(), false, 1, true);
 }
@@ -1367,9 +1370,9 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
      G4LogicalVolume *marsHorn1 = parser.GetVolume( "horn1" );
 
      const G4Box *horn1Sol = static_cast<const G4Box *>(marsHorn1->GetSolid());
-     const double marsHorn1Width = horn1Sol->GetYHalfLength();
-     const double marsHorn1Height = horn1Sol->GetXHalfLength();
-     const double marsHorn1Length = horn1Sol->GetZHalfLength();
+//     const double marsHorn1Width = horn1Sol->GetYHalfLength();
+//     const double marsHorn1Height = horn1Sol->GetXHalfLength();
+//     const double marsHorn1Length = horn1Sol->GetZHalfLength();
      std::cerr << " Dimension of horn1 level MARS container, X " << horn1Sol->GetXHalfLength() << 
 	 " Y  "  << horn1Sol->GetYHalfLength() <<   " Z  "  << horn1Sol->GetZHalfLength() << std::endl;
      std::cerr << " Number of daughters for HORN1 " << marsHorn1->GetNoDaughters() << std::endl;
@@ -1467,9 +1470,9 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
      G4LogicalVolume *marsHorn2 = parser.GetVolume( "horn2" );
 
      const G4Box *horn2Sol = static_cast<const G4Box *>(marsHorn2->GetSolid());
-     const double marsHorn2Width = horn2Sol->GetYHalfLength();
-     const double marsHorn2Height = horn2Sol->GetXHalfLength();
-     const double marsHorn2Length = horn2Sol->GetZHalfLength();
+//     const double marsHorn2Width = horn2Sol->GetYHalfLength();
+//     const double marsHorn2Height = horn2Sol->GetXHalfLength();
+//     const double marsHorn2Length = horn2Sol->GetZHalfLength();
      std::cerr << " Dimension of horn2 level MARS container, X " << horn2Sol->GetXHalfLength() << 
 	 " Y  "  << horn2Sol->GetYHalfLength() <<   " Z  "  << horn2Sol->GetZHalfLength() << std::endl;
      std::cerr << " Number of daughters for HORN2 " << marsHorn2->GetNoDaughters() << std::endl;
