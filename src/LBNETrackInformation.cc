@@ -28,7 +28,8 @@ LBNETrackInformation::LBNETrackInformation(const LBNETrackInformation* aTrackInf
   fPerfectFocusingFlag = aTrackInfo->GetPFFlag();
   std::cerr << " LBNETrackInformation copy from const pointer done " << std::endl;
 }
-LBNETrackInformation::LBNETrackInformation(const LBNETrackInformation& aTrackInfo)
+LBNETrackInformation::LBNETrackInformation(const LBNETrackInformation& aTrackInfo):
+G4VUserTrackInformation()
 {
   decay_code = aTrackInfo.GetDecayCode();  
   tgen = aTrackInfo.GetTgen();
@@ -44,7 +45,8 @@ LBNETrackInformation::LBNETrackInformation(LBNETrackInformation* aTrackInfo)
   fPerfectFocusingFlag = aTrackInfo->GetPFFlag();
   std::cerr << " LBNETrackInformation copy from pointer done " << std::endl;
 }
-LBNETrackInformation::LBNETrackInformation(LBNETrackInformation& aTrackInfo)
+LBNETrackInformation::LBNETrackInformation(LBNETrackInformation& aTrackInfo):
+G4VUserTrackInformation()
 {
   decay_code = aTrackInfo.GetDecayCode();  
   tgen = aTrackInfo.GetTgen();
