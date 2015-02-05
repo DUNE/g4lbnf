@@ -29,6 +29,7 @@
 
 LBNEStandardPerson::LBNEStandardPerson(G4String detName)
 {
+ std::cout << " LBNEStandardPerson called...with detName  " << detName << std::endl;
 //  fMessenger = new LBNEStandardPersonMessenger(this);
 }
 
