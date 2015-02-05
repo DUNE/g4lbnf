@@ -53,13 +53,21 @@ LBNEAnalysis* LBNEAnalysis::instance = 0;
 //------------------------------------------------------------------------------------
 LBNEAnalysis::LBNEAnalysis() :
     fDk2NuDetectorFileRead(false),
-    fOutFile(0),
-    fOutTree(0),
-    fTrackingTree(0),
     fHorn1TrackingTree(0),
     fHorn2TrackingTree(0),
     fDPTrackingTree(0),
-    fTargetOutputTree(0)   
+    fTargetOutputTree(0),
+    fOutFile(0),
+    fOutTree(0),
+    nuNtuple(0),
+    fOutFileDk2Nu(0),
+    fOutTreeDk2Nu(0),
+    fOutTreeDk2NuMeta(0),
+    fTrackingTree(0),
+    fDk2Nu(0),
+    fDkMeta(0),
+    fLBNEOutNtpData(0),
+    fTrackingPlaneData(0)
 {
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
@@ -803,7 +811,9 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
      }  
      fDk2Nu->decay.necm = enuzrInGeV; // Now in GeV... 
      fDk2Nu->decay.nimpwt = info->GetNImpWt(); // duplicate info, to ease analysis. Per Robert Hatcher directive, April 24 2014. 
-     // ancestry info. 
+//     std::cerr << " LBNEAnalysis::FillNeutrinoNtuple , dk2nu, imp weight " 
+//               <<  fDk2Nu->decay.nimpwt << " Ecm " << fDk2Nu->decay.necm << " numA " << numAncestors << std::endl;
+    // ancestry info. 
      // start by counting the depth of the tree.
      size_t numAncestors = 0; 
      G4int trackIDTmp = track.GetParentID();
@@ -900,7 +910,7 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
 	     << "Far Detector vectors are not the same size." << G4endl; 
    }
 
-   const int ntypeBefWeight = fLBNEOutNtpData->Ntype;      
+//   const int ntypeBefWeight = fLBNEOutNtpData->Ntype;  Old statement, lost history... Paul Lebrun, Feb. 2015.     
    
    ndets = fXdet_far.size();
    if (pRunManager->GetCreateOutput()) {
@@ -1192,10 +1202,10 @@ void LBNEAnalysis::TrackThroughGeometry(const LBNETrajectory* TrackTrajectory)
       G4ThreeVector ParticleMomentum = TrackTrajectory->GetMomentum(ii);              
       G4ThreeVector ParticlePosition = TrackTrajectory->GetPoint(ii)->GetPosition();
       
-      G4double steplength = TrackTrajectory->GetStepLength(ii);              
       if (((numberOfPoints - ii) < 3) || (ii < 2))
       {
       //++count;
+//      G4double steplength = TrackTrajectory->GetStepLength(ii);              
       //if(count > 1)
 //      std::cout << "eventid: " << fLBNEOutNtpData->evtno << " trackid: " << trackID << " ii = " << ii 
 //      << " particle = " << TrackTrajectory->GetParticleName()
@@ -1483,7 +1493,7 @@ void LBNEAnalysis::FillTrackingPlaneData(const G4Step& step){
 }
 
 // The ntuples for the Horn 1 end plane are generated here. Amit Bashyal
-void LBNEAnalysis::FillTrackingPlaneH1Data(const G4Step& step,LBNETrajectory* currTrajectory){
+void LBNEAnalysis::FillTrackingPlaneH1Data(const G4Step& step){
 
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
@@ -1504,8 +1514,6 @@ void LBNEAnalysis::FillTrackingPlaneH1Data(const G4Step& step,LBNETrajectory* cu
     G4StepPoint *point = step.GetPostStepPoint();
     G4ThreeVector pos = point->GetPosition();
     G4ThreeVector mom = point->GetMomentum();
-    G4int parentID                   = track->GetTrackID();
-
 
     const G4ThreeVector ppoint = track->GetVertexPosition();
     const G4ThreeVector pmom = track->GetVertexMomentumDirection();
@@ -1693,9 +1701,10 @@ void LBNEAnalysis::FillTargetOutputData(const G4Step& step){
 
   if(fTNParticles < HkMaxP){
     G4Track *track = step.GetTrack();
+    // We are ignoring the Importance weight here... Why.. ?  Paul L. G. Lebrun. 
    // LBNETrajectory *ptrack = (LBNETrajectory*)(track->GetTrajectory());
-    LBNETrackInformation *info =
-    (LBNETrackInformation*)(track->GetUserInformation());
+//    LBNETrackInformation *info =
+//    (LBNETrackInformation*)(track->GetUserInformation());
 //    if(info != 0){
   //    fTNImpWt = info->GetNImpWt();
    // }
