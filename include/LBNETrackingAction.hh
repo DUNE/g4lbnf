@@ -30,5 +30,15 @@ class LBNETrackingAction : public G4UserTrackingAction
    LBNEPrimaryGeneratorAction *NPGA;
    G4EventManager *EvtManager;
    LBNEEventAction *LBNEEvtAct;
+   // 
+   // Debugging where the big deficit in pion production with respect to Fluka
+   //
+   mutable std::ofstream fOutHadronAtVectex; // close by defaults.. 
+   mutable bool doImportanceWeightSelection; // True by default, as decided by g4numi
+  public:
+    void OpenHadronAtVertex() const; 
+    inline void SetDoImportanceWeightSelection( bool t) const { doImportanceWeightSelection = t; } // Pseudo Const.. 
+    inline bool GetDoImportanceWeightSelection() const {return doImportanceWeightSelection; }
+   
 };
 #endif
