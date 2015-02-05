@@ -34,7 +34,7 @@ protected:
    bool fGeometryIntializedHere;
    bool fPhysicsInitializedHere;
    G4String fPhysicsListName; // such that we can write it onto the Dk2Nu Meta tree at a later point. 
-   G4String fPhysicsListNameDefault; //a default value, for possible later usage. P.L., Sept 2014. 
+//   G4String fPhysicsListNameDefault; //a default value, for possible later usage. P.L., Sept 2014. 
    LBNEEventAction *fLBNEEventAction;
    LBNESteppingAction *fLBNESteppingAction;
    LBNEStackingAction *fLBNEStackingAction ;
@@ -58,6 +58,7 @@ protected:
    bool fCreateTrkPlaneH2Output;  //Amit Bashyal
    bool fCreateTrkPlaneDPOutput;   //Amit Bashyal
    bool fCreateTrackingOutput;
+   bool fCreateTrackingTargetOutASCII;
    bool fCreateTargetOutput;  //Amit Bashyal
    int fVerboseLevel;   
   
@@ -93,6 +94,21 @@ public:
    inline void SetCreateASCIIOutput(bool t) { fCreateAsciiOutput = t;}
    inline bool GetCreateTrkPlaneOutput() const { return fCreateTrkPlaneOutput; }
    inline void SetCreateTrkPlaneOutput(bool t) { fCreateTrkPlaneOutput = t;}
+   inline bool GetCreateTrackingTargetOutASCII() const { return fCreateTrackingTargetOutASCII; }
+   inline void SetCreateTrackingTargetOutASCII(bool t) { 
+      fCreateTrackingTargetOutASCII = t;
+      if (t) {
+        const LBNESteppingAction *stepAct 
+	= reinterpret_cast<const LBNESteppingAction *>(G4RunManager::GetUserSteppingAction());
+	stepAct->InitiateHadronFluxFromTargetASCII();
+        const LBNETrackingAction *trackAct 
+	= reinterpret_cast<const LBNETrackingAction *>(G4RunManager::GetUserTrackingAction());
+	trackAct->OpenHadronAtVertex();
+        const LBNEStackingAction *stackAct 
+	= reinterpret_cast<const LBNEStackingAction *>(G4RunManager::GetUserStackingAction());
+	stackAct->OpenHadronAtVertex();
+      }
+   }
    inline G4String GetPhysicsListName() const {return fPhysicsListName; }
    inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
    inline G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
