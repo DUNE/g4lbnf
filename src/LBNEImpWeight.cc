@@ -55,6 +55,8 @@ G4double LBNEImpWeight::CalculateImpWeight(const G4Track *aTrack)
 	if(tr1->GetTrackID()==aTrack->GetParentID()) impwt=tr1->GetNImpWt(); 
 	ii++; 
       }
+//      std::cerr << " LBNEImpWeight::CalculateImpWeight, ancestor weight for track ID " 
+//               << aTrack->GetTrackID() << " is " << impwt << std::endl;
     } else {
       G4cout <<"LBNEImpWeight::Not a primary and no particle info"<<G4endl;
     }
@@ -100,7 +102,11 @@ G4double LBNEImpWeight::CalculateImpWeight(const G4Track *aTrack)
     if (psave > 1. || impwt/psave>100.) psave = 1.0;
     //don't let the weight be bigger than 100
    
+   
     if (G4UniformRand()<psave) {  //G4UniformRand() returns random number between 0 and 1
+//      std::cerr << " LBNEImpWeight::CalculateImpWeight, final weight for track ID " 
+//               << aTrack->GetTrackID() << " is " << impwt*1.0/psave << 
+//	       " Track P " << aTrack->GetMomentum() << " E " << totE << " psave " << psave << " parent weight " << impwt <<  std::endl;
       return impwt*1.0/psave;
     } else {
       return 0.;
