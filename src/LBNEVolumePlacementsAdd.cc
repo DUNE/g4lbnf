@@ -103,7 +103,7 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
     if (!fHorn1MotherIsPolycone) { // Obsolete code. 
       G4String targetTopStr = std::string("TargetUpstrM1");
       plM1 = Create(targetTopStr);
-      G4PVPlacement *vM1 = PlaceFinal(targetTopStr, vMTop);
+      vM1 = PlaceFinal(targetTopStr, vMTop);
     } else {
       targetTopStr = std::string("TargetNoSplitM1");
       plM1 = Create(targetTopStr);
@@ -528,7 +528,7 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
 // No, we don't !! The container volume are now made of graphite, so we have a bit of extra material 
 // on top of the cooling tube.  
 
-void LBNEVolumePlacements::declareTargetFinVertCorners(LBNEVolumePlacementData &info) {
+// void LBNEVolumePlacements::declareTargetFinVertCorners(LBNEVolumePlacementData &info) {
   // In this method we need to define of the 8 little corner piece of graphite 
   // on top/bottom of the graphite fin, left and right of the cooling tube. 
   // Since the fin is split into two logical part, this is twice as many as in the 700 kW version.. 
@@ -538,7 +538,7 @@ void LBNEVolumePlacements::declareTargetFinVertCorners(LBNEVolumePlacementData &
   //
 
 
-}
+//}
 
 void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
   
@@ -906,8 +906,8 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
       }
    }
    const double in = 2.54*cm;
-   const double innerConductThicknessNeck = 4.0*mm; // only relevant if fHorn1RadiusBigEnough is true. 
-   const double fHorn1RMinAllBG = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 1.25*mm; // Only 250 micron tolerance.  
+//   const double innerConductThicknessNeck = 4.0*mm; // only relevant if fHorn1RadiusBigEnough is true. 
+//   const double fHorn1RMinAllBG = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 1.25*mm; // Only 250 micron tolerance.  
 //
 //   std::cerr << " Start testing PlaceFinalHorn1, mother Logical volume name " << mother->GetLogicalVolume()->GetName() << std::endl;
    if ((std::abs(fHorn1LongRescale - 1.0) < 1.0e-5) && (std::abs(fHorn1RadialRescale - 1.0) < 1.0e-5)) 
@@ -930,8 +930,10 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
      G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
      G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;  
      posTmp[2] = -1.0*(plTrUpst->fParams[2])/2. + fHorn1UpstrZPositions[k];			      
-     const G4PVPlacement *plHorn1IO = new G4PVPlacement((G4RotationMatrix *) 0,	posTmp, pCurrent, nameStr + std::string("_P"), 
+     new G4PVPlacement((G4RotationMatrix *) 0,	posTmp, pCurrent, nameStr + std::string("_P"), 
                         vTrUpst->GetLogicalVolume(), false, 1, (fCheckVolumeOverLapWC && doCheckOverlapNoG4ConsBug));
+//     const G4PVPlacement *plHorn1IO = new G4PVPlacement((G4RotationMatrix *) 0,	posTmp, pCurrent, nameStr + std::string("_P"), 
+//                        vTrUpst->GetLogicalVolume(), false, 1, (fCheckVolumeOverLapWC && doCheckOverlapNoG4ConsBug));
 // Debugging misshaped volume, Oct 28 2013. 
 //     if (k == 3) {
 //        this->CheckOverlaps(plHorn1IO, 10000, 1.0e-5, true); 	
@@ -1434,8 +1436,8 @@ void LBNEVolumePlacements::PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother) {
 //
 // Place the inner conductor. A G4Polycone, fitting inside the mother G4Polycone. 
 //
-  const LBNEVolumePlacementData *plInfoM =
-     Find(G4String("PlaceFinalSimpleHorn1Poly"), G4String("Horn1PolyM1"), G4String("Create"));
+//  const LBNEVolumePlacementData *plInfoM =
+//     Find(G4String("PlaceFinalSimpleHorn1Poly"), G4String("Horn1PolyM1"), G4String("Create"));
 //  std::cerr << " Entering  PlaceFinalSimpleHorn1Poly, length of mother volume " <<
 //      plInfoM->fParams[2] << " Number of inner Pts " 
 //                         << fUseHorn1PolyNumInnerPts << " check " << fHorn1PolyListRinThickZVects.size() << std::endl;  
