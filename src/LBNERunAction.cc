@@ -189,7 +189,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
 //------------------------------------------------------------------------------
 void LBNERunAction::EndOfRunAction(const G4Run* aRun)
 {
-   const bool doLBNEQuickPiToNu = true; // default should be false!.  It will slow down execution.. 
+//   const bool doLBNEQuickPiToNu = true; // default should be false!.  Historical.. 
    if(LBNEQuickPiToNuVect::Instance()->doIt()) LBNEQuickPiToNuVect::Instance()->close();
 
    LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
