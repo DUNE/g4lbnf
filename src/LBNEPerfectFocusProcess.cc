@@ -105,8 +105,14 @@ G4double LBNEPerfectFocusProcess::GetMeanFreePath(const G4Track &aTrack, G4doubl
 
 
 G4double LBNEPerfectFocusProcess::GetFreePath(const G4Track &aTrack, G4double previousStepSize) {
-
-   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack.GetUserInformation());
+  
+   // In this context, we have no use for this 2nd parameter in the argument call. 
+   // However, one can not change the interface, G4VDiscreteProcess OO design.. We use to flag a crazy 
+   // value to avoid a compiler warning. (and burn some CPU cyvle, but it's good for the Grid economy. 
+   // Paul Lebrun, Feb. 2015 
+  
+   if (previousStepSize < -999999) std::cerr << " LBNEPerfectFocusProcess::GetFreePath, crazy prev step size.. " << std::endl;
+//   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack.GetUserInformation());
 //   if (previousStepSize < 1.0e-4) return previousStepSize;
 //   std::cerr << "  LBNEPerfectFocusProcess::GetMeanFreePath, got here! flag = " << oldTrInfo->GetPFFlag() << std::endl;
 //   if (oldTrInfo->GetPFFlag() == 1) return 1.0e103; // we are done,  the change of direction already occured. DOes not currently work!!!
@@ -142,7 +148,7 @@ G4bool LBNEPerfectFocusProcess::IsApplicable(const G4ParticleDefinition  &pDef) 
 }
 
 void LBNEPerfectFocusProcess::StartTracking(G4Track *aTrack) {
-   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
+//   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
 //   std::cerr << "  LBNEPerfectFocusProcess::StartTracking, id " << aTrack->GetTrackID() 
 //             << " at  " << aTrack->GetPosition() << " fRCoordOutOfTargetSq " << fRCoordOutOfTargetSq << std::endl;
    fZAtTrigger = -1.0e103;
