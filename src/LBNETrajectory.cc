@@ -94,6 +94,7 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
      fDecayCode = info->GetDecayCode();
      fTgen      = info->GetTgen();
      fNImpWt    = info->GetNImpWt();
+//     std::cerr << " Transfering ImpWeight = " <<  fNImpWt << " from trInfo, track id  " <<  aTrack->GetTrackID() << std::endl;
    }
    else 
    { 
