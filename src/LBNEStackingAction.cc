@@ -24,8 +24,8 @@
 LBNEStackingAction::LBNEStackingAction()
 { 
   pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
-
   std::cout << "LBNEStackingAction Constructor Called." << std::endl;
+  doImportanceWeightSelection = true; // Per G4Numi tradition.. 
 }
 
 //----------------------------------------------------------------------------------
@@ -38,11 +38,68 @@ LBNEStackingAction::~LBNEStackingAction()
    }
 }
 
+void LBNEStackingAction::OpenHadronAtVertex() const { // Pseudo const.. 
+   if (fOutHadronAtVectex.is_open()) {
+     std::cerr << " From LBNEStackingAction::OpenHadronAtVertex, file already opened, fatal... " << std::endl;
+     exit(2);
+   }
+   // Set a file name that can be unique.. Particularly, tailored for the use on FermiGrid
+   // But not mandated. 
+   int clusterNum = 0;
+   int procNum =0;
+   const char *clusterEnv = getenv("CLUSTER");
+   if (clusterEnv != 0) clusterNum = atoi(clusterEnv);
+   const char *procEnv = getenv("PROCESS");
+   if (procEnv != 0) procNum = atoi(procEnv);
+   std::string fName("./hadronFluxStackingASCII.txt");
+   if ((clusterNum != 0) || (procNum != 0)) {
+//     const char *userEnv = getenv("USER"); // assume it always works
+//     std::string aUserStr(userEnv); 
+     std::ostringstream fNStrStr; 
+     fNStrStr << "./hadronFluxStackingASCII_" 
+              << clusterNum << "_" << procNum << ".txt";
+     fName = fNStrStr.str();
+   }
+   fOutHadronAtVectex.open(fName.c_str());
+   fOutHadronAtVectex << " Evt X Y Z Px Py Pz Id " << std::endl;
+   std::cout << " LBNEStackingAction::OpenHadronAtVertex, Opening file " << 
+        fName << std::endl;
+   fName = std::string("./hadronFluxStackingASCIICl.txt");
+   if ((clusterNum != 0) || (procNum != 0)) {
+//     const char *userEnv = getenv("USER"); // assume it always works
+//     std::string aUserStr(userEnv); 
+     std::ostringstream fNStrStr; 
+     fNStrStr << "./hadronFluxStackingASCIICl_" 
+              << clusterNum << "_" << procNum << ".txt";
+     fName = fNStrStr.str();
+   }
+   fOutHadronAtVectexCl.open(fName.c_str());
+   fOutHadronAtVectexCl << " Evt X Y Z Px Py Pz Id " << std::endl;
+   std::cout << " LBNEStackingAction::OpenHadronAtVertex, Opening file " << 
+        fName << std::endl;
+   
+} 
+
 //----------------------------------------------------------------------------------
 G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * aTrack)
 {
    
-   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
+   if (fOutHadronAtVectex.is_open()) {
+      int myPid = aTrack->GetParticleDefinition()->GetPDGEncoding();
+      if (std::abs(myPid) == 211) {     
+        double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += aTrack->GetMomentum()[k]*aTrack->GetMomentum()[k];
+        double pTot = std::sqrt(pTotSq)/GeV;
+        if ((myPid == 2212) || ((pTot > 0.050) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
+	  int evtId = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
+	  fOutHadronAtVectex << " " << evtId;
+          for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << aTrack->GetPosition()[k];
+          for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << (aTrack->GetMomentum()[k])/GeV;
+          fOutHadronAtVectex  << " " << myPid << std::endl; 
+	} 
+      
+     }
+   }
+//   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
 //   std::cerr << " G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack, ptr track " 
 //             << (void*) aTrack << " info " <<  (void*) oldTrInfo << std::endl;
 //   if (oldTrInfo != 0) std::cerr << " ... PFFlag " << oldTrInfo->GetPFFlag() << std::endl;
@@ -77,7 +134,33 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
    LBNEStackingAction::KillThresholdParticles(classification, aTrack);
 //   LBNEStackingAction::KillOutOfWorldParticles(classification, aTrack); Obsolete in G4 
    LBNEStackingAction::KillUnimportantParticles(classification, aTrack);
-   
+//    
+   if (fOutHadronAtVectexCl.is_open() && (classification == fUrgent)) {
+      int myPid = aTrack->GetParticleDefinition()->GetPDGEncoding();
+      if (std::abs(myPid) == 211) {     
+        double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += aTrack->GetMomentum()[k]*aTrack->GetMomentum()[k];
+        double pTot = std::sqrt(pTotSq)/GeV;
+        if ((myPid == 2212) || ((pTot > 0.050) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
+	  int evtId = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
+	  fOutHadronAtVectexCl << " " << evtId;
+          for (int k=0; k != 3; k++) fOutHadronAtVectexCl << " " << aTrack->GetPosition()[k];
+          for (int k=0; k != 3; k++) fOutHadronAtVectexCl << " " << (aTrack->GetMomentum()[k])/GeV;
+          fOutHadronAtVectexCl  << " " << myPid << std::endl; 
+	} 
+      
+     }
+   }
+// 
+// specific checks for impotance weight. 
+//
+//   if (std::abs(aTrack->GetParticleDefinition()->GetPDGEncoding()) == 211) { 
+//      LBNETrackInformation *trInfo = reinterpret_cast<LBNETrackInformation*> (aTrack->GetUserInformation());  
+//      if (trInfo != 0) std::cerr << "LBNEStackingAction::classifyNewTrack, Track ID " << aTrack->GetTrackID() 
+//              << " Imp Weight " << trInfo->GetNImpWt() << std::endl;
+//      else std::cerr << "LBNEStackingAction::classifyNewTrack, Track ID " << aTrack->GetTrackID() 
+//              << " has no weight ... " << std::endl;
+//   }
+      
   return classification;
 }
 //----------------------------------------------------------------------------------
@@ -198,18 +281,23 @@ void LBNEStackingAction::KillOutOfWorldParticles(G4ClassificationOfNewTrack& cla
 void LBNEStackingAction::KillUnimportantParticles(G4ClassificationOfNewTrack& classification, 
 						  const G4Track * aTrack)
 {
-
-  //If importance weighting is on:
+  //If importance weighting might be on:
   if ((classification != fKill))
   {
     LBNETrackInformation* trackInfo=(LBNETrackInformation*)(aTrack->GetUserInformation());  
-    if (trackInfo!=0) 
-    {
-       G4double Nimpweight=LBNEImpWeight::CalculateImpWeight(aTrack);
-       if(Nimpweight==0.) { classification = fKill; } 
-       else               { trackInfo->SetNImpWt(Nimpweight); }
+    if (doImportanceWeightSelection) { 
+      if (trackInfo!=0) 
+        {
+           G4double Nimpweight=LBNEImpWeight::CalculateImpWeight(aTrack);
+//	   std::cerr << " LBNEStackingAction::KillUnimportantParticles, E " 
+//	             << aTrack->GetTotalEnergy() << " Imp weight " <<  Nimpweight << std::endl;
+          if(Nimpweight==0.) { classification = fKill; } 
+           else               { trackInfo->SetNImpWt(Nimpweight); }
+        }
+    } else {
+    // We do not change the classification.. 
+      if (trackInfo!=0) trackInfo->SetNImpWt(1.0);
     }
-  }
-
+  } 
 }
 
