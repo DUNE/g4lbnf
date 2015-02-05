@@ -30,7 +30,7 @@ class LBNESteppingAction : public G4UserSteppingAction
    void KillNonNuThresholdParticles(const G4Step * theStep);
    void CheckDecay(const G4Step * theStep);
 
-   void CheckInHornEndPlane(const G4Step * theStep, G4int nhorn);
+   void CheckInHornEndPlane(const G4Step * theStep);
 
    void CheckInTgtEndPlane(const G4Step * theStep);
    
@@ -75,6 +75,8 @@ private:
    bool goneThroughHorn1Neck;
    bool goneThroughHorn2Entr;
    bool doStudyParticleThroughHorns;
+   mutable bool doGenerateHadronFluxFromTargetASCII;
+   mutable std::ofstream fStrHadronFluxFromTargetASCII;
    G4String fStudyGeantinoMode;
    G4String fKeyVolumeForOutput;
    G4String fKeyVolumeForOutputTo;
@@ -104,6 +106,8 @@ public:
    void SetKeyVolumeForOutput(G4String v) {fKeyVolumeForOutput = v; }
    void SetKeyVolumeForOutputTo(G4String v) {fKeyVolumeForOutputTo = v; }
    void SetStudyParticleThroughHorns(bool t) {doStudyParticleThroughHorns = t;}
+   void InitiateHadronFluxFromTargetASCII() const; // Pseudo Const.. 
+   void FillHadronFluxFromTargetASCII(const G4Step *theStep) const;// Pseudo Const.. 
    inline int GetNumTracksKilledAsStuck() const { return fNumTracksKilledAsStuck;}
    inline void ResetNumSteps() const {fNumStepsCurrentTrack = 0;} // Not const on mutable. Screw you.. 
    inline void ResetEnergyDepInGraphite() const { fEnergyDepInGraphite = 0.;} // Same 
