@@ -31,21 +31,28 @@ LBNERunManager::LBNERunManager():
 nEvents(50000),
 fGeometryIntializedHere(false),
 fPhysicsInitializedHere(false),
-fMarsOrFlukaInputFileName(G4String("")),
-fAsciiOutputFileName(G4String("")),
-fNptOutputFileName(G4String("")),
 fPhysicsListName("QGSP_BERT"),
+fLBNEEventAction(0),
+fLBNESteppingAction(0),
+fLBNEStackingAction(0),
+fLBNETrackingAction(0),
+fLBNERunAction(0),
+fMarsOrFlukaInputFileName(""),
+fAsciiOutputFileName(""),
+fNptOutputFileName(""),
+fDk2NuOutputFileName(""),
+fDetectorLocationFileName("?"),
 fUseFluka(false),
 fUseMars(false),
 fCreateOutput(true),
 fCreateDk2NuOutput(false),
+fCreateAsciiOutput(false),
 fCreateTrkPlaneOutput(false),
 fCreateTrkPlaneH1Output(false), //Amit Bashyal To turn on and off the Horn 1 output
 fCreateTrkPlaneH2Output(false),  //Amit Bashyal To turn on and off the Horn 2 output
 fCreateTrkPlaneDPOutput(false),  //Amit Bashyal To turn on and off the Decay Pipe output
+fCreateTrackingTargetOutASCII(false),
 fCreateTargetOutput(false),  //Amit Bashyal To turn on and off the Target Output
-fCreateAsciiOutput(false),
-fDetectorLocationFileName("?"),
 fVerboseLevel(1)
 
 //:primaryGeneratorAction(0)
