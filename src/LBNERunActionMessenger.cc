@@ -80,6 +80,20 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   ParticlefromTargetOutput->SetDefaultValue (false);
   ParticlefromTargetOutput->AvailableForStates(G4State_Idle);
   
+  ParticlefromTargetOutputASCII = new G4UIcmdWithABool("/LBNE/run/ParticlefromTargetoutputASCII",this);
+  std::string aGuide("Turn on the tracking cylinder surrounding the target. Done in Stepping Action \n");
+  aGuide += std::string(" with G4 Stepper going from TargetUsptreamSimpleCylinder to TargetNoSplitHelium \n");
+  ParticlefromTargetOutputASCII->SetGuidance(aGuide.c_str());
+  ParticlefromTargetOutputASCII->SetParameterName("ParticlefromTargetoutputASCII",true);
+  ParticlefromTargetOutputASCII->SetDefaultValue (false);
+  ParticlefromTargetOutputASCII->AvailableForStates(G4State_Idle);
+  
+  SetSelectionByImportanceWeight = new G4UIcmdWithABool("/LBNE/run/SetSelectionByImportanceWeight",this);
+  SetSelectionByImportanceWeight->SetGuidance("Turn off the pion selection by importance weight (driven solely by pion energy \n");
+  SetSelectionByImportanceWeight->SetParameterName("SetSelectionByImportanceWeight",true);
+  SetSelectionByImportanceWeight->SetDefaultValue (true); // G4numi legacy code , so, to keep tradition, set on. 
+  SetSelectionByImportanceWeight->AvailableForStates(G4State_Idle);
+  
   SimulationName = new G4UIcmdWithAString("/LBNE/run/Simulation",this);
   SimulationName->SetGuidance("set external (fluka/mars) ntuple file name");
   SimulationName->SetParameterName("Simulation",true);
@@ -241,6 +255,8 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         TrackingPlaneHorn1Output;
    delete         TrackingPlaneHorn2Output;
    delete         ParticlefromTargetOutput;
+   delete         ParticlefromTargetOutputASCII;
+   delete         SetSelectionByImportanceWeight;
    delete         TrackingPlaneDecayPipeOutput;
 
    delete         SimulationName;
@@ -336,7 +352,22 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    {
      runManager->SetCreateTargetOutput(ParticlefromTargetOutput->GetNewBoolValue(newValues));
      } 
+     if (command == ParticlefromTargetOutputASCII)
+   {
+     runManager->SetCreateTrackingTargetOutASCII(ParticlefromTargetOutputASCII->GetNewBoolValue(newValues));
+     } 
+    if (command == SetSelectionByImportanceWeight) {
+    
+       LBNERunManager* runManager = dynamic_cast<LBNERunManager *>(G4RunManager::GetRunManager());
+       const LBNEStackingAction *staAct = reinterpret_cast<const LBNEStackingAction *> (runManager->GetUserStackingAction());
+       staAct->SetDoImportanceWeightSelection(SetSelectionByImportanceWeight->GetNewBoolValue(newValues));
+       if (staAct->GetDoImportanceWeightSelection()) 
+           std::cout << " Selection following Inportance weight will be applied. Importance weight might be computed " << std::endl;
+       else std::cout << " Selection following Inportance is turned off, importance weight set to 1 at stacking & tracking time " << std::endl;
+       const LBNETrackingAction *traAct = reinterpret_cast<const LBNETrackingAction *> (runManager->GetUserTrackingAction());
+       traAct->SetDoImportanceWeightSelection(SetSelectionByImportanceWeight->GetNewBoolValue(newValues));
    
+    }
    if (command == InputNtpTreeName)
    {
       std::ostringstream mStrStr;
