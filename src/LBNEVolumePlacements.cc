@@ -118,7 +118,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fTargetLengthIntoHorn = fTargetSLengthGraphite - 350.*mm + fArbitraryOffsetHystericalOne; //  Integration drawing 8875.000-ME-363028
    //last number emprically set 
      // to have the first fin target at coord 0.3mm, to follow the convention. 
-  
+     // Related to the following quantity... 
+     
+  fTargetLengthOutsideHorn = 450.0*mm; // Default with 1.2 mW (to avoid overlap.. ) 
   fTargetMaterialName = G4String("Graphite");
   fTargetDensity =  1.78*g/cm3; // Assume density of POCO ZXF-5Q  graphite
   fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
@@ -449,6 +451,7 @@ void LBNEVolumePlacements::setEntireTargetDims() {
 //      fTargetLengthOutsideExtra = fTargetLengthOutsideHorn - fTargetSLength;
 //      fTargetLengthOutsideHorn = fTargetSLength;
 //  }
+// Nominal does not defines fTargetLengthOutsideHorn..Must do it here... 
   fTargetLengthOutsideExtra = 95.53*mm; // due to various offsets in the upstream target...
   fTargetFinSpacingLength = 0.3*mm; // Nominal value.. 
   double  targetNumFinsNominal = fTargetSLengthGraphite/(fTargetFinLength + fTargetFinSpacingLength); 
@@ -463,7 +466,7 @@ void LBNEVolumePlacements::setEntireTargetDims() {
   fTargetSLengthGraphite = fTargetNumFins*fTargetFinLength + (fTargetNumFins-1)*fTargetFinSpacingLength; 
   fTargetFinSpacingLength = (fTargetSLengthGraphite  - fTargetNumFins*fTargetFinLength)/(fTargetNumFins - 1); //   
   if (std::abs(oldLength - fTargetSLengthGraphite) > 0.001*fTargetSLengthGraphite)
-     std::cout << " LBNEVolumePlacements::segmentTarget: Warning: re-adjust the target length from " <<
+     std::cout << " LBNEVolumePlacements::setEntireTargetDims: Warning: re-adjust the target length from " <<
         oldLength <<  " to " << fTargetSLengthGraphite << " to get  an integer number of 2 cm long segments " << std::endl;
   fTargetZ0Upstr = 0.;    // ??? Possibly resurrect for Horn1Mother in one piece,/ Aug/Sept 2014. 
   fTargetZ0Downstr = 0. ;
@@ -569,7 +572,7 @@ LBNEVolumePlacementData*
         info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*mm; // Last offset due to various margins.  Adjusted with Geantino's  
 	std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "length " <<  info.fParams[2]
 	          << " as upst off " << distHorn1UpstrToZ0 
-		  << " with fTargetLengthOutsideHorn" <<  fTargetLengthOutsideHorn << std::endl;
+		  << " with fTargetLengthOutsideHorn = " <<  fTargetLengthOutsideHorn << std::endl;
     }
    // Such that we keep the same global coordinate system. 
     info.fTypeName = G4String("Box");
@@ -1858,6 +1861,7 @@ LBNEVolumePlacementData*
 			  // the decay pipe. 
 			  // Ref Drawing 2251.000-ME-487107 + drawing from Rich Stefaneck, who obtained it
 			  // from Diane Reiztner
+			  // see also Doc db 5339-v5, page 30 
 	std::cerr << " radius of the snout " << info.fParams[1] << " Length " << info.fParams[2] << std::endl;		  
         G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
 	                            info.fParams[2]/2., 0., 360.*deg);
