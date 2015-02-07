@@ -303,6 +303,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
      this->setMotherVolumeForHorn1();
    }
    
+   fExtendChaseLength = 0.;
+   
    this->DeclareHorn2Dims();  // See in file LBNEDownstrVolPlacements.cc 
    
        // Details about the plug 
@@ -314,6 +316,10 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //
 // Ad the decay pipe snout info, this is not very long... 
 //
+   fDecayPipeLongPosition = 17.3*m; // Tentatively fixzed!!! See "Location Plans and List of Drawing, LBNE CD1 review, CDR-30" 
+   // However, for the purpose of Horn placement optimization, this could be overwritten in 
+   // ExtendChaseLengthForHorn2 Paul Lebrun, Feb 2015 
+   //
    fDecayPipeWindowZLocation = fHorn2LongPosition +  (fHorn2LongRescale-1.0)*fHorn2Length + 201.484*in; 
 //
      // The above has been kindly measured off the actual drawing 2251.000-ME-487107, by Glenn Waver, 
@@ -1800,9 +1806,8 @@ LBNEVolumePlacementData*
             const LBNEVolumePlacementData *plInfoS = Find(name, G4String("DecayPipeSnout"), G4String("Create"));
 	    fDecayPipeLongPosition = plInfoS->fPosition[2] + plInfoS->fParams[2]/2.;
        } else {
-	   fDecayPipeLongPosition = 17.3*m; //Fixed !!! See "Location Plans and List of Drawing, LBNE CD1 review, CDR-30" 
 	   std::cerr << " The decay pipe will start " << fDecayPipeLongPosition 
-	             << " meters from the start of Horn1 " << std::endl; 
+	             << " meters from the start of Horn1, without Decay Pipe snout..  " << std::endl; 
        }
 	// longitudinal position of the entrance of the decay pipe hall. 
        info.fPosition[2] = info.fParams[2]/2. +  fDecayPipeLongPosition + 2.0*cm;
