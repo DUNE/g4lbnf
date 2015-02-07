@@ -93,7 +93,7 @@ class LBNEPrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
   inline double GetBeamBetaFunctionY() const { return fBeamBetaFunctionY;}
   
   inline double GetBeamAngleTheta() const { return fBeamAngleTheta; } 
-  
+    
 private:
 
   LBNERunManager*         fRunManager;
@@ -104,7 +104,7 @@ private:
   TFile *fInputFile;
   TTree *fInputTree;
   std::ifstream fFlukaASCII;
-  size_t maxLengthForFlukaLine=1000;
+  size_t maxLengthForFlukaLine;
   char *lineForFluka;
 
   G4int fProtonN;  
