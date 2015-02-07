@@ -362,8 +362,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   if (fPlacementHandler->GetHorn1MotherIsPolycone()  && fPlacementHandler->GetUseHorn1Polycone())
            fPlacementHandler->UpdateParamsForHorn1MotherPoly(); // This could change the length of Horn1.. 
 
-  if (!fPlacementHandler->GetUseMarsTargetHorns()) { 
-
+  if (!fPlacementHandler->GetUseMarsTargetHorns()) {
+  
+     fPlacementHandler->ExtendChaseLengthForHorn2(); // Feb 2015: Optimization.. 
+     
      LBNEVolumePlacementData *plTHAH = fPlacementHandler->Create(G4String("TargetHallAndHorn1"));
     std::cerr << " Placement data for volume TargetHallAndHorn1, half length  " 
               << plTHAH->fParams[2]/2. << " At z  " << plTHAH->fPosition[2] << std::endl;
