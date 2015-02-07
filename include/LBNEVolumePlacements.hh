@@ -136,6 +136,8 @@ public:
   void PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother); // For Horn1 Optimization studies.  
   void UpdateParamsForHorn1MotherPoly();
   
+  
+  void ExtendChaseLengthForHorn2(); // Feb. 2015: Optimization seems to require longer chase. 
   void PlaceFinalHorn2(G4PVPlacement *mother);
   
   void PlaceFinalDecayPipeSnout(G4PVPlacement *mother);
@@ -677,6 +679,12 @@ private:
   G4String fHorn2InnerCondMat; // so that we can study the relevance of thinning the conductor. 
   G4String fHorn2AllCondMat; // so that we can study the relevance of thinning the conductor. 
 //
+//  Ferburary 7-10 2015: The optimum geometry prefers a longer Horn2, and placed further downstresm
+// Extend the chase, optionally, and reduce the decay pipe length  See method ExtendChaseForHorn2 
+//
+   G4double fExtendChaseLength;
+// 
+
 // ===========================================
 //
 //
