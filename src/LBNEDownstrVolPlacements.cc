@@ -2145,7 +2145,26 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
      } 
  } // on the 120 degree symmetry point.
 }
-
+void LBNEVolumePlacements::ExtendChaseLengthForHorn2(){
+  //
+  // Pior to construct the long chase that contains both the target and the horns, we check the length of this mother volume
+  // is sufficient. If not, we do not extend the tunnel, but reduce the decay pipe length. Paul L. Lebrun, Feb 2015. 
+  // Based on discussion with Alberto M., Feb 6 2015. 
+  //
+  const double aH2AllLength = fHorn2Length + 4.0*fHorn2LengthMargin + 2.5*cm; // Last is the Amit's tracking plane
+  // We assume here that the decay pipe snout will not be placed.. 
+  const double aEndH2 = aH2AllLength + fHorn2LongPosition - fHorn2OffsetIOTr1; // See Placement of Horn2Hall
+  if (aEndH2 > fDecayPipeLongPosition ) {
+    const double delta = aEndH2 - fDecayPipeLongPosition + 1.0*cm; // Last if for good measure..
+    fDecayPipeLongPosition += delta;
+    fDecayPipeLength -= delta;
+    std::cerr << " LBNEVolumePlacements::ExtendChaseLengthForHorn2, moving beginning of decay pipe downstream by " 
+              << delta/m  << " meters " << std::endl;
+    std::cerr << " New Decay length = " <<  fDecayPipeLength/m << " Starting at " 
+              <<  fDecayPipeLongPosition/m << " meters"  << std::endl;
+  }
+  
+}
 double LBNEHornRadialEquation::inchDef = 2.54*cm;
 
 LBNEHornRadialEquation::LBNEHornRadialEquation(double rc, double zc, double rOff, bool isParabolic):
