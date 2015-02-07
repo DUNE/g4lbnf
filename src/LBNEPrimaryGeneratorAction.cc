@@ -217,6 +217,7 @@ G4bool LBNEPrimaryGeneratorAction::OpenNtupleFLUKAASCII(G4String ntupleName)
       G4Exception("LBNEPrimaryGeneratorAction::OpenNtupleFLUKAASCII", " ", 
                 FatalErrorInArgument, " Fluka Input file is not open, unexpected and fatal " );
     }
+  maxLengthForFlukaLine = 1000;
   lineForFluka = static_cast<char*>(malloc(maxLengthForFlukaLine));  
   fFlukaASCII.getline(lineForFluka, maxLengthForFlukaLine);
   if (!fFlukaASCII.good()) {
