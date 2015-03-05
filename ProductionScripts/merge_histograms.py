@@ -54,6 +54,53 @@ def merge_histos(filevec,outfile):
     return
 
 
+def merge_globes(filevec,outfile):
+
+    if len(filevec)==0:
+        print "merge_histograms.py, merge_globes(): No files to merge."
+        return;
+
+    n_files = 0
+            
+    total_flux = []
+    for i in range(501):
+        total_flux.append([0,0,0,0,0,0,0])
+
+
+    for i in range(0,len(filevec)):
+        next_file = open(filevec[i])
+        lines = next_file.readlines()
+        next_file.close()
+
+        flux = []
+        problem_found = (len(lines)!=501)
+        for line in lines:
+            if len(line.split())!=7: 
+                problem_found = True
+            else:
+                flux.append([float(line.split()[0]),float(line.split()[1]),float(line.split()[2]),float(line.split()[3]),float(line.split()[4]),float(line.split()[5]),float(line.split()[6])])
+                               
+        if not problem_found:
+                n_files = n_files+1       
+                for i in range(501):
+                    total_flux[i][0] = flux[i][0]
+                    for j in range(1,7):
+                        total_flux[i][j] += flux[i][j]
+            
+    for i in range(501):
+        for j in range(1,7):
+            total_flux[i][j] = total_flux[i][j]/n_files
+
+    out_file = open(outfile,"w");
+    print "writign to "+outfile
+    for i in range(501):
+        for j in range(7):
+            out_file.write(str(total_flux[i][j])+" ")
+        out_file.write("\n")
+
+    return
+
+
 
 ###################################################
 #
@@ -96,21 +143,6 @@ if options.g4lbne_dir.find("$USER")>=0:
 if options.input_dir.find("$USER")>=0:
     options.input_dir = options.input_dir.replace("$USER",os.getenv("USER"));
 
-###################################################
-#
-# Check validity of specified options
-#
-###################################################
-g4lbne_executable=options.g4lbne_dir+"/g4lbne";
-if not os.path.exists(g4lbne_executable):
-    print "I can't find a g4lbne executable at "+g4lbne_executable
-    sys.exit()
-
-g4lbne_setup=options.g4lbne_dir+"/setups/setup_g4lbne_fnal.sh"
-if not os.path.exists(g4lbne_setup):
-    print "I can't find a g4lbne setup script at "+g4lbne_setup
-    sys.exit()
-    
 physics_list = options.physics_list
 print "Using GEANT4 physics list",physics_list
 
@@ -147,7 +179,8 @@ flux_dir = options.input_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+
 
 plot_files = []
 fastmc_files = []
-# to do: sort out how to merget globes files
+globes_files = []
+# to do: sort out how to merge globes files
 
 for file in os.listdir(flux_dir+"/histos/"):
 
@@ -155,14 +188,18 @@ for file in os.listdir(flux_dir+"/histos/"):
         plot_files.append(os.path.join(flux_dir+"/histos/",file));
     elif file.endswith("_"+options.location+"_fastmc.root"):
         fastmc_files.append(os.path.join(flux_dir+"/histos/",file));
+    elif file.endswith("_"+options.location+"_globes_flux.txt"):
+        globes_files.append(os.path.join(flux_dir+"/histos/",file));
     else:
         continue
     
 print "Found "+str(len(plot_files))+" histograms to merge."
 print "Found "+str(len(fastmc_files))+" fastmc files to merge."
+print "Found "+str(len(globes_files))+" globes files to merge."
 
 merge_histos(plot_files,flux_dir+"/"+file_prefix+"_"+options.location+".root");
 merge_histos(fastmc_files,flux_dir+"/"+file_prefix+"_"+options.location+"_fastmc.root");
+merge_globes(globes_files,flux_dir+"/"+file_prefix+"_"+options.location+"_globes_flux.txt");
 
 
 """
