@@ -424,3 +424,32 @@ LBNEMagneticFieldHorn::~LBNEMagneticFieldHorn() {
    std::cerr << " Closing Output Trajectory file in LBNEMagneticFieldHorn " << std::endl;
    if (fOutTraj.is_open()) fOutTraj.close();
 }
+//
+// Decay pipe field.. 
+//
+LBNEMagneticFieldDecayPipe::LBNEMagneticFieldDecayPipe(bool isToroidal) : 
+isToroid(isToroidal),
+fWireCurrent(0.),
+fWireRadius(0.)
+{
+}
+void LBNEMagneticFieldDecayPipe::GetFieldValue(const double Point[3],double *Bfield) const
+{
+
+  
+   G4double current = fWireCurrent/ampere/1000.;
+   for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
+//
+// No misalignement of this wire..
+//
+   const double r = std::sqrt(Point[0]*Point[0] + Point[1]*Point[1]); 
+   if (r < fWireRadius) return;
+   
+   double magBField = current / (5.*r/cm)/10*tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
+   Bfield[0] = -magBField*Point[1]/r;
+   Bfield[1] = magBField*Point[0]/r;
+   
+//   std::cerr << " LBNEMagneticFieldWire::GetFieldValue Z " << Point[2] 
+//             << " current " << current << " r " << r << " magfield " << magBField << std::endl;
+   
+}
