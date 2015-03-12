@@ -570,6 +570,29 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      bool value = volP->GetRemoveDecayPipeSnout(); // 
      fRemoveDecayPipeSnout->SetDefaultValue(value);
    }
+   //
+   // March 2015: Adding a wire all the way down the beam pipe. 
+   //
+   {
+     fRadiusMilindWire =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/MillindWireRadius", this);
+     G4String guidance("Set the radius of the write that runs down the beam pipe.     \n  ");
+     fRadiusMilindWire->SetGuidance(guidance);
+     fRadiusMilindWire->SetParameterName("MillindWireRadius", true);
+     bool value = volP->GetRadiusMilindWire(); // 
+     fRadiusMilindWire->SetDefaultValue(value);
+     fRadiusMilindWire->SetDefaultUnit ("mm");
+     fRadiusMilindWire->SetUnitCandidates ("mm cm");
+   }
+   {
+     fCurrentMilindWire =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/MillindWireCurrent", this);
+     G4String guidance("Set the Current of the write that runs down the beam pipe.     \n  ");
+     fCurrentMilindWire->SetGuidance(guidance);
+     fCurrentMilindWire->SetParameterName("MillindWireCurrent", true);
+     bool value = volP->GetCurrentMilindWire(); // 
+     fCurrentMilindWire->SetDefaultValue(value);
+     fCurrentMilindWire->SetDefaultUnit ("kA");
+     fCurrentMilindWire->SetUnitCandidates ("kA");
+   }
 
   
 }
@@ -910,5 +933,15 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetRemoveDecayPipeSnout(cmdWD->GetNewBoolValue(newValue));
    }
-  
+   //
+   // Milind Wire in the decay pipe.. 
+    if (command == fRadiusMilindWire) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetRadiusMilindWire(cmdWD->GetNewDoubleValue(newValue));
+   }
+    if (command == fCurrentMilindWire) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetCurrentMilindWire(cmdWD->GetNewDoubleValue(newValue));
+   }
+ 
 }
