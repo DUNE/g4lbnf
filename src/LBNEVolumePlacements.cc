@@ -358,6 +358,10 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    
    std::cerr << " Removing the shields until the position of Horn1 is confirmed !!! " << std::endl;
    fDoInstallShield = false;
+   
+   fRadiusMilindWire = 0.;
+   fCurrentMilindWire = 0.;
+
 }
 //
 // Compute the number of segments and adjust the overall length, and the spacing such that 
