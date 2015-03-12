@@ -458,8 +458,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     plH2Dat->fCurrent->SetFieldManager(aFieldMgr2,true); //attach the local field to logical volume
     
     this->ConstructLBNEHorn2TrackingPlane(tunnel);  //Call the Horn2TrackingPlane Amit Bashyal
-
-    // we forgot the baffle. 
+   // we forgot the baffle. 
     
     fPlacementHandler->Create(G4String("Baffle"));
     // This will be a surveyed elements, but let us skip this step for now.    
@@ -494,7 +493,22 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
    fPlacementHandler->PlaceFinal(G4String("DecayPipeOuterWall"), vDecayPipe);
    fPlacementHandler->PlaceFinal(G4String("DecayPipeWall"), vDecayPipe);
    fPlacementHandler->PlaceFinal(G4String("DecayPipeVolume"), vDecayPipe);
-   
+    //
+    // March 2015: Milind Diwan suggested to install a wire down the beam pipe. 
+    //
+    if (std::abs(fPlacementHandler->GetCurrentMilindWire()) > 1.0e-6) {
+    
+      LBNEMagneticFieldDecayPipe *fieldDecayPipe = new LBNEMagneticFieldDecayPipe(false); // we use the horn field
+      fieldDecayPipe->SetWireCurrent(fPlacementHandler->GetCurrentMilindWire());
+      fieldDecayPipe->SetWireRadius(fPlacementHandler->GetRadiusMilindWire());
+      G4FieldManager* aFieldMgr3 = new G4FieldManager(fieldDecayPipe); //create a local field		 
+      aFieldMgr3->SetDetectorField(fieldDecayPipe); //set the field 
+      aFieldMgr3->CreateChordFinder(fieldDecayPipe); //create the objects which calculate the trajectory
+      const LBNEVolumePlacementData *plDCV =
+                 fPlacementHandler->Find("FieldDecayPipe", "DecayPipeVolume", "DetectorConstruction");
+       plDCV->fCurrent->SetFieldManager(aFieldMgr3,true); //attach the local field to logical volume
+    }
+    
    //Define geometry absorber from /LBNE/det/ConstructSimpAbsorber true/false option
    if (this->fConstructSimpAbsorber){
      this->ConstructLBNEHadronAbsorberSimple(tunnel);
