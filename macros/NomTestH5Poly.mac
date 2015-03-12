@@ -1,0 +1,87 @@
+#-----------------------------------------------------------------------------------
+#
+# An example script for running the Standard Neutrino Beam simulation in G4LBNE
+# using a Geant4 generated proton beam. P. Lebrun
+#
+# Place here the commands that modify the default geometry. 
+# We are at Geant4 stage call "PreInit" 
+#
+#
+# For 1.2 MW operation: 
+# 
+#/LBNE/det/Use1p2MW True O.K. by default. 
+#
+/LBNE/det/waterThickInHorn 0 mm
+/LBNE/det/Horn2LongRescale 1.77919845039 
+#/LBNE/det/Horn2LongRescale 1.0000077919845039 
+/LBNE/det/Horn2RadialRescale 1.88888 
+#/LBNE/det/Horn2RadialRescale 2.0 
+#/LBNE/det/Horn2RadialRescale 1.000001 
+/LBNE/det/Horn2RadialRescaleCst -25. mm 
+/LBNE/det/Horn2RadialRescale 1.6657278717 
+/LBNE/det/Horn2LongPosition 7.70375612529 m
+/LBNE/det/GraphiteTargetLength 1.89136122948 m
+/LBNE/det/GraphiteTargetFinWidth 14.6261854267 mm
+/LBNE/det/seHornCurrent 263.73639697 kA
+/LBNE/det/UseHorn1Polycone True 
+/LBNE/det/NumInnerPtsHorn1Polycone 10 
+/LBNE/det/Horn1PolyPt0RinThickZ 417.665421897  2.000  0.00 mm
+/LBNE/det/Horn1PolyPt1RinThickZ 21.1277198234  2.000  1.00 mm
+/LBNE/det/Horn1PolyPt2RinThickZ 21.1277198234  2.000  1625.92686049 mm
+/LBNE/det/Horn1PolyPt3RinThickZ 150.437558459  2.000  2614.16286519 mm
+/LBNE/det/Horn1PolyPt4RinThickZ 150.437558459  2.000  3418.32419114 mm
+/LBNE/det/Horn1PolyPt5RinThickZ 59.1906858261  2.000  3707.2771992 mm
+/LBNE/det/Horn1PolyPt6RinThickZ 59.1906858261  2.000  3866.71831172 mm
+/LBNE/det/Horn1PolyPt7RinThickZ 75.1315924933  2.000  4027.49879636 mm
+/LBNE/det/Horn1PolyPt8RinThickZ 75.1315924933  2.000  4760.34469966 mm
+/LBNE/det/Horn1PolyPt9RinThickZ 417.665421897  2.000  4761.34469966 mm
+/LBNE/det/Horn1PolyOuterRadius 417.665421897 mm
+/LBNE/det/TargetLengthOutsideHorn 0 m
+
+#
+/LBNE/det/seHornCurrent 200 kA
+/LBNE/det/MillindWireRadius 1 cm
+/LBNE/det/MillindWireCurrent 1 kA
+#
+/LBNE/det/construct
+#
+#exit
+/run/initialize
+#
+# We are at Geant4 stage "idle" 
+#
+/event/verbose 0
+/tracking/verbose 0 
+#
+# Primary vertex setting 
+#
+# Allows the RunID, which is included in the
+# output file name(s), to be set at runtime.
+#
+/LBNE/run/setRunID 11
+/LBNE/rndm/setRndmSeed 11
+#
+# If NOT using an external hadron file then this establishes how 
+# many particles(protons) to use during the simulation. To be consistent 
+# with past neutrino ntuples each run uses 500000 or 100000 protons
+#
+#/LBNE/run/NEvents 5000
+/LBNE/run/NEvents 5
+/LBNE/output/OutputNtpFileName testDk2Nuv2c_xxx
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName testDk2Nuv2c_xxx
+#/LBNE/run/DetectorPositionFileName /lbne/app/users/lebrun/work2/dev2/repo/myNearDetectors.txt
+#
+#/LBNE/output/DoComputeEDepInGraphite true
+# This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
+#
+/tracking/verbose 0
+/run/beamOn 
+#
+exit
+#
+#NOTE: To debug problems grep for "PROBLEM" in the output of the simulation
+# "PROBLEM" statements are printed when there is a problem.
+#
+
+
