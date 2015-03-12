@@ -525,7 +525,10 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
     fParticleGun->SetParticlePosition(G4ThreeVector(x, y, z));
     fParticleGun->SetParticleMomentumDirection(direction);
 //    std::cerr << " Muon Vertex " << G4ThreeVector(x, y, z) << " direction " << direction << std::endl;
-    if (fUseMuonGeantino) fParticleGun->SetParticleEnergy(fProtonMomentumMag -  (105.658*MeV));
+    if (fUseMuonGeantino) {
+         fParticleGun->SetParticleEnergy(fProtonMomentumMag -  (105.658*MeV));
+//	 std::cerr << " I am indeed calling for muon .. and quit " << std::endl; exit(2);
+    }
      // back door use of the proton momentum data card.,
                             // or see above, for scanning on pMu..This is the kinetic energy of the gun, not the total energy. . 
     fParticleGun->GeneratePrimaryVertex(anEvent);
