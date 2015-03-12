@@ -109,7 +109,7 @@ print "Using GEANT4 physics list",physics_list
 #f.close()
 
 #version = lines[0].strip()[1:]
-version="v3r3p4"
+version="v3r3p5"
 
 ###################################################
 #
@@ -246,10 +246,10 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     fdglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD_globes_flux.txt";
 
     if not options.histsonly and not options.notuples:
-        wrapper.write("ifdh cp "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
+        wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
         wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
     else:
-        wrapper.write("ifdh cp "+flux_dir+ntuple_output+" "+ temp_dir+ntuple_output+"\n")
+        wrapper.write("ifdh cp --force=expgridftp"+flux_dir+ntuple_output+" "+ temp_dir+ntuple_output+"\n")
     # make histograms
     wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"LBNEND\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
     wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"LBNEFD\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
@@ -257,12 +257,12 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     wrapper.write("echo BLAH\n");
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
 
-    wrapper.write("ifdh cp "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+ndhisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+fdhisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+ndfmchisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+fdfmchisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+ndglobeshisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+fdglobeshisto_output+"\n");
+    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+ndhisto_output+"\n");
+    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+fdhisto_output+"\n");
+    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+ndfmchisto_output+"\n");
+    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+fdfmchisto_output+"\n");
+    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+ndglobeshisto_output+"\n");
+    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+fdglobeshisto_output+"\n");
 
     wrapper.close();
     
@@ -295,7 +295,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         print "type "+script_filename+" to execute"
     else:
 #        stat_code = os.system("jobsub_submit.py  -M --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne file:///`pwd`/monitoring_test.sh --opportunistic --OS=SL6 -g -L "+logfile+" "+script_filename);
-        os.system("jobsub_submit.py  --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne -L "+logfile+" file:///"+script_filename);
+        os.system("jobsub_submit.py --use_gftp --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne -L "+logfile+" file:///"+script_filename);
 
     print "DONE"
     

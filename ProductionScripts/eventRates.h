@@ -29,7 +29,8 @@ public :
    
    Double_t        fTotalPOT; //total pot used for all files
    std::string     ffilename; //filename for saving histograms
-   std::string     detectorname; // name for det location
+
+   std::string detectorname;
    double detx;     // detector location
    double dety;
    double detz;
@@ -168,7 +169,7 @@ public :
    TBranch        *b_data_tptype;   //!
    TBranch        *b_data_tgen;   //!
 
-   eventRates(std::string user = "beam", std::string version = "v2r4p1", std::string macro = "Nominal", std::string current = "200kA", std::string location = "LBNEFD", std::string physics_list = "QGSP_BERT", int n_files = 250, int start_index = 1, double pot_per_file = 100000, bool on_grid = false);
+   eventRates(std::string user = "beam", std::string version = "v2r4p1", std::string macro = "Nominal", std::string current = "200kA", std::string location = "LBNEFD", std::string physics_list = "QGSP_BERT", int n_files = 250, int start_index = 1, double pot_per_file = 100000, bool on_grid = false, double user_position_x = 0, double user_position_y = 0, double user_position_z = 0);
 
    virtual ~eventRates();
    virtual Int_t    Cut(Long64_t entry);
@@ -211,7 +212,7 @@ public :
 
 #ifdef eventRates_cxx
 
-eventRates::eventRates(std::string user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files, int start_index, double potperfile, bool on_grid)
+eventRates::eventRates(std::string user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files, int start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
@@ -222,42 +223,31 @@ eventRates::eventRates(std::string user, std::string version, std::string macro,
 
   // Read the cross-sections from files
   ReadXSecsFromFiles();
+  
+  // if the user has requested an exact position, use that one
+  if(user_position_x!=0 || 
+     user_position_y!=0 || 
+     user_position_z!=0) {
+    detx = user_position_x;
+    dety = user_position_y;
+    detz = user_position_z;
+  }
 
-  // Set detector coordinates based on requested detector location
-  detectorname = location;
-  if(location=="LBNEND") {
+  // Otherwise Set detector coordinates based on requested detector location
+  else if(location=="LBNEND") {
     detx = 0.0;
     dety = 0.0;
     detz = 45900.0;
   }
-  if(location=="LBNENDX25mm") {
-    detx = 2.5;
-    dety = 0.0;
-    detz = 45900.0;
-  }
-  if(location=="LBNENDY25mm") {
-    detx = 0;
-    dety = 2.5;
-    detz = 45900.0;
-  }
   
-  if(location=="LBNEFD") {
+  else if(location=="LBNEFD") {
     detx = 0.0;
     dety = 0.0;
     detz = 129700000.0;
   }
 
-  if(location=="LBNEFDX21") {
-    detx = 2100.0;
-    dety = 0.0;
-    detz = 129700000.0; 
-  }
-  if(location=="LBNEFDY21") {
-    detx = 0.0;
-    dety = 2100.0;
-    detz = 129700000.0; 
-  }
-  
+  detectorname = location;
+
   std::string flux_dir = "/lbne/data/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
   if(user=="beam")
     flux_dir = "/lbne/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
