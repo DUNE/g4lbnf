@@ -683,8 +683,13 @@ private:
 // Extend the chase, optionally, and reduce the decay pipe length  See method ExtendChaseForHorn2 
 //
    G4double fExtendChaseLength;
-// 
-
+//
+// March 10 2015: Implement the magentic field inside the decay pipe.. 
+//
+ 
+   G4double fRadiusMilindWire;
+   G4double fCurrentMilindWire;
+//
 // ===========================================
 //
 //
@@ -810,7 +815,12 @@ private:
    
   inline bool GetRemoveDecayPipeSnout() const {return fRemoveDecayPipeSnout;}
   inline void SetRemoveDecayPipeSnout(bool t) { fRemoveDecayPipeSnout = t;}
-	
+  
+  inline double GetRadiusMilindWire() const {return fRadiusMilindWire;}
+  inline void SetRadiusMilindWire(double r) { fRadiusMilindWire = r;}
+  inline double GetCurrentMilindWire() const {return fCurrentMilindWire;}
+  inline void SetCurrentMilindWire(double r) { fCurrentMilindWire = r;}
+  	
 };
 
 #endif
