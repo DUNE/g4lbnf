@@ -86,6 +86,12 @@ private:
   G4UIcmdWithADoubleAndUnit* fDecayPipeLongPosition; // From the target 
   G4UIcmdWithADoubleAndUnit* fDecayPipeUpstreamWindowThickness;
   G4UIcmdWithAString* fDecayPipeGas; // Air or Helium supported 
+//
+// March 10-15 Placing a magnetic field inside the decay pipe.  
+// Assuming coming from a wire. Suggested by Millind Diwan 
+//
+  G4UIcmdWithADoubleAndUnit* fRadiusMilindWire;
+  G4UIcmdWithADoubleAndUnit* fCurrentMilindWire;
   
   G4UIcmdWithADoubleAndUnit* fLengthOfRockDownstr;
 
