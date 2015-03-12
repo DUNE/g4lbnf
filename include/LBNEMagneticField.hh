@@ -125,5 +125,24 @@ class LBNEMagneticFieldHorn : public G4MagneticField
 
 };
 
+class LBNEMagneticFieldDecayPipe : public G4MagneticField
+{
+  public:
+    explicit LBNEMagneticFieldDecayPipe(bool isToroidal);
+    
+  virtual void GetFieldValue( const double Point[3], double *Bfield ) const;
+
+  private:
+   G4bool isToroid;
+   G4double fWireCurrent;
+   G4double fWireRadius;
+  
+  public:
+    
+   inline void SetWireCurrent(G4double iC) {fWireCurrent = iC;}
+   inline G4double GetWireCurrent() const { return fWireCurrent;}
+   inline void SetWireRadius(G4double r) {fWireRadius = r;}
+   inline G4double GetWireRadius() const { return fWireRadius;}
+};
 #endif
 
