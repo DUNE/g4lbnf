@@ -372,6 +372,22 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 void LBNEVolumePlacements::SegmentTarget() {
 
   const G4double in = 2.54*cm;
+  // simplify the geometry if we have a simple target. No front can, all target related dimensions, including He Comtainment vessel, 
+  // have no materail to speak off .. 
+  //
+  if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
+    fTargetSLength = fSimpleTargetLength;
+    fTargetSLengthGraphite = fSimpleTargetLength+ 0.1*mm;
+    fTargetCTubeMaterial = std::string("HeliumTarget");
+    double effectiveRadius = fUseSimpleTargetCylinder ? fSimpleTargetRadius :
+                        std::max(fSimpleTargetHeight, fSimpleTargetWidth);
+    fTargetCTubeOuterRadius = effectiveRadius + 0.020*mm;
+    fTargetCTubeInnerRadius = effectiveRadius + 0.010*mm;
+    // We do not change the lengths, they won't create conflicts in the Russina-doll type of geometry we have.. 
+    fTargetHeContTubeThickness = 0.005*mm;
+    fTargetHeContTubeInnerRadius =  effectiveRadius + 0.025*mm;
+    return;
+  }
 
   fTargetSLength = fTargetSLengthDownstrEnd + fTargetSLengthGraphite; // Russian drawing 7589-00-00-00 
   if (!fUsePseudoNova) {
@@ -595,11 +611,21 @@ LBNEVolumePlacementData*
     info.fParams[2] = fTotalLengthUpstreamAssembly - 0.001*mm;
     info.fPosition[2] =-plInfo->fParams[2]/2. + fTotalLengthUpstreamAssembly/2.;
     // August 2014: Push the target into the horn, by pushing the whole assembly. 
+    if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {  // Remove geometrical constraint, such that 
+     	info.fParams[0] = 2.0*(fTargetHeContTubeInnerRadius + 0.175*mm);
+     	info.fParams[1] = info.fParams[0];
+     	std::cerr << " Creating UpstreamTargetAssembly with transv. size " 
+	          << info.fParams[0] << " fTotalLengthUpstreamAssembly "  
+		  << fTotalLengthUpstreamAssembly << " Position " << info.fPosition[2] << std::endl; 
+    } 
     if (fHorn1MotherIsPolycone) {
         info.fParams[2] = fTotalLengthUpstreamAssembly;
         info.fPosition[2] =-plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.5*mm;
 	if (!fUseHorn1Polycone) info.fPosition[2] += fTargetLengthOutsideExtra;
-	//Not so if we have the simple Custom Horn1. November 9 2014.. 
+     	std::cerr << " Correcting..  UpstreamTargetAssembly with transv. size " 
+	          << info.fParams[0] << " fTotalLengthUpstreamAssembly "  
+		  << fTotalLengthUpstreamAssembly << " Position " << info.fPosition[2] << std::endl; 
+ 	//Not so if we have the simple Custom Horn1. November 9 2014.. 
     }	
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
     info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName); 
@@ -647,6 +673,10 @@ LBNEVolumePlacementData*
          // Complete container the target Canister and the portion of the target outside the horn 
 	 // Subject to misalignment!!!
          info.fParams[1] =  10.*in; // mother volume, must hold the Inner/Outer Horn1 transition. 
+	 if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
+	   info.fParams[1] = plInfo->fParams[0]/2. - 0.025*mm; // radius is 1/2 the width (or height) 
+	   std::cerr << " Creating TargetUpstrMTop .... with radius " << info.fParams[1] << std::endl;
+         } 
          info.fParams[2] = fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
 	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.05*mm +
 			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart; 
@@ -857,7 +887,8 @@ LBNEVolumePlacementData*
 	     if (fTargetHorn1InnerRadsUpstr[iR] > maxRadIOHorn1) maxRadIOHorn1 = fTargetHorn1InnerRadsUpstr[iR];
 	 maxRadIOHorn1 += 2.0*cm;    
          info.fParams[1] = std::max(maxRadIOHorn1, (fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness+ 1.0*cm));
-	        // mother volume, safety factor of 1. 0 cm  
+	        // mother volume, safety factor of 1. 0 cm
+	 // Obsolote algorithm in the case of NOSplit option 	
          info.fParams[2] = fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn - fTargetFinLength;
 	 if (fUsePseudoNova) info.fParams[2] += fTargetFinLength; // No need to subtract one fin length, no split, and roon to spare.. 
          G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
@@ -2063,6 +2094,11 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget(G4PVPlacement *mother) {
          std::string mStr(" Using now the no-split target, with the 700 MW target, which is obsolete.. Inconsistent option ");
 	 G4Exception("LBNEVolumePlacements::PlaceFinalUpstrTarget", " ", FatalErrorInArgument, mStr.c_str()); 
       }
+    }
+    // Obsolete code... March 2015. 
+    if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
+         std::string mStr(" Using a simple target can only be done in the context of the 1p2MW option. ");
+	 G4Exception("LBNEVolumePlacements::PlaceFinalUpstrTarget", " ", FatalErrorInArgument, mStr.c_str()); 
     }
     Create("TargetUpstrMTop");
     G4PVPlacement *vMTop = PlaceFinal(std::string("TargetUpstrMTop"), mother);
