@@ -92,7 +92,20 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
    // We have no mechanicl drawing for this part yet.
    // 
     Create("TargetUpstrMTop");
-    G4PVPlacement *vMTop = PlaceFinal(std::string("TargetUpstrMTop"), mother);
+    G4PVPlacement *vMTop = PlaceFinal(std::string("TargetUpstrMTop"), mother); // Obsolete.. But keep for reference 
+    if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) { // Only valid for fHorn1MotherIsPolycone set to true, which is default 
+      Create("TargetNoSplitM1");
+      G4PVPlacement *vMt1 = PlaceFinal(std::string("TargetNoSplitM1"),  fTargetHorn1HallPhysPtr);
+      Create("TargetNoSplitHeContainer");
+      G4PVPlacement *vMt2 = PlaceFinal(std::string("TargetNoSplitHeContainer"), vMt1);
+      if (fUseSimpleTargetCylinder) {
+        PlaceFinalUpstrTargetSimpleCylinder(vMt2);
+      } else {
+        PlaceFinalUpstrTargetSimpleBox(vMt2);
+      }
+      return;
+   }
+    
 //    std::cerr << " TargetUpstrMTop  created and placed ... " << std::endl;
     LBNEVolumePlacementData *plM0 = Create("TargetUpstrM0");
 //    std::cerr << " TargetUpstrM0  created ... " << std::endl;
@@ -108,9 +121,11 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
       targetTopStr = std::string("TargetNoSplitM1");
       plM1 = Create(targetTopStr);
       vM1 = PlaceFinal(targetTopStr, fTargetHorn1HallPhysPtr);
+      std::cerr << " .. " <<  targetTopStr 
+                << " is now placed in PlaceFinalUpstrTarget1p2MW...in fTargetHorn1HallPhysPtr " << std::endl;
       
+     
     }
-    std::cerr << " .. " <<  targetTopStr << " is now placed in PlaceFinalUpstrTarget1p2MW... " << std::endl;
     std::string tUpUp("TargetUpstrUpstr");
     Create(tUpUp + std::string("Plate"));
     Create(tUpUp + std::string("Can"));
@@ -196,10 +211,6 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
     G4PVPlacement *vHeTube = PlaceFinal(tUpDown + std::string("HeContainer"), vM1); // Surveyable 
     LBNEVolumePlacementData *plHelium = Create(tUpDown + std::string("Helium")); 
     G4PVPlacement *vHelium = PlaceFinal(tUpDown + std::string("Helium"), vHeTube); // Fixed 
-    if (fUseSimpleTargetCylinder) {
-      PlaceFinalUpstrTargetSimpleCylinder(plHelium, vHelium);
-      return;
-    }
     if (fUseMultiSphereTarget) {
       PlaceFinalMultiSphereTarget(plHelium, vHelium);
       return;
@@ -541,7 +552,8 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
 //}
 
 void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
-  
+    
+    // Obsolete code... 
     Create("Horn1TargetDownstrHeContainer");
     G4PVPlacement *vMTop = PlaceFinal(std::string("Horn1TargetDownstrHeContainer"), mother);
     LBNEVolumePlacementData *plDowstrHe = Create("Horn1TargetDownstrHelium");
@@ -555,11 +567,11 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
 //    std::map<G4String, LBNEVolumePlacementData>::iterator itTmpRRight = fSubVolumes.find(G4String("TargetAlignmentRingRight"));
 //    LBNEVolumePlacementData &infoTmpRRight = itTmpRRight->second;
     std::map<G4String, LBNEVolumePlacementData>::iterator itMother = fSubVolumes.find(G4String("Horn1TargetDownstrHelium"));
-    LBNEVolumePlacementData *plMother = &itMother ->second;
-    if (fUseSimpleTargetCylinder) { 
-        PlaceFinalDownstrTargetSimpleCylinder(plMother, vMHe);
-	return;
-    }
+//    LBNEVolumePlacementData *plMother = &itMother ->second;
+//    if (fUseSimpleTargetCylinder) { 
+//        PlaceFinalDownstrTargetSimpleCylinder(plMother, vMHe);
+//	return;
+//    }
     LBNEVolumePlacementData *plTargetFinExtra = 0;
     if (fTargetFinExtraWidth > 0.) {
         std::map<G4String, LBNEVolumePlacementData>::iterator itM5 = fSubVolumes.find(G4String("TargetFinVertExtra"));
@@ -762,7 +774,7 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
     Create("Horn1TargetDownstrHeContainerCap");
     PlaceFinal("Horn1TargetDownstrHeContainerCap", vMHe);					  				  
 }
-void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother) {
+void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mother) {
 //     std::cerr << " Entering LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder ...radius  " 
 //               << fSimpleTargetRadius <<  std::endl;
      // 
@@ -770,10 +782,29 @@ void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder(LBNEVolumePlaceme
      //
      std::vector<double> fParams(3,0.);
      fParams[1] = fSimpleTargetRadius ; 
-     fParams[2] = plHelium->fParams[2];
+     fParams[2] = fSimpleTargetLength;
      std::string volumeName("TargetUsptreamSimpleCylinder");
      G4Tubs* aTube = new G4Tubs(volumeName, fParams[0], fParams[1], fParams[2]/2., 0., 360.*deg);
      G4LogicalVolume* fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial("Target"), volumeName); 
+     G4ThreeVector posTmp; posTmp[1] = 0.;  posTmp[1] = 0.;  posTmp[2] = 0.; 
+     new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, fCurrent, 
+				    G4String("TargetUsptreamSimpleCylinder_P"), 
+				   mother->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+}
+void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleBox(G4PVPlacement *mother) {
+//     std::cerr << " Entering LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder ...radius  " 
+//               << fSimpleTargetRadius <<  std::endl;
+     // 
+     // Straight G4 coding.  No alignment needed. Simple is Simple 
+     //
+     std::vector<double> fParams(3,0.);
+     fParams[0] = fSimpleTargetWidth; 
+     fParams[1] = fSimpleTargetHeight; 
+     fParams[2] = fSimpleTargetLength;
+     std::string volumeName("TargetUsptreamSimpleBox");
+     G4Box* aBox = new G4Box(volumeName, fParams[0]/2, fParams[1]/2, fParams[2]/2.);
+     G4LogicalVolume* fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial("Target"), volumeName); 
      G4ThreeVector posTmp; posTmp[1] = 0.;  posTmp[1] = 0.;  posTmp[2] = 0.; 
      new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, fCurrent, 
