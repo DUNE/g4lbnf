@@ -195,6 +195,17 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      double value = volP->GetSimpleTargetRadius(); //  
      SetMyUnitsAndConditions(fSimpleTargetRadius, value);
    }
+   {
+     fSimpleTargetLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/SimpleTargetLength", this);
+     G4String guidance("Length of the simple target.\n  ");
+     guidance += std::string(" Should the option UseSimpleCylindicalTarget (or UseSimpleBoxTarget  be selected,  \n ");
+     guidance += std::string(" this command sets the length of the target. \n");
+     guidance += std::string(" No FNAL Drawing number referenced  " ); 
+     fSimpleTargetLength->SetGuidance(guidance);
+     fSimpleTargetLength->SetParameterName("SimpleTargetLength",true);
+     double value = volP->GetSimpleTargetLength(); //  
+     SetMyUnitsAndConditions(fSimpleTargetLength, value);
+   }
 // August 2014, Quynh added new cards for multi sphere:
    {
      fMultiSphereTargetRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/MultiSphereTargetRadius", this);
@@ -726,11 +737,13 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fUseSimpleTargetBox) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetUseSimpleTargetBox(cmdB->GetNewBoolValue(newValue.c_str()));
+     volP->SegmentTarget(); // To update the much simplified target... 
    }
    
    if (command == fUseSimpleTargetCylinder) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetUseSimpleTargetCylinder(cmdB->GetNewBoolValue(newValue.c_str()));
+     volP->SegmentTarget(); // To update the much simplified target... 
    }
    if (command == fSimpleTargetRadius) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
@@ -741,6 +754,18 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        std::cerr << " Setting new target radius to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
      } 
      volP->SetSimpleTargetRadius(cmdWD->GetNewDoubleValue(newValue)); 
+     volP->SegmentTarget(); // To update the much simplified target... 
+   }
+   if (command == fSimpleTargetLength) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     if (!volP->GetUseSimpleTargetCylinder()) {
+       std::cout << " !!! You are channging the length of the simple cylindrical target, \n, but the " <<  
+        " NUMI-style target is still installed. Consider using first the GUI command UseSimpleCylindricalTarget \n";
+     } else {
+       std::cerr << " Setting new targetlength to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+     } 
+     volP->SetSimpleTargetLength(cmdWD->GetNewDoubleValue(newValue)); 
+     volP->SegmentTarget(); // To update the much simplified target... 
    }
    if (command == fMultiSphereTargetRadius) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
@@ -760,6 +785,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
         " NUMI-style target is still installed. Consider using first the GUI command UseSimpleBoxTarget \n";
      } 
      volP->SetSimpleTargetWidth(cmdWD->GetNewDoubleValue(newValue)); 
+     volP->SegmentTarget(); // To update the much simplified target... 
    }
    if (command == fSimpleTargetHeight) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
@@ -768,6 +794,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
         " NUMI-style target is still installed. Consider using first the GUI command UseSimpleBoxTarget \n";
      } 
      volP->SetSimpleTargetHeight(cmdWD->GetNewDoubleValue(newValue)); 
+     volP->SegmentTarget(); // To update the much simplified target... 
    }
    
    if (command == fHorn1InnerCondMat) {
