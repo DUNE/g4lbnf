@@ -215,7 +215,7 @@ public:
   inline void SetSimpleTargetRadius(double r) { fSimpleTargetRadius = r;} 
   inline void SetSimpleTargetWidth(double r) { fSimpleTargetWidth = r;} 
   inline void SetSimpleTargetHeight(double r) { fSimpleTargetHeight = r;} 
-  inline void SetSimpleTargetLength(double r) { fSimpleTargetLength = r;} 
+  inline void SetSimpleTargetLength(double l) { fSimpleTargetLength = l;} 
 //
   inline bool GetUseSimpleTargetBox() const { return fUseSimpleTargetBox;}
   inline bool GetUseSimpleTargetCylinder() const { return fUseSimpleTargetCylinder;}
@@ -224,6 +224,7 @@ public:
   inline double GetSimpleTargetRadius() const {return  fSimpleTargetRadius;} 
   inline double GetSimpleTargetWidth() const { return fSimpleTargetWidth;} 
   inline double GetSimpleTargetHeight() const {return  fSimpleTargetHeight;} 
+  inline double GetSimpleTargetLength() const {return  fSimpleTargetLength;} 
 //
 // Interface to the Messenger, Target stuff. 
 
@@ -780,8 +781,9 @@ private:
 // 
 // Simple target implementation.. 
 // 
-  void PlaceFinalUpstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother);  
-  void PlaceFinalDownstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother); 
+  void PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mother);  
+  void PlaceFinalUpstrTargetSimpleBox(G4PVPlacement *mother);  
+  void PlaceFinalDownstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother); // obsolete..  
   void declareTargetFinVertCorners(LBNEVolumePlacementData &info);
 //Quynh add Sphere target choice----------------------------
   void PlaceFinalUpstrMultiSphereTarget(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother);
