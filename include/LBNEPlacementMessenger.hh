@@ -60,6 +60,7 @@ private:
   G4UIcmdWithADoubleAndUnit* fSimpleTargetRadius; // not used if box. 
   G4UIcmdWithADoubleAndUnit* fSimpleTargetHeight; // not used if cylinder 
   G4UIcmdWithADoubleAndUnit* fSimpleTargetWidth; // not used if cylinder 
+  G4UIcmdWithADoubleAndUnit* fSimpleTargetLength; // used if either cylinder or box
   
 //August 2014, Quynh added
   G4UIcmdWithABool* fUseMultiSphereTarget; 
