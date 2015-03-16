@@ -459,17 +459,17 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     
     this->ConstructLBNEHorn2TrackingPlane(tunnel);  //Call the Horn2TrackingPlane Amit Bashyal
    // we forgot the baffle. 
-    
-    fPlacementHandler->Create(G4String("Baffle"));
+    if ((!fPlacementHandler->GetUseSimpleTargetCylinder()) && (!fPlacementHandler->GetUseSimpleTargetBox())) {  
+      fPlacementHandler->Create(G4String("Baffle"));
     // This will be a surveyed elements, but let us skip this step for now.    
-    fPlacementHandler->PlaceFinal(G4String("Baffle"), upstreamTargetAssPhys);
-    fPlacementHandler->Create(G4String("BaffleWindowUpstr"));
+      fPlacementHandler->PlaceFinal(G4String("Baffle"), upstreamTargetAssPhys);
+      fPlacementHandler->Create(G4String("BaffleWindowUpstr"));
     // This will be a surveyed elements, but let us skip this step for now.    
-    fPlacementHandler->PlaceFinal(G4String("BaffleWindowUpstr"), upstreamTargetAssPhys);
-    fPlacementHandler->Create(G4String("BaffleWindowDownstr"));
+      fPlacementHandler->PlaceFinal(G4String("BaffleWindowUpstr"), upstreamTargetAssPhys);
+      fPlacementHandler->Create(G4String("BaffleWindowDownstr"));
     // This will be a surveyed elements, but let us skip this step for now.    
-    fPlacementHandler->PlaceFinal(G4String("BaffleWindowDownstr"), upstreamTargetAssPhys);
-
+      fPlacementHandler->PlaceFinal(G4String("BaffleWindowDownstr"), upstreamTargetAssPhys);
+    }
   //
   // Place the decay Pipe Snout, which contains the window, in case we have Helium gas. 
   //
