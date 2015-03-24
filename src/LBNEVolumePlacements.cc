@@ -283,6 +283,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   //
   // Horn1 initialization. 
   //
+  fHorn1RadialRescaleCnt = 0;
+  fHorn1LongRescaleCnt = 0;
   fHorn1RadialRescale = 1.0; // No units... a ratio between the actual dimensions implemented in Geant4 over the nominal 
                              // values found in drawing 8875.112-MD-363xxx
   fHorn1LongRescale = 1.0;
