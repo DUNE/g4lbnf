@@ -205,6 +205,11 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget(G4PVPlacement *mother) {
 
 void LBNEVolumePlacements::RescaleHorn1Lengthwise() {
 
+    if (fHorn1LongRescaleCnt != 0) {
+      G4Exception("LBNEVolumePlacements::RescaleHorn1Lengthwise", "", 
+                FatalErrorInArgument, " This method can only be called once per job ");
+    }
+    fHorn1LongRescaleCnt++;
     fHorn1Length  *= fHorn1LongRescale; 
     fHorn1IOTransLength *= fHorn1LongRescale;
      
@@ -250,6 +255,11 @@ void LBNEVolumePlacements::RescaleHorn1Lengthwise() {
 }
 
 void LBNEVolumePlacements::RescaleHorn1Radially() { // Note: not all variables are rescale here, 
+    if (fHorn1RadialRescaleCnt != 0) {
+      G4Exception("LBNEVolumePlacements::RescaleHorn1Radially", "", 
+                FatalErrorInArgument, " This method can only be called once per job ");
+    }
+    fHorn1RadialRescaleCnt++;
   // Some of this work will be done via the LBNEHornRadialEquation
   fHorn1IOTransInnerRad *= fHorn1RadialRescale;
   fHorn1IOTransOuterRad *= fHorn1RadialRescale;
@@ -1414,6 +1424,8 @@ void LBNEVolumePlacements::DeclareHorn2Dims() {
   fHorn2RadialRescale = 1.0;
   fHorn2RadialRescaleCst = 0.0;
   fHorn2LongRescale = 1.0;
+  fHorn2RadialRescaleCnt = 0;
+  fHorn2LongRescaleCnt = 0;				
   
   fHorn2PartsLengths.resize(7);
   fHorn2PartsRadii.resize(fHorn2PartsLengths.size());
@@ -1536,8 +1548,15 @@ void LBNEVolumePlacements::DeclareHorn2Dims() {
   fHorn2InnerCondMat = G4String("Aluminum");
   fHorn2AllCondMat = G4String("Aluminum");
   
+
+  
 }
 void LBNEVolumePlacements::RescaleHorn2Lengthwise() {
+  if (fHorn2LongRescaleCnt != 0) {
+   G4Exception("LBNEVolumePlacements::RescaleHorn2Lengthwise", "", 
+                FatalErrorInArgument, " This method can only be called once per job ");
+  }
+  fHorn2LongRescaleCnt++;
   for (size_t i=0; i!= fHorn2PartsLengths.size(); i++) 
        fHorn2PartsLengths[i] *= fHorn2LongRescale;       
   fHorn2Length *=  fHorn2LongRescale;
@@ -1560,6 +1579,11 @@ void LBNEVolumePlacements::RescaleHorn2Lengthwise() {
 }
   
 void LBNEVolumePlacements::RescaleHorn2Radially() {
+  if (fHorn2RadialRescaleCnt != 0) {
+   G4Exception("LBNEVolumePlacements::RescaleHorn2Radially", "", 
+                FatalErrorInArgument, " This method can only be called once per job ");
+  }
+  fHorn2RadialRescaleCnt++;
 //    std::cerr << " LBNEVolumePlacements::RescaleHorn2Radially, fHorn2RadialRescale = " << fHorn2RadialRescale 
 //              << "fHorn2RadialRescaleCst " << fHorn2RadialRescaleCst << std::endl;
     for (size_t i=0; i!= fHorn2PartsRadii.size(); i++) {
@@ -1580,11 +1604,17 @@ void LBNEVolumePlacements::RescaleHorn2Radially() {
       fHorn2UpstrOuterIOTransRadsTwo[i] *= fHorn2RadialRescale;
       fHorn2UpstrOuterIOTransRadsTwo[i] += fHorn2RadialRescaleCst;
     }
+    
   // Now we deal with the inner conductor radial equations.
+
+
+
   for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn2Equations.begin();
         it != fHorn2Equations.end(); it++) it->SetRadialRescaleFactor(fHorn2RadialRescale);
   for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn2Equations.begin();
         it != fHorn2Equations.end(); it++) it->SetRadialRescaleFactorCst(fHorn2RadialRescaleCst);
+	
+
       
 }
 
@@ -1651,6 +1681,9 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
          const double rMax2 = fHorn2Equations[10].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;     
          G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
 	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
+       
+
+
          G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
          G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
          posTmp[2] = zzBegin  + zShiftDrawingIOTrans + deltaZ/2.;			      
@@ -1730,7 +1763,8 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
            new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrW + std::string("_P"), 
                         vNeck->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
          }
-		     
+		 std::cerr<< "Rescaled Horn2 Neck is:" <<fHorn2NeckOuterRadius<<"  "<<fHorn2NeckInnerRadius<<std::endl;
+	     
         } // Neck part per se.  
         {
 	  double zStartDrawingsSubP2[] = {29.800, 36.8888, 41.0248, 43.3660}; // Note the third number is compromise, corresponding 
@@ -1765,6 +1799,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
 //	                 rMin1 << " / " << rMax1 << " / " << rMin2 <<" / " << rMax2 << std::endl;
               G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
 	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
+		      
               G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
               G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
               posTmp[2] = -fHorn2PartsLengths[kPart]/2 + iSub*deltaZ + deltaZ/2. + zShiftTmp;			      
@@ -1873,6 +1908,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
          const double rMax2 = fHorn2Equations[eqnOuter].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;     
          G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
 	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
+				      			      
          G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, 
 	                            G4Material::GetMaterial(std::string(fHorn2InnerCondMat)), nameStr);
          G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
@@ -1885,6 +1921,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
            G4Cons *aCons = new G4Cons(nameStrW, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
                                          rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
 	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
+				      
            G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStrW);
            G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
            new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrW + std::string("_P"), 
