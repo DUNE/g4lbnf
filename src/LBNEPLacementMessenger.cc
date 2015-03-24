@@ -407,6 +407,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("The new radial coordinates will now be = radialRescale*r_old + RadialRescaleCst \n  ");
      guidance += std::string(" More specifically, all (excluding target elements in Horn2) will be rescale by  \n");
      guidance += std::string(" that linear function.   \n");
+     guidance += std::string(" Note: For this parameter to be effective, you must invoke Horn2RadialRescale   \n");
      guidance += std::string(" FNAL Drawing number 8875.112 MD-363383 " ); 
      fHorn2RadialRescaleCst->SetGuidance(guidance);
      fHorn2RadialRescaleCst->SetParameterName("Horn2RadialRescaleCst",true);
@@ -847,7 +848,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fHorn2RadialRescaleCst) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetHorn2RadialRescaleCst(cmdWD->GetNewDoubleValue(newValue));
-     volP->RescaleHorn2Radially();
+//     volP->RescaleHorn2Radially(); // To avoid rescaling the devide twice .. Amit, Paul L. March2015. 
    }
    if (command == fHorn2LongRescale) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
