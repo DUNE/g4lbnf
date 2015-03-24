@@ -557,6 +557,9 @@ private:
   G4double fMultiSphereTargetRadius;
   //
   // Horn1, excluding the target elements in side the Horn1. 
+  G4int fHorn1RadialRescaleCnt; // A counter to avoid calling the Rescale method twice in a give job .
+                                // Amit B., Paul L. March 2015. 
+  G4int fHorn1LongRescaleCnt;				
   //
   // First, a rescaling factor with respect to current (NUMI based) design
   //
@@ -627,6 +630,9 @@ private:
   // 
   // Horn2 
   //
+  G4int fHorn2RadialRescaleCnt; // A counter to avoid calling the Rescale method twice in a give job .
+                                // Amit B., Paul L. March 2015. 
+  G4int fHorn2LongRescaleCnt;				
   G4double fHorn2RadialRescale;
   G4double fHorn2RadialRescaleCst;  // Added Dec. 16 2014 
   G4double fHorn2LongRescale;
