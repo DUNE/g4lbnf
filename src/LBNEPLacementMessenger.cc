@@ -848,7 +848,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fHorn2RadialRescaleCst) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetHorn2RadialRescaleCst(cmdWD->GetNewDoubleValue(newValue));
-//     volP->RescaleHorn2Radially(); // To avoid rescaling the devide twice .. Amit, Paul L. March2015. 
+     volP->ShiftHorn2Radially();
    }
    if (command == fHorn2LongRescale) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
