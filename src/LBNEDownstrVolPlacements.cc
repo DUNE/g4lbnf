@@ -1579,30 +1579,27 @@ void LBNEVolumePlacements::RescaleHorn2Lengthwise() {
 }
   
 void LBNEVolumePlacements::RescaleHorn2Radially() {
-  if (fHorn2RadialRescaleCnt != 0) {
-   G4Exception("LBNEVolumePlacements::RescaleHorn2Radially", "", 
-                FatalErrorInArgument, " This method can only be called once per job ");
-  }
+// If the user really want it call twice, so be it.  Amit, Paul, March 27 2015... 
+//  if (fHorn2RadialRescaleCnt != 0) {
+//   G4Exception("LBNEVolumePlacements::RescaleHorn2Radially", "", 
+//                FatalErrorInArgument, " This method can only be called once per job ");
+//  }
   fHorn2RadialRescaleCnt++;
 //    std::cerr << " LBNEVolumePlacements::RescaleHorn2Radially, fHorn2RadialRescale = " << fHorn2RadialRescale 
 //              << "fHorn2RadialRescaleCst " << fHorn2RadialRescaleCst << std::endl;
     for (size_t i=0; i!= fHorn2PartsRadii.size(); i++) {
        fHorn2PartsRadii[i] *= fHorn2RadialRescale; 
-       fHorn2PartsRadii[i] += fHorn2RadialRescaleCst; 
+//       std::cerr << " LBNEVolumePlacements::RescaleHorn2Radially Old Rad " << oldRad 
+//                 << " New " << fHorn2PartsRadii[i] << std::endl;
     }      
     fHorn2OuterTubeOuterRad *= fHorn2RadialRescale;
-    fHorn2OuterTubeOuterRad += fHorn2RadialRescaleCst;
     fHorn2OuterTubeOuterRadMax *= fHorn2RadialRescale;
-    fHorn2OuterTubeOuterRadMax += fHorn2RadialRescaleCst;
     fHorn2OuterTubeInnerRad *= fHorn2RadialRescale;
-    fHorn2OuterTubeInnerRad += fHorn2RadialRescaleCst;
     for (size_t i=0; i!= fHorn2UpstrOuterIOTransRadsOne.size(); i++) {  
       fHorn2UpstrOuterIOTransRadsOne[i] *= fHorn2RadialRescale;
-      fHorn2UpstrOuterIOTransRadsOne[i] += fHorn2RadialRescaleCst;
     }
     for (size_t i=0; i!= fHorn2UpstrOuterIOTransRadsTwo.size(); i++) { 
       fHorn2UpstrOuterIOTransRadsTwo[i] *= fHorn2RadialRescale;
-      fHorn2UpstrOuterIOTransRadsTwo[i] += fHorn2RadialRescaleCst;
     }
     
   // Now we deal with the inner conductor radial equations.
@@ -1611,11 +1608,32 @@ void LBNEVolumePlacements::RescaleHorn2Radially() {
 
   for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn2Equations.begin();
         it != fHorn2Equations.end(); it++) it->SetRadialRescaleFactor(fHorn2RadialRescale);
+      
+}
+
+void LBNEVolumePlacements::ShiftHorn2Radially() {
+
+//    std::cerr << " LBNEVolumePlacements::RescaleHorn2Radially, fHorn2RadialRescale = " << fHorn2RadialRescale 
+//              << "fHorn2RadialRescaleCst " << fHorn2RadialRescaleCst << std::endl;
+    for (size_t i=0; i!= fHorn2PartsRadii.size(); i++) {
+       fHorn2PartsRadii[i] += fHorn2RadialRescaleCst;
+//       std::cerr << " LBNEVolumePlacements::RescaleHorn2Radially Old Rad " << oldRad 
+//                 << " New " << fHorn2PartsRadii[i] << std::endl;
+    }      
+    fHorn2OuterTubeOuterRad += fHorn2RadialRescaleCst;
+    fHorn2OuterTubeOuterRadMax += fHorn2RadialRescaleCst;
+    fHorn2OuterTubeInnerRad += fHorn2RadialRescaleCst;
+    for (size_t i=0; i!= fHorn2UpstrOuterIOTransRadsOne.size(); i++) {  
+      fHorn2UpstrOuterIOTransRadsOne[i] += fHorn2RadialRescaleCst;
+    }
+    for (size_t i=0; i!= fHorn2UpstrOuterIOTransRadsTwo.size(); i++) { 
+      fHorn2UpstrOuterIOTransRadsTwo[i] += fHorn2RadialRescaleCst;
+    }
+    
+  // Now we deal with the inner conductor radial equations.
+
   for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn2Equations.begin();
         it != fHorn2Equations.end(); it++) it->SetRadialRescaleFactorCst(fHorn2RadialRescaleCst);
-	
-
-      
 }
 
 void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
@@ -1654,7 +1672,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
     G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; 
     zPosPart += fHorn2PartsLengths[kPart]/2;
     posTmp[2] = zPosPart;
-//    std::cerr << " At Horn2 big part " << kPart << "zPos before placing " << zPosPart << std::endl;
+    std::cerr << " At Horn2 big part " << kPart << "Radius  " << fHorn2PartsRadii[kPart] << std::endl;
     G4PVPlacement *vPart = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
   		     vH2->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
     zPosPart += fHorn2PartsLengths[kPart]/2;
@@ -1743,10 +1761,8 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
         // We start by the neck 
 	{
           G4String nStr("Horn2Part2Neck");
-	  const double radiusInner =  fHorn2RadialRescale*3.071*in/2.;
-	  const double radiusOuter = fHorn2RadialRescale*3.465*in/2. + fWaterLayerThickInHorns + 0.0025; 
-	  fHorn2NeckOuterRadius = fHorn2RadialRescale*3.465*in/2.;
-	  fHorn2NeckInnerRadius = radiusInner;
+	  const double radiusInner =  fHorn2RadialRescale*3.071*in/2. + fHorn2RadialRescaleCst;
+	  const double radiusOuter = fHorn2RadialRescale*3.465*in/2. + fWaterLayerThickInHorns + 0.0025 + fHorn2RadialRescaleCst; 
           G4Tubs* tubsPart = new G4Tubs(nStr, radiusInner, radiusOuter, lengthNeck/2., 0., 360.0*deg );
           G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nStr);
           G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
@@ -1763,7 +1779,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
            new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrW + std::string("_P"), 
                         vNeck->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
          }
-		 std::cerr<< "Rescaled Horn2 Neck is:" <<fHorn2NeckOuterRadius<<"  "<<fHorn2NeckInnerRadius<<std::endl;
+		 std::cerr<< "Rescaled Horn2 Neck Radius is, outer " << radiusOuter << std::endl;
 	     
         } // Neck part per se.  
         {
@@ -1845,8 +1861,8 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
         {
          G4String nameStr("Horn2DownstrPart6");
 	 const double length = fHorn2LongRescale*(21.054 - 1.25)*in - 0.020*mm;
-	 const double radInner = fHorn2RadialRescale*21.103*in/2.;
-	 const double radOuter = fHorn2RadialRescale*21.853*in/2.;
+	 const double radInner = fHorn2RadialRescale*21.103*in/2. + fHorn2RadialRescaleCst;
+	 const double radOuter = fHorn2RadialRescale*21.853*in/2. + fHorn2RadialRescaleCst;
          G4Tubs* tubs = new G4Tubs(nameStr, radInner, radOuter, length/2., 0., 360.0*deg);
          G4LogicalVolume *tubsL = new G4LogicalVolume(tubs, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
          G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
@@ -1859,8 +1875,8 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
          {
          G4String nameStr("Horn2DownstrPart6Flange");
 	 const double length = fHorn2LongRescale*(1.25)*in - 0.020*mm;
-	 const double radInner = fHorn2RadialRescale*21.103*in/2.;
-	 const double radOuter = fHorn2RadialRescale*25.040*in/2.;
+	 const double radInner = fHorn2RadialRescale*21.103*in/2. + fHorn2RadialRescaleCst;
+	 const double radOuter = fHorn2RadialRescale*25.040*in/2. + fHorn2RadialRescaleCst;
          G4Tubs* tubs = new G4Tubs(nameStr, radInner, radOuter, length/2., 0., 360.0*deg);
          G4LogicalVolume *tubsL = new G4LogicalVolume(tubs, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
          G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
@@ -2107,7 +2123,7 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
   const double rTmp1 = fHorn2Equations[eqnNum].GetVal(zLocDrawing) + 0.015*mm + fWaterLayerThickInHorns;
 //  const double rTmp2 = fHorn2RadialRescale*11.625*in + fWaterLayerThickInHorns + 0.015*mm; // 
 // 11.625 inches is the outer diameter of this ring.  Not it's radius. Arghh! Feb 4 2014, P. Lebrun
-  const double rTmp2 = fHorn2RadialRescale*11.625*in/2.0 + fWaterLayerThickInHorns + 0.015*mm; // 
+  const double rTmp2 = fHorn2RadialRescale*11.625*in/2.0 + fWaterLayerThickInHorns + 0.015*mm + fHorn2RadialRescaleCst; // 
 // Re instate the error to study it.. Feb 19 2014 
 //  const double rTmp2 = fHorn2RadialRescale*11.625*in + fWaterLayerThickInHorns + 0.015*mm; // 
 //  std::cerr <<  " LBNEVolumePlacements::Horn2InstallSpiderHanger, radii of the rings.. " << rTmp1 << "  " << rTmp2 << std::endl;
