@@ -307,6 +307,7 @@ public:
   void RescaleHorn2Lengthwise();
   void RescaleHorn1Radially();
   void RescaleHorn2Radially();
+  void ShiftHorn2Radially();
   // Custom stuff for the upstream part of Horn1 
   //
   // Custom Horn1, based on a G4Polycone
