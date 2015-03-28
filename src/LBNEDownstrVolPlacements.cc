@@ -1763,6 +1763,8 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
           G4String nStr("Horn2Part2Neck");
 	  const double radiusInner =  fHorn2RadialRescale*3.071*in/2. + fHorn2RadialRescaleCst;
 	  const double radiusOuter = fHorn2RadialRescale*3.465*in/2. + fWaterLayerThickInHorns + 0.0025 + fHorn2RadialRescaleCst; 
+	  fHorn2NeckOuterRadius = fHorn2RadialRescale*3.465*in/2.+fHorn2RadialRescaleCst;
+	  fHorn2NeckInnerRadius = radiusInner;
           G4Tubs* tubsPart = new G4Tubs(nStr, radiusInner, radiusOuter, lengthNeck/2., 0., 360.0*deg );
           G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nStr);
           G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
@@ -1779,7 +1781,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
            new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrW + std::string("_P"), 
                         vNeck->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
          }
-		 std::cerr<< "Rescaled Horn2 Neck Radius is, outer " << radiusOuter << std::endl;
+	    std::cerr<< "Rescaled Horn2 Neck Radius is, outer " << fHorn2NeckOuterRadius << "Inner "<<fHorn2NeckInnerRadius<<std::endl;
 	     
         } // Neck part per se.  
         {
