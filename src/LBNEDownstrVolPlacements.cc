@@ -1781,7 +1781,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
            new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrW + std::string("_P"), 
                         vNeck->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
          }
-	    std::cerr<< "Rescaled Horn2 Neck Radius is, outer " << fHorn2NeckOuterRadius << "Inner "<<fHorn2NeckInnerRadius<<std::endl;
+	//    std::cerr<< "Rescaled Horn2 Neck Radius is, outer " << fHorn2NeckOuterRadius << "Inner "<<fHorn2NeckInnerRadius<<std::endl;
 	     
         } // Neck part per se.  
         {
