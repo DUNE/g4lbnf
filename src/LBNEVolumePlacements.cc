@@ -333,7 +333,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
      // The RemoveDecayPipeSnout G4UI card has been introduced, late October 2014.  
      //
    fDecayPipeWindowRadiusBeryl = 7.874*in/2.0;
-   fDecayPipeWindowRadiusAlum = 33.0*in/2.0;
+//   fDecayPipeWindowRadiusAlum = 33.0*in/2.0;
+// Correction, April 9 2015, cross-checking again with the drawing 2251.000-ME-487107
+   fDecayPipeWindowRadiusAlum = 39.370*in/2.0;
    fDecayPipeWindowThickBeryl = fDecayPipeUpstrWindowThick;  
    fDecayPipeWindowThickAlum = 0.064*in;  // make it a bit thicker, due to curvature. 
      
