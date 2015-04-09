@@ -602,8 +602,8 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fCurrentMilindWire->SetParameterName("MillindWireCurrent", true);
      bool value = volP->GetCurrentMilindWire(); // 
      fCurrentMilindWire->SetDefaultValue(value);
-     fCurrentMilindWire->SetDefaultUnit ("kA");
-     fCurrentMilindWire->SetUnitCandidates ("kA");
+     fCurrentMilindWire->SetDefaultUnit ("A");
+     fCurrentMilindWire->SetUnitCandidates ("A");
    }
 
   
