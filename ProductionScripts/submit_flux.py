@@ -271,7 +271,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     print "HISTSONLY:",options.histsonly
 
     if not options.histsonly and not options.notuples:
-        wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
+        wrapper.write("ifdh cp "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
         wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
 
     # make histograms
@@ -282,17 +282,16 @@ for i in range(int(options.first_job),int(options.last_job)+1):
 
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
 
-    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+ndhisto_output+"\n");
-    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+fdhisto_output+"\n");
-    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+ndfmchisto_output+"\n");
-    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+fdfmchisto_output+"\n");
-    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+ndglobeshisto_output+"\n");
-    wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+fdglobeshisto_output+"\n");
+    wrapper.write("ifdh cp "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+ndhisto_output+"\n");
+    wrapper.write("ifdh cp "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+fdhisto_output+"\n");
+    wrapper.write("ifdh cp "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+ndfmchisto_output+"\n");
+    wrapper.write("ifdh cp "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+fdfmchisto_output+"\n");
+    wrapper.write("ifdh cp "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+ndglobeshisto_output+"\n");
+    wrapper.write("ifdh cp "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+fdglobeshisto_output+"\n");
     for pos in range(len(options.detx)):
-        wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+userhisto_output[pos]+" "+flux_dir+"/histos/"+userhisto_output[pos]+"\n");
-        wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+userfmchisto_output[pos]+" "+flux_dir+"/histos/"+userfmchisto_output[pos]+"\n");
-        wrapper.write("ifdh cp --force=expgridftp "+ temp_dir+userglobeshisto_output[pos]+" "+flux_dir+"/histos/"+userglobeshisto_output[pos]+"\n");
-
+        wrapper.write("ifdh cp "+ temp_dir+userhisto_output[pos]+" "+flux_dir+"/histos/"+userhisto_output[pos]+"\n");
+        wrapper.write("ifdh cp "+ temp_dir+userfmchisto_output[pos]+" "+flux_dir+"/histos/"+userfmchisto_output[pos]+"\n");
+        wrapper.write("ifdh cp "+ temp_dir+userglobeshisto_output[pos]+" "+flux_dir+"/histos/"+userglobeshisto_output[pos]+"\n");
 
     wrapper.close();
     
