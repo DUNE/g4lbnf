@@ -174,8 +174,8 @@ G4bool LBNEAnalysis::CreateOutput()
 // Note: it is the full file name that will be truncated to 1023 characters.
 //   
 	 snprintf(nuNtupleFileName, 1023, "%s_%03d.root",
-	   (pRunManager->GetOutputNtpFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
-	 fOutFile = new TFile(nuNtupleFileName,"RECREATE","root ntuple");
+	   (pRunManager->GetOutputNtpFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());   //April 29, 2015->Fixed the dk2nu extension (line 176)
+	 fOutFile = new TFile(nuNtupleFileName,"RECREATE","root ntuple");                             //which was giving the error due to conflict in name.  
 	 std::cerr << "Creating neutrino ntuple: " << nuNtupleFileName << std::endl;
 	 //fOutTree = new TTree("nudata","g4numi Neutrino ntuple");
 	 //fOutTree->Branch("data","data_t",&g4data,32000,1);
@@ -350,7 +350,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 //   
          fDk2Nu  = new bsim::Dk2Nu;
          fDkMeta = new bsim::DkMeta;
-	 snprintf(nuNtupleFileName, 1023, "%s_%03d.dk2nu.root",
+	 snprintf(nuNtupleFileName, 1023, "%s_%03d.root",
 	   (pRunManager->GetOutputDk2NuFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
 	 fOutFileDk2Nu = new TFile(nuNtupleFileName,"RECREATE","root ntuple");
 	 std::cerr << "Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
