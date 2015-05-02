@@ -792,23 +792,47 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
      fDk2Nu->decay.ptype = NuParentTrack->GetPDGEncoding();
      // We now look for the grand-parent of the enutrino.
      // Use the trajectory info this time. 
-     G4int parID = NuParentTrack->GetParentID();
-     LBNETrajectory *trajGrandParent = GetParentTrajectory(parID);
-       if (trajGrandParent != 0) {
-       G4ThreeVector grandParentMomentum = trajGrandParent->GetMomentum(0);
+//     G4int parID = NuParentTrack->GetParentID();
+// Bug, discover by Amit, tentatively fixed by P.L., per guidance of Laura.. 
+// The  muon parent momentum is (wrongly !) assessed at the production point, it should be at the last point on the trajectory. 
+// For sake of consistency, simply clone the logic for the old Ntuple. 
+// Paul Lebrun, May 2 2015. 
+//     
+//     LBNETrajectory *trajGrandParent = GetParentTrajectory(parID);
+//       if (trajGrandParent != 0) {
+//       G4ThreeVector grandParentMomentum = trajGrandParent->GetMomentum(0);
 //       G4int grandParentPDG = trajGrandParent->GetPDGEncoding(); // No place to store this.. 
-       G4ParticleDefinition* grandParDef = trajGrandParent->GetParticleDefinition();
-       double grandParMass = grandParDef->GetPDGMass();
-       fDk2Nu->decay.muparpx = grandParentMomentum[0]/GeV; 
-       fDk2Nu->decay.muparpy = grandParentMomentum[1]/GeV; 
-       fDk2Nu->decay.muparpz = grandParentMomentum[2]/GeV;
-       fDk2Nu->decay.mupare =  sqrt(ParentMomentumProduction*ParentMomentumProduction + grandParMass*grandParMass)/GeV; 
-     } else {
+//       G4ParticleDefinition* grandParDef = trajGrandParent->GetParticleDefinition();
+//       double grandParMass = grandParDef->GetPDGMass();
+//       fDk2Nu->decay.muparpx = grandParentMomentum[0]/GeV; 
+//       fDk2Nu->decay.muparpy = grandParentMomentum[1]/GeV; 
+//       fDk2Nu->decay.muparpz = grandParentMomentum[2]/GeV;
+//       fDk2Nu->decay.mupare =  sqrt(ParentMomentumProduction*ParentMomentumProduction + grandParMass*grandParMass)/GeV; 
+//     } else {
+//       fDk2Nu->decay.muparpx = -9999999.; 
+//       fDk2Nu->decay.muparpy = -9999999.; 
+//       fDk2Nu->decay.muparpz = -9999999.;
+//       fDk2Nu->decay.mupare =  -9999999.; 
+//     }  
+     if ((parent_name=="mu+" || parent_name=="mu-") && NuParentTrack->GetParentID()!=0)
+       {
+         G4int mupar                   = NuParentTrack->GetParentID();
+         LBNETrajectory* MuParentTrack = GetParentTrajectory(mupar);
+         G4int nopoint_mupar           = MuParentTrack->GetPointEntries();
+         G4ThreeVector muparp          = MuParentTrack->GetMomentum(nopoint_mupar-1);
+         G4double muparm               = MuParentTrack->GetMass();
+         fDk2Nu->decay.muparpx  	     = muparp[0]/GeV; // vector of hadron parent of muon
+         fDk2Nu->decay.muparpy  	     = muparp[1]/GeV; // 
+         fDk2Nu->decay.muparpz  	     = muparp[2]/GeV;
+         fDk2Nu->decay.mupare		     = (sqrt(muparp*muparp+muparm*muparm))/GeV;
+      }
+      else
+      {
        fDk2Nu->decay.muparpx = -9999999.; 
        fDk2Nu->decay.muparpy = -9999999.; 
        fDk2Nu->decay.muparpz = -9999999.;
        fDk2Nu->decay.mupare =  -9999999.; 
-     }  
+     }
      fDk2Nu->decay.necm = enuzrInGeV; // Now in GeV... 
      fDk2Nu->decay.nimpwt = info->GetNImpWt(); // duplicate info, to ease analysis. Per Robert Hatcher directive, April 24 2014. 
 //     std::cerr << " LBNEAnalysis::FillNeutrinoNtuple , dk2nu, imp weight " 
