@@ -51,12 +51,10 @@ parser.add_option("-o", "--output_dir", dest="output_dir",
 parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
                   help="Run interactively", default=False)
 parser.add_option("-s", "--histsonly", dest="histsonly",action="store_true",help="Generate histograms from previously generate flux",default=False)
-parser.add_option("-t", "--notuples", dest="notuples",action="store_true",help="Don't write ntuple output",default=False)
+parser.add_option("-t", "--notuples", dest="notuples",action="store_true",help="Don't write ntuple output",default=True)
 parser.add_option("-k", "--keepcurrent", dest="keepcurrent",action="store_true",help="Keep the horn current magnitude in the original template macro; polarity will still be changed",default=False)
-parser.add_option("-x","--detx",dest="detx",action="append",help="X position in cm from MCZero of position where you want flux calculated (optional -- ND and FD fluxes are always calculated) Can be used multiple times",type="float")
-parser.add_option("-y","--dety",dest="dety",action="append",help="See detx usage",type="float")
-parser.add_option("-z","--detz",dest="detz",action="append",help="see detz usage",type="float")
 
+parser.add_option("-d", "--dcache",action="store_true",help="Write ntuples in dCache area",default=False)
 (options, args) = parser.parse_args()
 
 
@@ -72,12 +70,12 @@ if options.output_dir.find("$USER")>=0:
 ###################################################
 g4lbne_executable=options.g4lbne_dir+"/g4lbne";
 if not os.path.exists(g4lbne_executable):
-    print "ERROR: I can't find a g4lbne executable at "+g4lbne_executable
+    print "I can't find a g4lbne executable at "+g4lbne_executable
     sys.exit()
 
 g4lbne_setup=options.g4lbne_dir+"/setups/setup_g4lbne_fnal.sh"
 if not os.path.exists(g4lbne_setup):
-    print "ERROR: I can't find a g4lbne setup script at "+g4lbne_setup
+    print "I can't find a g4lbne setup script at "+g4lbne_setup
     sys.exit()
     
 macro_template = options.g4lbne_dir+"/macros/"+options.macro+".mac"
@@ -86,12 +84,12 @@ if options.macro.startswith("Optimizations"):
     print splitmacro
     macro_template = options.g4lbne_dir+"/macros/Optimizations/"+splitmacro[1]+"/"+splitmacro[1]+"_"+splitmacro[2]+".mac"
 if not os.path.exists(macro_template):
-    print "ERROR: I can't find a macro at "+macro_template
+    print "I can't find a macro at "+macro_template
     sys.exit()
 
 histomaker_macro=options.g4lbne_dir+"/ProductionScripts/makeFluxHistograms.C";
 if not os.path.exists(histomaker_macro):
-    print "ERROR: I can't find a histogram macro at "+histomaker_macro
+    print "I can't find a histogram macro at "+histomaker_macro
     sys.exit()
 
 #input_card = options.g4lbne_dir+"/inputs/"+options.input+".input"
@@ -101,17 +99,6 @@ if not os.path.exists(histomaker_macro):
 
 physics_list = options.physics_list
 print "Using GEANT4 physics list",physics_list
-
-if options.detx == None: options.detx = []
-if options.dety == None: options.dety = []
-if options.detz == None: options.detz = []
-
-if len(options.detx) != len(options.dety) or len(options.detx) != len(options.detz) or len(options.dety) != len(options.detz):
-    print "ERROR: You must specify an equal number of x,y & z detector positions"
-    sys.exit()
-
-for pos in range(len(options.detx)):
-    print "Flux will be calculated at position: (",options.detx[pos],",",options.dety[pos],",",options.detz[pos],")"
 
 ###################################################
 #
@@ -142,19 +129,23 @@ if options.histsonly:
     print "Generating histograms only, from previously generated flux"
 if options.notuples:
     print "Will only write histogram output -- no nutples"
+if options.dcache:
+   print "Will write ntuples in dcache area"
 
-
+# Add the dache script here when the notuple option is not called.
 ###################################################
 #
 # Create Directories
 #
 ###################################################
 macro_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/macros/"
-flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/"
+flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/" 
 log_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/logfiles/"
-
+dcache_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/" 
+if options.dcache:
+   dcache_dir = dcache_dir.replace("/lbne/data","/pnfs/lbne/scratch")
+   
 # executables have to go on /app
-macro_dir = macro_dir.replace("lbne/data2","lbne/app")
 macro_dir = macro_dir.replace("lbne/data","lbne/app")
 
 print "Creating",macro_dir
@@ -168,6 +159,9 @@ if not os.path.exists(flux_dir+"/histos/"):
 print "Creating",log_dir
 if not os.path.exists(log_dir):
     os.makedirs(log_dir)
+print "Creating",dcache_dir
+if not os.path.exists(dcache_dir):
+       os.makedirs(dcache_dir)     
 
 if not os.path.exists(macro_dir):
     print "ERROR: could not create macro directory: "+macro_dir
@@ -180,12 +174,16 @@ if not os.path.exists(flux_dir):
 if not os.path.exists(log_dir):
     print "ERROR: could not create log directory: "+log_dir
     sys.exit()
+if not os.path.exists(dcache_dir):
+    print "ERROR: could not create dcache directory: "+dcache_dir
+    sys.exit()    
+    
 
 os.chmod(macro_dir,0777)
 os.chmod(flux_dir,0777)
 os.chmod(flux_dir+"/histos/",0777)
 os.chmod(log_dir,0777)
-    
+os.chmod(dcache_dir,0777)   
 temp_dir = " "
 if not options.interactive:
     temp_dir = "$_CONDOR_SCRATCH_DIR/"
@@ -259,39 +257,28 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     fdfmchisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD_fastmc.root";
     ndglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEND_globes_flux.txt";
     fdglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD_globes_flux.txt";
-    userhisto_output = []
-    userfmchisto_output = []
-    userglobeshisto_output = []
-    for pos in range(len(options.detx)):
-        userhisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+".root")
-        userfmchisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+"_fastmc.root")
-        userglobeshisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+"_globes_flux.root")
     
-    print "NOTUPLES:", options.notuples
-    print "HISTSONLY:",options.histsonly
-
-    if not options.histsonly and not options.notuples:
-        wrapper.write("ifdh cp "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
+    if options.dcache and not options.notuples:
+       wrapper.write("ifdh cp  "+ temp_dir+ntuple_output+" "+dcache_dir+ntuple_output+"\n")
+       wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+dcache_dir+dk2nu_output+"\n")
+    if not options.notuples and not options.dcache:
+        wrapper.write("ifdh cp  "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
         wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
-
+    if  options.notuples:
+        wrapper.write("ifdh cp "+flux_dir+ntuple_output+" "+ temp_dir+ntuple_output+"\n")
     # make histograms
     wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"LBNEND\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
     wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"LBNEFD\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
-    for pos in range(len(options.detx)):
-        wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"USER'+str(pos)+'\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\",\\\"'+str(options.detx[pos])+'\\\",\\\"'+str(options.dety[pos])+'\\\",\\\"'+str(options.detz[pos])+'\\\"\\)\n\n');
 
+    wrapper.write("echo BLAH\n");
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
 
-    wrapper.write("ifdh cp "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+ndhisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+fdhisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+ndfmchisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+fdfmchisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+ndglobeshisto_output+"\n");
-    wrapper.write("ifdh cp "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+fdglobeshisto_output+"\n");
-    for pos in range(len(options.detx)):
-        wrapper.write("ifdh cp "+ temp_dir+userhisto_output[pos]+" "+flux_dir+"/histos/"+userhisto_output[pos]+"\n");
-        wrapper.write("ifdh cp "+ temp_dir+userfmchisto_output[pos]+" "+flux_dir+"/histos/"+userfmchisto_output[pos]+"\n");
-        wrapper.write("ifdh cp "+ temp_dir+userglobeshisto_output[pos]+" "+flux_dir+"/histos/"+userglobeshisto_output[pos]+"\n");
+    wrapper.write("ifdh cp  "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+ndhisto_output+"\n");
+    wrapper.write("ifdh cp  "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+fdhisto_output+"\n");
+    wrapper.write("ifdh cp  "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+ndfmchisto_output+"\n");
+    wrapper.write("ifdh cp  "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+fdfmchisto_output+"\n");
+    wrapper.write("ifdh cp  "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+ndglobeshisto_output+"\n");
+    wrapper.write("ifdh cp  "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+fdglobeshisto_output+"\n");
 
     wrapper.close();
     
@@ -317,13 +304,6 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         os.remove(ndglobeshisto_output);
     if os.path.exists(fdglobeshisto_output):
         os.remove(fdglobeshisto_output);
-    for pos in range(len(options.detx)):
-        if os.path.exists(userhisto_output[pos]):
-            os.remove(userhisto_output[pos])
-        if os.path.exists(userfmchisto_output[pos]):
-            os.remove(userfmchisto_output[pos])
-        if os.path.exists(userglobeshisto_output[pos]):
-            os.remove(userglobeshisto_output[pos])
         
     # Submit the job
     
