@@ -403,6 +403,8 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    if (command== KillTrackingThreshold)
    {
        runManager->GetLBNESteppingManager()->SetKillTrackingThreshold(KillTrackingThreshold->GetNewDoubleValue(newValues));
+       const LBNEStackingAction *act = reinterpret_cast<const LBNEStackingAction *> (runManager->GetUserStackingAction());
+       act->SetStackingKillingThreshold(KillTrackingThreshold->GetNewDoubleValue(newValues));
    }
    if (command == setStepLimit)
    {
