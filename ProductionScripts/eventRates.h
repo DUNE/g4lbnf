@@ -169,7 +169,9 @@ public :
    TBranch        *b_data_tptype;   //!
    TBranch        *b_data_tgen;   //!
 
-   eventRates(std::string user = "beam", std::string version = "v2r4p1", std::string macro = "Nominal", std::string current = "200kA", std::string location = "LBNEFD", std::string physics_list = "QGSP_BERT", int n_files = 250, int start_index = 1, double pot_per_file = 100000, bool on_grid = false, double user_position_x = 0, double user_position_y = 0, double user_position_z = 0);
+   eventRates(std::string user = "beam", std::string version = "v2r4p1", std::string macro = "Nominal", std::string current = "200kA", std::string location =  
+   "LBNEFD", std::string physics_list = "QGSP_BERT", int n_files = 250, int start_index = 1, double pot_per_file = 100000, bool on_grid = false, double
+   user_position_x = 0, double user_position_y = 0, double user_position_z = 0, bool dcache = false);
 
    virtual ~eventRates();
    virtual Int_t    Cut(Long64_t entry);
@@ -212,7 +214,8 @@ public :
 
 #ifdef eventRates_cxx
 
-eventRates::eventRates(std::string user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files, int start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z)
+eventRates::eventRates(std::string user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int
+start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z, bool dcache)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
@@ -251,11 +254,16 @@ eventRates::eventRates(std::string user, std::string version, std::string macro,
   std::string flux_dir = "/lbne/data/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
   if(user=="beam")
     flux_dir = "/lbne/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-  if(on_grid) {
+   if(on_grid) {
     flux_dir = getenv("_CONDOR_SCRATCH_DIR");
     flux_dir = flux_dir + "/";
   }
+  if(dcache=true){
   
+   flux_dir =  "/pnfs/lbne/scratch/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+   std::cout<<"Dcache directory is "<<flux_dir<<std::endl;
+  }
+ 
   std::vector<std::string> fFileVec;
 
   
