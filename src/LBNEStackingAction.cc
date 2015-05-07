@@ -26,6 +26,7 @@ LBNEStackingAction::LBNEStackingAction()
   pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
   std::cout << "LBNEStackingAction Constructor Called." << std::endl;
   doImportanceWeightSelection = true; // Per G4Numi tradition.. 
+  fStackingKillingThreshold = 0.050*GeV;
 }
 
 //----------------------------------------------------------------------------------
@@ -89,7 +90,7 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
       if (std::abs(myPid) == 211) {     
         double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += aTrack->GetMomentum()[k]*aTrack->GetMomentum()[k];
         double pTot = std::sqrt(pTotSq)/GeV;
-        if ((myPid == 2212) || ((pTot > 0.050) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
+        if ((myPid == 2212) || ((pTot > fStackingKillingThreshold) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
 	  int evtId = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
 	  fOutHadronAtVectex << " " << evtId;
           for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << aTrack->GetPosition()[k];
@@ -140,7 +141,7 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
       if (std::abs(myPid) == 211) {     
         double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += aTrack->GetMomentum()[k]*aTrack->GetMomentum()[k];
         double pTot = std::sqrt(pTotSq)/GeV;
-        if ((myPid == 2212) || ((pTot > 0.050) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
+        if ((myPid == 2212) || ((pTot > fStackingKillingThreshold) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
 	  int evtId = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
 	  fOutHadronAtVectexCl << " " << evtId;
           for (int k=0; k != 3; k++) fOutHadronAtVectexCl << " " << aTrack->GetPosition()[k];
@@ -240,7 +241,7 @@ void LBNEStackingAction::KillThresholdParticles(G4ClassificationOfNewTrack& clas
 //
 // We hard code this cut, as the LBNEDataInput obsolete.. Could become a data card 
 //      
-      if ((energy < 0.05*GeV ) && (classification != fKill))
+      if ((energy < fStackingKillingThreshold ) && (classification != fKill))
           {classification = fKill;} 
    }
    
