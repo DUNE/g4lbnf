@@ -35,7 +35,8 @@ class LBNEStackingAction : public G4UserStackingAction
 				 const G4Track * aTrack);
 
   private:
-   LBNERunManager * pRunManager; 
+   LBNERunManager * pRunManager;
+   mutable double fStackingKillingThreshold; 
    // 
    // Debugging where the big deficit in pion production with respect to Fluka
    //
@@ -46,6 +47,8 @@ class LBNEStackingAction : public G4UserStackingAction
     void OpenHadronAtVertex() const; 
     inline void SetDoImportanceWeightSelection( bool t) const { doImportanceWeightSelection = t; } // Pseudo Const.. 
     inline bool GetDoImportanceWeightSelection() const {return doImportanceWeightSelection; }
+    inline void SetStackingKillingThreshold(double v) const { fStackingKillingThreshold = v;} //Pseudo const 
+    inline double GetStackingKillingThreshold() const { return fStackingKillingThreshold;}
    
 };
 
