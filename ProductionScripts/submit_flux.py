@@ -124,7 +124,7 @@ for pos in range(len(options.detx)):
 #f.close()
 
 #version = lines[0].strip()[1:]
-version="v3r3p7"
+version="v3r3p8"
 
 ###################################################
 #
