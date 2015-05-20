@@ -258,7 +258,7 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
     flux_dir = getenv("_CONDOR_SCRATCH_DIR");
     flux_dir = flux_dir + "/";
   }
-  if(dcache=true){
+  if(dcache==true){
   
    flux_dir =  "/pnfs/lbne/scratch/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
    std::cout<<"Dcache directory is "<<flux_dir<<std::endl;
