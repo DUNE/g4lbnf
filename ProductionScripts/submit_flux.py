@@ -277,8 +277,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     if not options.notuples and not options.dcache:
         wrapper.write("ifdh cp  "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
         wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
-    if  options.notuples:
-        wrapper.write("ifdh cp "+flux_dir+ntuple_output+" "+ temp_dir+ntuple_output+"\n")
+
     # make histograms
     wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"LBNEND\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
     wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"LBNEFD\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
@@ -286,12 +285,10 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     wrapper.write("echo BLAH\n");
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
 
-    wrapper.write("ifdh cp  "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+ndhisto_output+"\n");
-    wrapper.write("ifdh cp  "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+fdhisto_output+"\n");
-    wrapper.write("ifdh cp  "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+ndfmchisto_output+"\n");
-    wrapper.write("ifdh cp  "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+fdfmchisto_output+"\n");
-    wrapper.write("ifdh cp  "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+ndglobeshisto_output+"\n");
-    wrapper.write("ifdh cp  "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+fdglobeshisto_output+"\n");
+    outfiles = temp_dir+ndhisto_output+" "+temp_dir+fdhisto_output+" "+temp_dir+ndfmchisto_output+" "+temp_dir+fdfmchisto_output+" "+temp_dir+ndglobeshisto_output+" "+temp_dir+fdglobeshisto_output+" "
+    for pos in range(len(options.detx)):
+            outfiles = outfiles+temp_dir+userhisto_output+" "+temp_dir+userfmchisto_output+" "+temp_dir+ndglobeshisto_output+" "+temp_dir+fdglobeshisto_output+" "
+    wrapper.write("ifdh cp -D "+outfiles+" "+flux_dir+"/histos/"+"\n")
 
     wrapper.close();
     
