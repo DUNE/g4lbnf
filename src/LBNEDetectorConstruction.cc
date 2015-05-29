@@ -77,7 +77,9 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
 // in Stepping Action, should the Post Step Z coord. be greater than.. 
 //
    fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *m; // There...  
- 
+   fConstructSimpAbsorber = false;
+   fConstructSculptedAbsorber = false;
+   
 }
 
 
@@ -513,8 +515,11 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
    if (this->fConstructSimpAbsorber){
      this->ConstructLBNEHadronAbsorberSimple(tunnel);
    }
-   else{
+   else if (this->fConstructSculptedAbsorber){
+     this->ConstructLBNEHadronAbsorberSculpted(tunnel);
+   } else {
      this->ConstructLBNEHadronAbsorber(tunnel);
+   
    }
    
    if (fPlacementHandler->GetDoInstallShield()) { 
@@ -1653,6 +1658,12 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
     ConstructSimpAbsorber->SetDefaultValue(false);
     ConstructSimpAbsorber->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+    ConstructSculptedAbsorber = new G4UIcmdWithABool("/LBNE/det/ConstructSculptedAbsorber",this);
+    ConstructSculptedAbsorber->SetParameterName("Aluminum, Sculpted Absorber",true);
+    ConstructSculptedAbsorber->SetGuidance("Set geometry of Hadron Absorber. If true simulate the 2015 Sculpted absorber");
+    ConstructSculptedAbsorber->SetDefaultValue(false);
+    ConstructSculptedAbsorber->AvailableForStates(G4State_PreInit,G4State_Idle);
+
     DwStrAbsSteelWidth = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DwStrAbsSteelWidth",this);
     DwStrAbsSteelWidth->SetParameterName("Steel Downstr Width",true);
     DwStrAbsSteelWidth->SetGuidance("Define the downstream width (m) of the steel volume in the simple geometry of absorber. Default value is ...");
@@ -1708,6 +1719,7 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
    delete detDir;
    delete LBNEDir;
    delete ConstructSimpAbsorber;
+   delete ConstructSculptedAbsorber;
    delete DwStrAbsConcreteWidth;
    delete DwStrAbsSteelWidth;
    delete ConstructTarget;
@@ -1729,6 +1741,11 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
    if ( command == ConstructSimpAbsorber ) 
      {
        LBNEDetector->SetConstructSimpAbsorber(ConstructSimpAbsorber->GetNewBoolValue(newValue));
+     }
+   
+   if ( command == ConstructSculptedAbsorber ) 
+     {
+       LBNEDetector->SetConstructSculptedAbsorber(ConstructSculptedAbsorber->GetNewBoolValue(newValue));
      }
    
    if ( command == DwStrAbsSteelWidth )
