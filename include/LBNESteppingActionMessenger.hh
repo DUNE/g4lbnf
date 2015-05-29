@@ -40,6 +40,7 @@ private:
    G4UIcmdWithAString*         KeyVolumeForOutput;
    G4UIcmdWithAString*         KeyVolumeForOutputTo;
    G4UIcmdWithABool*            GenerateParticleOuputHorns;
+   G4UIcmdWithABool*            GenerateMuonSculptedAbsorberFlux;
 
 
    //
