@@ -42,6 +42,7 @@ private:
    G4UIcmdWithADoubleAndUnit*    SetSkinDepthInnerRad;
 
    G4UIcmdWithABool*           ConstructSimpAbsorber;  // simplified absorber  
+   G4UIcmdWithABool*           ConstructSculptedAbsorber;  // Absorber for the 2.3 MW beam, Aluminium, scuplted.  
    G4UIcmdWithADoubleAndUnit*  DwStrAbsSteelWidth;
    G4UIcmdWithADoubleAndUnit*  DwStrAbsConcreteWidth;
 
