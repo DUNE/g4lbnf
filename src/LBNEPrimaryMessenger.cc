@@ -375,8 +375,17 @@ void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
    } else if (cmd ==  fProtonMomentum ) {
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       const double pz =  cmdWD->GetNewDoubleValue(val);
+      if (std::abs(pz - 120.0) > 0.1) {
+        G4Exception("LBNEPrimaryMessenger", "", JustWarning, 
+	            " With the current 1.2 MW option, and Proton Momentum != 120 GeV, the calculation of the beam spot size is unreliable  "); 
+      }
+      // 
+      //Valid only for 1.2 MW option !!! 
+      //
       fPrimaryAction->SetProtonMomentum( pz);
-      double bf = fPrimaryAction->GetBetaFunctionvsBeamEnergy(pz);
+      double bf = (std::abs(pz - 120.0) < 0.1) ?
+                   110.9 : 
+                   fPrimaryAction->GetBetaFunctionvsBeamEnergy(pz);
       fPrimaryAction->SetBeamBetaFunctionX(bf);
       fPrimaryAction->SetBeamBetaFunctionY(bf);
       fPrimaryAction->SetProtonBeam();

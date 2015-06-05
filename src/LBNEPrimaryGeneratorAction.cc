@@ -80,7 +80,7 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
     fBeamEmittanceY(20.),
     fBeamBetaFunctionX(64.842), // in meter, assuming a 120 GeV beam 
     fBeamBetaFunctionY(64.842), // in meter, assuming a 120 GeV beam // John Jonstone, e-mail, Oct 11
-    fBeamBetaFunctionAt120(64.842), // in meter, assuming a 120 GeV beam 
+    fBeamBetaFunctionAt120(64.842), // in meter, assuming a 120 GeV beam For the 0.7 MW option!.... 
     fBeamBetaFunctionAt80(43.228), // in meter, assuming a 120 GeV beam 
     fBeamBetaFunctionAt60(32.421), // in meter, assuming a 120 GeV beam 
     
@@ -177,7 +177,7 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
 	    << spaces << "   Beam Max, d|Y|    = " << fBeamMaxValY/mm << " mm" << std::endl
 	    << spaces << "   Direction         = " << fParticleGun->GetParticleMomentumDirection() << std::endl;
 
-  if (fUseCourantSniderParams) {
+  if (fUseCourantSniderParams && (!fUseMuonGeantino)) {
      
      const double gammaLorentz = eBeam/(0.938272*GeV);
      const double betaLorentz = std::sqrt(1.0 - 1.0/(gammaLorentz*gammaLorentz));
@@ -312,6 +312,8 @@ double LBNEPrimaryGeneratorAction::GetBetaFunctionvsBeamEnergy(double pz){
  
                          // quadratic interpolation, based on the e-mail from 
                                      // John Jostone. 
+        G4Exception("LBNEPrimaryGeneratorAction::GetBetaFunctionvsBeamEnergy", "", FatalException, 
+	  " With the current 1.2 MW option, the use of Courand Snider params and a beam energy != 120 GeV is prohibited  "); 
 
  // Define and slove a set of quadratic equation. 
  const double betaSecond80 = (fBeamBetaFunctionAt120 + 2.0*fBeamBetaFunctionAt60 - 
@@ -319,6 +321,9 @@ double LBNEPrimaryGeneratorAction::GetBetaFunctionvsBeamEnergy(double pz){
  const double betaPrime80 = (1.0/40.)*(fBeamBetaFunctionAt120 - fBeamBetaFunctionAt80 - betaSecond80*1600.); 
  
  const double dp = pz - 80.;
+ std::cerr << " Using LBNEPrimaryGeneratorAction::GetBetaFunctionvsBeamEnergy... fBeamBetaFunctionAt120 " <<
+           fBeamBetaFunctionAt120  << " At 80 " << fBeamBetaFunctionAt80 
+	                          << " fBeamBetaFunctionAt60 " << fBeamBetaFunctionAt60 << std::endl;
  return (fBeamBetaFunctionAt80 + betaPrime80*dp + betaSecond80*dp*dp); 
 }
 //---------------------------------------------------------------------------------------

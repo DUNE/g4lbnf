@@ -1850,7 +1850,7 @@ LBNEVolumePlacementData*
        }
 	// longitudinal position of the entrance of the decay pipe hall. 
        info.fPosition[2] = info.fParams[2]/2. +  fDecayPipeLongPosition + 2.0*cm;
-      
+       std::cerr << " VolumePlacement, decay pipe, position " <<  info.fPosition[2] << std::endl;
     }
     if (name == G4String("DecayPipeConcrete")) {
        const LBNEVolumePlacementData *plInfo = Find(name, G4String("DecayPipeHall"), G4String("Create"));       

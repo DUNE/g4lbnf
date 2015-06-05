@@ -68,6 +68,8 @@ public:
 
   //Set boolean for simple geometry of Absorber
   void SetConstructSimpAbsorber(G4bool aBool) { fConstructSimpAbsorber = aBool; }
+  //Set boolean for simple geometry of Absorber
+  void SetConstructSculptedAbsorber(G4bool aBool) { fConstructSculptedAbsorber = aBool; }
 
 
 private:
@@ -111,6 +113,7 @@ private:
   bool fConstructTarget;
   G4String fSimulationType;
   bool fConstructSimpAbsorber;
+  bool fConstructSculptedAbsorber;
   // Define steel, concrete downstream width of absorber and simple geometry variables
   G4double fDwStrAbsSteelWidth; 
   G4double fDwStrAbsConcreteWidth;
@@ -137,6 +140,7 @@ private:
   void ConstructLBNEBaffle();
   void ConstructLBNEDecayPipe();
   void ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolume* vPhys); //simpler absorber
+  void ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVolume* vPhys); //simpler absorber
   void ConstructLBNEHadronAbsorber(G4VPhysicalVolume* vPhys);
   void ConstructLBNEShieldingHorn1(G4VPhysicalVolume* vPhys); // And target 
   void ConstructLBNEShieldingHorn2(G4PVPlacement* vPhys);

@@ -54,6 +54,13 @@ LBNESteppingActionMessenger::LBNESteppingActionMessenger(LBNESteppingAction* RA)
  GenerateParticleOuputHorns->SetDefaultValue (false);
  GenerateParticleOuputHorns->AvailableForStates(G4State_Idle);
     
+ GenerateMuonSculptedAbsorberFlux  = new G4UIcmdWithABool("/LBNE/stepping/GenerateMuonSculptedAbsorberFlux",this);
+ GenerateMuonSculptedAbsorberFlux->SetGuidance(
+  "Save bulky ASCII file with 6D phase info for muons, at the front/back of the sculpted muon absorber ");
+ GenerateMuonSculptedAbsorberFlux->SetParameterName("MuonSculptedAbsorberFlux",true);
+ GenerateMuonSculptedAbsorberFlux->SetDefaultValue (false);
+ GenerateMuonSculptedAbsorberFlux->AvailableForStates(G4State_Idle);
+    
   
 }
 LBNESteppingActionMessenger::~LBNESteppingActionMessenger() {
@@ -61,6 +68,7 @@ LBNESteppingActionMessenger::~LBNESteppingActionMessenger() {
   delete SimulationNameCmd; 
   delete OutputASCIIFileNameCmd;
   delete KeyVolumeForOutput;
+  delete GenerateMuonSculptedAbsorberFlux;
   delete StepDir;
 }
 
@@ -78,7 +86,11 @@ void LBNESteppingActionMessenger::SetNewValue(G4UIcommand* command,G4String newV
    } else if(command == KeyVolumeForOutputTo) {
      SteppingAction->SetKeyVolumeForOutputTo(newValues);
    } else if(command == GenerateParticleOuputHorns) {
-     SteppingAction->SetStudyParticleThroughHorns(newValues);
+     G4UIcmdWithABool* cmd= reinterpret_cast<G4UIcmdWithABool*>(command); 
+     SteppingAction->SetStudyParticleThroughHorns(cmd->GetNewBoolValue(newValues));
+   } else if(command == GenerateMuonSculptedAbsorberFlux) {
+     G4UIcmdWithABool* cmd= reinterpret_cast<G4UIcmdWithABool*>(command); 
+     SteppingAction->SetGenerateMuonSculptedAbsorberFlux(cmd->GetNewBoolValue(newValues));
    }
 }
 

@@ -77,6 +77,8 @@ private:
    bool doStudyParticleThroughHorns;
    mutable bool doGenerateHadronFluxFromTargetASCII;
    mutable std::ofstream fStrHadronFluxFromTargetASCII;
+   mutable bool GenerateMuonSculptedAbsorberFlux;
+   mutable std::ofstream fOutMuonSculptedAbsorber;
    G4String fStudyGeantinoMode;
    G4String fKeyVolumeForOutput;
    G4String fKeyVolumeForOutputTo;
@@ -112,6 +114,8 @@ public:
    inline void ResetNumSteps() const {fNumStepsCurrentTrack = 0;} // Not const on mutable. Screw you.. 
    inline void ResetEnergyDepInGraphite() const { fEnergyDepInGraphite = 0.;} // Same 
    inline double GetEnergyDepInGraphite() const { return fEnergyDepInGraphite; }
+   void SetGenerateMuonSculptedAbsorberFlux(bool t);
+   void StudyMuonSculptedAbsorberFlux(const G4Step *theStep);
 };
 
 #endif
