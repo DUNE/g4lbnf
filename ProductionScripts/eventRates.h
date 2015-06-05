@@ -240,7 +240,7 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
   else if(location=="LBNEND") {
     detx = 0.0;
     dety = 0.0;
-    detz = 45900.0;
+    detz = 55900.0;
   }
   
   else if(location=="LBNEFD") {
