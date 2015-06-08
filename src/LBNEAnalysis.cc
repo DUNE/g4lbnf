@@ -1424,20 +1424,20 @@ void LBNEAnalysis::setDetectorPositions() {
   const int nFar=3;
   G4double xdetNear[]    = { 0.       ,  0.      ,    11.50,     0.         ,     25.84   };
   G4double ydetNear[]    = { 0.       ,  0.      ,    -3.08,     0.         ,     78.42   };
-  G4double zdetNear[]    = {1000.     ,1036.49   ,   1000.97,   1030.99     ,    745.25   };
+  G4double zdetNear[]    = {57400.     ,1036.49   ,   1000.97,   1030.99     ,    745.25   };
   fDetNameNear.clear();
   fDetNameNear.push_back(std::string("LBNE"));
-  fDetNameNear.push_back(std::string("Minos"));
-  fDetNameNear.push_back(std::string("Nova"));
-  fDetNameNear.push_back(std::string("Minerva"));
-  fDetNameNear.push_back(std::string("MiniBooNE"));
+//  fDetNameNear.push_back(std::string("Minos"));
+//  fDetNameNear.push_back(std::string("Nova"));
+//  fDetNameNear.push_back(std::string("Minerva"));
+//  fDetNameNear.push_back(std::string("MiniBooNE"));
   G4double xdetFar[]     = { 0.       , 0.        , 11040.   };
   G4double ydetFar[]     = { 0.       , 0.        , -4200.   };
   G4double zdetFar[]     = { 1297000. , 735340.  , 810450.   };
   fDetNameFar.clear();
   fDetNameFar.push_back(std::string("LBNE"));
-  fDetNameFar.push_back(std::string("Minos"));
-  fDetNameFar.push_back(std::string("Nova"));
+//  fDetNameFar.push_back(std::string("Minos"));
+//  fDetNameFar.push_back(std::string("Nova"));
   
 //  get(xdetNear[0], "FluxAreaX0near");
 //  get(ydetNear[0], "FluxAreaY0near");
@@ -1779,4 +1779,3 @@ void LBNEAnalysis::FillEvent()
 }
 
 }
-
