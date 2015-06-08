@@ -126,8 +126,7 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
 
    // Make sure we have a consistent way to define the beam 
 
-   if ((fUseCourantSniderParams && fUseJustSigmaCoord) ||
-       ((!fUseCourantSniderParams) && (!fUseJustSigmaCoord)) ) {
+   if (fUseCourantSniderParams && fUseJustSigmaCoord) {
      G4Exception("LBNEPrimaryGeneratorAction::SetProtonBeam", " ", 
                 FatalErrorInArgument,
     "Attempting to refdefined both CourantSnider parameters and beam spot size.  Please choose one!..."  );
@@ -152,8 +151,8 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
   G4ThreeVector beamDirection(1,0,0);
   beamDirection.setTheta(fBeamAngleTheta);
   beamDirection.setPhi(fBeamAnglePhi);
-  G4cout << "Beam direction of " << beamDirection.X << " " <<
-  beamDirection.Y << " " << beamDirection.Z << endl;
+  G4cout << "Beam direction of " << beamDirection[0] << " " <<
+  beamDirection[1] << " " << beamDirection[2] << endl;
   fParticleGun->SetParticleMomentumDirection(beamDirection);
   
   fCurrentPrimaryNo=0;
