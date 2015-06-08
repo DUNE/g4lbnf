@@ -1286,6 +1286,7 @@ void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
    fOutMuonSculptedAbsorber << " " << evtno << " " << aTrack->GetTrackID() << " " << pdg << " " << aSlice;
    for (size_t k=0; k!=3; k++) fOutMuonSculptedAbsorber << " " << prePt->GetPosition()[k];
    for (size_t k=0; k!=3; k++) fOutMuonSculptedAbsorber << " " << aTrack->GetMomentum()[k]/GeV;
+   LBNETrackInformation* info = (LBNETrackInformation*)(aTrack->GetUserInformation());
    fOutMuonSculptedAbsorber << " " << aTrack->GetDynamicParticle()->GetKineticEnergy()/GeV << " " 
-                            << aTrack->GetWeight() << std::endl;
+                            << info->GetNImpWt() << std::endl;
 }
