@@ -376,19 +376,25 @@ void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       const double pz =  cmdWD->GetNewDoubleValue(val);
       if (std::abs(pz - 120.0) > 0.1) {
-        G4Exception("LBNEPrimaryMessenger", "", JustWarning, 
-	            " With the current 1.2 MW option, and Proton Momentum != 120 GeV, the calculation of the beam spot size is unreliable  "); 
+        std::string msg("With the current 1.2 MW option, and Proton Momentum != 120 GeV, \n");
+	msg += std::string("The calculation of the beam spot size is unreliable.  \n");
+	msg += std::string("The user must set beam signa X and sigma Y explicitely via cmd /LBNE/generator/beamSigmaX (Y) ");
+        G4Exception("LBNEPrimaryMessenger", "", JustWarning, msg.c_str());
       }
       // 
       //Valid only for 1.2 MW option !!! 
       //
       fPrimaryAction->SetProtonMomentum( pz);
-      double bf = (std::abs(pz - 120.0) < 0.1) ?
-                   110.9 : 
-                   fPrimaryAction->GetBetaFunctionvsBeamEnergy(pz);
-      fPrimaryAction->SetBeamBetaFunctionX(bf);
-      fPrimaryAction->SetBeamBetaFunctionY(bf);
+      fPrimaryAction->SetUseCourantSniderParams(false);
       fPrimaryAction->SetProtonBeam();
+      
+//      fPrimaryAction->SetProtonBeam();
+//      double bf = (std::abs(pz - 120.0) < 0.1) ?
+//                   110.9 : 
+//                   fPrimaryAction->GetBetaFunctionvsBeamEnergy(pz);
+//      fPrimaryAction->SetBeamBetaFunctionX(bf);
+//      fPrimaryAction->SetBeamBetaFunctionY(bf);
+//      fPrimaryAction->SetProtonBeam();
    }
    
    else if (cmd ==  fBeamBetaFunctionX ) {
