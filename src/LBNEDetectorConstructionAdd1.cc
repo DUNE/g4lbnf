@@ -144,8 +144,9 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
            G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Iron"), topVStr);
            new G4PVPlacement(&fRotBeamlineAngle, locSliceV, 
                                                 slVol, aSlVStr + std::string("_P"), topVol, false, 1, true);
-	   std::string maskVAStr("HadronAbsorberSculpMaskAir-");	maskVAStr += 	akSlVStrStr.str();			
-	   const double halfWidthMask = 79.0*in/2.; const double halfHeightMask = 77.0*in/2.;				
+	   std::string maskVAStr("HadronAbsorberSculpMaskAir-");	maskVAStr += 	akSlVStrStr.str();
+	   const double halfWidthMask = (kSlice%2 == 1) ? 79.0*in/2. : 77.0*in/2.; 
+	   const double halfHeightMask = 77.0*in/2.;				
 	   G4Box* maskerBoxAir = new G4Box(maskVAStr, halfWidthMask+tranSpacing/2., halfHeightMask+tranSpacing/2.,
 	                      aFoot/2. + longSpacing/2. - 0.1*mm);
            G4LogicalVolume* slMaskAir = new G4LogicalVolume(maskerBoxAir, G4Material::GetMaterial("Air"), maskVAStr);
@@ -180,7 +181,8 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
            new G4PVPlacement(&fRotBeamlineAngle, locSliceV, 
                                                 slVol, aSlVStr + std::string("_P"), topVol, false, 1, true);
 	   std::string maskVAStr("HadronAbsorberSculpSculpAir-");	maskVAStr += 	akSlVStrStr.str();			
-	   const double halfWidthMask = 62.0*in/2.; const double halfHeightMask = 60.0*in/2.;				
+	   const double halfWidthMask = (kSlice%2 == 1) ?  62.0*in/2. : 60.0*in/2.; 
+	   const double halfHeightMask = 60.0*in/2.;				
 	   G4Box* maskerBoxAir = new G4Box(maskVAStr, halfWidthMask+tranSpacing/2., halfHeightMask+tranSpacing/2., 
 	                           aFoot/2. + longSpacing/2. - 0.1*mm);
            G4LogicalVolume* slMaskAir = new G4LogicalVolume(maskerBoxAir, G4Material::GetMaterial("Air"), maskVAStr);
@@ -216,7 +218,8 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
            new G4PVPlacement(&fRotBeamlineAngle, locSliceV, 
                                                 slVol, aSlVStr + std::string("_P"), topVol, false, 1, true);
 	   std::string maskVAStr("HadronAbsorberSculpSolidAir-");	maskVAStr += 	akSlVStrStr.str();			
-	   const double halfWidthMask = 62.0*in/2.; const double halfHeightMask = 60.0*in/2.;				
+	   const double halfWidthMask = (kSlice%2 == 1) ?  62.0*in/2. : 60.0*in/2.; 
+	   const double halfHeightMask = 60.0*in/2.;				
 	   G4Box* maskerBoxAir = new G4Box(maskVAStr, halfWidthMask+tranSpacing/2., halfHeightMask+tranSpacing/2., 
 	                                   aFoot/2. + longSpacing/2. - 0.1*mm);
            G4LogicalVolume* slMaskAir = new G4LogicalVolume(maskerBoxAir, G4Material::GetMaterial("Air"), maskVAStr);
