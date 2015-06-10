@@ -443,7 +443,7 @@ void LBNEAnalysis::fillDkMeta() {
 		    "Environmental variable DK2NU_DIR or DK2NU not set, can't find default Det. loc. file ");
 	 }
        }
-       aFileName = std::string(dk2nuDirC) + std::string("/etc/LBNElocations.txt");
+       aFileName = std::string(dk2nuDirC) + std::string("/dk2nu/etc/LBNElocations.txt");
        std::cerr << "  ... And this file name is  ... " << aFileName << std::endl;
      }
      // Is this open? 
@@ -1424,7 +1424,7 @@ void LBNEAnalysis::setDetectorPositions() {
   const int nFar=3;
   G4double xdetNear[]    = { 0.       ,  0.      ,    11.50,     0.         ,     25.84   };
   G4double ydetNear[]    = { 0.       ,  0.      ,    -3.08,     0.         ,     78.42   };
-  G4double zdetNear[]    = {57400.     ,1036.49   ,   1000.97,   1030.99     ,    745.25   };
+  G4double zdetNear[]    = {574.     ,1036.49   ,   1000.97,   1030.99     ,    745.25   };
   fDetNameNear.clear();
   fDetNameNear.push_back(std::string("LBNE"));
 //  fDetNameNear.push_back(std::string("Minos"));
