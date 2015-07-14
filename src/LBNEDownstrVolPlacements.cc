@@ -1641,6 +1641,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
   const double in = 2.54*cm;
   LBNEVolumePlacementData *plInfoH2Top = this->Create("Horn2TopLevel");
   G4PVPlacement *vH2 = PlaceFinal("Horn2TopLevel", vH2Hall);
+  std::string gasMaterial = fFillHornsWithArgon ? std::string("Argon") : std::string("Air");
 /* The Plug code */
   if(fConstructPlug){
     G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; 
@@ -1668,7 +1669,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
     G4String nStr(nStrStr.str());
     G4Tubs* tubsPart = new G4Tubs(nStr, H2InnerRadius, fHorn2PartsRadii[kPart], 
                                   (fHorn2PartsLengths[kPart]/2 - 0.002*mm ), 0., 360.0*deg);
-    G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial("Air"), nStr);
+    G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(gasMaterial.c_str()), nStr);
     G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; 
     zPosPart += fHorn2PartsLengths[kPart]/2;
     posTmp[2] = zPosPart;
