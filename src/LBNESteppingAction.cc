@@ -54,6 +54,9 @@ LBNESteppingAction::LBNESteppingAction()
  doStudyParticleThroughHorns=false;
  GenerateMuonSculptedAbsorberFlux = false;
  fEnergyDepInGraphite = 0.;
+ fEnergyDepInArgonGasHorn1 = 0;
+ fEnergyDepInArgonGasHorn2 = 0;
+ 
  
 }
 //----------------------------------------------------------------------
@@ -176,8 +179,29 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
    if (runUserAction->GetDoComputeEDepInGraphite()) {
      const std::string tgt("Target");
      const std::string tg = theStep->GetTrack()->GetMaterial()->GetName();
-     if (tg == tgt) fEnergyDepInGraphite += theStep->GetTotalEnergyDeposit(); 
+     if (tg == tgt) fEnergyDepInGraphite += theStep->GetTotalEnergyDeposit(); // Not true for all targets!!!! Must have the right material name. 
    }
+   if (runUserAction->GetDoComputeEDepInArgonGas()) {
+     const G4StepPoint *prePt = theStep->GetPreStepPoint();
+     if ((prePt != 0) && (prePt->GetPhysicalVolume() != 0)) {
+         const G4LogicalVolume *aVol = prePt->GetPhysicalVolume()->GetLogicalVolume();
+	 std::string theMatName(aVol->GetMaterial()->GetName());
+	 if (theMatName == std::string("Argon")) {
+	   std::string theVolName(aVol->GetName());
+	   if (theVolName.find("orn1") != std::string::npos) {
+	      fEnergyDepInArgonGasHorn1 += theStep->GetTotalEnergyDeposit();
+//	      std::cerr << " fEnergyDepInArgonGasHorn1 now " << fEnergyDepInArgonGasHorn1 << std::endl;
+	   } else if (theVolName.find("orn2") != std::string::npos) {
+	      fEnergyDepInArgonGasHorn2 += theStep->GetTotalEnergyDeposit();
+//	      std::cerr << " fEnergyDepInArgonGasHorn2 now " << fEnergyDepInArgonGasHorn2 << std::endl;
+	   } else {
+	     std::string msg(" Unknow volume that contains Argon, volName "); msg+=theVolName;
+	     G4Exception("LBNESteppingaction", "", FatalException, msg.c_str());
+	   }
+	 }	     
+      }
+   }
+
   // 
   // Adding checks for Perfect Focsuing..
   //
@@ -296,6 +320,16 @@ void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
      const std::string tgt("Target");
      const std::string tg = theStep->GetTrack()->GetMaterial()->GetName();
      if (tgt == tg) return; // we let them go until they escape the target.. 
+   }
+   if (runUserAction->GetDoComputeEDepInArgonGas()) {
+      const G4StepPoint *prePt = theStep->GetPreStepPoint();
+      if (prePt->GetPhysicalVolume() !=0 && (prePt->GetPosition()[2] > 9900.)) {
+         std::string  vName = theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+         G4Track * theTrack = theStep->GetTrack();
+	 if (vName.find("Tunnel") != std::string::npos)  theTrack->SetTrackStatus(fStopAndKill); // We don't produce neutrino, 
+	             // just compute energy loss in Argon, to compute ionization rate...
+	 return;	      
+      }
    }
    G4Track * theTrack = theStep->GetTrack();
    G4ParticleDefinition * particleDefinition = theTrack->GetDefinition();
@@ -1243,11 +1277,12 @@ void LBNESteppingAction::SetGenerateMuonSculptedAbsorberFlux(bool v) {
     return; 
   }
   fOutMuonSculptedAbsorber.open("./MuonFluxAtSculptedAbsorber.txt");
-  fOutMuonSculptedAbsorber << " evt tr id slice x y z px py pz ek w " << std::endl; 
+  fOutMuonSculptedAbsorber << " evt tr id slice x y z px py pz ek w g2 " << std::endl; 
 
 }
 
 void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
+// June 16 2015:  add the capability to generate 
   const G4Track* aTrack = aStep->GetTrack();
   int pdg = aTrack->GetDynamicParticle()->GetDefinition()->GetPDGEncoding();
   if (std::abs(pdg) != 13) return;
@@ -1262,25 +1297,35 @@ void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
    std::string volNamePost(volPost->GetName());
    std::string volNamePre(volPre->GetName());
    int aSlice=-100;
-   bool ofInterest = ((volNamePre == std::string("Tunnel")) && (volNamePost == std::string("HadronAbsorberSculpTop"))) ||
+   bool ofInterestLBNE = ((volNamePre == std::string("Tunnel")) && (volNamePost == std::string("HadronAbsorberTop"))) ||
+                         ((volNamePre == std::string("AH_Muon_alkair")) && (volNamePost == std::string("detLogical")));
+			 
+   bool ofInterestLBNF = ((volNamePre == std::string("Tunnel")) && (volNamePost == std::string("HadronAbsorberSculpTop"))) ||
                      ((volNamePost == std::string("Tunnel")) && (volNamePre == std::string("HadronAbsorberSculpTop"))) ||
                      (volNamePre.find("HadronAbsorberSculp") != std::string::npos);
-   if (!ofInterest) return; 
-   if (volNamePre == std::string("Tunnel")) aSlice = -2;     
-   if ((volNamePre == std::string("HadronAbsorberSculpAibufferDiag")) && (volNamePost == std::string("HadronAbsorberSculpTop"))) {
-     aSlice = -1;
-   } else if ((volNamePre == std::string("HadronAbsorberSculpSpoilerAir")) && (volNamePost == std::string("HadronAbsorberSculpTop"))) {
-     aSlice = 0;
-   } else if (volNamePost == std::string("HadronAbsorberSculpTop")) {
-     size_t iPosU = volNamePre.find("-");
-     if (iPosU != std::string::npos) {
-       iPosU++;
-       std::string tSliceStr = volNamePre.substr(iPosU, std::string::npos);
-       aSlice = atoi(tSliceStr.c_str());
+   if ((!ofInterestLBNF) && (!ofInterestLBNE)) return; 
+   if (volNamePre == std::string("Tunnel")) { 
+     aSlice = -2;
+     fThisParticleGotToHAFront = true;
+   }     
+   if (ofInterestLBNE) {
+     if (volNamePre == std::string("AH_Muon_alkair")) aSlice = 30;  
+   } else { 
+     if ((volNamePre == std::string("HadronAbsorberSculpAibufferDiag")) && (volNamePost == std::string("HadronAbsorberSculpTop"))) {
+       aSlice = -1;
+     } else if ((volNamePre == std::string("HadronAbsorberSculpSpoilerAir")) && (volNamePost == std::string("HadronAbsorberSculpTop"))) {
+       aSlice = 0;
+     } else if (volNamePost == std::string("HadronAbsorberSculpTop")) {
+       size_t iPosU = volNamePre.find("-");
+       if (iPosU != std::string::npos) {
+         iPosU++;
+         std::string tSliceStr = volNamePre.substr(iPosU, std::string::npos);
+         aSlice = atoi(tSliceStr.c_str());
+       }
+     } else if ((volNamePost == std::string("Tunnel")) && (volNamePre == std::string("HadronAbsorberSculpTop"))) {
+       aSlice = 30;
      }
-   } else if ((volNamePost == std::string("Tunnel")) && (volNamePre == std::string("HadronAbsorberSculpTop"))) {
-     aSlice = 30;
-   }  
+   }
    if (aSlice < -5) return;
    G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
    fOutMuonSculptedAbsorber << " " << evtno << " " << aTrack->GetTrackID() << " " << pdg << " " << aSlice;
@@ -1288,5 +1333,8 @@ void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
    for (size_t k=0; k!=3; k++) fOutMuonSculptedAbsorber << " " << aTrack->GetMomentum()[k]/GeV;
    LBNETrackInformation* info = (LBNETrackInformation*)(aTrack->GetUserInformation());
    fOutMuonSculptedAbsorber << " " << aTrack->GetDynamicParticle()->GetKineticEnergy()/GeV << " " 
-                            << info->GetNImpWt() << std::endl;
+                            << info->GetNImpWt();
+   if (fThisParticleGotToHAFront) fOutMuonSculptedAbsorber << " 1";
+   else fOutMuonSculptedAbsorber << " 0";
+   fOutMuonSculptedAbsorber << std::endl;
 }
