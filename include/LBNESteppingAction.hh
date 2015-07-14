@@ -78,6 +78,7 @@ private:
    mutable bool doGenerateHadronFluxFromTargetASCII;
    mutable std::ofstream fStrHadronFluxFromTargetASCII;
    mutable bool GenerateMuonSculptedAbsorberFlux;
+   mutable bool GenerateMuonLBNEAbsorberFlux;
    mutable std::ofstream fOutMuonSculptedAbsorber;
    G4String fStudyGeantinoMode;
    G4String fKeyVolumeForOutput;
@@ -85,6 +86,11 @@ private:
    int fEvtIdPrevious; 
   
    mutable double fEnergyDepInGraphite; 
+   mutable double fEnergyDepInArgonGasHorn1; 
+   mutable double fEnergyDepInArgonGasHorn2;
+   
+   mutable bool fThisParticleGotToHAFront; // for computing the probability that a muon detected 
+                                           // at the back of HA was created in the HA.  
    
    void StudyAbsorption(const G4Step*); 
    void StudyPropagation(const G4Step*); 
@@ -113,9 +119,15 @@ public:
    inline int GetNumTracksKilledAsStuck() const { return fNumTracksKilledAsStuck;}
    inline void ResetNumSteps() const {fNumStepsCurrentTrack = 0;} // Not const on mutable. Screw you.. 
    inline void ResetEnergyDepInGraphite() const { fEnergyDepInGraphite = 0.;} // Same 
+   inline void ResetEnergyDepInArgonGas() const {  
+                fEnergyDepInArgonGasHorn1= 0.;  fEnergyDepInArgonGasHorn2= 0.; } // Same 
    inline double GetEnergyDepInGraphite() const { return fEnergyDepInGraphite; }
+   inline double GetEnergyDepInArgonGasH1() const { return fEnergyDepInArgonGasHorn1; }
+   inline double GetEnergyDepInArgonGasH2() const { return fEnergyDepInArgonGasHorn2; }
    void SetGenerateMuonSculptedAbsorberFlux(bool t);
-   void StudyMuonSculptedAbsorberFlux(const G4Step *theStep);
+   void StudyMuonSculptedAbsorberFlux(const G4Step *theStep); // Also for LBNE Absorber, saving a method. 
+   inline void ResetFlagParticleGotToHAFront () const {fThisParticleGotToHAFront=false; } // pseudo const, for HA muon 
+   // contamination studies.
 };
 
 #endif
