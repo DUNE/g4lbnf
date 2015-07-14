@@ -558,6 +558,10 @@ private:
   G4double fMultiSphereTargetRadius;
   //
   // Horn1, excluding the target elements in side the Horn1. 
+  //
+  bool fFillHornsWithArgon; // Introduced on June 18 2015. default is false, 
+                           // for sake of consistency with LBNF CD1-refresh
+			   // Likely to change to true, or we will fill with Helium.. 
   G4int fHorn1RadialRescaleCnt; // A counter to avoid calling the Rescale method twice in a give job .
                                 // Amit B., Paul L. March 2015. 
   G4int fHorn1LongRescaleCnt;				
