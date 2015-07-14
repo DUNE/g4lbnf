@@ -26,8 +26,13 @@
 LBNERunAction::LBNERunAction():
 fVerboseLevel(1),
 fDoComputeEDepInGraphite(false),
+fDoComputeEDepInArgonGas(false),
 fMeanEDepInGraphite(0.),
-fRMSEDepInGraphite(0.)
+fRMSEDepInGraphite(0.),
+fMeanEDepInArgonGasHorn1(0.),
+fRMSEDepInArgonGasHorn1(0.),
+fMeanEDepInArgonGasHorn2(0.),
+fRMSEDepInArgonGasHorn2(0.)
 {
    
    if(fVerboseLevel > 0)
@@ -85,6 +90,10 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
 
    fMeanEDepInGraphite = 0.;
    fRMSEDepInGraphite = 0.;
+   fMeanEDepInArgonGasHorn1 = 0.;
+   fRMSEDepInArgonGasHorn1 = 0.;
+   fMeanEDepInArgonGasHorn2 = 0.;
+   fRMSEDepInArgonGasHorn2 = 0.;
    //
    //Open input ntuples set Number of Events to loop over
    //
@@ -254,6 +263,19 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
      fRMSEDepInGraphite = (std::sqrt(aa - fMeanEDepInGraphite*fMeanEDepInGraphite*numEvts)/(numEvts - 1));
      std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in target [GeV]  " << fMeanEDepInGraphite/GeV <<
                    " +- " << fRMSEDepInGraphite/GeV << std::endl;
+   }
+   if (fDoComputeEDepInArgonGas) { 
+     int numEvts = aRun->GetNumberOfEvent();
+     fMeanEDepInArgonGasHorn1 /= numEvts;
+     double aa = fRMSEDepInArgonGasHorn1;
+     fRMSEDepInArgonGasHorn1 = (std::sqrt(aa - fMeanEDepInArgonGasHorn1*fMeanEDepInArgonGasHorn1*numEvts)/(numEvts - 1));
+     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in Argon Gas Horn1 [MeV]  " << fMeanEDepInArgonGasHorn1/MeV <<
+                   " +- " << fRMSEDepInArgonGasHorn1/MeV << std::endl;
+     fMeanEDepInArgonGasHorn2 /= numEvts;
+     aa = fRMSEDepInArgonGasHorn2;
+     fRMSEDepInArgonGasHorn2 = (std::sqrt(aa - fMeanEDepInArgonGasHorn2*fMeanEDepInArgonGasHorn2*numEvts)/(numEvts - 1));
+     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in Argon Gas Horn2 [MeV]  " << fMeanEDepInArgonGasHorn2/MeV <<
+                   " +- " << fRMSEDepInArgonGasHorn2/MeV << std::endl;
    }
    std::cout << "LBNERunAction::EndOfRunAction() - ...completed run termination. " << std::endl;
    std::cout << std::endl;
