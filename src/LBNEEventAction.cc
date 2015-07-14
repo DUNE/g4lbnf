@@ -56,6 +56,11 @@ void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
        stepAction->ResetEnergyDepInGraphite();
 //       std::cerr << " Ready to tally energy deposition in the graphite ... " << std::endl;
    }
+   if (runUserAction->GetDoComputeEDepInArgonGas()) {
+       LBNESteppingAction *stepAction = (LBNESteppingAction *) G4RunManager::GetRunManager()->GetUserSteppingAction();
+       stepAction->ResetEnergyDepInArgonGas();
+//       std::cerr << " Ready to tally energy deposition in the graphite ... " << std::endl;
+   }
    // This code does not work.. Need to be studied.. 
 //   if (evt->GetEventID() == -2222) {
 //    
@@ -102,6 +107,14 @@ void LBNEEventAction::EndOfEventAction(const G4Event* evt)
         reinterpret_cast<const LBNESteppingAction *> 
 	        (G4RunManager::GetRunManager()->GetUserSteppingAction());
      runUserAction->storeEDepInGraphite(stepAction->GetEnergyDepInGraphite());
+   }
+   if (runUserAction->GetDoComputeEDepInArgonGas()) {
+     const LBNESteppingAction *stepAction = 
+        reinterpret_cast<const LBNESteppingAction *> 
+	        (G4RunManager::GetRunManager()->GetUserSteppingAction());
+     const double eDepH1 = stepAction->GetEnergyDepInArgonGasH1();
+     const double eDepH2 = stepAction->GetEnergyDepInArgonGasH2();
+     runUserAction->storeEDepInArgonGas(eDepH1, eDepH2);
    }
 
    //--for tracking planes
