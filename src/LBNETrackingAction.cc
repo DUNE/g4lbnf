@@ -19,6 +19,7 @@
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNEEventAction.hh"
 #include "LBNEQuickPiToNu.hh"
+#include "LBNESteppingAction.hh"
 
 
 //--------------------------------------------------------------------------------------
@@ -70,6 +71,9 @@ void LBNETrackingAction::OpenHadronAtVertex() const { // Pseudo const..
 void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
 {
 
+   const LBNESteppingAction* LBNEUStep=
+    reinterpret_cast<const LBNESteppingAction*>(pRunManager->GetUserSteppingAction());
+   LBNEUStep->ResetFlagParticleGotToHAFront();
    if (fOutHadronAtVectex.is_open()) {
       int myPid = aTrack->GetParticleDefinition()->GetPDGEncoding();
       if ((std::abs(myPid) == 211) || (myPid == 2212)) {     
