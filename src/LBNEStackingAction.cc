@@ -127,6 +127,9 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
      const std::string vName = aTrack->GetVolume()->GetName();
      if(vName.find("Target") != std::string::npos) return classification;
    }
+   if (runUserAction->GetDoComputeEDepInArgonGas()) {
+     if (aTrack->GetPosition()[2] < 9900.)  return classification; // rough  Z- cut
+   }
    // 
    // Now do the reclassification, for CPU speed optimization.. 
    //
