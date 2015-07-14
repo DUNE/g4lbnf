@@ -236,6 +236,12 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   DoComputeEDepInGraphite->SetDefaultValue(false);
   DoComputeEDepInGraphite->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+  DoComputeEDepInArgonGasHorns = new G4UIcmdWithABool("/LBNE/output/DoComputeEDepInArgonGasHorns",this);
+  DoComputeEDepInArgonGasHorns->SetGuidance("All tracks kept in ArgonGasHorns, target to compute total energy deposition in Argon  ");
+  DoComputeEDepInArgonGasHorns->SetParameterName("DoComputeEDepInArgonGasHorns",true);
+  DoComputeEDepInArgonGasHorns->SetDefaultValue(false);
+  DoComputeEDepInArgonGasHorns->AvailableForStates(G4State_PreInit,G4State_Idle);
+
  
   //
 
@@ -284,6 +290,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         setDetectorPositionsFile;
    delete         CreateTrkPlaneOutput;
    delete         DoComputeEDepInGraphite;
+   delete         DoComputeEDepInArgonGasHorns;
 
 }
 
@@ -478,6 +485,11 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    {
       const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
       ra->SetDoComputeEDepInGraphite(DoComputeEDepInGraphite->GetNewBoolValue(newValues));
+   }
+   if (command == DoComputeEDepInArgonGasHorns)
+   {
+      const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
+      ra->SetDoComputeEDepInArgonGas(DoComputeEDepInArgonGasHorns->GetNewBoolValue(newValues));
    }
   
   
