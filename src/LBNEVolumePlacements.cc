@@ -79,6 +79,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
                                   // No longer recommended for use. 
    // Simplify the geometry to support the construction of a Horn1 that can be be easily rescaled. 
    fHorn1MotherIsPolycone = true;
+//   fHorn1MotherIsPolycone = false;
    fArbitraryOffsetHystericalOne = 25.3*mm;
    const G4double in = 2.54*cm;
     // declaration of some constant which should not impact the physics at all, 
@@ -234,6 +235,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   // Section of Horn1 which is the logical volume of the target Upstream Assembly.
   // Drawing NUMI HORN#1, TRANSITION INNER TO OUTER Drawing number 8875. 112-MD-363097
   // August 2014: "target" is now a misnomer, we place these volume in the Horn1PolyM1
+  fFillHornsWithArgon = true; // momentarily... ! For CD1-Refresh (pre June 2015), this was Air. 
   fTargetHorn1InnerRadsUpstr.resize(5);
   fTargetHorn1InnerRadsDownstr.resize(5);
   fTargetHorn1TransThick.resize(5);
@@ -1799,7 +1801,11 @@ LBNEVolumePlacementData*
 	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;       
         G4Polycone* aPCon = new G4Polycone(volumeName, 0.*deg, 360.0*deg, static_cast<int>(fMotherHorn1AllLengths.size()), 
 	                                    &fMotherHorn1AllRads[0], &zz[0]);
-        info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Air")), volumeName); 
+	if (fFillHornsWithArgon) {  				    
+           info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Argon")), volumeName); 
+	} else {
+           info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Air")), volumeName); 
+	}
 	const double lastCorrOnHorn1 = 9.99*mm*fHorn1LongRescale;
         info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - lastCorrOnHorn1; // Probably needs corrections.
 	// Indeed... No need for this last correction.. if Custom Horn1. November 7 2014. 
@@ -1826,7 +1832,11 @@ LBNEVolumePlacementData*
 	                                                         // be the container volume  
         G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], 
 	                           info.fParams[2]/2., 0. , 360.0*deg );
-        info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Air"), volumeName);
+	if (fFillHornsWithArgon) {  				    
+           info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial(std::string("Argon")), volumeName); 
+	} else {
+           info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial(std::string("Air")), volumeName); 
+	}
         info.fPosition[2] = 0.;
     }
     // Other subvolume defined the usual way in PlaceFinalHorn2
