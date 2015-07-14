@@ -30,8 +30,13 @@ private:
    LBNERunActionMessenger* runMessenger;
    // Global information regarding energy deposition in the target.
    mutable bool fDoComputeEDepInGraphite;
+   mutable bool fDoComputeEDepInArgonGas;
    mutable double fMeanEDepInGraphite;
    mutable double fRMSEDepInGraphite;
+   mutable double fMeanEDepInArgonGasHorn1;
+   mutable double fRMSEDepInArgonGasHorn1;
+   mutable double fMeanEDepInArgonGasHorn2;
+   mutable double fRMSEDepInArgonGasHorn2;
    
 public:
    inline void SetDebugLevel(bool t) { fVerboseLevel = t; }  
@@ -41,6 +46,14 @@ public:
    inline void storeEDepInGraphite(double edep)  const {  /* not really... */
       fMeanEDepInGraphite += edep;
       fRMSEDepInGraphite += edep*edep;
+   }
+   inline void SetDoComputeEDepInArgonGas(bool t) const { fDoComputeEDepInArgonGas = t;}
+   inline bool GetDoComputeEDepInArgonGas() const {return fDoComputeEDepInArgonGas;}
+   inline void storeEDepInArgonGas(double edepH1, double edepH2)  const {  /* not really... */
+      fMeanEDepInArgonGasHorn1 += edepH1;
+      fRMSEDepInArgonGasHorn1 += edepH1*edepH1;
+      fMeanEDepInArgonGasHorn2 += edepH2;
+      fRMSEDepInArgonGasHorn2 += edepH2*edepH2;
    }
 };
 
