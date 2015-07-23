@@ -31,6 +31,7 @@ public :
    std::string     ffilename; //filename for saving histograms
 
    std::string detectorname;
+   std::string flux_dir;
    double detx;     // detector location
    double dety;
    double detz;
@@ -251,18 +252,20 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
 
   detectorname = location;
 
-  std::string flux_dir = "/lbne/data/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-  if(user=="beam")
+ if(dcache){
+  
+  flux_dir =  "/pnfs/lbne/scratch/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+   std::cout<<"Dcache directory is "<<flux_dir<<std::endl;
+  }
+    else if(user=="beam")
     flux_dir = "/lbne/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-   if(on_grid) {
+   else if(on_grid) {
     flux_dir = getenv("_CONDOR_SCRATCH_DIR");
     flux_dir = flux_dir + "/";
   }
-  if(dcache==true){
-  
-   flux_dir =  "/pnfs/lbne/scratch/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-   std::cout<<"Dcache directory is "<<flux_dir<<std::endl;
-  }
+  else{  flux_dir = "/lbne/data/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";}
+
+ 
  
   std::vector<std::string> fFileVec;
 
