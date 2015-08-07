@@ -1338,7 +1338,9 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
        
        G4String nameStrSecondHanger("Horn1DownstrThirdSpiderHanger");
        zLocDrawing = fHorn1LongRescale*(80.9951 + 1.791)*in;
-       zLocPosM =   -1.0*(plHUpst->fParams[2])/2. + -1.0*(plHUpst->fParams[2])/2. + zLocDrawing + zShiftDrawingDownstr + 0.375*in*fHorn1LongRescale;
+//       zLocPosM =   -1.0*(plHUpst->fParams[2])/2. + -1.0*(plHUpst->fParams[2])/2. + zLocDrawing + zShiftDrawingDownstr + 0.375*in*fHorn1LongRescale;
+// Typo, unveiled looking at the HEPRep representation, by Laura F., Aug 4-5 2015. 
+       zLocPosM =   -1.0*(plHUpst->fParams[2])/2. + zLocDrawing + zShiftDrawingDownstr + 0.375*in*fHorn1LongRescale;
        this->Horn1InstallSpiderHanger( nameStrSecondHanger, zLocDrawing, zLocPosM, mother); 
      }
      // now a few welds.. 
