@@ -1,0 +1,106 @@
+
+// $Id: LBNEMagneticField.hh,v 1.2.2.8 2013/12/24 20:30:46 lebrun Exp $
+// --------------------------------------------------------------
+// LBNEMagneticField.hh modified by Yuki 2004/7/16
+// modified by Yuki 8/2/04
+#ifndef LBNFMagneticFieldPolyconeHorn_H
+#define LBNFMagneticFieldPolyconeHorn_H 1
+#include <fstream>
+#include <vector>
+
+#include "globals.hh"
+#include "G4MagneticField.hh"
+#include <fstream>
+
+class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
+{
+  public:
+    explicit LBNFMagneticFieldPolyconeHorn(size_t iH);
+    ~LBNFMagneticFieldPolyconeHorn();
+    
+  virtual void GetFieldValue( const double Point[3], double *Bfield ) const;
+
+  private:
+   size_t hornNumber; // from 1 to 4, as Horn1 magentic field is still serviced by LBNEMagneticField
+   G4double fHornCurrent;
+   // data specific for the Polyhorn, and the skin depth effect.  
+   std::vector<double> fZDCBegin;
+   std::vector<double> fRadsInnerC;
+   std::vector<double> fRadsOuterC;
+   double fEffectiveLength;
+   double fOuterRadius, fOuterRadiusEff; // Not sure we need both of them..
+  // Data for the World coordinate transform to the Horn coordinate system. 
+   // We linearize the tranformation, leave Z unchanged, except for a translation.
+   G4double fSkinDepth;
+   G4double fSkinDepthInnerRad;
+   G4double  fSkinDepthIIRInv;
+   mutable std::ofstream fOutTraj;
+   //
+   // More variable for debugging and checking field values from the stepping Action 
+   //
+   mutable double fEffectiveInnerRad;
+   mutable double fEffectiveOuterRad; // of the inner conductor. 
+   mutable double fEffectiveSkinDepthFact;
+   //
+   // For possible (albeit futuer, not implemented yet) misalignment studies. 
+   //
+   std::vector<double> fShift;
+   std::vector<double> fShiftSlope;
+   mutable G4double fZShiftDrawingCoordinate; // same, might not be needed...
+   
+   inline void fillHornPolygonRadii(double z, double *rIn, double *rOut) const {
+     size_t kLow = 0;
+     size_t kHigh = fZDCBegin.size() - 1;
+     for (size_t k=0; k != fZDCBegin.size() - 1; k++) {
+       if ((z >=  fZDCBegin[k]) && (z < fZDCBegin[k+1])) {
+         kLow = k;
+	 kHigh = k+1;
+	 const double dzFrac = (z - fZDCBegin[kLow])/(fZDCBegin[kHigh] - fZDCBegin[kLow]);
+	 *rIn = fRadsInnerC[kLow] + dzFrac*(fRadsInnerC[kHigh] - fRadsInnerC[kLow]);
+	 *rOut = fRadsOuterC[kLow] + dzFrac*(fRadsOuterC[kHigh] - fRadsOuterC[kLow]);
+//	 std::cerr << " .......... z " << z << " k " << k << " rIn " << (*rIn) << " rOut  " << (*rOut) << std::endl;
+	 return;
+       }
+     }
+     *rIn = 1.0e10;
+     *rOut = 2.0e10;
+   }
+   
+   void fillTrajectories(const double Point[3], double bx, double by) const;
+   // 
+   // Implement the Skin depth for the Inner conductors. 
+   // References:  Zarko's Thesis (MINOS Document 5694-v1), section 5.2.4, p150 - 156)
+   // DeltaR : difference from the radial coordinate of the track and the inner radius of the inner conductor.
+   //
+   // Note: Approximate, because this reasoning is based on a cylindical (not tubular) conductor.
+   //
+   inline double getNormCurrDensityInnerC(double deltaR, double rOut) const {
+     if (deltaR < 0.) return 0.;
+     const double xby2 = fSkinDepthIIRInv*deltaR/2.; // x must be less < 1, otherwise Taylor expansion fails.. 
+     const double xby2Out = fSkinDepthIIRInv*rOut/2.; // x must be less < 1, otherwise Taylor expansion fails.. 
+     // keep only 3 terms.. 
+     const double ber = 1.0 - std::pow(xby2, 4.)/4. + std::pow(xby2, 8.)/576.;
+     const double bei = std::pow(xby2, 2.) - std::pow(xby2, 6.)/36 + std::pow(xby2, 10.)/14400.;
+     const double beNSq = ber*ber + bei*bei;
+     const double berOut = 1.0 - std::pow(xby2Out, 4.)/4. + std::pow(xby2Out, 8.)/576.;
+     const double beiOut = std::pow(xby2Out, 2.) - std::pow(xby2Out, 6.)/36 + std::pow(xby2Out, 10.)/14400.;
+     const double beNSqOut = berOut*berOut + beiOut*beiOut;
+     return std::sqrt(beNSq/beNSqOut);
+   }
+   
+  public:
+    
+   inline void SetHornCurrent(G4double ihorn) {fHornCurrent = ihorn;}
+   inline G4double GetHornCurrent() const { return fHornCurrent;}
+   inline void SetSkinDepthInnerRad(G4double f) {fSkinDepthInnerRad = f; fSkinDepthIIRInv= std::sqrt(2.0)/f;}
+   double GetEffectiveInnerRad() const { return fEffectiveInnerRad;} 
+   double GetEffectiveOuterRad() const { return fEffectiveOuterRad;}
+   double GetEffectiveSkinDepthFact() const { return  fEffectiveSkinDepthFact;}
+   
+   
+   void dumpField() const;
+
+};
+
+#endif
+
