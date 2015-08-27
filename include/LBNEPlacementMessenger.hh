@@ -122,6 +122,32 @@ private:
 // October 2014: Remove the decay pipe snout to leave more space to extend Horns.. 
 //  
   G4UIcmdWithABool* fRemoveDecayPipeSnout; 
+//
+// August 2015:  add more Polycones Horn1. We limit ourself to 5 
+//
+  G4UIcmdWithAnInteger* fUseNumberOfHornsPoly; // from 1 to 5 
+                                               // if one 1, revert to the version Sept 2014, we keep Horn2. 
+  
+  G4UIcmdWithAnInteger* fUseHorn2PolyNumInnerPts; 
+  std::vector<G4UIcmdWith3VectorAndUnit*> fHorn2PolyListRinThickZVects;
+  G4UIcmdWithADoubleAndUnit* fHorn2PolyOuterRadius;
+  G4UIcmdWithADoubleAndUnit* fHorn2PolyZStartPos;
+ 
+  G4UIcmdWithAnInteger* fUseHorn3PolyNumInnerPts; 
+  std::vector<G4UIcmdWith3VectorAndUnit*> fHorn3PolyListRinThickZVects;
+  G4UIcmdWithADoubleAndUnit* fHorn3PolyOuterRadius;
+  G4UIcmdWithADoubleAndUnit* fHorn3PolyZStartPos;
+  
+  G4UIcmdWithAnInteger* fUseHorn4PolyNumInnerPts; 
+  std::vector<G4UIcmdWith3VectorAndUnit*> fHorn4PolyListRinThickZVects;
+  G4UIcmdWithADoubleAndUnit* fHorn4PolyOuterRadius;
+  G4UIcmdWithADoubleAndUnit* fHorn4PolyZStartPos;
+  
+  G4UIcmdWithAnInteger* fUseHorn5PolyNumInnerPts; 
+  std::vector<G4UIcmdWith3VectorAndUnit*> fHorn5PolyListRinThickZVects;
+  G4UIcmdWithADoubleAndUnit* fHorn5PolyOuterRadius;
+  G4UIcmdWithADoubleAndUnit* fHorn5PolyZStartPos;
+  
   
   void SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *cmd, double value);
   
