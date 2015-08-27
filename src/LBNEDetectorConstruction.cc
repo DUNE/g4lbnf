@@ -35,6 +35,7 @@
 #include "G4PVReplica.hh"
 #include "G4AssemblyVolume.hh"
 #include "LBNEMagneticField.hh"
+#include "LBNFMagneticFieldPolyconeHorn.hh"
 #include "G4PhysicalVolumeStore.hh"
 #include "G4LogicalVolumeStore.hh"
 
@@ -364,6 +365,16 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   if (fPlacementHandler->GetHorn1MotherIsPolycone()  && fPlacementHandler->GetUseHorn1Polycone())
            fPlacementHandler->UpdateParamsForHorn1MotherPoly(); // This could change the length of Horn1.. 
 
+    // 
+    // Adjust first the mother volumes. 
+    //
+  const size_t usedNumberOfHornsPoly = static_cast<size_t>(fPlacementHandler->GetNumberOfHornsPolycone());
+  const bool useHornsPolycone = (usedNumberOfHornsPoly > 0);
+  if (useHornsPolycone) {  
+         for (size_t iH=0; iH != usedNumberOfHornsPoly; iH++) {
+	    fPlacementHandler->UpdateParamsForHornMotherPolyNum(iH);
+	 }
+  }
   if (!fPlacementHandler->GetUseMarsTargetHorns()) {
   
      fPlacementHandler->ExtendChaseLengthForHorn2(); // Feb 2015: Optimization.. 
@@ -391,6 +402,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     std::cerr << " Detector Construction, UpstreamTargetAssembly is placed " << std::endl;
 	
     //
+    // Horn code. Include multiple Polycone horns..
+    //
+    
+    std::vector<G4PVPlacement*> vHornsAfterHorn1;
     if (fPlacementHandler->GetHorn1MotherIsPolycone()) {
       LBNEVolumePlacementData *plH1PolyDat = fPlacementHandler->Create(G4String("Horn1PolyM1"));
       G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1PolyM1"), targethorn1Phys);
@@ -400,7 +415,8 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
       fPlacementHandler->PlaceFinalUpstrTarget((G4PVPlacement*) upstreamTargetAssPhys); 
               // Method is a misnomer, if after Aug 2014, as the target is no longer split up  
     
-      fPlacementHandler->PlaceFinalNoSplitHorn1((G4PVPlacement*) vHorn1, (G4PVPlacement*) targethorn1Phys); 
+      fPlacementHandler->PlaceFinalNoSplitHorn1((G4PVPlacement*) vHorn1, (G4PVPlacement*) targethorn1Phys);
+      vHornsAfterHorn1.push_back(0); // ==> not used for Horn1, used the old (LBNE < Summer 2015) magentic field. 
     
     } else { // Hopefully Obsolete. 
       G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1Hall"), targethorn1Phys);
@@ -421,13 +437,33 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     
       fPlacementHandler->PlaceFinalHorn1((G4PVPlacement*) vHorn1, vUpstr); 
        
-    } 
-    LBNEVolumePlacementData *plH2Dat = fPlacementHandler->Create(G4String("Horn2Hall"));
+    }
+    LBNEVolumePlacementData *plH2Dat = 0;
+    G4PVPlacement *vHorn2  = 0;
+    if (!useHornsPolycone) { 
+     
+        plH2Dat = fPlacementHandler->Create(G4String("Horn2Hall"));
     
-    G4PVPlacement *vHorn2 = fPlacementHandler->PlaceFinal(G4String("Horn2Hall"), tunnel); 
+       vHorn2 = fPlacementHandler->PlaceFinal(G4String("Horn2Hall"), tunnel); 
     
-    fPlacementHandler->PlaceFinalHorn2(vHorn2);
+       fPlacementHandler->PlaceFinalHorn2(vHorn2);
+    } else {
+     // 
+//       plH2Dat = fPlacementHandler->Create(G4String("LBNFChaseDwnstrHorn1"));
     
+//       G4PVPlacement *vHorns = fPlacementHandler->PlaceFinal(G4String("LBNFChaseDwnstrHorn1"), tunnel);
+       if (usedNumberOfHornsPoly > 1) {  
+         for (size_t iH=1; iH != usedNumberOfHornsPoly; iH++) {
+           std::cerr << " ... Placing Horn " << iH << " in the tunnel.. " << std::endl;
+	   std::ostringstream nameHStr; nameHStr << "LBNFSimpleHorn" << (iH+1) << "Container";
+	   std::string nameH(nameHStr.str());
+           fPlacementHandler->Create(nameH);   
+           G4PVPlacement *vHorn = fPlacementHandler->PlaceFinal(nameH, tunnel); 
+	   vHornsAfterHorn1.push_back(vHorn); // to define the magnetic field.  
+           fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
+         }
+       }
+    }
     // We now turn on the magnetic fields 
     
     LBNEMagneticFieldHorn *fieldHorn1 = new LBNEMagneticFieldHorn(true);
@@ -450,16 +486,27 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     }
     this->ConstructLBNEHorn1TrackingPlane(tunnel); //CAll the Horn1TrackingPlane Amit Bashyal
     
+    if (!useHornsPolycone) { 
+      LBNEMagneticFieldHorn *fieldHorn2 = new LBNEMagneticFieldHorn(false);
+      fieldHorn2->SetHornCurrent(fHornCurrent);
+      fieldHorn2->SetSkinDepthInnerRad(fSkinDepthInnerRad);
+      G4FieldManager* aFieldMgr2 = new G4FieldManager(fieldHorn2); //create a local field		 
+      aFieldMgr2->SetDetectorField(fieldHorn2); //set the field 
+      aFieldMgr2->CreateChordFinder(fieldHorn2); //create the objects which calculate the trajectory
+      plH2Dat->fCurrent->SetFieldManager(aFieldMgr2,true); //attach the local field to logical volume
     
-    LBNEMagneticFieldHorn *fieldHorn2 = new LBNEMagneticFieldHorn(false);
-    fieldHorn2->SetHornCurrent(fHornCurrent);
-    fieldHorn2->SetSkinDepthInnerRad(fSkinDepthInnerRad);
-    G4FieldManager* aFieldMgr2 = new G4FieldManager(fieldHorn2); //create a local field		 
-    aFieldMgr2->SetDetectorField(fieldHorn2); //set the field 
-    aFieldMgr2->CreateChordFinder(fieldHorn2); //create the objects which calculate the trajectory
-    plH2Dat->fCurrent->SetFieldManager(aFieldMgr2,true); //attach the local field to logical volume
-    
-    this->ConstructLBNEHorn2TrackingPlane(tunnel);  //Call the Horn2TrackingPlane Amit Bashyal
+      this->ConstructLBNEHorn2TrackingPlane(tunnel);  //Call the Horn2TrackingPlane Amit Bashyal
+    } else {
+      for (size_t iH=1; iH != usedNumberOfHornsPoly; iH++) {
+        LBNFMagneticFieldPolyconeHorn *fieldHorn = new LBNFMagneticFieldPolyconeHorn(iH);
+        fieldHorn->SetHornCurrent(fHornCurrent);
+        fieldHorn->SetSkinDepthInnerRad(fSkinDepthInnerRad);
+        G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn); //create a local field		 
+        aFieldMgr->SetDetectorField(fieldHorn); //set the field 
+        aFieldMgr->CreateChordFinder(fieldHorn); //create the objects which calculate the trajectory
+        vHornsAfterHorn1[iH]->GetLogicalVolume()->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+      }
+    }
    // we forgot the baffle. 
     if ((!fPlacementHandler->GetUseSimpleTargetCylinder()) && (!fPlacementHandler->GetUseSimpleTargetBox())) {  
       fPlacementHandler->Create(G4String("Baffle"));
@@ -524,9 +571,13 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
    
    if (fPlacementHandler->GetDoInstallShield()) { 
      this->ConstructLBNEShieldingHorn1(targethorn1Phys);
-     this->ConstructLBNEShieldingHorn2(vHorn2);
-     this->ConstructLBNEShieldingBetweenHorns(tunnel);
-   }
+     if (!useHornsPolycone) {
+       this->ConstructLBNEShieldingHorn2(vHorn2);
+       this->ConstructLBNEShieldingBetweenHorns(tunnel);
+     } else {
+       this->ConstructLBNFShielding(tunnel);
+     }
+   } 
   }
   else {
 
@@ -1284,6 +1335,58 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
    posTmp[1] += sHeight/2. + tHeight/2. + 4.0*cm; 
    new G4PVPlacement(&fRotBeamlineAngle, posTmp, tLVol, bName + std::string("_P"),
                        vTopLevel->GetLogicalVolume(), false, 1, true);
+}
+void LBNEDetectorConstruction::ConstructLBNFShielding(G4VPhysicalVolume *mother) {
+//
+// We place steel, continuous plates, after Horn1..inclined along the beam line. Unrealsitic, but simple...  
+//
+   const G4String nameM = mother->GetLogicalVolume()->GetName();
+   if (nameM != G4String("Tunnel")) {
+     std::cerr 
+     << " Unexpected Mother volume in LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns !" << std::endl;
+     exit(2);
+   }
+   const LBNEVolumePlacementData *plMother = 
+         fPlacementHandler->Find(G4String("LBNFShielding"), nameM, 
+	                         G4String("LBNEDetectorConstruction::ConstructLBNFShielding"));
+   const LBNEVolumePlacementData *plH1 = 
+         fPlacementHandler->Find(G4String("LBNFShielding"), G4String("TargetHallAndHorn1"), 
+	                         G4String("LBNEDetectorConstruction::ConstructLBNFShielding"));
+   const double zStart = plH1->fPosition[2] + plH1->fParams[2]/2.0 + 5.0*cm;
+   const double zEnd = fPlacementHandler->GetDecayPipeLongPosition() - 5.0*cm;
+   const double lengthAll = zEnd - zStart;
+   const double widthSide = 0.5*(plMother->fParams[0] - 2.0*cm - fPlacementHandler->GetChaseWidthForLBNF());
+   const double heightTopBot = 0.5*(plMother->fParams[1] - 2.0*cm - fPlacementHandler->GetChaseWidthForLBNF());
+   const double widthTopBot = plMother->fParams[0] - 2.0*cm;
+   const double heightSide = (plMother->fParams[1] - 1.0*cm - 2.0*heightTopBot);
+  // Bottom, or top, since the tunnel is symmetric. But we keep names, duplicate volume, but easier to debug.  
+   G4String botName = G4String("LBNFChaseShieldBottom");
+   G4Box *botBox = new G4Box(botName, widthTopBot/2., heightTopBot/2., lengthAll/2.);
+   G4LogicalVolume *botLevVol = new G4LogicalVolume(botBox, G4Material::GetMaterial(G4String("Slab_Stl")), botName);
+   const double botY = -1.0*(plMother->fParams[1]/2. - heightTopBot/2. - 0.5*cm);
+   G4ThreeVector botPosV (0., botY, 0.5*(zStart + zEnd));
+   new G4PVPlacement((G4RotationMatrix *) 0, botPosV, botLevVol , botName + std::string("_P"),
+                                                mother->GetLogicalVolume(), false, 1, true);
+   G4String topName = G4String("LBNFChaseShieldTop");
+   G4Box *topBox = new G4Box(topName, widthTopBot/2., heightTopBot/2., lengthAll/2.);
+   G4LogicalVolume *topLevVol = new G4LogicalVolume(topBox, G4Material::GetMaterial(G4String("Slab_Stl")), topName);
+   const double topY = -botY;
+   G4ThreeVector topPosV (0., topY, 0.5*(zStart + zEnd));
+   new G4PVPlacement((G4RotationMatrix *) 0, topPosV, topLevVol , topName + std::string("_P"),
+                                                mother->GetLogicalVolume(), false, 1, true);
+// 
+// O.K. kind silly, for the sides,  we place here two copy of the same logical volume. 												
+//
+   G4String sideName = G4String("LBNFChaseShieldSide");
+   G4Box *sideBox = new G4Box(sideName, widthSide/2., heightSide/2., lengthAll/2.);
+   G4LogicalVolume *sideVol = new G4LogicalVolume(sideBox, G4Material::GetMaterial(G4String("Slab_Stl")), sideName);
+   const double sideX = -1.0 *(plMother->fParams[0]/2. -  widthSide/2. -0.5*cm);
+   G4ThreeVector sidePosV (-sideX, 0., 0.5*(zStart + zEnd));
+   new G4PVPlacement((G4RotationMatrix *) 0, sidePosV, sideVol , sideName + std::string("_PxN"),
+                                                mother->GetLogicalVolume(), false, 1, true);
+   G4ThreeVector sidePosV2 (sideX, 0., 0.5*(zStart + zEnd));
+   new G4PVPlacement((G4RotationMatrix *) 0, sidePosV2, sideVol , sideName + std::string("_PxP"),
+                                                mother->GetLogicalVolume(), false, 2, true);		       
 }
 void LBNEDetectorConstruction::ConstructLBNEDecayPipeTrackingPlane(G4VPhysicalVolume *mother) 
     {
