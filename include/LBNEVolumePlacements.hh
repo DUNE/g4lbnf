@@ -135,6 +135,10 @@ public:
   void PlaceFinalNoSplitHorn1(G4PVPlacement *mother, G4PVPlacement *motherTop); //2nd argument is to place plug in Horn1. 
   void PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother); // For Horn1 Optimization studies.  
   void UpdateParamsForHorn1MotherPoly();
+// August 2015 Multiple Horns 
+  void PlaceFinalSimpleHornPolyNumber( size_t iHorn, G4PVPlacement *mother); // For Horns Optimization studies. 
+                             // iHorn ranges from 0 to 4, inclusive.   
+  void UpdateParamsForHornMotherPolyNum(size_t iH);
   
   
   void ExtendChaseLengthForHorn2(); // Feb. 2015: Optimization seems to require longer chase. 
@@ -289,7 +293,8 @@ public:
   inline double GetHorn1EffectiveLength() const { return  (fHorn1TopUpstrLength + fHorn1TopDownstrLength); }
   inline double GetHorn1DeltaZEntranceToZOrigin() const { return -fHorn1LongRescale*3.0*cm;} // To be checked!...
   inline double GetHorn1OuterTubeOuterRad() const {return  fHorn1OuterTubeOuterRad; }
-      //Same thing for Horn2 
+  inline double GetHornsOuterTubeOuterRad(size_t iH) const {return  fHornsOuterTubeOuterRad[iH]; }
+     //Same thing for Horn2 
   inline double GetHorn2NeckZPosition() const { return fHorn2NeckZPosition; } // in Drawing coordinate system 
   inline double GetHorn2NeckLength() const { return fHorn2NeckLength; } //  ... but rescaled is asked for..
   inline double GetHorn2NeckOuterRadius() const { return fHorn2NeckOuterRadius; } // same coordinate system.. 
@@ -313,9 +318,21 @@ public:
   // Custom Horn1, based on a G4Polycone
   //
   bool fUseHorn1Polycone; 
+  bool fUseHornsPolycone; // Extension to arbitrary number of Horns
   int fUseHorn1PolyNumInnerPts; 
   std::vector<G4ThreeVector> fHorn1PolyListRinThickZVects;
   double fHorn1PolyOuterRadius;
+  //
+  // Additional Custom Horns, based on a G4Polycone  up to 5.  (set by the G4UI limits) 
+  // August 2015. 
+  //
+  int fUseNumberOfHornsPoly; 
+  std::vector<int> fUseHornsPolyNumInnerPts; 
+  std::vector< std::vector<G4ThreeVector> > fHornsPolyListRinThickZVects;
+  std::vector<double> fHornsPolyOuterRadius;
+  std::vector<double> fHornsPolyZStartPos;
+  //
+  //
   
   LBNEVolumePlacementData* CreateHorn1TopLevelUpstr();
   
@@ -385,9 +402,136 @@ public:
 	   fHorn1PolyListRinThickZVects[iP][kv] = vVal[kv];
   }
   inline void SetHorn1PolyOuterRadius(double r) { fHorn1PolyOuterRadius = r;}
-  
-  
-
+  //
+  // August 2015: extend this to an arbitrary number of Polycone horns  
+  //
+  inline int GetNumberOfHornsPolycone() const { return fUseNumberOfHornsPoly; }
+  inline int GetUseHornsPolyNumInnerPts(size_t i) const {
+    if ((i < 1) || (i > fUseHornsPolyNumInnerPts.size())) {
+       G4Exception("GetUseHornsPolyNumInnerPts",  " ", FatalErrorInArgument, "Illegal Horn number");
+    }   
+    return fUseHornsPolyNumInnerPts[i-1]; 
+  }
+  inline double GetHornsPolyInnerConductorRadius(size_t iH, size_t numPts) const {
+      if ((iH < 1) || (iH > fUseHornsPolyNumInnerPts.size())) {
+       G4Exception("GetHornsPolyInnerConductorRadius",  " ", FatalErrorInArgument, "Illegal Horn number");
+      }   
+      std::vector<G4ThreeVector> data = fHornsPolyListRinThickZVects[(iH-1)];
+      if (numPts >= data.size()) {
+        G4Exception("GetHornsPolyInnerConductorRadius",  " ", FatalErrorInArgument, "Bad Index");
+      }
+      G4ThreeVector v =  data[numPts];
+      return v[0];
+  }
+  inline double GetHornsPolyInnerConductorThickness(size_t iH, size_t numPts) const {
+      if ((iH < 1) || (iH > fUseHornsPolyNumInnerPts.size())) {
+       G4Exception("GetHornsPolyInnerConductorThickness",  " ", FatalErrorInArgument, "Illegal Horn number");
+      }   
+      std::vector<G4ThreeVector> data = fHornsPolyListRinThickZVects[(iH-1)];
+      if (numPts >= data.size()) {
+        G4Exception("GetHornsPolyInnerConductorThickness",  " ", FatalErrorInArgument, "Bad Index");
+      }
+      G4ThreeVector v =  data[numPts];
+      return v[1];
+  }
+  inline double GetHornsPolyInnerConductorZCoord(size_t iH, size_t numPts) const {
+     if ((iH < 1) || (iH > fUseHornsPolyNumInnerPts.size())) {
+       G4Exception("GetHorn2PolyInnerConductorZCoord",  " ", FatalErrorInArgument, "Illegal Horn number");
+      }   
+      std::vector<G4ThreeVector> data = fHornsPolyListRinThickZVects[(iH-1)];
+      if (numPts >= data.size()) {
+        G4Exception("GetHornsPolyInnerConductorZCoord",  " ", FatalErrorInArgument, "Bad Index");
+      }
+      G4ThreeVector v =  data[numPts];
+      return v[2];
+  }
+  inline double GetHornsPolyOuterRadius(size_t iH) const {
+     if ((iH < 1) || (iH > fHornsPolyOuterRadius.size())) {
+       std::cerr << " GetHornsPolyOuterRadius, iH = " << iH <<  " size of container.. " << fHornsPolyOuterRadius.size() << std::endl;
+       G4Exception("GetHornsPolyOuterRadius",  " ", FatalErrorInArgument, "Illegal Horn number");
+      }   
+     
+    return fHornsPolyOuterRadius[(iH-1)];
+  }
+  inline double GetHornsPolyZStartPos(size_t iH) const {
+     if ((iH < 1) || (iH > fHornsPolyZStartPos.size())) {
+       G4Exception("GetHornsPolyZStartPos",  " ", FatalErrorInArgument, "Illegal Horn number");
+      }   
+     
+    return fHornsPolyZStartPos[(iH-1)];
+  }
+  //
+  //Settors 
+  //
+  inline void SetNumberOfHornsPolycone(int n) {
+    if ((n < 1) || (n > 5)) {
+         G4Exception("SetNumberOfHornsPolycone",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
+    }
+    if (n == 1) {
+      std::cout << " We will be using one and only one simple Horn, Polycone style.  Assume it is Horn1 " << std::endl;
+    }
+    fUseHorn1Polycone = false; // we will use the generic Placement even for Horn1, more consistent this way
+    fUseHornsPolycone = true; // not a typo, indicating new mode for defining the geometry. 
+                              // we support the idea to have one and only horn, simple Polycone.
+    fUseNumberOfHornsPoly = n;
+    fMotherHornsAllLengths.resize(n); 
+    fMotherHornsAllRads.resize(n);
+    fUseHornsPolyNumInnerPts.resize(n);
+    fHornsPolyOuterRadius.resize(n);
+    fHornsPolyListRinThickZVects.resize(n);
+    fHornsLength.resize(n);
+    fHornsPolyZStartPos.resize(n); 
+    fHornsPolyZStartPos[0] = 0.; // defining here the G4 world coordinate system with respect to the Horns
+    if (n > 1) { 
+      for (size_t k=1; k != static_cast<size_t>(n); k++) { 
+         fHornsPolyZStartPos[k] = -10000.*m; fHornsLength[k] = -1.;
+       }
+    } // used to check the initialization.
+    fHornsOuterTubeOuterRad.resize(n);
+    fRemoveDecayPipeSnout = true; 
+  }
+  inline void SetUseHornsPolyNumInnerPts(size_t hornNumber, size_t nElem)  { 
+     if (hornNumber > 5) {
+       G4Exception("SetUseHornsPolyNumInnerPts",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
+     }
+     fUseHornsPolyNumInnerPts[hornNumber-1] = nElem; 
+     fHornsPolyListRinThickZVects[hornNumber-1].resize(nElem);
+     fMotherHornsAllLengths[hornNumber-1].resize(nElem);
+     fMotherHornsAllRads[hornNumber-1].resize(nElem);
+  }
+  inline void SetHornsPolyInnerThreeVect(size_t hornNumber, size_t iP, G4ThreeVector vVal) {
+     if (hornNumber > 5) {
+       G4Exception("SetUseHornsPolyInnerThreeVect",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
+     } 
+     if (fHornsPolyListRinThickZVects[hornNumber-1].size() < iP) {
+        size_t numMiss = iP - fHornsPolyListRinThickZVects[hornNumber-1].size();
+        for (size_t ipp = 0; ipp != numMiss; ipp++) { 
+          G4ThreeVector vNew; vNew[0] = 40.;  vNew[1] = 2; vNew[2] = 400.;
+	  fHornsPolyListRinThickZVects[hornNumber-1].push_back(vNew); 
+        }
+      }
+      for (size_t kv=0; kv != 3; kv++) 
+	   fHornsPolyListRinThickZVects[hornNumber-1][iP][kv] = vVal[kv];
+  }
+  inline void SetHornsPolyOuterRadius(size_t hornNumber, double r) {
+     if (hornNumber > 5) {
+       G4Exception("SetUseHornsPolyOuterRadius",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
+     } 
+     fHornsPolyOuterRadius[hornNumber-1] = r;
+  }
+  inline void SetHornsPolyZStartPos(size_t hornNumber, double z) {
+     if (hornNumber > 5) {
+       G4Exception("SetUseHornsPolyZStartPos",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
+     } 
+     if ((hornNumber == 1) && (std::abs(z) > 5.0*mm)) {
+       std::ostringstream mStrStr; mStrStr << " The Z start of the 1rst simple Horn must be at zero. Found value : " << z;
+       std::string mStr(mStrStr.str()); 
+       G4Exception("SetUseHornsPolyZStartPos",  " ", FatalErrorInArgument, mStr.c_str());
+     } 
+     
+     fHornsPolyZStartPos[hornNumber-1] = z;
+     
+  }
   
 private:
   // GUI Interface  
@@ -421,6 +565,7 @@ private:
   
   G4double fWaterLayerThickInHorns;
   G4double fHorn1Length; 
+  std::vector<double> fHornsLength; // Aug. 2015.  Extensions to multiple Simple Polycone Horns 
   G4double fTargetAndBaffleLengthApprox; 
   G4double fTargetAndPlugLengthApprox;
   G4double fHorn1DownstreamPlateLength; // Bulkhead, guess work at this point 
@@ -610,7 +755,7 @@ private:
   
   G4double fHorn1OuterTubeInnerRad; 
   G4double fHorn1OuterTubeOuterRad; 
-  
+  std::vector<double> fHornsOuterTubeOuterRad;
   G4double fHorn1OuterConnectorRad;  // rescaled radially as well. 
   G4double fHorn1OuterConnectorThick;
   G4double fHorn1OuterConnectorLength;
@@ -702,6 +847,11 @@ private:
    G4double fRadiusMilindWire;
    G4double fCurrentMilindWire;
 //
+// August Sept 2015:, post CD1-Refresh, LBNF era:
+//
+   G4double fChaseWidthForLBNF;   
+   
+//
 // ===========================================
 //
 //
@@ -759,7 +909,10 @@ private:
   double fArbitraryOffsetHystericalOne;
   std::vector<double> fMotherHorn1AllRads;
   std::vector<double> fMotherHorn1AllLengths; // [0] is the most upstream length.  
- //
+// Extension to multiple Horns 
+  std::vector< std::vector<double> > fMotherHornsAllRads;
+  std::vector< std::vector<double> > fMotherHornsAllLengths; // [0] is the most upstream length.  
+//
  // October 2014: logical flag to build (or not) the decay Pipe snout, such that we have more room to place 
  // the Horns 
  bool fRemoveDecayPipeSnout;
@@ -833,7 +986,8 @@ private:
   inline void SetRadiusMilindWire(double r) { fRadiusMilindWire = r;}
   inline double GetCurrentMilindWire() const {return fCurrentMilindWire;}
   inline void SetCurrentMilindWire(double r) { fCurrentMilindWire = r;}
-  	
+  // August 2015.. 
+  inline double GetChaseWidthForLBNF() const { return fChaseWidthForLBNF;}
 };
 
 #endif
