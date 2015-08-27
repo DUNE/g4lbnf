@@ -59,7 +59,10 @@ public:
   void SetSimulationType(G4String val) { fSimulationType = val; }
   void SetBeamlineAngle(G4double angle) { fBeamlineAngle = angle; }
   inline G4double GetBeamlineAngle() const { return fBeamlineAngle; }
+  G4LogicalVolume* GetPreMuonDetectorLogical(){return PreTrackingPlaneLogical;}
   G4LogicalVolume* GetMuonDetectorLogical(){ return TrackingPlaneLogical; }
+  G4LogicalVolume* GetSecondMuonDetectorLogical(){return SecondTrackingPlaneLogical;}
+  G4LogicalVolume* GetStoppedMuonDetector() {return StoppedMuonDetectorLogical;}
   G4LogicalVolume* GetHadronMonitorLogical(){ return hadronMonitorLogical; }  
   G4LogicalVolume* GetHorn1PlaneLogical(){ return TrackingPlaneH1Logical;}  //Amit Bashyal
   G4LogicalVolume* GetHorn2PlaneLogical(){return TrackingPlaneH2Logical;}  //Amit Bashyal
@@ -145,6 +148,7 @@ private:
   void ConstructLBNEShieldingHorn1(G4VPhysicalVolume* vPhys); // And target 
   void ConstructLBNEShieldingHorn2(G4PVPlacement* vPhys);
   void ConstructLBNEShieldingBetweenHorns(G4VPhysicalVolume* tunnel);
+  void ConstructLBNFShielding(G4VPhysicalVolume* vPhys); // And target 
   void LBNEDetermineTargetHallShieldingClosestApproach(G4int ii);
   void ConstructLBNEHorn1TrackingPlane(G4VPhysicalVolume* tunnel); //Amit Bashyal	
   void ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume* tunnel); //Amit Bashyal	
@@ -256,7 +260,12 @@ private:
   G4LogicalVolume* LVCPipeW[20];
   G4LogicalVolume* HadrBox_log;
   G4LogicalVolume* ShldBox_log;
+  G4LogicalVolume* PreTrackingPlaneLogical;
   G4LogicalVolume* TrackingPlaneLogical;
+  //second tracking plane logical volume
+  G4LogicalVolume* SecondTrackingPlaneLogical;
+  //for Stopped Muon Detection
+  G4LogicalVolume* StoppedMuonDetectorLogical;
   G4LogicalVolume* hadronMonitorLogical;
   G4LogicalVolume* TrackingPlaneH1Logical;
   G4LogicalVolume* TrackingPlaneH2Logical;
