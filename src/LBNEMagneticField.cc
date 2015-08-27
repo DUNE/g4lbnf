@@ -89,7 +89,7 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
      fOuterRadius = aPlacementHandler->GetHorn1OuterTubeOuterRad();
      fZShiftUpstrWorldToLocal = 0.; // by new definition (beginning of Oct. 2013 ) of the geometry. 
      fZShiftDrawingCoordinate = 30.0*mm*aPlacementHandler->GetHorn1LongRescale(); // Drawing 8875.112-MD-363097
-     if (aPlacementHandler->GetUseHorn1Polycone()) {
+     if (aPlacementHandler->GetUseHorn1Polycone() || (aPlacementHandler->GetNumberOfHornsPolycone() > 0)) {
        fUseHorn1Polycone = true;
        fZShiftDrawingCoordinate = 0.; // Check with Geantino here... 
        fZDCBegin.clear();
@@ -107,6 +107,7 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
 //       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
      }
   } else {
+    if (aPlacementHandler->GetNumberOfHornsPolycone() == 0) { 
      const LBNEVolumePlacementData *plDat = aPlacementHandler->Find("Bfield", 
                             "Horn2TopLevel", "LBNEMagneticFieldHorn::LBNEMagneticFieldHorn");
 //     std::cerr << " Number of equation changes " << aPlacementHandler->GetHorn2ZEqnChangeNumEqn() << std::endl;
@@ -163,7 +164,7 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
 	aPlacementHandler->GetHorn2DeltaZEntranceToZOrigin(); // by new definition (beginning of Oct. 2013 ) of the geometry. 
      fZShiftDrawingCoordinate = -1.0*aPlacementHandler->GetHorn2LongRescale()*
          aPlacementHandler->GetHorn2DeltaZEntranceToZOrigin(); 
-
+    }
   }
   std::cerr << " Magnetic field coordinate definition done.  fZShiftUpstrWorldToLocal " << 
 		    fZShiftUpstrWorldToLocal << " fZShiftDrawingCoordinate " << fZShiftDrawingCoordinate << std::endl;
