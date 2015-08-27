@@ -1,0 +1,208 @@
+//----------------------------------------------------------------------
+//LBNFMagneticFieldPolyconeHorn 
+// $Id
+//----------------------------------------------------------------------
+
+#include "LBNFMagneticFieldPolyconeHorn.hh"
+
+#include "G4VPhysicalVolume.hh"
+#include "G4ios.hh"
+#include "G4TransportationManager.hh"
+#include "LBNEVolumePlacements.hh"
+#include "LBNESurveyor.hh"
+#include "Randomize.hh"
+#include "LBNERunManager.hh"
+
+//magnetic field between conductors ====================================================
+
+LBNFMagneticFieldPolyconeHorn::LBNFMagneticFieldPolyconeHorn(size_t iH) : 
+hornNumber(iH), // indexed 0 to 4..
+fHornCurrent(0.),
+fEffectiveLength(0.),
+fOuterRadius(1.0e9),
+fOuterRadiusEff(1.0e9),
+fSkinDepth(4.1*mm),
+fSkinDepthInnerRad(1.0e10*mm), // Unrealistic high, because that was the default sometime ago. 
+fShift(2, 0.),
+fShiftSlope(2,0.)
+{
+// 
+// Magnetic field for the simple Polycone horn.  This field is attached to container volume 
+// LBNFSimpleHornxContainer, which is a box. The field is defined the Polycone, we keep our own geometry 
+// such we can implement field error in the future, should it be necessary..
+//
+  const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
+  fZShiftDrawingCoordinate = 0.; // Check with Geantino here... 
+  fZDCBegin.clear();
+  fRadsInnerC.clear();
+  fRadsOuterC.clear();
+  fZShiftDrawingCoordinate = aPlacementHandler->GetHornsPolyZStartPos(hornNumber + 1);
+//       std::cerr << " Check coordinates of inner radius of Horn1 Polycone inner conductor... fOuterRadius " << fOuterRadius << std::endl;
+  for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHornsPolyNumInnerPts(hornNumber + 1)); k++) {
+     fZDCBegin.push_back(aPlacementHandler->GetHornsPolyInnerConductorZCoord(hornNumber + 1, k) + fZShiftDrawingCoordinate);
+     const double rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadius(hornNumber + 1, k);	 
+     fRadsInnerC.push_back(rIn);
+     const double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
+     fRadsOuterC.push_back(rOut);
+//	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
+  }
+  fOuterRadius = aPlacementHandler->GetHornsPolyOuterRadius(hornNumber + 1);
+  
+//       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
+//
+  
+// Use now the survey data (simulated for now.. ) to establish the coordinate transform..  
+//
+/*
+   Not implemented yet... 
+  LBNESurveyor *theSurvey= LBNESurveyor::Instance();
+  std::string hornIndexStr = (amHorn1) ? std::string("1") : std::string("2"); 
+  std::string upstrStr("Upstream");std::string downstrStr("Downstream");
+  std::string leftStr("Left"); std::string rightStr("Right"); 
+  std::string ballStr("BallHorn");
+  std::vector<LBNESurveyedPt>::const_iterator itUpLeft=
+    theSurvey->GetPoint(G4String(upstrStr + leftStr + ballStr + hornIndexStr));
+  std::vector<LBNESurveyedPt>::const_iterator itUpRight=
+    theSurvey->GetPoint(G4String(upstrStr + rightStr + ballStr + hornIndexStr));
+  std::vector<LBNESurveyedPt>::const_iterator itDwLeft=
+    theSurvey->GetPoint(G4String(downstrStr + leftStr + ballStr + hornIndexStr));
+  std::vector<LBNESurveyedPt>::const_iterator itDwRight=
+    theSurvey->GetPoint(G4String(downstrStr + rightStr + ballStr + hornIndexStr));
+  const G4ThreeVector pUpLeft = itUpLeft->GetPosition();
+  const G4ThreeVector pUpRight = itUpRight->GetPosition();
+  const G4ThreeVector pDwLeft = itDwLeft->GetPosition();
+  const G4ThreeVector pDwRight = itDwRight->GetPosition();
+  for (size_t k=0; k!=2; k++) {
+    fShift[k] = -0.50*(pUpLeft[k] + pUpRight[k]); // minus sign comes from the global to local. 
+                                                  // Transverse shoft at the upstream  entrance of Horn1 
+    fShiftSlope[k] = 0.5*(pUpLeft[k] + pUpRight[k] -  pDwLeft[k] - pDwRight[k])/fEffectiveLength; 
+  }
+//
+// Open a file to study the value of the field for displaced trajectory... 
+//  
+// if (!fOutTraj.is_open()) {
+//   G4String fNameStr("./FieldTrajectories_Horn");
+//   if (amHorn1) fNameStr += G4String("1_1.txt");
+//   else  fNameStr += G4String("2_1.txt");
+//   fOutTraj.open(fNameStr.c_str()); // we will place a GUI interface at a later stage... 
+//   fOutTraj << " id x y z bx by " << std::endl;
+// }
+*/
+}
+
+void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *Bfield) const
+{
+
+  
+   G4double current = fHornCurrent/ampere/1000.;
+//   std::cerr << " LBNFMagneticFieldPolyconeHorn::GetFieldValue Z " << Point[2] << " current " << current << std::endl;
+   for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
+   // Intialization of the coordinate transform. 
+//   const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance(); // no longer needed here. See above.. 
+   std::vector<double> ptTrans(2,0.);
+   const double zLocal = Point[2]; // from the start of the relevant volume. Taking care with fZShiftDrawingCoordinate
+   for (size_t k=0; k != 2; k++) 
+     ptTrans[k] = Point[k] + fShift[k] + zLocal*fShiftSlope[k]; 
+   const double r = std::sqrt(ptTrans[0]*ptTrans[0] + ptTrans[1]*ptTrans[1]); 
+   if (r > fOuterRadius) return;
+   if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm 
+
+   double magBField = current / (5.*r/cm)/10*tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
+
+   double radIC=0.;
+   double radOC=0.;   
+   this->fillHornPolygonRadii(zLocal, &radIC, &radOC);
+       if (std::abs(radIC) > 1.0e6) return;
+     fEffectiveInnerRad = radIC;
+     fEffectiveOuterRad = radOC;
+     fEffectiveSkinDepthFact = 1.0;
+     // Study of systematic effects. Define an effective radIC wich is large than the physics radIC.
+     // We assume here that the finite skin depth matter, and the current density is not 
+     // uniform. Simply increase the radIC
+     if (r < radIC) return; // zero field region (Amps law). 
+//     const double deltaRIC = radOC - radIC;
+// Version from Dec 18-19 2013.      
+//     radIC += deltaRIC*std::min(0.99, fSkinDepthCorrInnerRad); 
+     //
+//     if ((r > radIC) && (r < radOC)) {
+//      const double surfCyl = radOC*radOC - radIC*radIC;
+//      const double deltaRSq = (r*r - radIC*radIC);
+//      magBField *= deltaRSq/surfCyl; // Assume uniform current density and apply Amps law. 
+//     }
+// Version from Zarko's thesis. ( (MINOS Document 5694-v1) ) 
+// 
+     if ((r > radIC) && (r < radOC)) {
+        const double surfCyl = radOC*radOC - radIC*radIC;
+        const double deltaRSq = (r*r - radIC*radIC);
+	const double factR = deltaRSq/surfCyl;     
+	fEffectiveSkinDepthFact = factR;
+       if (fSkinDepthInnerRad > 10.*mm) { // default assume very large skin depth, assume constant current 
+                                      // current density .
+         magBField *= factR; // Assume uniform current density and apply Amps law. 
+       } else { // Realistic skin depth. 
+         magBField *= factR*getNormCurrDensityInnerC((r-radIC), (radOC-radIC))
+	                    /getNormCurrDensityInnerC((radOC-radIC), (radOC-radIC));
+       }
+     }
+// Sin and cos factor bphi -> bx, by 
+     Bfield[0] = -magBField*ptTrans[1]/r;
+     Bfield[1] = magBField*ptTrans[0]/r;
+     // 
+//     this->fillTrajectories(Point, Bfield[0],  Bfield[1]);
+//     std::cerr << " Field region at Z " << Point[2] << " r = " << r 
+//	   << " radIC " << radIC << " radOC " 
+//	   << radOC << "zLocD " << zLocD << " magBField " 
+//	   <<  magBField/tesla << " Bx " << Bfield[0]/tesla << std::endl;
+}
+void LBNFMagneticFieldPolyconeHorn::dumpField() const {
+
+  std::ostringstream fNameStr;  fNameStr << "./FieldMapHorn" << (hornNumber +1) << ".txt";
+  std::string fName(fNameStr.str());
+  std::ofstream fOut(fName.c_str());
+  fOut << " z zd r bphi " << std::endl;
+  double zStart = -500. + fZShiftDrawingCoordinate;
+  double zEnd = zStart + fEffectiveLength;
+  double rMax = fOuterRadius + 5.0*mm;
+//  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
+//  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
+  const int numZStep = 1000;
+  const int numRStep= 200;
+  const double zStep = (zEnd-zStart)/numZStep;
+  const double rStep = rMax/numRStep;
+  double point[3];
+  for (int iZ=0; iZ !=numZStep; iZ++) { 
+    double z = zStart +  iZ*zStep;
+    point[2] = z;
+    const double zLocD = point[2] - fZShiftDrawingCoordinate;
+    double radIC = 0.; double radOC = 0.;
+    this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
+    double r = radIC - 0.25*mm;
+    // inside the conductor... 
+    while (r < rMax)  {
+      const double phi = 2.0*M_PI*G4RandFlat::shoot();
+      point[0] = r*std::cos(phi);
+      point[1] = r*std::sin(phi);
+      double bf[3];
+      this->GetFieldValue(point, &bf[0]);
+      fOut << " " << z << "  " << zLocD << " " << r << " " 
+           << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/tesla << std::endl;
+      if (r < (radIC + 5.0*mm)) r += 0.1*mm;
+      else  r += rStep;
+    }
+  } 
+  fOut.close();
+}  
+
+void LBNFMagneticFieldPolyconeHorn::fillTrajectories(const double Point[3], double bx, double by) const {
+ if (!fOutTraj.is_open()) return; 
+ LBNERunManager* pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+ fOutTraj << " " << pRunManager->GetCurrentEvent()->GetEventID();
+ for (size_t k=0; k!= 3; k++) fOutTraj << " " << Point[k];
+ fOutTraj << " " << bx/tesla << " " << " " << by/tesla << std::endl;
+ // we flush, the destructor never called.. 
+ fOutTraj.flush();
+}
+LBNFMagneticFieldPolyconeHorn::~LBNFMagneticFieldPolyconeHorn() {
+   std::cerr << " Closing Output Trajectory file in LBNFMagneticFieldPolyconeHorn " << std::endl;
+   if (fOutTraj.is_open()) fOutTraj.close();
+}
