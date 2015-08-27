@@ -75,6 +75,11 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 			      // However, a simple polycone based Horn1 is available. 
 			      // See wiki page for details 
 			      // September 2014. 
+   fUseHornsPolycone = false; //  
+                              // August 2015, Extension to multiple simple horns. 
+			      // Similar to Horn1Polycone. 
+			      //
+   fUseNumberOfHornsPoly = 0; // ditto 			       
    fHorn1RadiusBigEnough = false; // To fully contain (~ 1 m. long) the target.  October 2014: a rather stale command...
                                   // No longer recommended for use. 
    // Simplify the geometry to support the construction of a Horn1 that can be be easily rescaled. 
@@ -304,7 +309,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    } else {
      this->setEntireTargetDims();  // See below, first coded up August 18 2014. 
      this->DeclareHorn1Dims();  // See in file LBNEDownstrVolPlacements.cc 
-     this->setMotherVolumeForHorn1();
+     this->setMotherVolumeForHorn1(); // We do not want top do this for the multiHorn Polygone, but it should not hurt... 
    }
    
    fExtendChaseLength = 0.;
@@ -340,7 +345,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fDecayPipeWindowRadiusAlum = 39.370*in/2.0;
    fDecayPipeWindowThickBeryl = fDecayPipeUpstrWindowThick;  
    fDecayPipeWindowThickAlum = 0.064*in;  // make it a bit thicker, due to curvature. 
-     
+   // August 2015, CD1-R decision: 
+   fChaseWidthForLBNF = 78.0*in;   
 //   fAbsorberGDMLFilename = G4String("./gdml/lbne_absorber_112912.gdml");
 //
 // Received on  Sept 27 2013  a new version from Diane Reitzner 
@@ -362,8 +368,10 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
    fDoInstallShield = true;
    
-   std::cerr << " Removing the shields until the position of Horn1 is confirmed !!! " << std::endl;
-   fDoInstallShield = false;
+//   std::cerr << " Removing the shields until the position of Horn1 is confirmed !!! " << std::endl;
+//   fDoInstallShield = false;
+
+// August 2015: restore it, even with Polycone Horns..
    
    fRadiusMilindWire = 0.;
    fCurrentMilindWire = 0.;
@@ -602,8 +610,8 @@ LBNEVolumePlacementData*
         const double distHorn1UpstrToZ0 = fTotalLengthTargetAndHorn1Hall/2. - (fHorn1Length 
 	                                   - 2.0*(2.436*in*fHorn1LongRescale) + 30.0*mm);
         info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*mm; // Last offset due to various margins.  Adjusted with Geantino's  
-	std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "length " <<  info.fParams[2]
-	          << " as upst off " << distHorn1UpstrToZ0 
+	std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "  length " <<  info.fParams[2]
+	          << " as upst off " << distHorn1UpstrToZ0 << std::endl << " ...... H1 Length " << fHorn1Length
 		  << " with fTargetLengthOutsideHorn = " <<  fTargetLengthOutsideHorn << std::endl;
     }
    // Such that we keep the same global coordinate system. 
@@ -627,7 +635,7 @@ LBNEVolumePlacementData*
     if (fHorn1MotherIsPolycone) {
         info.fParams[2] = fTotalLengthUpstreamAssembly;
         info.fPosition[2] =-plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.5*mm;
-	if (!fUseHorn1Polycone) info.fPosition[2] += fTargetLengthOutsideExtra;
+	if ((!fUseHorn1Polycone) && (!fUseHornsPolycone)) info.fPosition[2] += fTargetLengthOutsideExtra;
      	std::cerr << " Correcting..  UpstreamTargetAssembly with transv. size " 
 	          << info.fParams[0] << " fTotalLengthUpstreamAssembly "  
 		  << fTotalLengthUpstreamAssembly << " Position " << info.fPosition[2] << std::endl; 
@@ -1013,7 +1021,7 @@ LBNEVolumePlacementData*
 // We attached the real part of the target the upstream segment .
 // 
 	   info.fPosition[2] = -plInfo->fParams[2]/2. + plInfoUp->fParams[2] + 1.0*cm + info.fParams[2]/2.; 
-	   info.fPosition[2] += fTargetLengthOutsideExtra;
+	   if ((!fUseHorn1Polycone) && (!fUseHornsPolycone)) info.fPosition[2] += fTargetLengthOutsideExtra;
 	 }  
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << plInfo->fParams[2] << " length here " << info.fParams[2] << std::endl
@@ -1791,6 +1799,8 @@ LBNEVolumePlacementData*
      if (name ==  G4String("Horn1PolyM1")) {  // A container for the section of inner and outer conductors 
                                                       // downstream of the target 
         const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
+	std::cerr << " Horn1Poly Placement, mother info , long. info, length  " 
+                  << plInfoM->fParams[2] << " at Z = " << plInfoM->fPosition[2] << std::endl;
         info.fParams[0] = 0.; info.fParams[1] = 0.; 
 	info.fParams[2] = -100000.*m; 
 	for (std::vector<double>::const_iterator il = fMotherHorn1AllLengths.begin(); il != fMotherHorn1AllLengths.end(); il++) 
@@ -1798,7 +1808,10 @@ LBNEVolumePlacementData*
 	//
 	// We shift the Z position by half the length, such the relative definition is the same as for the other volumes. 
 	std::vector<double> zz(fMotherHorn1AllLengths);
-	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;       
+	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;
+//	std::cerr << " Dump of Horn1 Polygon parameters.. Ih Z r  " << std::endl; 
+//	for (size_t k=0; k!= zz.size(); k++) 
+//	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
         G4Polycone* aPCon = new G4Polycone(volumeName, 0.*deg, 360.0*deg, static_cast<int>(fMotherHorn1AllLengths.size()), 
 	                                    &fMotherHorn1AllRads[0], &zz[0]);
 	if (fFillHornsWithArgon) {  				    
@@ -1809,7 +1822,9 @@ LBNEVolumePlacementData*
 	const double lastCorrOnHorn1 = 9.99*mm*fHorn1LongRescale;
         info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - lastCorrOnHorn1; // Probably needs corrections.
 	// Indeed... No need for this last correction.. if Custom Horn1. November 7 2014. 
-	if (fUseHorn1Polycone)  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - 0.005*mm;
+	if (fUseHorn1Polycone || fUseHornsPolycone)  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - 0.005*mm;
+	std::cerr << " Horn1Poly Placed, long. info, length  " 
+                  << info.fParams[2] << " at Z = " << info.fPosition[2] << std::endl;
       }
   
   } // End of Horn1
@@ -1840,7 +1855,48 @@ LBNEVolumePlacementData*
         info.fPosition[2] = 0.;
     }
     // Other subvolume defined the usual way in PlaceFinalHorn2
-  } // End of Horn2  
+  } // End of Horn2 
+  //
+  // LBNF design, Polycone Horns, generic design.  
+  if (name.find("LBNFChaseDwnstrHorn1") == 0) {
+        const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));
+        for (size_t k=0; k != 2; ++k) 
+        info.fParams[k] = plInfoTunnel->fParams[k] - 0.5*cm;
+	const double zBeg = fHornsPolyZStartPos[1] - 1.0*mm;
+	size_t lastIndex = fMotherHornsAllLengths[fHornsPolyZStartPos.size()-1].size() - 1;
+	const double zEnd = fHornsPolyZStartPos[fHornsPolyZStartPos.size()-1] + 
+	                    fMotherHornsAllLengths[fHornsPolyZStartPos.size()-1][lastIndex] + 1.0*mm;
+			     
+        info.fParams[2] = (zEnd - zBeg); //Simply.. They are ordered in Z.  
+        G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
+        info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName);
+// The geometric center of tunnel is at z=0 (MCZERO=0), so, we simply have: 
+        info.fPosition[2] = fHornsPolyZStartPos[1] + info.fParams[2]/2. - 0.5*mm;
+  }
+  
+  if (name.find("LBNFSimpleHorn") == 0) {
+        size_t ii = name.find("Horn"); ii+=4;
+	char hornNumChr = name[ii];
+	const char *hornNumChrPtr = &hornNumChr;
+	size_t iH = atoi(hornNumChrPtr) - 1;
+        const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Tunnel"), G4String("Create"));
+        for (size_t k=0; k != 2; ++k)  info.fParams[k] = plInfoM->fParams[k] - 0.2*mm;
+        info.fParams[2] = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size() -1] + 2.*mm; //Simply.. They are ordered in Z.  
+//
+// Make it a tube, such that we can stick a plug if need be. Pick the smalles radii 
+//
+        info.fParams[0] = 1.0e8;
+	for (size_t k=0; k != fMotherHornsAllRads[iH].size(); k++) 
+	  info.fParams[0] = std::min(info.fParams[0], fMotherHornsAllRads[iH][k]);
+	info.fParams[0] -= 0.1*mm;
+	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*mm; 
+        G4Tubs* hallTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*deg );
+        info.fCurrent = new G4LogicalVolume(hallTube, G4Material::GetMaterial("Air"), volumeName);
+	// Assume the tunnel center is at Z = 0., G4 world coordinate.. 
+	info.fPosition[2] =  fHornsPolyZStartPos[iH] + info.fParams[2]/2.;
+	std::cerr << " .... Placing Mother volume " << volumeName << " r min " <<  info.fParams[0] 
+	          << " rMax " << info.fParams[1] << " Length " << info.fParams[2] << " At Z = " << info.fPosition[2] << std::endl;
+  }
   if (name.find("DecayPipe") == 0) {
     if (name == G4String("DecayPipeHall")) { // Surveyable, for ease of convenience, let us do it at this level. 
        const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));
