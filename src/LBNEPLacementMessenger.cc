@@ -19,7 +19,7 @@ LBNEPlacementMessenger* LBNEPlacementMessenger::Instance() {
 
 LBNEPlacementMessenger::~LBNEPlacementMessenger() {
 
-//  delete fWaterLayerThickInHorn;  // They belong to 
+//  delete fWaterLayerThickInHorn;  // They belong to Geant4?  Actually, since we do single runs, don't matter.. 
 //  delete fDecayPipeLength;
 //  delete fHorn1Length;
 
@@ -572,6 +572,194 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fHorn1PolyOuterRadius->SetUnitCandidates ("mm cm m");
    }
    //
+   // August 2015: We add an arbitrary number of G4PolyCones, up to 5 of them..
+   //
+   {
+      fUseNumberOfHornsPoly = new G4UIcmdWithAnInteger("/LBNE/det/NumberOfHornsPolycone", this);
+      G4String guidance("Number of simplified Horns, type Polycones. See documentation on the g4lbne wiki for usage.    \n  ");
+      fUseNumberOfHornsPoly->SetGuidance(guidance);
+      fUseNumberOfHornsPoly->SetParameterName("NumberOfHornsPolycone",true);
+      fUseNumberOfHornsPoly->SetDefaultValue(0);
+   }
+   // Brute force.. Embarrasingly lengthy, horns by horns, 2 to 5, inclusive. 
+   // Horn2 
+   {
+     fUseHorn2PolyNumInnerPts = new G4UIcmdWithAnInteger("/LBNE/det/NumInnerPtsHorn2Polycone", this);
+     G4String guidance("Number of inner points defining the Inner conductor, for Horn2.  \n  ");
+     fUseHorn2PolyNumInnerPts->SetGuidance(guidance);
+     fUseHorn2PolyNumInnerPts->SetParameterName("NumInnerPtsHorn2Polycone",true);
+     fUseHorn2PolyNumInnerPts->SetDefaultValue(10);
+   }
+   {
+     const size_t numCmdsHorn2PolyPts = 20;
+     fHorn2PolyListRinThickZVects.resize(numCmdsHorn2PolyPts);
+     G4String guidance("Inner Conductor pts, rInner, thicknes,, for Horn2     \n  ");
+     for (size_t k=0; k !=numCmdsHorn2PolyPts; k++) {
+       std::ostringstream tmpStrStr; 
+       tmpStrStr << "/LBNE/det/Horn2PolyPt" << k << "RinThickZ";
+       G4String tmpStr(tmpStrStr.str());
+       fHorn2PolyListRinThickZVects[k] = new G4UIcmdWith3VectorAndUnit(tmpStr.c_str(), this);
+       fHorn2PolyListRinThickZVects[k]->SetGuidance(guidance);
+       fHorn2PolyListRinThickZVects[k]->SetParameterName("Horn2PolyPtxxxRin", "Horn2PolyPtxxxThick", "Horn2PolyPtxxxZCoord", true);
+       fHorn2PolyListRinThickZVects[k]->SetDefaultUnit ("mm");
+       fHorn2PolyListRinThickZVects[k]->SetUnitCandidates ("mm cm m");
+     }
+   }
+   {
+     fHorn2PolyOuterRadius =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn2PolyOuterRadius", this);
+     G4String guidance("Horn2 Polycone Outer Radius conductor, for Horn2    \n  ");
+     fHorn2PolyOuterRadius->SetGuidance(guidance);
+     fHorn2PolyOuterRadius->SetParameterName("Horn2PolyOuterRadius", true);
+     bool value = 0.; // 
+     fHorn2PolyOuterRadius->SetDefaultValue(value);
+     fHorn2PolyOuterRadius->SetDefaultUnit ("mm");
+     fHorn2PolyOuterRadius->SetUnitCandidates ("mm cm m");
+   }
+   {
+     fHorn2PolyZStartPos =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn2PolyZStartPos", this);
+     G4String guidance("Horn2 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn2    \n  ");
+     fHorn2PolyZStartPos->SetGuidance(guidance);
+     fHorn2PolyZStartPos->SetParameterName("Horn2PolyZStartPos", true);
+     bool value = -5.0e3*m; // 
+     fHorn2PolyZStartPos->SetDefaultValue(value);
+     fHorn2PolyZStartPos->SetDefaultUnit ("mm");
+     fHorn2PolyZStartPos->SetUnitCandidates ("mm cm m");
+   }
+   // 
+   // Horn3 
+   //
+    {
+     fUseHorn3PolyNumInnerPts = new G4UIcmdWithAnInteger("/LBNE/det/NumInnerPtsHorn3Polycone", this);
+     G4String guidance("Number of inner points defining the Inner conductor, for Horn3.  \n  ");
+     fUseHorn3PolyNumInnerPts->SetGuidance(guidance);
+     fUseHorn3PolyNumInnerPts->SetParameterName("NumInnerPtsHorn3Polycone",true);
+     fUseHorn3PolyNumInnerPts->SetDefaultValue(10);
+   }
+   {
+     const size_t numCmdsHorn3PolyPts = 20;
+     fHorn3PolyListRinThickZVects.resize(numCmdsHorn3PolyPts);
+     G4String guidance("Inner Conductor pts, rInner, thicknes,, for Horn3     \n  ");
+     for (size_t k=0; k !=numCmdsHorn3PolyPts; k++) {
+       std::ostringstream tmpStrStr; 
+       tmpStrStr << "/LBNE/det/Horn3PolyPt" << k << "RinThickZ";
+       G4String tmpStr(tmpStrStr.str());
+       fHorn3PolyListRinThickZVects[k] = new G4UIcmdWith3VectorAndUnit(tmpStr.c_str(), this);
+       fHorn3PolyListRinThickZVects[k]->SetGuidance(guidance);
+       fHorn3PolyListRinThickZVects[k]->SetParameterName("Horn3PolyPtxxxRin", "Horn3PolyPtxxxThick", "Horn3PolyPtxxxZCoord", true);
+       fHorn3PolyListRinThickZVects[k]->SetDefaultUnit ("mm");
+       fHorn3PolyListRinThickZVects[k]->SetUnitCandidates ("mm cm m");
+     }
+   }
+   {
+     fHorn3PolyOuterRadius =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn3PolyOuterRadius", this);
+     G4String guidance("Horn3 Polycone Outer Radius conductor, for Horn3    \n  ");
+     fHorn3PolyOuterRadius->SetGuidance(guidance);
+     fHorn3PolyOuterRadius->SetParameterName("Horn3PolyOuterRadius", true);
+     fHorn3PolyOuterRadius->SetDefaultValue(75.0*cm);
+     fHorn3PolyOuterRadius->SetDefaultUnit ("mm");
+     fHorn3PolyOuterRadius->SetUnitCandidates ("mm cm m");
+   }
+   {
+     fHorn3PolyZStartPos =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn3PolyZStartPos", this);
+     G4String guidance("Horn3 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn3    \n  ");
+     fHorn3PolyZStartPos->SetGuidance(guidance);
+     fHorn3PolyZStartPos->SetParameterName("Horn3PolyZStartPos", true);
+     bool value = -5.0e3*m; // 
+     fHorn3PolyZStartPos->SetDefaultValue(value);
+     fHorn3PolyZStartPos->SetDefaultUnit ("mm");
+     fHorn3PolyZStartPos->SetUnitCandidates ("mm cm m");
+   }
+   //
+   // Horn4 
+   //
+    {
+     fUseHorn4PolyNumInnerPts = new G4UIcmdWithAnInteger("/LBNE/det/NumInnerPtsHorn4Polycone", this);
+     G4String guidance("Number of inner points defining the Inner conductor, for Horn4.  \n  ");
+     fUseHorn4PolyNumInnerPts->SetGuidance(guidance);
+     fUseHorn4PolyNumInnerPts->SetParameterName("NumInnerPtsHorn4Polycone",true);
+     fUseHorn4PolyNumInnerPts->SetDefaultValue(10);
+   }
+   {
+     const size_t numCmdsHorn4PolyPts = 20;
+     fHorn4PolyListRinThickZVects.resize(numCmdsHorn4PolyPts);
+     G4String guidance("Inner Conductor pts, rInner, thicknes,, for Horn4     \n  ");
+     for (size_t k=0; k !=numCmdsHorn4PolyPts; k++) {
+       std::ostringstream tmpStrStr; 
+       tmpStrStr << "/LBNE/det/Horn4PolyPt" << k << "RinThickZ";
+       G4String tmpStr(tmpStrStr.str());
+       fHorn4PolyListRinThickZVects[k] = new G4UIcmdWith3VectorAndUnit(tmpStr.c_str(), this);
+       fHorn4PolyListRinThickZVects[k]->SetGuidance(guidance);
+       fHorn4PolyListRinThickZVects[k]->SetParameterName("Horn4PolyPtxxxRin", "Horn4PolyPtxxxThick", "Horn4PolyPtxxxZCoord", true);
+       fHorn4PolyListRinThickZVects[k]->SetDefaultUnit ("mm");
+       fHorn4PolyListRinThickZVects[k]->SetUnitCandidates ("mm cm m");
+     }
+   }
+   {
+     fHorn4PolyOuterRadius =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn4PolyOuterRadius", this);
+     G4String guidance("Horn4 Polycone Outer Radius conductor, for Horn4    \n  ");
+     fHorn4PolyOuterRadius->SetGuidance(guidance);
+     fHorn4PolyOuterRadius->SetParameterName("Horn4PolyOuterRadius", true);
+     fHorn4PolyOuterRadius->SetDefaultValue(75.0*cm);
+     fHorn4PolyOuterRadius->SetDefaultUnit ("mm");
+     fHorn4PolyOuterRadius->SetUnitCandidates ("mm cm m");
+   }
+   {
+     fHorn4PolyZStartPos =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn4PolyZStartPos", this);
+     G4String guidance("Horn4 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn4    \n  ");
+     fHorn4PolyZStartPos->SetGuidance(guidance);
+     fHorn4PolyZStartPos->SetParameterName("Horn4PolyZStartPos", true);
+     bool value = -5.0e3*m; // 
+     fHorn4PolyZStartPos->SetDefaultValue(value);
+     fHorn4PolyZStartPos->SetDefaultUnit ("mm");
+     fHorn4PolyZStartPos->SetUnitCandidates ("mm cm m");
+   }
+   //
+   // Horn5 
+   //
+    {
+     fUseHorn5PolyNumInnerPts = new G4UIcmdWithAnInteger("/LBNE/det/NumInnerPtsHorn5Polycone", this);
+     G4String guidance("Number of inner points defining the Inner conductor, for Horn5.  \n  ");
+     fUseHorn5PolyNumInnerPts->SetGuidance(guidance);
+     fUseHorn5PolyNumInnerPts->SetParameterName("NumInnerPtsHorn5Polycone",true);
+     fUseHorn5PolyNumInnerPts->SetDefaultValue(10);
+   }
+   {
+     const size_t numCmdsHorn5PolyPts = 20;
+     fHorn5PolyListRinThickZVects.resize(numCmdsHorn5PolyPts);
+     G4String guidance("Inner Conductor pts, rInner, thicknes,, for Horn5     \n  ");
+     for (size_t k=0; k !=numCmdsHorn5PolyPts; k++) {
+       std::ostringstream tmpStrStr; 
+       tmpStrStr << "/LBNE/det/Horn5PolyPt" << k << "RinThickZ";
+       G4String tmpStr(tmpStrStr.str());
+       fHorn5PolyListRinThickZVects[k] = new G4UIcmdWith3VectorAndUnit(tmpStr.c_str(), this);
+       fHorn5PolyListRinThickZVects[k]->SetGuidance(guidance);
+       fHorn5PolyListRinThickZVects[k]->SetParameterName("Horn5PolyPtxxxRin", "Horn5PolyPtxxxThick", "Horn5PolyPtxxxZCoord", true);
+       fHorn5PolyListRinThickZVects[k]->SetDefaultUnit ("mm");
+       fHorn5PolyListRinThickZVects[k]->SetUnitCandidates ("mm cm m");
+     }
+   }
+   {
+     fHorn5PolyOuterRadius =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn5PolyOuterRadius", this);
+     G4String guidance("Horn5 Polycone Outer Radius conductor, for Horn5    \n  ");
+     fHorn5PolyOuterRadius->SetGuidance(guidance);
+     fHorn5PolyOuterRadius->SetParameterName("Horn5PolyOuterRadius", true);
+     fHorn5PolyOuterRadius->SetDefaultValue(75.0*cm);
+     fHorn5PolyOuterRadius->SetDefaultUnit ("mm");
+     fHorn5PolyOuterRadius->SetUnitCandidates ("mm cm m");
+   }
+   {
+     fHorn5PolyZStartPos =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn5PolyZStartPos", this);
+     G4String guidance("Horn5 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn5    \n  ");
+     fHorn5PolyZStartPos->SetGuidance(guidance);
+     fHorn5PolyZStartPos->SetParameterName("Horn5PolyZStartPos", true);
+     bool value = -5.0e3*m; // 
+     fHorn5PolyZStartPos->SetDefaultValue(value);
+     fHorn5PolyZStartPos->SetDefaultUnit ("mm");
+     fHorn5PolyZStartPos->SetUnitCandidates ("mm cm m");
+   }
+  
+      
+   //
    // October 2014: Adding the option of removing the decay pipe snout to leave more room for extend horns
    //
    {
@@ -618,7 +806,6 @@ void LBNEPlacementMessenger::SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *
     cmd->AvailableForStates(G4State_PreInit);
 }
 void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValue) {
-   
    LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
    if (command == fWaterLayerThickInHorn) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
@@ -941,19 +1128,114 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fUseHorn1PolyNumInnerPts) {
      G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
      volP->SetUseHorn1PolyNumInnerPts(cmdWD->GetNewIntValue(newValue));
+     // August 2015:  Also update the new set of paramters... 
+     volP->SetUseHornsPolyNumInnerPts(1, cmdWD->GetNewIntValue(newValue));
    }
    if (command == fHorn1PolyOuterRadius) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetHorn1PolyOuterRadius(cmdWD->GetNewDoubleValue(newValue));
+     volP->SetHornsPolyOuterRadius(1, cmdWD->GetNewDoubleValue(newValue));
    }
    for (size_t kCmd=0; kCmd != fHorn1PolyListRinThickZVects.size(); kCmd++) { 
      if (command == fHorn1PolyListRinThickZVects[kCmd]) {
        G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (command);
        G4ThreeVector v = cmdWD->GetNew3VectorValue(newValue);
        volP->SetHorn1PolyInnerThreeVect(kCmd, v);
+       volP->SetHornsPolyInnerThreeVect(1, kCmd, v);
        break;
      }
   }
+  //
+  // August 2015.. 
+  //
+  if (command == fUseNumberOfHornsPoly) {
+    G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+    const int nn = cmdWD->GetNewIntValue(newValue);
+    volP->SetNumberOfHornsPolycone(nn);
+  }
+  if (command == fUseHorn2PolyNumInnerPts) {
+     G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+     volP->SetUseHornsPolyNumInnerPts(2, cmdWD->GetNewIntValue(newValue));
+   }
+   if (command == fHorn2PolyOuterRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHornsPolyOuterRadius(2, cmdWD->GetNewDoubleValue(newValue));
+   }
+   for (size_t kCmd=0; kCmd != fHorn2PolyListRinThickZVects.size(); kCmd++) { 
+     if (command == fHorn2PolyListRinThickZVects[kCmd]) {
+       G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (command);
+       G4ThreeVector v = cmdWD->GetNew3VectorValue(newValue);
+       volP->SetHornsPolyInnerThreeVect(2, kCmd, v);
+       break;
+     }
+  }
+   if (command == fHorn2PolyZStartPos) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHornsPolyZStartPos(2, cmdWD->GetNewDoubleValue(newValue));
+   }
+  // 
+  // Repeat for Horns 3, 4, 5. 
+  //
+  if (command == fUseHorn3PolyNumInnerPts) {
+     G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+     volP->SetUseHornsPolyNumInnerPts(3, cmdWD->GetNewIntValue(newValue));
+   }
+   if (command == fHorn3PolyOuterRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHornsPolyOuterRadius(3, cmdWD->GetNewDoubleValue(newValue));
+   }
+   for (size_t kCmd=0; kCmd != fHorn3PolyListRinThickZVects.size(); kCmd++) { 
+     if (command == fHorn3PolyListRinThickZVects[kCmd]) {
+       G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (command);
+       G4ThreeVector v = cmdWD->GetNew3VectorValue(newValue);
+       volP->SetHornsPolyInnerThreeVect(3, kCmd, v);
+       break;
+     }
+  }
+   if (command == fHorn3PolyZStartPos) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHornsPolyZStartPos(3, cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fUseHorn4PolyNumInnerPts) {
+     G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+     volP->SetUseHornsPolyNumInnerPts(4, cmdWD->GetNewIntValue(newValue));
+   }
+   if (command == fHorn4PolyOuterRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHornsPolyOuterRadius(4, cmdWD->GetNewDoubleValue(newValue));
+   }
+   for (size_t kCmd=0; kCmd != fHorn4PolyListRinThickZVects.size(); kCmd++) { 
+     if (command == fHorn4PolyListRinThickZVects[kCmd]) {
+       G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (command);
+       G4ThreeVector v = cmdWD->GetNew3VectorValue(newValue);
+       volP->SetHornsPolyInnerThreeVect(4, kCmd, v);
+       break;
+     }
+  }
+   if (command == fHorn4PolyZStartPos) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHornsPolyZStartPos(4, cmdWD->GetNewDoubleValue(newValue));
+   }
+  if (command == fUseHorn5PolyNumInnerPts) {
+     G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+     volP->SetUseHornsPolyNumInnerPts(5, cmdWD->GetNewIntValue(newValue));
+   }
+   if (command == fHorn5PolyOuterRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHornsPolyOuterRadius(5, cmdWD->GetNewDoubleValue(newValue));
+   }
+   for (size_t kCmd=0; kCmd != fHorn5PolyListRinThickZVects.size(); kCmd++) { 
+     if (command == fHorn5PolyListRinThickZVects[kCmd]) {
+       G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (command);
+       G4ThreeVector v = cmdWD->GetNew3VectorValue(newValue);
+       volP->SetHornsPolyInnerThreeVect(5, kCmd, v);
+       break;
+     }
+  }
+   if (command == fHorn5PolyZStartPos) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetHornsPolyZStartPos(5, cmdWD->GetNewDoubleValue(newValue));
+   }
   //
   // With a caveat: we may not have the room for decay pipe snout, so we remove it..  
   //
