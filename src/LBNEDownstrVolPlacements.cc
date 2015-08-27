@@ -435,7 +435,6 @@ void LBNEVolumePlacements::DeclareHorn1Dims() {
 }
 void LBNEVolumePlacements::setMotherVolumeForHorn1() {
   const double in = 2.54*cm;
-//  std::cerr << " Entering LBNEVolumePlacements::setMotherVolumeForHorn1, debugging.. " << std::endl;
   fMotherHorn1AllRads.clear();
   fMotherHorn1AllLengths.clear();
   const double epsilR = 0.050*mm;
@@ -528,7 +527,7 @@ void LBNEVolumePlacements::setMotherVolumeForHorn1() {
 //  std::cerr << " And quit !!! ... " << std::endl; exit(2);
 }
 //
-// August 2014. Thios will be obsolete code once the  "Horn1MotherIsPolycone" is adopted for good. 
+// August 2014. This will be obsolete code once the  "Horn1MotherIsPolycone" is adopted for good. 
 // See PlaceFinalNoSplitHorn1 method. 
 // 
 void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement *motherHorn1Upstr) {
