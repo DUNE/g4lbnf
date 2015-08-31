@@ -57,8 +57,14 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
    const double halfWidth = plTop->fParams[0]/2.;
    const double airBufferLength = std::abs(halfHeight*std::tan(fBeamlineAngle)) + 5.0*mm; // to avoid wrong material in fron of the 
    // spoiler ( or Hadron Monitor) due to the rotation. 
-   const double totalLength = 2.0*airBufferLength + 357.0*in/std::cos(fBeamlineAngle); // Drawing received from Vladimir Sidorov, April 2015. 
+   const double totalLength = 
+      2.0*airBufferLength + 357.0*in/std::cos(fBeamlineAngle) + 36*in/std::cos(fBeamlineAngle) + 2.0*cm;
+      //
+      // Last term is the concrete wall  // Drawing received from Vladimir Sidorov, April 2015. 
    // See also LBNE doc-db 10095.  This does not include the ~ 2 feet of concrete at the back. 
+   // August 2015: The ~ 2 feet was too inaccurate, and I left off the 60 inch of steel at the end. 
+   // more orver, I also have to carve an airbuffer at the end.. 
+   // The 36 inch is the correct thickness of the back wall. The 2 cm is extra gaps.. 
    // 
    // Start  the top volume 
    G4String topVStr("HadronAbsorberSculpTop");
@@ -71,8 +77,9 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
                          // last term is correction to avoid clashs with alcove or decay pipe..  
    std::cerr << " LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted, zLocTop " 
              << zLocTop << " Length of mother " << plTop->fParams[2] << std::endl 
-	     << " Total length of Abosrber " << totalLength 
-	     << " pipe Lengtgh " << plDecayPipe->fParams[2] << " Pipe position " << plDecayPipe->fPosition[2] << std::endl;
+	     << " Total length of Abosrber " << totalLength << " airbuffer lenfth " << airBufferLength << std::endl
+	     << " ...........  pipe Lengtgh " << plDecayPipe->fParams[2] 
+	     << " Pipe position " << plDecayPipe->fPosition[2] << std::endl;
    const G4ThreeVector locTopV(0., 0., zLocTop);
    // decay pipe and the muon alcove. 
    new G4PVPlacement((G4RotationMatrix *) 0, locTopV, 
@@ -82,7 +89,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
    const double longSpacing = 5.0*mm;						
    const double tranSpacing = 10.0*mm;
    //
-   // Construct a subtraction from a box aligned whose long. axis is aligned wit hthe beam direction, 
+   // Construct a subtraction from a box aligned whose long. axis is aligned with the beam direction, 
    // and a rotated box.  The dimension is the decaypiperadius. 
    const double radPipe = fPlacementHandler->GetDecayPipeRadius();
    const double lengthCylBuffer = (halfHeight + radPipe)*std::abs(std::tan(fBeamlineAngle));
@@ -255,4 +262,64 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
      } // type of slices (switch)
       zCurrentSl += aFoot + longSpacing + 2.0*mm;
    } // On longitudinal slices. 						  
+   {
+   // August 25 2015. 
+   // We now the air-cooled steel at the end of HA. (approximated as ~ 4.5 of concrete. Let us do it right..
+   // (or at least try to... ) 
+   //
+     const double lengthSteelLast = 60.0*in + 5*mm;
+     const double halfHSl = halfHeight - 2.0*cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
+     const double halfWSl = halfWidth - 2.0*cm;
+     std::string ACIronVStr("HadronAbsorberSculpEndIronAC");    
+     G4Box* aBoxSlice = new G4Box(ACIronVStr, halfWSl, halfHSl, lengthSteelLast/2. );
+     G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Iron"), ACIronVStr);
+     zCurrentSl += (-aFoot/2.) + lengthSteelLast/2. + 0.25*mm;
+     G4ThreeVector posEndIron(0., 0., zCurrentSl); 
+     new G4PVPlacement(&fRotBeamlineAngle, posEndIron, 
+   					     slVol, ACIronVStr + std::string("_P"), topVol, false, 1, true);
+     std::cerr << " Placing Air cooled Iron at Z = " << zCurrentSl << std::endl;
+	zCurrentSl +=	lengthSteelLast/2. + longSpacing + 2.0*mm;			     
+   }
+   {
+     const double lengthConcBackWall = 36.0*in + 5*mm;
+     const double halfHSl = halfHeight - 2.0*cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
+     const double halfWSl = halfWidth - 2.0*cm;
+     std::string ACConcVStr("HadronAbsorberSculpBackWall");    
+     G4Box* aBoxSlice = new G4Box(ACConcVStr, halfWSl, halfHSl, lengthConcBackWall/2. );
+     G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Concrete"), ACConcVStr);
+     zCurrentSl += lengthConcBackWall/2. + 1.0*mm;
+     G4ThreeVector posBackWall(0., 0., zCurrentSl); 
+     std::cerr << " Placing Concrete Back wall at Z = " << zCurrentSl << std::endl;
+     new G4PVPlacement(&fRotBeamlineAngle, posBackWall, 
+   					     slVol, ACConcVStr + std::string("_P"), topVol, false, 1, true);
+     zCurrentSl += lengthConcBackWall/2. + 1.0*mm;
+   
+   }
+   //
+   // Now we finish the carving the downstream air buffer,  to avoid extra concrete..
+   // We assume a simple alvove, 1.5 m. radius.  
+   //
+   {
+     const double radAlcove = 1.5*m;
+     const double lengthCylBuffer = (halfHeight + radAlcove)*std::abs(std::tan(fBeamlineAngle));
+     const double shortLengthCylBuffer = (2.0*radAlcove)*std::abs(std::tan(fBeamlineAngle));
+     double zCurrentSl = totalLength/2. - lengthCylBuffer/2. - 0.2*mm ;
+     std::cerr << " Final air buffer...  " << lengthCylBuffer << " shortLengthCylBuffer " 
+            << shortLengthCylBuffer << "  .. zCurrentSl " << zCurrentSl << std::endl;
+     {
+       const G4String aAirBuffTStrT("HadronAbsorberSculpAibufferLastTop");     
+       const G4String aAirBuffTStrS("HadronAbsorberSculpAibufferLastSub");     
+       const G4String aAirBuffTStrD("HadronAbsorberSculpAibufferLastEff");     
+       G4Tubs* aTubeAirbufferA = new G4Tubs(aAirBuffTStrT, 0., radAlcove, lengthCylBuffer/2., 0., 360.0*degree);     
+       G4Box* aBoxAirbufferB = new G4Box(aAirBuffTStrS, radPipe, radAlcove, 1.05*shortLengthCylBuffer/2.); // could a bit longer..
+       G4ThreeVector shiftZ(0., 0.,  lengthCylBuffer/2.);   
+       G4SubtractionSolid* aSectionSubAirbufferA = 
+	     new G4SubtractionSolid(aAirBuffTStrD, aTubeAirbufferA, aBoxAirbufferB,  &fRotBeamlineAngle, shiftZ);
+	     
+       G4LogicalVolume* airBuffVol = new G4LogicalVolume(aSectionSubAirbufferA, G4Material::GetMaterial("Air"), aAirBuffTStrD);
+       G4ThreeVector shiftZby2(0., 0., zCurrentSl );   
+       new G4PVPlacement((G4RotationMatrix *) 0, shiftZby2, airBuffVol, aAirBuffTStrD+std::string("_P") , topVol, false, 1, true);    
+     }
+   }
+  
 }
