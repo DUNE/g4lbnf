@@ -15,6 +15,18 @@ from optparse import OptionParser
 import sys, os, subprocess, shutil
 
 ###################################################
+##
+## Helper Functions
+##
+###################################################
+def remove_file(myfile):
+        print "REMOVING",myfile
+#    if myfile.startswith("/pnfs/"):
+        os.system("ifdh rm "+myfile)
+
+
+
+###################################################
 #
 # Determine default g4lbne directory
 # (the directory this script is in)
@@ -47,7 +59,9 @@ parser.add_option("-f", "--first_job", dest="first_job",
 parser.add_option("-l", "--last_job", dest="last_job",
                   help="Last job number", default="1")
 parser.add_option("-o", "--output_dir", dest="output_dir",
-                  help="Output directory", default="/lbne/data/users/$USER/fluxfiles/g4lbne")
+                  help="Output directory", default="/pnfs/lbne/scratch/users/$USER/fluxfiles/g4lbne")
+parser.add_option("-a", "--macro_dir", dest="macro_dir",
+                  help="Macro directory", default="/lbne/app/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
                   help="Run interactively", default=False)
 parser.add_option("-s", "--histsonly", dest="histsonly",action="store_true",help="Generate histograms from previously generate flux",default=False)
@@ -65,6 +79,8 @@ if options.g4lbne_dir.find("$USER")>=0:
     options.g4lbne_dir = options.g4lbne_dir.replace("$USER",os.getenv("USER"));
 if options.output_dir.find("$USER")>=0:
     options.output_dir = options.output_dir.replace("$USER",os.getenv("USER"));
+if options.macro_dir.find("$USER")>=0:
+    options.macro_dir = options.macro_dir.replace("$USER",os.getenv("USER"));
 
 ###################################################
 #
@@ -137,7 +153,7 @@ if options.interactive:
 print "Using the g4lbne installed at",options.g4lbne_dir
 print "Each job will have",options.n_events,"protons on target."
 print "Using macro template:",macro_template
-#print "Using input card:",input_card
+print "Writing new macro to:",options.macro_dir
 print "Output will be written to:",options.output_dir
 if options.histsonly:
     print "Generating histograms only, from previously generated flux"
@@ -151,7 +167,7 @@ if options.dcache:
 # Create Directories
 #
 ###################################################
-macro_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/macros/"
+macro_dir = options.macro_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/macros/"
 flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/"
 log_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/logfiles/"
 dcache_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/" 
@@ -270,6 +286,13 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     fdfmchisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD_fastmc.root";
     ndglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEND_globes_flux.txt";
     fdglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD_globes_flux.txt";
+    userhisto_output = []
+    userfmchisto_output = []
+    userglobeshisto_output = []
+    for pos in range(len(options.detx)):
+        userhisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+".root")
+        userfmchisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+"_fastmc.root")
+        userglobeshisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+"_globes_flux.root")
     
     if options.dcache and not options.notuples:
        wrapper.write("ifdh cp  "+ temp_dir+ntuple_output+" "+dcache_dir+ntuple_output+"\n")
@@ -287,7 +310,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
 
     outfiles = temp_dir+ndhisto_output+" "+temp_dir+fdhisto_output+" "+temp_dir+ndfmchisto_output+" "+temp_dir+fdfmchisto_output+" "+temp_dir+ndglobeshisto_output+" "+temp_dir+fdglobeshisto_output+" "
     for pos in range(len(options.detx)):
-            outfiles = outfiles+temp_dir+userhisto_output+" "+temp_dir+userfmchisto_output+" "+temp_dir+ndglobeshisto_output+" "+temp_dir+fdglobeshisto_output+" "
+            outfiles = outfiles+temp_dir+userhisto_output[pos]+" "+temp_dir+userfmchisto_output[pos]+" "+temp_dir+ndglobeshisto_output[pos]+" "+temp_dir+fdglobeshisto_output[pos]+" "
     wrapper.write("ifdh cp -D "+outfiles+" "+flux_dir+"/histos/"+"\n")
 
     wrapper.close();
@@ -314,14 +337,19 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         os.remove(ndglobeshisto_output);
     if os.path.exists(fdglobeshisto_output):
         os.remove(fdglobeshisto_output);
+    for pos in range(len(options.detx)):
+        if os.path.exists(userhisto_output[pos]):
+            os.remove(userhisto_output[pos])
+        if os.path.exists(userfmchisto_output[pos]):
+            os.remove(userfmchisto_output[pos])
+        if os.path.exists(userglobeshisto_output[pos]):
+            os.remove(userglobeshisto_output[pos])
         
     # Submit the job
-    
     if options.interactive:
         print "type "+script_filename+" to execute"
     else:
-#        stat_code = os.system("jobsub_submit.py  -M --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne file:///`pwd`/monitoring_test.sh --opportunistic --OS=SL6 -g -L "+logfile+" "+script_filename);
-        os.system("jobsub_submit.py --use_gftp --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne -L "+logfile+" file:///"+script_filename);
+        os.system("jobsub_submit.py --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne -L "+logfile+" file:///"+script_filename);
 
     print "DONE"
     
