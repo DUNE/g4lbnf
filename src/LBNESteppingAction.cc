@@ -1308,6 +1308,12 @@ void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
    G4LogicalVolume *volPre = prePt->GetPhysicalVolume()->GetLogicalVolume();
    std::string volNamePost(volPost->GetName());
    std::string volNamePre(volPre->GetName());
+   //
+   // debugging ... 
+   // 
+//   if ((volNamePre.find("HadronAbsorberSculpBackWall") == 0) || (volNamePre.find("HadronAbsorberSculpEndIronAC") == 0)) {
+//     std::cerr << " Got the end of HA, vol name Pre " <<  volNamePre << " .. And quit " << std::endl; exit(2);
+//   }
    int aSlice=-100;
    bool ofInterestLBNE = ((volNamePre == std::string("Tunnel")) && (volNamePost == std::string("HadronAbsorberTop"))) ||
                          ((volNamePre == std::string("AH_Muon_alkair")) && (volNamePost == std::string("detLogical")));
@@ -1334,8 +1340,8 @@ void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
          std::string tSliceStr = volNamePre.substr(iPosU, std::string::npos);
          aSlice = atoi(tSliceStr.c_str());
        }
-     } else if ((volNamePost == std::string("Tunnel")) && (volNamePre == std::string("HadronAbsorberSculpTop"))) {
-       aSlice = 30;
+       if  (volNamePre == std::string("HadronAbsorberSculpBackWall"))   aSlice = 30; 
+       if  (volNamePre == std::string("HadronAbsorberSculpEndIronAC"))  aSlice = 29;
      }
    }
    if (aSlice < -5) return;
