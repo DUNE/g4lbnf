@@ -385,7 +385,24 @@ public:
   //
   //Settors 
   //
-  inline void SetUseHorn1Polycone(bool t) { fUseHorn1Polycone = t; }
+  inline void SetUseHorn1Polycone(bool t) {
+      
+     fUseHorn1Polycone = t; 
+     if (!t) return;
+     fUseHornsPolycone = false; // not a typo, indicating new mode for defining the geometry. 
+                              // we support the idea to have one and only horn, simple Polycone.
+     fUseNumberOfHornsPoly = 1;
+     fMotherHornsAllLengths.resize(1); 
+     fMotherHornsAllRads.resize(1);
+     fUseHornsPolyNumInnerPts.resize(1);
+     fHornsPolyOuterRadius.resize(1);
+     fHornsPolyListRinThickZVects.resize(1);
+     fHornsLength.resize(1);
+     fHornsPolyZStartPos.resize(1); 
+     fHornsPolyZStartPos[0] = 0.; // defining here the G4 world coordinate system with respect to the Horns
+     fHornsOuterTubeOuterRad.resize(1);
+     fRemoveDecayPipeSnout = true; 
+  }
   inline void SetUseHorn1PolyNumInnerPts(int n)  { 
      fUseHorn1PolyNumInnerPts = n; 
      fHorn1PolyListRinThickZVects.resize(static_cast<size_t>(n));
