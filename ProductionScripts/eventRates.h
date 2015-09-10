@@ -31,7 +31,6 @@ public :
    std::string     ffilename; //filename for saving histograms
 
    std::string detectorname;
-   std::string flux_dir;
    double detx;     // detector location
    double dety;
    double detz;
@@ -170,9 +169,8 @@ public :
    TBranch        *b_data_tptype;   //!
    TBranch        *b_data_tgen;   //!
 
-   eventRates(std::string user = "beam", std::string version = "v2r4p1", std::string macro = "Nominal", std::string current = "200kA", std::string location =  
-   "LBNEFD", std::string physics_list = "QGSP_BERT", int n_files = 250, int start_index = 1, double pot_per_file = 100000, bool on_grid = false, double
-   user_position_x = 0, double user_position_y = 0, double user_position_z = 0, bool dcache = false);
+   eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files, int start_index, double pot_per_file, bool on_grid, double
+   user_position_x, double user_position_y, double user_position_z, bool dcache);
 
    virtual ~eventRates();
    virtual Int_t    Cut(Long64_t entry);
@@ -215,7 +213,7 @@ public :
 
 #ifdef eventRates_cxx
 
-eventRates::eventRates(std::string user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int
+eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int
 start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z, bool dcache)
 {
   // simulation = G4PBeam (default) or Fluka
@@ -252,20 +250,18 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
 
   detectorname = location;
 
- if(dcache){
+  std::string input_flux_dir = "/lbne/data/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  if(input_user=="beam")
+    input_flux_dir = "/lbne/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+   if(on_grid) {
+    input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
+    input_flux_dir = input_flux_dir + "/";
+  }
+  if(dcache==true){
   
-  flux_dir =  "/pnfs/lbne/scratch/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-   std::cout<<"Dcache directory is "<<flux_dir<<std::endl;
+   input_flux_dir =  "/pnfs/lbne/scratch/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+   std::cout<<"Dcache directory is "<<input_flux_dir<<std::endl;
   }
-    else if(user=="beam")
-    flux_dir = "/lbne/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-   else if(on_grid) {
-    flux_dir = getenv("_CONDOR_SCRATCH_DIR");
-    flux_dir = flux_dir + "/";
-  }
-  else{  flux_dir = "/lbne/data/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";}
-
- 
  
   std::vector<std::string> fFileVec;
 
@@ -277,7 +273,7 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
     ss << std::setw( 3 ) << std::setfill( '0' ) << i;
     std::string index_string = ss.str();
     
-    std::string flux_file = flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string+".root";
+    std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string+".root";
     
     // check that the file exists and is a valid root file
     TFile f(flux_file.c_str());
@@ -303,10 +299,22 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
   end_convert << start_index + n_files;
   end_index_string = end_convert.str();
   
-  ffilename = flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current;
+  // if someone is making files from someone else's flux files
+  // he/she probably wants to write to his own directory
+  // instead of someone else's
+  std::string output_flux_dir = input_flux_dir;
+  std::string output_user = getenv("USER");
+  if(!on_grid && output_user != input_user) {
+    std::cout<<"You appear to be reading ntuples from someone else's directory."<<std::endl;
+    std::cout<<"You probably don't want to write there, so I'm going to dump your output histograms to $PWD."<<std::endl;
+    output_flux_dir = getenv("PWD");
+    output_flux_dir = output_flux_dir + "/";
+  }
+
+  ffilename = output_flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current;
 
   if(n_files==1)
-    ffilename = flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+start_index_string;
+    ffilename = output_flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+start_index_string;
 
    //
    //????????????????????????????
