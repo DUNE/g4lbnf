@@ -369,7 +369,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     // Adjust first the mother volumes. 
     //
   const size_t usedNumberOfHornsPoly = static_cast<size_t>(fPlacementHandler->GetNumberOfHornsPolycone());
-  const bool useHornsPolycone = (usedNumberOfHornsPoly > 0);
+  const bool useHornsPolycone = usedNumberOfHornsPoly > 0;
   if (useHornsPolycone) {  
          for (size_t iH=0; iH != usedNumberOfHornsPoly; iH++) {
 	    fPlacementHandler->UpdateParamsForHornMotherPolyNum(iH);
@@ -440,7 +440,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     }
     LBNEVolumePlacementData *plH2Dat = 0;
     G4PVPlacement *vHorn2  = 0;
-    if (!useHornsPolycone) { 
+    if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
      
         plH2Dat = fPlacementHandler->Create(G4String("Horn2Hall"));
     
@@ -486,7 +486,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     }
     this->ConstructLBNEHorn1TrackingPlane(tunnel); //CAll the Horn1TrackingPlane Amit Bashyal
     
-    if (!useHornsPolycone) { 
+    if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
       LBNEMagneticFieldHorn *fieldHorn2 = new LBNEMagneticFieldHorn(false);
       fieldHorn2->SetHornCurrent(fHornCurrent);
       fieldHorn2->SetSkinDepthInnerRad(fSkinDepthInnerRad);
@@ -571,7 +571,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
    
    if (fPlacementHandler->GetDoInstallShield()) { 
      this->ConstructLBNEShieldingHorn1(targethorn1Phys);
-     if (!useHornsPolycone) {
+     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) {
        this->ConstructLBNEShieldingHorn2(vHorn2);
        this->ConstructLBNEShieldingBetweenHorns(tunnel);
      } else {
