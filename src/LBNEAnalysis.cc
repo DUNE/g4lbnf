@@ -443,7 +443,7 @@ void LBNEAnalysis::fillDkMeta() {
 		    "Environmental variable DK2NU_DIR or DK2NU not set, can't find default Det. loc. file ");
 	 }
        }
-       aFileName = std::string(dk2nuDirC) + std::string("/dk2nu/etc/LBNElocations.txt");
+       aFileName = std::string(dk2nuDirC) + std::string("/etc/LBNElocations.txt");
        std::cerr << "  ... And this file name is  ... " << aFileName << std::endl;
      }
      // Is this open? 
