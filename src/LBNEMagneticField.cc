@@ -107,7 +107,6 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
 //       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
      }
   } else {
-    if (aPlacementHandler->GetNumberOfHornsPolycone() == 0) { 
      const LBNEVolumePlacementData *plDat = aPlacementHandler->Find("Bfield", 
                             "Horn2TopLevel", "LBNEMagneticFieldHorn::LBNEMagneticFieldHorn");
 //     std::cerr << " Number of equation changes " << aPlacementHandler->GetHorn2ZEqnChangeNumEqn() << std::endl;
@@ -164,7 +163,6 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
 	aPlacementHandler->GetHorn2DeltaZEntranceToZOrigin(); // by new definition (beginning of Oct. 2013 ) of the geometry. 
      fZShiftDrawingCoordinate = -1.0*aPlacementHandler->GetHorn2LongRescale()*
          aPlacementHandler->GetHorn2DeltaZEntranceToZOrigin(); 
-    }
   }
   std::cerr << " Magnetic field coordinate definition done.  fZShiftUpstrWorldToLocal " << 
 		    fZShiftUpstrWorldToLocal << " fZShiftDrawingCoordinate " << fZShiftDrawingCoordinate << std::endl;
@@ -216,6 +214,17 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
                                                   // Transverse shoft at the upstream  entrance of Horn1 
     fShiftSlope[k] = 0.5*(pUpLeft[k] + pUpRight[k] -  pDwLeft[k] - pDwRight[k])/fEffectiveLength; 
   }
+/*
+  if (!amHorn1) {
+    std::cerr << " fShift X " << fShift[0] << " Y " << fShift[1] << std::endl;
+    std::cerr << " fShiftSlope X " << fShiftSlope[0] << " Y " << fShiftSlope[1] << std::endl;
+    std::cerr << " UpLeft X " << pUpLeft[0] << " Y " << pUpLeft[1]  << std::endl;
+    std::cerr << " UpRight X " << pUpRight[0] << " Y " << pUpRight[1]  << std::endl;
+    std::cerr << " DwLeft X " << pDwLeft[0] << " Y " << pDwLeft[1]  << std::endl;
+    std::cerr << " DwRight X " << pDwRight[0] << " Y " << pDwRight[1] << " eff L " << fEffectiveLength << std::endl;
+    exit(2); 
+  } 
+*/
 //
 // Open a file to study the value of the field for displaced trajectory... 
 //  
@@ -277,7 +286,6 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
    if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm 
 
    double magBField = current / (5.*r/cm)/10*tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
-   
    double radIC = fHornNeckInnerRadius;
    double radOC = fHornNeckOuterRadius;
    if ( r > fOuterRadiusEff) {
