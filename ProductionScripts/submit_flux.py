@@ -50,8 +50,8 @@ parser.add_option("-p", "--physics_list", dest="physics_list",
                   help="Geant4 Physics List", default="QGSP_BERT");
 parser.add_option("-m", "--macro", dest="macro",
                   help="Template Macro", default="Nominal")
-parser.add_option("-c", "--horn_current", dest="horn_current",
-                  help="Horn Current in kA", default=200)
+parser.add_option("-d", "--mode", dest="mode",
+                  help="neutrino or antineutrino", default="neutrino")
 parser.add_option("-n", "--n_events", dest="n_events",
                   help="Number of events per job", default=100000)
 parser.add_option("-f", "--first_job", dest="first_job",
@@ -64,10 +64,7 @@ parser.add_option("-a", "--macro_dir", dest="macro_dir",
                   help="Macro directory", default="/lbne/app/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
                   help="Run interactively", default=False)
-parser.add_option("-s", "--histsonly", dest="histsonly",action="store_true",help="Generate histograms from previously generate flux",default=False)
 parser.add_option("-t", "--notuples", dest="notuples",action="store_true",help="Don't write ntuple output",default=False)
-parser.add_option("-k", "--keepcurrent", dest="keepcurrent",action="store_true",help="Keep the horn current magnitude in the original template macro; polarity will still be changed",default=False)
-parser.add_option("-d", "--dcache",action="store_true",help="Write ntuples in dCache area",default=False)
 parser.add_option("-x","--detx",dest="detx",action="append",help="X position in cm from MCZero of position where you want flux calculated (optional -- ND and FD fluxes are always calculated) Can be used multiple times",type="float")
 parser.add_option("-y","--dety",dest="dety",action="append",help="See detx usage",type="float")
 parser.add_option("-z","--detz",dest="detz",action="append",help="see detz usage",type="float")
@@ -140,7 +137,7 @@ for pos in range(len(options.detx)):
 #f.close()
 
 #version = lines[0].strip()[1:]
-version="v3r3p8"
+version="v3r3p9"
 
 ###################################################
 #
@@ -155,24 +152,18 @@ print "Each job will have",options.n_events,"protons on target."
 print "Using macro template:",macro_template
 print "Writing new macro to:",options.macro_dir
 print "Output will be written to:",options.output_dir
-if options.histsonly:
-    print "Generating histograms only, from previously generated flux"
 if options.notuples:
     print "Will only write histogram output -- no nutples"
-if options.dcache:
-   print "Will write ntuples in dcache area"
 
 ###################################################
 #
 # Create Directories
 #
 ###################################################
-macro_dir = options.macro_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/macros/"
-flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/"
-log_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/logfiles/"
-dcache_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/" 
-if options.dcache:
-   dcache_dir = dcache_dir.replace("/lbne/data","/pnfs/lbne/scratch")
+macro_dir = options.macro_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/macros/"
+flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/flux/"
+log_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/logfiles/"
+
 # executables have to go on /app
 macro_dir = macro_dir.replace("lbne/data2","lbne/app")
 macro_dir = macro_dir.replace("lbne/data","lbne/app")
@@ -188,10 +179,6 @@ if not os.path.exists(flux_dir+"/histos/"):
 print "Creating",log_dir
 if not os.path.exists(log_dir):
     os.makedirs(log_dir)
-if options.dcache:
-   print "Creating",dcache_dir
-   if not os.path.exists(dcache_dir):
-          os.makedirs(dcache_dir)     
 
 if not os.path.exists(macro_dir):
     print "ERROR: could not create macro directory: "+macro_dir
@@ -204,15 +191,12 @@ if not os.path.exists(flux_dir):
 if not os.path.exists(log_dir):
     print "ERROR: could not create log directory: "+log_dir
     sys.exit()
-if not os.path.exists(dcache_dir):
-    print "ERROR: could not create dcache directory: "+dcache_dir
-    sys.exit()    
 
 os.chmod(macro_dir,0777)
 os.chmod(flux_dir,0777)
 os.chmod(flux_dir+"/histos/",0777)
 os.chmod(log_dir,0777)
-os.chmod(dcache_dir,0777)     
+
 temp_dir = " "
 if not options.interactive:
     temp_dir = "$_CONDOR_SCRATCH_DIR/"
@@ -222,10 +206,10 @@ if not options.interactive:
 # Loop over requested jobs
 #
 ###################################################
-file_prefix = "g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.horn_current)+"kA"
+file_prefix = "g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.mode)
 for i in range(int(options.first_job),int(options.last_job)+1):
 
-    if not options.histsonly:
+    if 1>0:
         # Write macro file
         oldmac = open(macro_template)    
         new_macro_filename = macro_dir+os.path.basename(macro_template).replace(".mac","_"+str(i).zfill(3)+".mac")
@@ -243,20 +227,14 @@ for i in range(int(options.first_job),int(options.last_job)+1):
             elif s.find("/LBNE/run/NEvents")>=0:
                 newmac.write("/LBNE/run/NEvents "+str(options.n_events)+"\n")
             elif s.find("/LBNE/det/seHornCurrent")>=0:
-                if options.keepcurrent:
                     splitline = s.split()
-                    print "HORNCURRENT",options.horn_current,"SPLITLINE1",splitline[1]
-                    print "HC<0",float(options.horn_current) < 0
-                    if float(options.horn_current) < 0 and not splitline[1].strip().startswith("-"):
+                    if options.mode=="antineutrino" and not splitline[1].strip().startswith("-"):
                         newmac.write("/LBNE/det/seHornCurrent "+"-"+splitline[1]+" \n")
-                        print "BLLLLL"
-                    elif float(options.horn_current) > 0 and splitline[1].startswith("-"):
+                    elif options.mode=="neutrino" and splitline[1].startswith("-"):
                         newmac.write("/LBNE/det/seHornCurrent "+splitline[1][1:]+" \n")
                     else:
                         newmac.write(s)
-                else:
-                    newmac.write("/LBNE/det/seHornCurrent "+str(options.horn_current)+" kA \n")             
-                horn_current_set = True
+		    horn_current_set = True
             else:
                 newmac.write(s);
 
@@ -274,8 +252,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     if(options.interactive):
         on_grid = "false";
 
-    if not options.histsonly:
-        wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
+    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
 
     # copy the output
     ntuple_output = file_prefix+"_"+str(i).zfill(3)+".root";
@@ -294,19 +271,17 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         userfmchisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+"_fastmc.root")
         userglobeshisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+"_globes_flux.root")
     
-    if options.dcache and not options.notuples:
-       wrapper.write("ifdh cp  "+ temp_dir+ntuple_output+" "+dcache_dir+ntuple_output+"\n")
-       wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+dcache_dir+dk2nu_output+"\n")
-    if not options.notuples and not options.dcache:
+    if not options.notuples:
         wrapper.write("ifdh cp  "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
         wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
 
     # make histograms
-    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"LBNEND\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
-    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.horn_current)+'kA\\\",\\\"LBNEFD\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
+    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"LBNEND\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
+    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"LBNEFD\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
 
-    wrapper.write("echo BLAH\n");
+    wrapper.write("echo blah\n")
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
+    wrapper.write("echo blah\n")
 
     outfiles = temp_dir+ndhisto_output+" "+temp_dir+fdhisto_output+" "+temp_dir+ndfmchisto_output+" "+temp_dir+fdfmchisto_output+" "+temp_dir+ndglobeshisto_output+" "+temp_dir+fdglobeshisto_output+" "
     for pos in range(len(options.detx)):

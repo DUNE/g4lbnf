@@ -126,8 +126,8 @@ parser.add_option("-p", "--physics_list", dest="physics_list",
                   help="Geant4 Physics List", default="QGSP_BERT");
 parser.add_option("-m", "--macro", dest="macro",
                   help="Template Macro", default="Nominal")
-parser.add_option("-c", "--horn_current", dest="horn_current",
-                  help="Horn Current in kA", default=200)
+parser.add_option("-d", "--mode", dest="mode",
+                  help="neutrino or antineutrino mode", default="neutrino")
 parser.add_option("-n", "--n_events", dest="n_events",
                   help="Number of events per job", default=100000)
 parser.add_option("-i", "--input_dir", dest="input_dir",
@@ -135,7 +135,7 @@ parser.add_option("-i", "--input_dir", dest="input_dir",
 parser.add_option("-o", "--output_dir", dest="output_dir",
                   help="Input directory", default="/lbne/data/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-l","--location",dest="location",help="detector location",default="LBNEFD")
-parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r3p8")
+parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r3p9")
 
 (options, args) = parser.parse_args()
 
@@ -174,9 +174,9 @@ print "Using location:",options.location
 # Find files
 #
 ###################################################
-file_prefix = "histos_g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.horn_current)+"kA";
-input_flux_dir = options.input_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/"
-output_flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.horn_current)+"kA/flux/"
+file_prefix = "histos_g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+options.mode;
+input_flux_dir = options.input_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+options.mode+"/flux/"
+output_flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+options.mode+"/flux/"
 
 if not os.path.exists(output_flux_dir):
     os.makedirs(output_flux_dir)

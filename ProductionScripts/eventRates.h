@@ -170,7 +170,7 @@ public :
    TBranch        *b_data_tgen;   //!
 
    eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files, int start_index, double pot_per_file, bool on_grid, double
-   user_position_x, double user_position_y, double user_position_z, bool dcache);
+   user_position_x, double user_position_y, double user_position_z);
 
    virtual ~eventRates();
    virtual Int_t    Cut(Long64_t entry);
@@ -214,7 +214,7 @@ public :
 #ifdef eventRates_cxx
 
 eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int
-start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z, bool dcache)
+start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
@@ -250,17 +250,12 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
 
   detectorname = location;
 
-  std::string input_flux_dir = "/lbne/data/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  std::string input_flux_dir =  "/pnfs/lbne/scratch/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
   if(input_user=="beam")
     input_flux_dir = "/lbne/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-   if(on_grid) {
+  if(on_grid) {
     input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
     input_flux_dir = input_flux_dir + "/";
-  }
-  if(dcache==true){
-  
-   input_flux_dir =  "/pnfs/lbne/scratch/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-   std::cout<<"Dcache directory is "<<input_flux_dir<<std::endl;
   }
  
   std::vector<std::string> fFileVec;
