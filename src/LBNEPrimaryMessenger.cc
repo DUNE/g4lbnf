@@ -157,6 +157,10 @@ LBNEPrimaryMessenger::LBNEPrimaryMessenger(LBNEPrimaryGeneratorAction* RA)
   fUseMuonGeantino->SetGuidance("Using a muon at the Primary, to study absorption, with magnetic field effect ");
   fUseMuonGeantino->AvailableForStates(G4State_Idle);
   
+  fUseChargedGeantino  = new G4UIcmdWithoutParameter("/LBNE/primary/useChargedGeantino",this);
+  fUseChargedGeantino->SetGuidance("Using a particle with charge, but no other physics (I hope)  magnetic field effect ");
+  fUseChargedGeantino->AvailableForStates(G4State_Idle);
+  
   fGeantinoOpeningAngle  = new G4UIcmdWithADoubleAndUnit("/LBNE/primary/geantinoOpeningAngle",this);
   fGeantinoOpeningAngle->SetGuidance("Polar angle generating the geantino (or mu geantino)  ");
   fGeantinoOpeningAngle->SetParameterName("GeantinoOpeningAngle",true);
@@ -262,6 +266,7 @@ LBNEPrimaryMessenger::~LBNEPrimaryMessenger()
   delete fUseGeantino;
   delete fProtonMomentum;
   delete fUseMuonGeantino;
+  delete fUseChargedGeantino;
   delete fGeantinoOpeningAngle;
   delete fGeantinoZOrigin;
   delete fGeantinoZOriginSigma;
@@ -361,17 +366,23 @@ void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
       G4UIcmdWith3VectorAndUnit* cmdWD = dynamic_cast<G4UIcmdWith3VectorAndUnit*> (cmd);
       fPrimaryAction->SetYOriginForMuGeantinoScan( cmdWD->GetNew3VectorValue(val));   
    } else if (cmd ==  fUseGeantino ) {
-      if (fPrimaryAction->GetUseMuonGeantino()) {
+      if ((fPrimaryAction->GetUseMuonGeantino()) || (fPrimaryAction->GetUseChargedGeantino()) ) {
         G4Exception("LBNEPrimaryMessenger", "Inconsistency in particle choice ", FatalException,
 	              "Can't use both a muon geantino, and a geantino ");
       }
       fPrimaryAction->SetUseGeantino(true);
    } else if (cmd ==  fUseMuonGeantino ) {
-      if (fPrimaryAction->GetUseGeantino()) {
+      if ((fPrimaryAction->GetUseGeantino()) || (fPrimaryAction->GetUseChargedGeantino())) {
         G4Exception("LBNEPrimaryMessenger", "Inconsistency in particle choice ", FatalException,
-	              "Can't use both a muon geantino, and a geantino ");
+	              "Can't use both a muon (or charged) geantino, and a geantino ");
       }
       fPrimaryAction->SetUseMuonGeantino(true);
+   } else if (cmd ==  fUseChargedGeantino ) {
+      if ((fPrimaryAction->GetUseGeantino()) || (fPrimaryAction->GetUseMuonGeantino())) {
+        G4Exception("LBNEPrimaryMessenger", "Inconsistency in particle choice ", FatalException,
+	              "Can't use both a geantino or a muon geantino, and a Charged geantino ");
+      }
+      fPrimaryAction->SetUseChargedGeantino(true);
    } else if (cmd ==  fProtonMomentum ) {
       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
       const double pz =  cmdWD->GetNewDoubleValue(val);
