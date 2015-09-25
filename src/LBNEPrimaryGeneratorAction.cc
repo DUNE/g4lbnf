@@ -86,6 +86,7 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
     
     fUseGeantino(false),
     fUseMuonGeantino(false),
+    fUseChargedGeantino(false),
     fZOriginGeantino(-515.), // Upstream of target.
     fSigmaZOriginGeantino(100.), // Upstream of target.
     fPolarAngleGeantino(.005),
@@ -139,6 +140,9 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
   else if (fUseMuonGeantino) {
     fParticleGun->SetParticleDefinition(particleTable->FindParticle("mu+"));
   }
+  else if (fUseChargedGeantino) {
+    fParticleGun->SetParticleDefinition(particleTable->FindParticle("chargedgeantino"));
+  }
   else fParticleGun->SetParticleDefinition(particleTable->FindParticle("proton"));
   
   const double eBeam = std::sqrt(fProtonMomentumMag*fProtonMomentumMag + 0.938272*GeV*0.938272*GeV); 
@@ -176,7 +180,7 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
 	    << spaces << "   Beam Max, d|Y|    = " << fBeamMaxValY/mm << " mm" << std::endl
 	    << spaces << "   Direction         = " << fParticleGun->GetParticleMomentumDirection() << std::endl;
 
-  if (fUseCourantSniderParams && (!fUseMuonGeantino)) {
+  if (fUseCourantSniderParams && (!fUseMuonGeantino) && (!fUseChargedGeantino)) {
      
      const double gammaLorentz = eBeam/(0.938272*GeV);
      const double betaLorentz = std::sqrt(1.0 - 1.0/(gammaLorentz*gammaLorentz));
@@ -350,7 +354,7 @@ void LBNEPrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
 	 LBNEPrimaryGeneratorAction::GenerateBeamFromInput(anEvent);
       }
 */      
-      if (fUseGeantino || fUseMuonGeantino ) {
+      if (fUseGeantino || fUseMuonGeantino || fUseChargedGeantino) {
         LBNEPrimaryGeneratorAction::Geantino(anEvent);
       }
       else if (fFlukaASCII.is_open()) {
@@ -468,9 +472,9 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 //        dPhi = 2.0*M_PI*G4RandFlat::shoot();
 	
     // Back door to test limits in case of Helium tube misalignments. 
-    const double dPhi = 2.0*M_PI*G4RandFlat::shoot();
+//    const double dPhi = 2.0*M_PI*G4RandFlat::shoot();
 //      const double dPhi = 0.;
-//    const double dPhi = -M_PI/2.; // Shooting up, test Hadron Absorber. 
+    const double dPhi = -M_PI/2. + 0.07893; // Shooting in a fixed direction.. Temporary 
     double dx = dr*std::cos(dPhi);
 //    if (dx < 0.) dx *=-1.0; // Studying the right side (x > 0.);
     double dy = dr*std::sin(dPhi);
@@ -529,7 +533,7 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
     fParticleGun->SetParticlePosition(G4ThreeVector(x, y, z));
     fParticleGun->SetParticleMomentumDirection(direction);
 //    std::cerr << " Muon Vertex " << G4ThreeVector(x, y, z) << " direction " << direction << std::endl;
-    if (fUseMuonGeantino) {
+    if (fUseMuonGeantino || fUseChargedGeantino) {
          fParticleGun->SetParticleEnergy(fProtonMomentumMag -  (105.658*MeV));
 //	 std::cerr << " I am indeed calling for muon .. and quit " << std::endl; exit(2);
     }
