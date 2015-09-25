@@ -43,6 +43,7 @@ private:
   G4UIcmdWithABool*             fBeamOnTargetCmd;
   G4UIcmdWithoutParameter*      fUseGeantino;
   G4UIcmdWithoutParameter*      fUseMuonGeantino;
+  G4UIcmdWithoutParameter*      fUseChargedGeantino;
   G4UIcmdWithADoubleAndUnit*    fGeantinoOpeningAngle;
   G4UIcmdWithADoubleAndUnit*    fGeantinoOpeningAngleMin;
   G4UIcmdWithADoubleAndUnit*    fGeantinoZOrigin;
