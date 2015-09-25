@@ -158,6 +158,7 @@ private:
  
   G4bool fUseGeantino;
   G4bool fUseMuonGeantino;
+  G4bool fUseChargedGeantino;
   G4double fZOriginGeantino;
   G4double fSigmaZOriginGeantino;
   G4double fPolarAngleGeantino;
@@ -180,11 +181,13 @@ public:
    inline void SetPolarAngleGeantinoMin(double r) {fPolarAngleGeantinoMin=r;}
    inline void SetUseGeantino(bool t) {fUseGeantino=t;}
    inline void SetUseMuonGeantino(bool t) {fUseMuonGeantino=t;}
+   inline void SetUseChargedGeantino(bool t) {fUseChargedGeantino=t;}
    inline void SetZOriginGeantino(double v) {fZOriginGeantino=v;}
    inline void SetSigmaZOriginGeantino(double v) {fSigmaZOriginGeantino=v;}
    
    inline bool GetUseMuonGeantino() const { return fUseMuonGeantino; }
    inline bool GetUseGeantino() const { return fUseGeantino; }
+   inline bool GetUseChargedGeantino() const { return fUseChargedGeantino; }
    
    double GetBetaFunctionvsBeamEnergy(double pz); 
                          // quadratic interpolation, based on the e-mail from 
