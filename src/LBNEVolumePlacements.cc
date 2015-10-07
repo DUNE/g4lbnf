@@ -1021,7 +1021,16 @@ LBNEVolumePlacementData*
 // We attached the real part of the target the upstream segment .
 // 
 	   info.fPosition[2] = -plInfo->fParams[2]/2. + plInfoUp->fParams[2] + 1.0*cm + info.fParams[2]/2.; 
-	   if ((!fUseHorn1Polycone) && (!fUseHornsPolycone)) info.fPosition[2] += fTargetLengthOutsideExtra;
+//	   if ((!fUseHorn1Polycone) && (!fUseHornsPolycone)) info.fPosition[2] += fTargetLengthOutsideExtra;
+//
+// P.L., L. F.,  Oct 7 2015:  	   
+//  The above conditional move should be unconditional ... 
+//  To keep consistency on the definition of the target position with v3r3p8, 
+// where this move was done for the NuMI-stlye or the Polycone horn, 
+// we now just have 
+
+           info.fPosition[2] += fTargetLengthOutsideExtra;
+	   
 	 }  
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << plInfo->fParams[2] << " length here " << info.fParams[2] << std::endl
