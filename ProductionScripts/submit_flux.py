@@ -61,23 +61,31 @@ parser.add_option("-l", "--last_job", dest="last_job",
 parser.add_option("-o", "--output_dir", dest="output_dir",
                   help="Output directory", default="/pnfs/lbne/scratch/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-a", "--macro_dir", dest="macro_dir",
-                  help="Macro directory", default="/lbne/app/users/$USER/fluxfiles/g4lbne")
+                  help="Macro directory", default="macros")
 parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
                   help="Run interactively", default=False)
+parser.add_option("-s","--osg",dest="osg",action="store_true",help="Option to run on OSG.  Does not work yet", default=False) 
 parser.add_option("-t", "--notuples", dest="notuples",action="store_true",help="Don't write ntuple output",default=False)
 parser.add_option("-x","--detx",dest="detx",action="append",help="X position in cm from MCZero of position where you want flux calculated (optional -- ND and FD fluxes are always calculated) Can be used multiple times",type="float")
 parser.add_option("-y","--dety",dest="dety",action="append",help="See detx usage",type="float")
 parser.add_option("-z","--detz",dest="detz",action="append",help="see detz usage",type="float")
 
+
 (options, args) = parser.parse_args()
 
-
+# Expand environment variables if necessary
 if options.g4lbne_dir.find("$USER")>=0:
     options.g4lbne_dir = options.g4lbne_dir.replace("$USER",os.getenv("USER"));
 if options.output_dir.find("$USER")>=0:
     options.output_dir = options.output_dir.replace("$USER",os.getenv("USER"));
-if options.macro_dir.find("$USER")>=0:
-    options.macro_dir = options.macro_dir.replace("$USER",os.getenv("USER"));
+
+###################################################
+#
+# Determine G4LBNE Version
+#
+###################################################
+version="v3r3p9"
+
 
 ###################################################
 #
@@ -85,16 +93,20 @@ if options.macro_dir.find("$USER")>=0:
 #
 ###################################################
 g4lbne_executable=options.g4lbne_dir+"/g4lbne";
+	
 if not os.path.exists(g4lbne_executable):
     print "ERROR: I can't find a g4lbne executable at "+g4lbne_executable
     sys.exit()
 
 g4lbne_setup=options.g4lbne_dir+"/setups/setup_g4lbne_fnal.sh"
+if options.osg:
+	g4lbne_setup = options.g4lbne_dir+"/setups/setup_g4lbne_cvmfs.sh"
+
 if not os.path.exists(g4lbne_setup):
     print "ERROR: I can't find a g4lbne setup script at "+g4lbne_setup
     sys.exit()
     
-macro_template = options.g4lbne_dir+"/macros/"+options.macro+".mac"
+macro_template = options.macro_dir+"/"+options.macro+".mac"
 if options.macro.startswith("Optimizations"):
     splitmacro = options.macro.split("-")
     print splitmacro
@@ -129,18 +141,6 @@ for pos in range(len(options.detx)):
 
 ###################################################
 #
-# Determine G4LBNE Version
-#
-###################################################
-#f = open(options.g4lbne_dir+"/CVS/Tag")
-#lines = f.readlines();
-#f.close()
-
-#version = lines[0].strip()[1:]
-version="v3r3p9"
-
-###################################################
-#
 # Print options
 #
 ###################################################
@@ -150,7 +150,6 @@ if options.interactive:
 print "Using the g4lbne installed at",options.g4lbne_dir
 print "Each job will have",options.n_events,"protons on target."
 print "Using macro template:",macro_template
-print "Writing new macro to:",options.macro_dir
 print "Output will be written to:",options.output_dir
 if options.notuples:
     print "Will only write histogram output -- no nutples"
@@ -160,17 +159,13 @@ if options.notuples:
 # Create Directories
 #
 ###################################################
-macro_dir = options.macro_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/macros/"
+output_macro_dir = "/lbne/app/users/"+os.getenv("USER")+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/macros/"
 flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/flux/"
 log_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/logfiles/"
 
-# executables have to go on /app
-macro_dir = macro_dir.replace("lbne/data2","lbne/app")
-macro_dir = macro_dir.replace("lbne/data","lbne/app")
-
-print "Creating",macro_dir
-if not os.path.exists(macro_dir):
-    os.makedirs(macro_dir)
+print "Creating",output_macro_dir
+if not os.path.exists(output_macro_dir):
+    os.makedirs(output_macro_dir)
 print "Creating",flux_dir
 if not os.path.exists(flux_dir):
     os.makedirs(flux_dir)
@@ -180,8 +175,8 @@ print "Creating",log_dir
 if not os.path.exists(log_dir):
     os.makedirs(log_dir)
 
-if not os.path.exists(macro_dir):
-    print "ERROR: could not create macro directory: "+macro_dir
+if not os.path.exists(output_macro_dir):
+    print "ERROR: could not create macro directory: "+output_macro_dir
     sys.exit()
 
 if not os.path.exists(flux_dir):
@@ -192,7 +187,7 @@ if not os.path.exists(log_dir):
     print "ERROR: could not create log directory: "+log_dir
     sys.exit()
 
-os.chmod(macro_dir,0777)
+os.chmod(output_macro_dir,0777)
 os.chmod(flux_dir,0777)
 os.chmod(flux_dir+"/histos/",0777)
 os.chmod(log_dir,0777)
@@ -212,7 +207,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     if 1>0:
         # Write macro file
         oldmac = open(macro_template)    
-        new_macro_filename = macro_dir+os.path.basename(macro_template).replace(".mac","_"+str(i).zfill(3)+".mac")
+        new_macro_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac","_"+str(i).zfill(3)+".mac")
         newmac = open(new_macro_filename, 'w')
         horn_current_set = False
         for s in oldmac.xreadlines():
@@ -243,7 +238,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
             sys.exit()
 
     # Write the script that will run on the grid
-    script_filename = macro_dir+os.path.basename(macro_template).replace(".mac","_"+str(i).zfill(3)+".sh")
+    script_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac","_"+str(i).zfill(3)+".sh")
     wrapper = open(script_filename, 'w')
 
     wrapper.write("source "+g4lbne_setup+" \n\n")
@@ -252,7 +247,9 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     if(options.interactive):
         on_grid = "false";
 
-    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
+    local_macro_path = "$_CONDOR_SCRATCH_DIR/"+os.path.basename(new_macro_filename)
+    wrapper.write("ifdh cp  "+ new_macro_filename+" "+local_macro_path+" \n")
+    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+local_macro_path+'\n\n')
 
     # copy the output
     ntuple_output = file_prefix+"_"+str(i).zfill(3)+".root";
