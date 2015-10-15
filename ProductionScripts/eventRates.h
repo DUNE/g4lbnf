@@ -20,6 +20,11 @@
 #include <TFile.h>
 #include <TRandom3.h>
 
+// Dk2nu
+//#ifndef __CINT__
+#include "dk2nu/tree/dk2nu.h"
+//#endif // ifndef __ CINT__
+
 class eventRates {
 public :
 
@@ -104,7 +109,11 @@ public :
    Int_t           tgen;
  //map<int,TrackPoint_t> fTrkPtMap;
 
+   bool isDk2nu = false;
+
    // List of branches
+   bsim::Dk2Nu* dk2nu;
+
    TBranch        *b_data_run;   //!
    TBranch        *b_data_evtno;   //!
    TBranch        *b_data_protonN;   //!
@@ -170,7 +179,7 @@ public :
    TBranch        *b_data_tgen;   //!
 
    eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files, int start_index, double pot_per_file, bool on_grid, double
-   user_position_x, double user_position_y, double user_position_z);
+	      user_position_x, double user_position_y, double user_position_z,bool dk2nu);
 
    virtual ~eventRates();
    virtual Int_t    Cut(Long64_t entry);
@@ -213,8 +222,7 @@ public :
 
 #ifdef eventRates_cxx
 
-eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int
-start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z)
+eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z, bool dk2nu)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
@@ -222,6 +230,8 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
   // physics_list = QGSP_BERT (default), QGSP, FTFP_BERT, etc
   // n_files = 250 (default)
   // potperfile = 100000 (default)
+
+  isDk2nu = dk2nu;
 
   // Read the cross-sections from files
   ReadXSecsFromFiles();
@@ -269,7 +279,9 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
     std::string index_string = ss.str();
     
     std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string+".root";
-    
+  
+    if(isDk2nu)
+      flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_Dk2Nu_"+index_string+".root";
     // check that the file exists and is a valid root file
     TFile f(flux_file.c_str());
     if (!f.IsZombie())
@@ -297,14 +309,8 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
   // if someone is making files from someone else's flux files
   // he/she probably wants to write to his own directory
   // instead of someone else's
-  std::string output_flux_dir = input_flux_dir;
-  std::string output_user = getenv("USER");
-  if(!on_grid && output_user != input_user) {
-    std::cout<<"You appear to be reading ntuples from someone else's directory."<<std::endl;
-    std::cout<<"You probably don't want to write there, so I'm going to dump your output histograms to $PWD."<<std::endl;
-    output_flux_dir = getenv("PWD");
-    output_flux_dir = output_flux_dir + "/";
-  }
+  std::string output_flux_dir = "/lbne/data2/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  system(("mkdir -p "+output_flux_dir).c_str());
 
   ffilename = output_flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current;
 
@@ -314,8 +320,11 @@ start_index, double potperfile, bool on_grid,double user_position_x, double user
    //
    //????????????????????????????
    //????????????????????????????
+  std::string ntuple_name = "nudata";
+  if(isDk2nu)
+    ntuple_name = "dk2nuTree";
 
-   fChain = new TChain("nudata");
+  fChain = new TChain(ntuple_name.c_str());
    for(std::vector<std::string>::const_iterator sit = fFileVec.begin(); sit != fFileVec.end(); ++sit)
    {
      fChain -> Add(sit -> c_str());
@@ -368,16 +377,19 @@ void eventRates::Init(TTree *tree)
    // Set branch addresses and branch pointers
 
    fCurrent = -1;
-   fChain->SetMakeClass(1);
+   
+   
 
-   fChain->SetBranchAddress("run", &run, &b_data_run);
-   fChain->SetBranchAddress("evtno", &evtno, &b_data_evtno);
-   fChain->SetBranchAddress("protonN", &protonN, &b_data_protonN);
-   fChain->SetBranchAddress("beamHWidth", &beamHWidth, &b_data_beamHWidth);
-   fChain->SetBranchAddress("beamVWidth", &beamVWidth, &b_data_beamVWidth);
-   fChain->SetBranchAddress("beamX", &beamX, &b_data_beamX);
-   fChain->SetBranchAddress("beamY", &beamY, &b_data_beamY);
-   fChain->SetBranchAddress("protonX", &protonX, &b_data_protonX);
+   if(!isDk2nu) {
+     fChain->SetMakeClass(1);
+     fChain->SetBranchAddress("run", &run, &b_data_run);
+     fChain->SetBranchAddress("evtno", &evtno, &b_data_evtno);
+     fChain->SetBranchAddress("protonN", &protonN, &b_data_protonN);
+     fChain->SetBranchAddress("beamHWidth", &beamHWidth, &b_data_beamHWidth);
+     fChain->SetBranchAddress("beamVWidth", &beamVWidth, &b_data_beamVWidth);
+     fChain->SetBranchAddress("beamX", &beamX, &b_data_beamX);
+     fChain->SetBranchAddress("beamY", &beamY, &b_data_beamY);
+     fChain->SetBranchAddress("protonX", &protonX, &b_data_protonX);
    fChain->SetBranchAddress("protonY", &protonY, &b_data_protonY);
    fChain->SetBranchAddress("protonZ", &protonZ, &b_data_protonZ);
    fChain->SetBranchAddress("protonPx", &protonPx, &b_data_protonPx);
@@ -433,6 +445,15 @@ void eventRates::Init(TTree *tree)
    fChain->SetBranchAddress("tpz", &tpz, &b_data_tpz);
    fChain->SetBranchAddress("tptype", &tptype, &b_data_tptype);
    fChain->SetBranchAddress("tgen", &tgen, &b_data_tgen);
+   }
+
+   else {
+     dk2nu = new bsim::Dk2Nu;
+     fChain->SetBranchAddress("dk2nu",&dk2nu);
+     cout<<"dk2nu"<<*dk2nu<<endl;
+     fChain->GetEntry(0);
+     cout<<"dk2nu"<<*dk2nu<<endl;
+   }
    Notify();
 }
 
