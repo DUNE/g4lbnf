@@ -319,9 +319,14 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         
     # Submit the job
     if options.interactive:
-        print "type "+script_filename+" to execute"
+	    print "type "+script_filename+" to execute"
+    elif options.osg:
+#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:
-        os.system("jobsub_submit.py --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=lbne -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit.py --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=dune -L "+logfile+" file:///"+script_filename);
+
+	
 
     print "DONE"
     
