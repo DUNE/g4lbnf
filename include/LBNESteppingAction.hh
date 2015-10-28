@@ -91,10 +91,13 @@ private:
    
    mutable bool fThisParticleGotToHAFront; // for computing the probability that a muon detected 
                                            // at the back of HA was created in the HA.  
-   
+   std::map<int,int> fRZVoxelsData; // Yet an other tool to debug geometry problem. 
+                                   // contains the multiplicity on volume crossings for Geantinos
+      
    void StudyAbsorption(const G4Step*); 
    void StudyPropagation(const G4Step*); 
-   void StudyCheckOverlap(const G4Step*); 
+   void StudyCheckOverlap(const G4Step*);
+   void GenerateVolumeCrossingsRZMap(const G4Step * theStep);
    void StudyCheckMagneticTilts(const G4Step*); 
    void dumpStepCheckVolumeAndFields(const G4Step*);
    void StudyParticleThroughHorns(const G4Step*);
