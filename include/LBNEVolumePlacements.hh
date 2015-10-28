@@ -332,6 +332,8 @@ public:
   std::vector<double> fHornsPolyOuterRadius;
   std::vector<double> fHornsPolyZStartPos;
   //
+  std::vector<bool>  fPolyconeHornsAreParabolic;  // October 2015: LoSecco, Horns can be parabolic.... 
+  bool fPolyconeHorn1IsParabolic; // for consistency with the old Horn1 Optimization.
   //
   
   LBNEVolumePlacementData* CreateHorn1TopLevelUpstr();
@@ -478,6 +480,15 @@ public:
     return fHornsPolyZStartPos[(iH-1)];
   }
   //
+  // Parabolic horns, as ( very ) segmented Polycone
+  //
+  inline bool AreHornsPlyParabolic(size_t iH) const {
+    return fPolyconeHornsAreParabolic[iH];
+  }
+  inline bool IsHorn1PlyParabolic() const {
+    return fPolyconeHorn1IsParabolic;
+  }
+  //
   //Settors 
   //
   inline void SetNumberOfHornsPolycone(int n) {
@@ -505,7 +516,18 @@ public:
        }
     } // used to check the initialization.
     fHornsOuterTubeOuterRad.resize(n);
+    fPolyconeHornsAreParabolic.resize(n); 
+    for (size_t k=0; k != static_cast<size_t>(n); k++) fPolyconeHornsAreParabolic[k] = false; //default is false.. 
     fRemoveDecayPipeSnout = true; 
+  }
+  inline void SetPolyconeHornParabolic(size_t hornNumber, bool t) {
+     if (hornNumber > 5) {
+       G4Exception("SetPolyconeHornParabolic",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
+     }
+     fPolyconeHornsAreParabolic[hornNumber-1] = t;
+  }
+  inline void SetPolyconeHorn1Parabolic( bool t) {
+    fPolyconeHorn1IsParabolic = t;
   }
   inline void SetUseHornsPolyNumInnerPts(size_t hornNumber, size_t nElem)  { 
      if (hornNumber > 5) {
@@ -925,9 +947,11 @@ private:
   bool fHorn1MotherIsPolycone;
   double fArbitraryOffsetHystericalOne;
   std::vector<double> fMotherHorn1AllRads;
-  std::vector<double> fMotherHorn1AllLengths; // [0] is the most upstream length.  
+  std::vector<double> fMotherHorn1AllLengths; // [0] is the most upstream length. 
+  std::vector<double> fMotherHorn1AllThick; 
 // Extension to multiple Horns 
   std::vector< std::vector<double> > fMotherHornsAllRads;
+  std::vector< std::vector<double> > fMotherHornsAllThick;
   std::vector< std::vector<double> > fMotherHornsAllLengths; // [0] is the most upstream length.  
 //
  // October 2014: logical flag to build (or not) the decay Pipe snout, such that we have more room to place 
