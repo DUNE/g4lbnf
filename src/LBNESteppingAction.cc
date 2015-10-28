@@ -63,7 +63,22 @@ LBNESteppingAction::LBNESteppingAction()
 //----------------------------------------------------------------------
 LBNESteppingAction::~LBNESteppingAction()
 {
- if (fOutStudy.is_open()) fOutStudy.close();
+ if (fOutStudy.is_open()) {
+    if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) {
+     int irkMax = 20*std::log(3000.);
+     std::cerr << " Dumping in for RZVoxels, num Voxels = " << fRZVoxelsData.size() << std::endl;
+     for(std::map<int, int>::const_iterator itMRZ=fRZVoxelsData.begin(); 
+              itMRZ != fRZVoxelsData.end(); itMRZ++) {
+       int ik = itMRZ->first;
+       int iz = ik/irkMax;
+       int ir = ik - iz*irkMax;
+       const double z = 100.0*iz - 5000.; //see in GenerateRZVoxel..
+       const double r = std::exp(static_cast<double>(ir)/20.);
+       fOutStudy << " " << ik << " " << r << " " << z << " " << itMRZ->second << std::endl;
+     }
+   }
+   fOutStudy.close();
+ }
  if (fOutStepStudy.is_open()) fOutStepStudy.close();
  delete pMessenger;
  // delete 
@@ -172,6 +187,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       if (fStudyGeantinoMode.find("Propa") != std::string::npos) StudyPropagation(theStep);
       if (fStudyGeantinoMode.find("PropCO") != std::string::npos) StudyCheckOverlap(theStep);
       if (fStudyGeantinoMode.find("MagTilt") != std::string::npos) StudyCheckMagneticTilts(theStep);
+      if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) GenerateVolumeCrossingsRZMap(theStep);
     }
    }
    if (fOutMuonSculptedAbsorber.is_open()) this->StudyMuonSculptedAbsorberFlux(theStep);
@@ -865,6 +881,46 @@ void LBNESteppingAction::StudyCheckMagneticTilts(const G4Step * theStep) {
      for (int k=0; k != 3; k++) fOutStudy << " " << theTrack->GetMomentumDirection()[k];
      fOutStudy << std::endl;
   }
+}
+
+void LBNESteppingAction::GenerateVolumeCrossingsRZMap(const G4Step * theStep) {
+//
+//make sure we are dealing with a geantino... 
+//
+   G4Track * theTrack = theStep->GetTrack();
+   if ((theTrack->GetParticleDefinition()->GetParticleName()).find("geantino") == std::string::npos) return;
+   if( theTrack->GetNextVolume() == 0 ) {
+        if (pRunManager->GetCurrentEvent()->GetEventID() < 3) 
+	   std::cout << " Out of world with track length  = " << theTrack->GetTrackLength()  << std::endl; 
+       return;
+   }
+   G4StepPoint* prePtr = theStep->GetPreStepPoint();
+   if (prePtr == 0) return;
+   G4StepPoint* postPtr = theStep->GetPostStepPoint();
+   if (postPtr == 0) return;
+   if (postPtr->GetPhysicalVolume() == 0) return;
+   if (prePtr->GetPhysicalVolume() == 0) return;
+   G4LogicalVolume *volPost = postPtr->GetPhysicalVolume()->GetLogicalVolume();
+   G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();
+   if (volPre == 0) return;
+   if (volPost == 0) return;
+   double zPost = postPtr->GetPosition()[2];
+   double rPost = std::sqrt(postPtr->GetPosition()[0]*postPtr->GetPosition()[0] + 
+                                  postPtr->GetPosition()[1]*postPtr->GetPosition()[1]);
+   zPost = std::min(zPost, 25000.);
+   zPost = std::max(zPost, -5000.);
+   rPost = std::min(rPost, 2000.);
+   int irkMax = 20*std::log(3000.);
+   rPost = std::max(rPost, 1.);
+   double lnR = std::log(rPost);
+   int iz = static_cast<int>((zPost + 5000.) *0.01);
+   int ir = static_cast<int>(lnR*20);
+   int ik = iz*irkMax + ir;
+   std::map<int, int>::iterator itMRZ =  fRZVoxelsData.find(ik);
+   if(itMRZ == 	fRZVoxelsData.end()) 
+     fRZVoxelsData.insert(std::pair<int, int>(ik, 1));
+   else 
+     itMRZ->second += 1;
 }
 
 void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
