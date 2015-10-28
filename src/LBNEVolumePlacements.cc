@@ -375,7 +375,10 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    
    fRadiusMilindWire = 0.;
    fCurrentMilindWire = 0.;
-
+//
+// Octobre 2015, John LoSecco, P.L.  
+//   
+   fPolyconeHorn1IsParabolic = false; // default, overwrite with /LBNE/det/SetPolyconeHornParabolic
 }
 //
 // Compute the number of segments and adjust the overall length, and the spacing such that 
