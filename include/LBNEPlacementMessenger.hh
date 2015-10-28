@@ -148,6 +148,7 @@ private:
   G4UIcmdWithADoubleAndUnit* fHorn5PolyOuterRadius;
   G4UIcmdWithADoubleAndUnit* fHorn5PolyZStartPos;
   
+  G4UIcmdWithAnInteger* fSetPolyconeHornParabolic; // from 1 to 5.  Set the corresponding horn to parabolic shape, ala LoSecco.  
   
   void SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *cmd, double value);
   
