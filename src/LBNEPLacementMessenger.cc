@@ -581,6 +581,19 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
       fUseNumberOfHornsPoly->SetParameterName("NumberOfHornsPolycone",true);
       fUseNumberOfHornsPoly->SetDefaultValue(0);
    }
+   //
+   // October 2015, John LoSecco, P. L., adding the possibility 
+   //
+   {
+      fSetPolyconeHornParabolic = new G4UIcmdWithAnInteger("/LBNE/det/SetPolyconeHornParabolic", this);
+      G4String guidance("Set the Polycone horn's hape to parabolic.  Technically, still a G4Polycone shape \n");
+      guidance += std::string(" but, linear segment radial increment of one mm, following a parabola, linear within 1 mm.    \n  ");
+      guidance += std::string(" Valid Argument, integer, between 1 and 5 \n  ");
+      fSetPolyconeHornParabolic->SetGuidance(guidance);
+      fSetPolyconeHornParabolic->SetParameterName("SetPolyconeHornParabolic",true);
+      fSetPolyconeHornParabolic->SetDefaultValue(0);
+      
+   }
    // Brute force.. Embarrasingly lengthy, horns by horns, 2 to 5, inclusive. 
    // Horn2 
    {
@@ -1152,6 +1165,19 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
     G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
     const int nn = cmdWD->GetNewIntValue(newValue);
     volP->SetNumberOfHornsPolycone(nn);
+  }
+  //
+  // October 2015.. John LoSecco, P.L. 
+  //
+  if (command == fSetPolyconeHornParabolic) {
+    G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+    const int nn = cmdWD->GetNewIntValue(newValue);
+    if ((nn < 1) || (nn > 5)) {
+      G4Exception("LBNEPlacementMessenger::SetNewValue ", " ", FatalErrorInArgument,
+           " SetPolyconeHornParabolic, valid argument between 1 and 5  ");
+    }      
+    volP->SetPolyconeHornParabolic(static_cast<size_t>(nn-1), true);
+    if (nn == 1) volP->SetPolyconeHorn1Parabolic(true);
   }
   if (command == fUseHorn2PolyNumInnerPts) {
      G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
