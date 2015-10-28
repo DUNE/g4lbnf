@@ -1523,9 +1523,55 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
  for(size_t k=0; k != fHornsPolyListRinThickZVects[iH].size(); k++) {
     const double r =  fHornsPolyListRinThickZVects[iH][k][0] - epsil;
     const double z =  fHornsPolyListRinThickZVects[iH][k][2] + epsil;
-    fMotherHornsAllLengths[iH].push_back(z);
-    fMotherHornsAllRads[iH].push_back(r);
-  }
+    const double thick = fHornsPolyListRinThickZVects[iH][k][1];
+    // Not the last point
+    if (fPolyconeHornsAreParabolic[iH]) { 
+      if(k+1!=fHorn1PolyListRinThickZVects.size()){
+      // If the radius changes it could be a parabola
+        if(fHornsPolyListRinThickZVects[iH][k][0]!=fHornsPolyListRinThickZVects[iH][k+1][0]){
+          double a=(fHornsPolyListRinThickZVects[iH][k][2]-fHornsPolyListRinThickZVects[iH][k+1][2])/
+	           (fHornsPolyListRinThickZVects[iH][k][0]*fHornsPolyListRinThickZVects[iH][k][0]-
+		     fHornsPolyListRinThickZVects[iH][k+1][0]*fHornsPolyListRinThickZVects[iH][k+1][0]);
+         // z=a*r^2+c  --> a=(z1-z2)/(r1^2-r2^2)
+// Check for a flange ... a flange is a very rapid change in r over small change in z
+//      if(std::abs(a)<1.e-4)continue;
+         if(std::abs(a)<1.e-4){
+          fMotherHornsAllLengths[iH].push_back(z);
+          fMotherHornsAllRads[iH].push_back(r);
+          fMotherHornsAllThick[iH].push_back(fHornsPolyListRinThickZVects[iH][k][1]);
+         } else {
+          double c= fHornsPolyListRinThickZVects[iH][k][2]
+	            -a*fHornsPolyListRinThickZVects[iH][k][0]*fHornsPolyListRinThickZVects[iH][k][0];
+      // 1 mm radial spacing?  Number of points
+          int np=((int)std::abs(fHornsPolyListRinThickZVects[iH][k][0]-fHornsPolyListRinThickZVects[iH][k+1][0]))+1;
+          double rstep=(fHornsPolyListRinThickZVects[iH][k][0]-fHornsPolyListRinThickZVects[iH][k+1][0])/(double)np;
+      //      std::cout<<"HornsPoly Param "<<a<<" "<<c<<" "<<np<<" "<<rstep<<" "<<k<<std::endl; /* for debugging */
+          for(int numr=0; numr<np; numr++){
+	    double rad=fHornsPolyListRinThickZVects[iH][k][0]-numr*rstep;
+	    double zl=a*(rad*rad)+c-epsil;
+	    double rl = (rad>epsil) ? (rad-epsil) : rad;
+	    fMotherHornsAllLengths[iH].push_back(zl);
+	    fMotherHornsAllRads[iH].push_back(rl);
+	    fMotherHornsAllThick[iH].push_back(fHornsPolyListRinThickZVects[iH][k][1]);
+	    //	std::cout<<"HornsPoly "<<zl<<" "<<rl<<std::endl; /* for debugging */
+          }
+        }
+      } else { // If no change in radius just a pipe.  Change z keep r fixed
+          fMotherHornsAllLengths[iH].push_back(z);
+          fMotherHornsAllRads[iH].push_back(r);
+          fMotherHornsAllThick[iH].push_back(fHornsPolyListRinThickZVects[iH][k][1]);
+        }
+      }  else { // the last point
+        fMotherHornsAllLengths[iH].push_back(z);
+        fMotherHornsAllRads[iH].push_back(r);
+        fMotherHornsAllThick[iH].push_back(fHornsPolyListRinThickZVects[iH][k][1]);
+      }
+    } else { // linear horns.. 
+      fMotherHornsAllLengths[iH].push_back(z);
+      fMotherHornsAllRads[iH].push_back(r);
+      fMotherHornsAllThick[iH].push_back(thick);
+    }
+  } // on number of segments. 
   
    const G4ThreeVector dataRZT = fHornsPolyListRinThickZVects[iH][0];
    if (dataRZT[2] > 1.0e-10) {
@@ -1587,6 +1633,7 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
   if (iH == 0) { // copy the parameters to the old (Sept. 2014 ) arrays for Horn1 
     fMotherHorn1AllLengths = fMotherHornsAllLengths[iH];
     fMotherHorn1AllRads = fMotherHornsAllRads[iH];
+    fMotherHorn1AllThick = fMotherHornsAllThick[iH];
     fHorn1Length = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size()-1] + 1.0*CLHEP::mm;
     std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, setting Horn1 length to " << 
        fHorn1Length << std::endl;
