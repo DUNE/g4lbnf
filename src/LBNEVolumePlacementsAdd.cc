@@ -1444,10 +1444,26 @@ void LBNEVolumePlacements::UpdateParamsForHorn1MotherPoly() {
    G4Exception("LBNEVolumePlacements::UpdateParamsForHorn1MotherPoly", 
               " ", FatalErrorInArgument, "Inconsistency in sizing Hor1 Polycone "); 
  }
- const double epsil = 0.050*mm;
+ const double epsil = 0.050*CLHEP::mm;
+ const double thickInnerAtZStart = fHorn1PolyListRinThickZVects[0][1];
+ //
+ // This "fMotherHornsAll" Lengths/Radiis is used to defined  
+ // The first point in these arrays is located on the external surface of the outer conductor, most upstream point
+ // We set the point to be epsil away from the physical conductor. We add the thickness of the innerconductor 
+ // to avoid volume overlap when we will define the IC, and the water layer.  This is clearly unphysical, but avoids 
+ // the complexity of having to define more volumes. 
+ // Note the water layer thickness is assumed to be uniform across the length of the device. Clearly wrong...
+ // This is a more serious approximation...
+ //
+ const double rOut = fHorn1PolyOuterRadius +  2.5*CLHEP::cm + epsil + thickInnerAtZStart + fWaterLayerThickInHorns;
+ fHorn1OuterTubeOuterRad = rOut;
+ fMotherHorn1AllRads.push_back(rOut);
+ fMotherHorn1AllLengths.push_back(0.);
  for(size_t k=0; k != fHorn1PolyListRinThickZVects.size(); k++) {
-    const double r =  fHorn1PolyListRinThickZVects[k][0] - epsil;
-    const double z =  fHorn1PolyListRinThickZVects[k][2] - epsil;
+    const double r =  fHorn1PolyListRinThickZVects[k][0] - epsil ;
+    // Should be needed for k != 0, but easier this way.  The location of the IC will be off by epsil, 
+    // no physics inplications..
+    const double z =  fHorn1PolyListRinThickZVects[k][2] + epsil;
     fMotherHorn1AllLengths.push_back(z);
     fMotherHorn1AllRads.push_back(r);
   }
@@ -1458,16 +1474,12 @@ void LBNEVolumePlacements::UpdateParamsForHorn1MotherPoly() {
   //
   // Now the outer...extended a bit (kind of arbitrary at this point in time.. ) 
   // 
-  const double rOut = fHorn1PolyOuterRadius +  2.5*cm;
-  fHorn1OuterTubeOuterRad = rOut;
-  fMotherHorn1AllRads.push_back(rOut);
-  const double zLast = fHorn1PolyListRinThickZVects[fHorn1PolyListRinThickZVects.size()-1][2];
+  const double zLast = fHorn1PolyListRinThickZVects[fHorn1PolyListRinThickZVects.size()-1][2] + 2.0*epsil;
   fMotherHorn1AllLengths.push_back(zLast);
   fMotherHorn1AllRads.push_back(rOut);
-  fMotherHorn1AllLengths.push_back(0.);
-  fHorn1Length = zLast + 1.0*mm;
+  fHorn1Length = zLast + 1.0*CLHEP::mm;
   std::cerr << " LBNEVolumePlacements::UpdateParamsForHorn1MotherPoly, total length of Horn1 " << 
-            zLast << std::endl; 
+            zLast << " Outer Radius " << rOut << std::endl; 
 }
 //
 // Generalization for multiple simple horns, ranging from 0 to 4. 
@@ -1493,10 +1505,24 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
    G4Exception("LBNEVolumePlacements::UpdateParamsForHornsMotherPoly", 
               " ", FatalErrorInArgument, messStr.c_str()); 
  }
- const double epsil = 0.050*mm;
+ //
+ // This "fMotherHornsAll" Lengths/Radiis is used to defined  
+ // The first point in these arrays is located on the external surface of the outer conductor, most upstream point
+ // We set the point to be epsil away from the physical conductor. We add the thickness of the innerconductor 
+ // to avoid volume overlap when we will define the IC, and the water layer.  This is clearly unphysical, but avoids 
+ // the complexity of having to define more volumes. 
+ // Note the water layer thickness is assumed to be uniform across the length of the device. Clearly wrong...
+ // This is a more serious approximation...
+ //
+ const double epsil = 0.050*CLHEP::mm;
+ const double thickInnerAtZStart = fHornsPolyListRinThickZVects[iH][0][1];
+ const double rOut = fHorn1PolyOuterRadius +  2.5*CLHEP::cm + epsil + thickInnerAtZStart + fWaterLayerThickInHorns;
+ fHorn1OuterTubeOuterRad = rOut;
+ fMotherHornsAllRads[iH].push_back(rOut);
+ fMotherHornsAllLengths[iH].push_back(0.);
  for(size_t k=0; k != fHornsPolyListRinThickZVects[iH].size(); k++) {
     const double r =  fHornsPolyListRinThickZVects[iH][k][0] - epsil;
-    const double z =  fHornsPolyListRinThickZVects[iH][k][2] - epsil;
+    const double z =  fHornsPolyListRinThickZVects[iH][k][2] + epsil;
     fMotherHornsAllLengths[iH].push_back(z);
     fMotherHornsAllRads[iH].push_back(r);
   }
@@ -1508,16 +1534,10 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
      G4Exception("LBNEVolumePlacements::UpdateParamsForHornMotherPoly", 
               " ", FatalErrorInArgument, messStr.c_str()); 
   }
-  //
-  // Now the outer...extended a bit (kind of arbitrary at this point in time.. ) 
-  // 
-  const double rOut = fHornsPolyOuterRadius[iH] +  2.5*cm;
-  fHornsOuterTubeOuterRad[iH] = rOut;
-  fMotherHornsAllRads[iH].push_back(rOut);
-  const double zLast = fHornsPolyListRinThickZVects[iH][fHornsPolyListRinThickZVects[iH].size()-1][2];
+  const double zLast = fHornsPolyListRinThickZVects[iH][fHornsPolyListRinThickZVects[iH].size()-1][2] + 2.0*epsil;
   fMotherHornsAllLengths[iH].push_back(zLast);
   fMotherHornsAllRads[iH].push_back(rOut);
-  fHornsLength[iH] = zLast + 1.0*mm;
+  fHornsLength[iH] = zLast + 2.0*epsil;
   std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPoly, total length of Horn " << (iH + 1) << 
             " = " <<  zLast << std::endl;
   //
@@ -1526,7 +1546,7 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
   for (size_t iHH = 0; iHH != static_cast<size_t>(fUseNumberOfHornsPoly);  iHH++) {
 //    std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, checks, at Horn " << (iHH+1) 
 //              << " ZStart " <<  fHornsPolyZStartPos[iHH] << std::endl;
-    if (fHornsPolyZStartPos[iHH] < -5000.*m) continue; // Not declared yet. 
+    if (fHornsPolyZStartPos[iHH] < -5000.*CLHEP::m) continue; // Not declared yet. 
     if ((iHH != 0) && (fHornsPolyZStartPos[iHH-1] > fHornsPolyZStartPos[iHH-1])) {
         std::ostringstream mStrStr; mStrStr 
 	<< " The Polycones Horns must be declared in sequential order along the beam axis, \n "
@@ -1537,22 +1557,22 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
 	               " ", FatalErrorInArgument, mStr.c_str());
    
     }
-    double zCurr = fHornsPolyZStartPos[iHH] + fMotherHornsAllLengths[iHH][fMotherHornsAllLengths[iHH].size()-1] + 1.0*mm;
+    double zCurr = fHornsPolyZStartPos[iHH] + fMotherHornsAllLengths[iHH][fMotherHornsAllLengths[iHH].size()-1] + 1.0*CLHEP::mm;
     bool badLength= false;
     if (iHH == static_cast<size_t>(fUseNumberOfHornsPoly-1)) {
       badLength = (zCurr > fDecayPipeLongPosition);
     } else { 
-      badLength = ((zCurr + 1.0*mm) > fHornsPolyZStartPos[(iHH+1)]); 
+      badLength = ((zCurr + 1.0*CLHEP::mm) > fHornsPolyZStartPos[(iHH+1)]); 
     }
     if (badLength) {
        std::ostringstream mStrStr; mStrStr << " Likely longitudinal overlap for Horn  " 
-                                           << (iHH+1) << " Z End of this horn " << zCurr/m << " meters" << std::endl  
+                                           << (iHH+1) << " Z End of this horn " << zCurr/CLHEP::m << " meters" << std::endl  
 					   << " zcurr " << zCurr << " ZStart  " << fHornsPolyZStartPos[iHH] ;
        std::string mStr(mStrStr.str()); 
            G4Exception("LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum",
 	               " ", FatalErrorInArgument, mStr.c_str());
     }
-    const bool badOutRadius = (fHornsPolyOuterRadius[iH] > (fChaseWidthForLBNF - 152.4*mm));
+    const bool badOutRadius = (fHornsPolyOuterRadius[iH] > (fChaseWidthForLBNF - 152.4*CLHEP::mm));
     if (badOutRadius) {
     
        std::ostringstream mStrStr;
@@ -1567,7 +1587,7 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
   if (iH == 0) { // copy the parameters to the old (Sept. 2014 ) arrays for Horn1 
     fMotherHorn1AllLengths = fMotherHornsAllLengths[iH];
     fMotherHorn1AllRads = fMotherHornsAllRads[iH];
-    fHorn1Length = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size()-1] + 1.0*mm;
+    fHorn1Length = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size()-1] + 1.0*CLHEP::mm;
     std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, setting Horn1 length to " << 
        fHorn1Length << std::endl;
   } 
