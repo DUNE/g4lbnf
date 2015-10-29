@@ -93,6 +93,10 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
    // 
     Create("TargetUpstrMTop");
     G4PVPlacement *vMTop = PlaceFinal(std::string("TargetUpstrMTop"), mother); // Obsolete.. But keep for reference 
+    if (fRemoveTargetAlltogether) {
+       G4Exception("LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW", "No target! ", JustWarning, "Target has been removed");
+       return;
+    }
     if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) { // Only valid for fHorn1MotherIsPolycone set to true, which is default 
       Create("TargetNoSplitM1");
       G4PVPlacement *vMt1 = PlaceFinal(std::string("TargetNoSplitM1"),  fTargetHorn1HallPhysPtr);
