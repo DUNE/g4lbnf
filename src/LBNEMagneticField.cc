@@ -96,17 +96,29 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
        fRadsInnerC.clear();
        fRadsOuterC.clear();
 //       std::cerr << " Check coordinates of inner radius of Horn1 Polycone inner conductor... fOuterRadius " << fOuterRadius << std::endl;
-       for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHorn1PolyNumInnerPts()); k++) {
-         fZDCBegin.push_back(aPlacementHandler->GetHorn1PolyInnerConductorZCoord(k) + fZShiftDrawingCoordinate);
-	 const double rIn =  aPlacementHandler->GetHorn1PolyInnerConductorRadius(k);	 
-	 fRadsInnerC.push_back(rIn);
-	 const double rOut = rIn + aPlacementHandler->GetHorn1PolyInnerConductorThickness(k);
-	 fRadsOuterC.push_back(rOut);
+       if (aPlacementHandler->IsHornPnParabolic(1)) {
+         size_t nPts = aPlacementHandler->GetHornParabolicNumInnerPts(0);
+         const double epsil = 0.050*CLHEP::mm; // from LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum
+         for (size_t k=0; k !=  nPts; k++) {
+           fZDCBegin.push_back(aPlacementHandler->GetHornParabolicRZCoord(0, k) + fZShiftDrawingCoordinate + epsil);
+           const double rIn = aPlacementHandler->GetHornParabolicRIn(0, k) - epsil;
+           fRadsInnerC.push_back(rIn);
+           const double rOut = rIn + aPlacementHandler->GetHornParabolicThick(0, k);
+           fRadsOuterC.push_back(rOut);
+        }
+      } else {
+        for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHorn1PolyNumInnerPts()); k++) {
+          fZDCBegin.push_back(aPlacementHandler->GetHorn1PolyInnerConductorZCoord(k) + fZShiftDrawingCoordinate);
+	  const double rIn =  aPlacementHandler->GetHorn1PolyInnerConductorRadius(k);	 
+	  fRadsInnerC.push_back(rIn);
+	  const double rOut = rIn + aPlacementHandler->GetHorn1PolyInnerConductorThickness(k);
+	  fRadsOuterC.push_back(rOut);
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
-       }
+        }
 //       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
-     }
-  } else {
+      }
+    } // Polycone, Parabolic style...or straight...   
+  } else { // horn2, NuMI style, possibly rescaled..
      const LBNEVolumePlacementData *plDat = aPlacementHandler->Find("Bfield", 
                             "Horn2TopLevel", "LBNEMagneticFieldHorn::LBNEMagneticFieldHorn");
 //     std::cerr << " Number of equation changes " << aPlacementHandler->GetHorn2ZEqnChangeNumEqn() << std::endl;
