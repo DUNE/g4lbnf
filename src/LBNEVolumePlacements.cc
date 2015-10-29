@@ -227,6 +227,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 // Simple target code: 
 //
   fUseSimpleTargetBox = false;  
+  fRemoveTargetAlltogether = false;  
   fUseSimpleTargetCylinder = false;  
   fSimpleTargetLength = fTargetSLengthGraphite; // default should be what NUMI used, respecting traditions. 
   fSimpleTargetRadius = 7.4*mm; // not used if box. 
