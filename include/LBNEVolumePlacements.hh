@@ -399,6 +399,8 @@ public:
      fUseHornsPolyNumInnerPts.resize(1);
      fHornsPolyOuterRadius.resize(1);
      fHornsPolyListRinThickZVects.resize(1);
+     fPolyconeHornsAreParabolic.resize(1); fPolyconeHornsAreParabolic[0] = false;
+     fMotherHornsAllThick.resize(1);
      fHornsLength.resize(1);
      fHornsPolyZStartPos.resize(1); 
      fHornsPolyZStartPos[0] = 0.; // defining here the G4 world coordinate system with respect to the Horns
@@ -482,12 +484,17 @@ public:
   //
   // Parabolic horns, as ( very ) segmented Polycone
   //
-  inline bool AreHornsPlyParabolic(size_t iH) const {
-    return fPolyconeHornsAreParabolic[iH];
+  inline bool IsHornPnParabolic(size_t numHorn) const {
+    return fPolyconeHornsAreParabolic[numHorn-1]; // same convention as the other accessors. 
   }
-  inline bool IsHorn1PlyParabolic() const {
+  inline bool IsHorn1PlParabolic() const {
     return fPolyconeHorn1IsParabolic;
   }
+  inline size_t GetHornParabolicNumInnerPts(size_t iH) const { return fMotherHornsAllLengths[iH].size();}
+  inline double GetHornParabolicRZCoord(size_t iH, size_t k) const { return fMotherHornsAllLengths[iH][k];}
+  inline double GetHornParabolicRIn(size_t iH, size_t k) const { return fMotherHornsAllRads[iH][k];}
+  inline double GetHornParabolicThick(size_t iH, size_t k) const { return fMotherHornsAllThick[iH][k];}
+  
   //
   //Settors 
   //
@@ -497,6 +504,7 @@ public:
     }
     if (n == 1) {
       std::cout << " We will be using one and only one simple Horn, Polycone style.  Assume it is Horn1 " << std::endl;
+     std::cerr << " We will be using one and only one simple Horn, Polycone style.  Assume it is Horn1 " << std::endl;
     }
     fUseHorn1Polycone = false; // we will use the generic Placement even for Horn1, more consistent this way
     fUseHornsPolycone = true; // not a typo, indicating new mode for defining the geometry. 
@@ -517,6 +525,7 @@ public:
     } // used to check the initialization.
     fHornsOuterTubeOuterRad.resize(n);
     fPolyconeHornsAreParabolic.resize(n); 
+    fMotherHornsAllThick.resize(n);
     for (size_t k=0; k != static_cast<size_t>(n); k++) fPolyconeHornsAreParabolic[k] = false; //default is false.. 
     fRemoveDecayPipeSnout = true; 
   }
@@ -524,6 +533,10 @@ public:
      if (hornNumber > 5) {
        G4Exception("SetPolyconeHornParabolic",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
      }
+     if (fUseNumberOfHornsPoly < static_cast<int>(hornNumber)) 
+       this->SetNumberOfHornsPolycone(hornNumber);
+     std::cerr << " Setting index " <<  hornNumber-1 
+                 << " Hornpara.., size  " << fPolyconeHornsAreParabolic.size() << std::endl;
      fPolyconeHornsAreParabolic[hornNumber-1] = t;
   }
   inline void SetPolyconeHorn1Parabolic( bool t) {
@@ -995,7 +1008,7 @@ private:
   //
   void setMotherVolumeForHorn1(); // Simplification of geometry, August/Sept 2013.  
   void setEntireTargetDims(); // Simplification of geometry, August/Sept 2013.  
-  
+  void DumpAllHornsPolyconeParameters(); // for debugging... 
   public: 
   //
   // Transfer of the radial information about the field to the 1p2 MW new design of Horn1 
