@@ -123,6 +123,10 @@ private:
 //  
   G4UIcmdWithABool* fRemoveDecayPipeSnout; 
 //
+// October 2015: Remove the target (and break the Hadron dump, but that part will be be implemented.. ) 
+//  
+  G4UIcmdWithABool* fRemoveTargetAlltogether; 
+//
 // August 2015:  add more Polycones Horn1. We limit ourself to 5 
 //
   G4UIcmdWithAnInteger* fUseNumberOfHornsPoly; // from 1 to 5 
