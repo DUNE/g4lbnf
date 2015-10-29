@@ -1637,9 +1637,25 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
     fHorn1Length = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size()-1] + 1.0*CLHEP::mm;
     std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, setting Horn1 length to " << 
        fHorn1Length << std::endl;
-  } 
+  }
+  this->DumpAllHornsPolyconeParameters();
 }
 
+void LBNEVolumePlacements::DumpAllHornsPolyconeParameters() {
+  const double epsil = 0.050*CLHEP::mm;
+  for (size_t iH=0; iH != fMotherHornsAllLengths.size(); iH++) {
+    std::ostringstream aNStrStr; aNStrStr << "./AllHornsPolyconeParametersHorn_" << (iH+1) << ".txt"; 
+    std::string aNStr(aNStrStr .str());
+    std::ofstream fOut(aNStr.c_str());
+    fOut << " ip Z Rin ROut " << std::endl;
+    for (size_t k=0; k != fMotherHornsAllLengths[iH].size(); k++) {
+      fOut << " " << k << " " << fMotherHornsAllLengths[iH][k] - epsil 
+           << " " <<  fMotherHornsAllRads[iH][k] + epsil << " " 
+	   << fMotherHornsAllRads[iH][k] + epsil + fMotherHornsAllThick[iH][k] << std::endl; // Not counting the water layer. 
+    } 
+    fOut.close();
+  }
+}
 void LBNEVolumePlacements::PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother) {
 //
 // Place the inner conductor. A G4Polycone, fitting inside the mother G4Polycone. 
