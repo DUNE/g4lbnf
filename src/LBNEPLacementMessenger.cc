@@ -1176,7 +1176,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
       G4Exception("LBNEPlacementMessenger::SetNewValue ", " ", FatalErrorInArgument,
            " SetPolyconeHornParabolic, valid argument between 1 and 5  ");
     }      
-    volP->SetPolyconeHornParabolic(static_cast<size_t>(nn-1), true);
+    volP->SetPolyconeHornParabolic(static_cast<size_t>(nn), true);
     if (nn == 1) volP->SetPolyconeHorn1Parabolic(true);
   }
   if (command == fUseHorn2PolyNumInnerPts) {
