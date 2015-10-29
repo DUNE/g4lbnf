@@ -38,13 +38,25 @@ fShiftSlope(2,0.)
   fRadsOuterC.clear();
   fZShiftDrawingCoordinate = aPlacementHandler->GetHornsPolyZStartPos(hornNumber + 1);
 //       std::cerr << " Check coordinates of inner radius of Horn1 Polycone inner conductor... fOuterRadius " << fOuterRadius << std::endl;
-  for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHornsPolyNumInnerPts(hornNumber + 1)); k++) {
-     fZDCBegin.push_back(aPlacementHandler->GetHornsPolyInnerConductorZCoord(hornNumber + 1, k) + fZShiftDrawingCoordinate);
-     const double rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadius(hornNumber + 1, k);	 
-     fRadsInnerC.push_back(rIn);
-     const double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
-     fRadsOuterC.push_back(rOut);
+  if (aPlacementHandler->IsHornPnParabolic(hornNumber + 1)) {
+    size_t nPts = aPlacementHandler->GetHornParabolicNumInnerPts(iH);
+    const double epsil = 0.050*CLHEP::mm; // from LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum
+    for (size_t k=0; k !=  nPts; k++) {
+      fZDCBegin.push_back(aPlacementHandler->GetHornParabolicRZCoord(iH, k) + fZShiftDrawingCoordinate + epsil);
+      const double rIn = aPlacementHandler->GetHornParabolicRIn(iH, k) - epsil;
+      fRadsInnerC.push_back(rIn);
+      const double rOut = rIn + aPlacementHandler->GetHornParabolicThick(iH, k);
+      fRadsOuterC.push_back(rOut);
+    } 
+  } else {
+    for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHornsPolyNumInnerPts(hornNumber + 1)); k++) {
+      fZDCBegin.push_back(aPlacementHandler->GetHornsPolyInnerConductorZCoord(hornNumber + 1, k) + fZShiftDrawingCoordinate);
+      const double rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadius(hornNumber + 1, k);	 
+      fRadsInnerC.push_back(rIn);
+      const double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
+      fRadsOuterC.push_back(rOut);
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
+   }
   }
   fOuterRadius = aPlacementHandler->GetHornsPolyOuterRadius(hornNumber + 1);
   
