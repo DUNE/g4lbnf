@@ -230,6 +230,11 @@ public:
   inline double GetSimpleTargetHeight() const {return  fSimpleTargetHeight;} 
   inline double GetSimpleTargetLength() const {return  fSimpleTargetLength;} 
 //
+// October 2015 
+//
+  inline void SetRemoveTargetAlltogether(bool t) { fRemoveTargetAlltogether = t;}
+  inline bool GetRemoveTargetAlltogether() { return fRemoveTargetAlltogether;}
+  
 // Interface to the Messenger, Target stuff. 
 
   inline double GetTargetSLengthGraphite() const { return fTargetSLengthGraphite; }
@@ -753,6 +758,9 @@ private:
   G4bool fUseMultiSphereTarget;  
   G4double fMultiSphereTargetLength; 
   G4double fMultiSphereTargetRadius;
+// October 2015, 
+//
+  bool fRemoveTargetAlltogether;
   //
   // Horn1, excluding the target elements in side the Horn1. 
   //
