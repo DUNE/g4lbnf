@@ -259,6 +259,15 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUseSimpleTargetBox->SetDefaultValue(value);
    }
     { 
+     fRemoveTargetAlltogether = new G4UIcmdWithABool("/LBNE/det/RemoveTarget", this);
+     G4String guidance("If true, the NUMI-style target is simply gone.  \n  ");
+     guidance += std::string(" You got 3 pulses of beam to do your experiment, \n");
+     guidance += std::string(" after which you'll have to rebuild the Hadron dump.  \n ");
+     fRemoveTargetAlltogether->SetGuidance(guidance);
+     fRemoveTargetAlltogether->SetParameterName("RemoveTarget",true);
+     fRemoveTargetAlltogether->SetDefaultValue(false);
+   }
+    { 
      fConstructPlug = new G4UIcmdWithABool("/LBNE/det/ConstructPlug", this);
      G4String guidance("If true, a graphite plug will be placed in the beamline downstream of horn 1.");
      fConstructPlug->SetGuidance(guidance);
@@ -940,7 +949,11 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetUseSimpleTargetBox(cmdB->GetNewBoolValue(newValue.c_str()));
      volP->SegmentTarget(); // To update the much simplified target... 
    }
-   
+    if (command == fRemoveTargetAlltogether) {
+     G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetRemoveTargetAlltogether(cmdB->GetNewBoolValue(newValue.c_str()));
+   }
+  
    if (command == fUseSimpleTargetCylinder) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetUseSimpleTargetCylinder(cmdB->GetNewBoolValue(newValue.c_str()));
