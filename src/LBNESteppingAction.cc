@@ -57,23 +57,27 @@ LBNESteppingAction::LBNESteppingAction()
  fEnergyDepInGraphite = 0.;
  fEnergyDepInArgonGasHorn1 = 0;
  fEnergyDepInArgonGasHorn2 = 0;
- 
- 
+ fGenerateVoxelsZScale = 25.0;
+ fGenerateVoxelsZOffset = 5000.0;
+ fGenerateVoxelsZMax = 25000.0;
+ fGenerateVoxelsRScale = 5.0;
+ fGenerateVoxelsRMax = 2000.0;
+ fGenerateVoxelsIRKMax = fGenerateVoxelsRScale*std::log(fGenerateVoxelsRMax);
 }
 //----------------------------------------------------------------------
 LBNESteppingAction::~LBNESteppingAction()
 {
  if (fOutStudy.is_open()) {
+    std::cerr << " fOutStudy is open !.. " << std::endl;
     if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) {
-     int irkMax = 20*std::log(3000.);
      std::cerr << " Dumping in for RZVoxels, num Voxels = " << fRZVoxelsData.size() << std::endl;
      for(std::map<int, int>::const_iterator itMRZ=fRZVoxelsData.begin(); 
               itMRZ != fRZVoxelsData.end(); itMRZ++) {
        int ik = itMRZ->first;
-       int iz = ik/irkMax;
-       int ir = ik - iz*irkMax;
-       const double z = 100.0*iz - 5000.; //see in GenerateRZVoxel..
-       const double r = std::exp(static_cast<double>(ir)/20.);
+       int iz = ik/fGenerateVoxelsIRKMax;
+       int ir = ik - iz*fGenerateVoxelsIRKMax;
+       const double z = fGenerateVoxelsZScale*iz - fGenerateVoxelsZOffset; //see in GenerateRZVoxel..
+       const double r = std::exp(static_cast<double>(ir)/fGenerateVoxelsRScale);
        fOutStudy << " " << ik << " " << r << " " << z << " " << itMRZ->second << std::endl;
      }
    }
@@ -108,9 +112,9 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
  // However, the tests are "weak", i.e., do not explore all corners. 
  // Let us protect our-self here again infinite loop 
  //
- if (theStep->GetStepLength() < 1.0e-13) {   
+ if (theStep->GetStepLength() < 1.0e-15) {   
    fNConsecutivSmallSteps++;
-   if (fNConsecutivSmallSteps > 6) {
+   if (fNConsecutivSmallSteps > 5000) {
        G4StepPoint *prePtr = theStep->GetPreStepPoint();
        G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();	
         std::cerr << " LBNESteppingAction, too man consecutive small steps  " << std::endl
@@ -590,6 +594,8 @@ void LBNESteppingAction::OpenAscii(const char *fname) {
      fOutStudy << " id x y z xo yo zo step matPre matPost " << std::endl;
    } else if (fStudyGeantinoMode.find("MagTilt") != std::string::npos) {
      fOutStudy << " id x y z xp yp zp  " << std::endl;
+   } else if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) {
+     fOutStudy << " ik r z nCr  " << std::endl;
    } else if (doStudyParticleThroughHorns) {
      fOutStudy << " evt id sNum x y z px py pz " << std::endl;
    }
@@ -907,15 +913,14 @@ void LBNESteppingAction::GenerateVolumeCrossingsRZMap(const G4Step * theStep) {
    double zPost = postPtr->GetPosition()[2];
    double rPost = std::sqrt(postPtr->GetPosition()[0]*postPtr->GetPosition()[0] + 
                                   postPtr->GetPosition()[1]*postPtr->GetPosition()[1]);
-   zPost = std::min(zPost, 25000.);
-   zPost = std::max(zPost, -5000.);
-   rPost = std::min(rPost, 2000.);
-   int irkMax = 20*std::log(3000.);
+   zPost = std::min(zPost, fGenerateVoxelsZMax);
+   zPost = std::max(zPost, fGenerateVoxelsZScale);
+   rPost = std::min(rPost, fGenerateVoxelsRMax );
    rPost = std::max(rPost, 1.);
    double lnR = std::log(rPost);
-   int iz = static_cast<int>((zPost + 5000.) *0.01);
-   int ir = static_cast<int>(lnR*20);
-   int ik = iz*irkMax + ir;
+   int iz = static_cast<int>((zPost + fGenerateVoxelsZOffset)/fGenerateVoxelsZScale);
+   int ir = static_cast<int>(lnR*fGenerateVoxelsRScale);
+   int ik = iz*fGenerateVoxelsIRKMax + ir;
    std::map<int, int>::iterator itMRZ =  fRZVoxelsData.find(ik);
    if(itMRZ == 	fRZVoxelsData.end()) 
      fRZVoxelsData.insert(std::pair<int, int>(ik, 1));
