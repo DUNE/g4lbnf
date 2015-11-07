@@ -93,6 +93,13 @@ private:
                                            // at the back of HA was created in the HA.  
    std::map<int,int> fRZVoxelsData; // Yet an other tool to debug geometry problem. 
                                    // contains the multiplicity on volume crossings for Geantinos
+
+   double fGenerateVoxelsZScale ;
+   double fGenerateVoxelsZOffset;
+   double fGenerateVoxelsZMax;
+   double fGenerateVoxelsRScale;
+   double fGenerateVoxelsRMax;
+   int fGenerateVoxelsIRKMax;
       
    void StudyAbsorption(const G4Step*); 
    void StudyPropagation(const G4Step*); 
