@@ -48,17 +48,17 @@
 
 void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVolume *mother)
 {
-   const double in = 25.4*mm;
+   const double in = 25.4*CLHEP::mm;
    G4cout << "LBNF Absorber, Aluminium, Sculpted, January 2015  " << G4endl;
    const LBNEVolumePlacementData *plTop = 
          fPlacementHandler->Find(G4String("Absorber"), mother->GetLogicalVolume()->GetName(), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted"));
    const double halfHeight = plTop->fParams[1]/2.;
    const double halfWidth = plTop->fParams[0]/2.;
-   const double airBufferLength = std::abs(halfHeight*std::tan(fBeamlineAngle)) + 5.0*mm; // to avoid wrong material in fron of the 
+   const double airBufferLength = std::abs(halfHeight*std::tan(fBeamlineAngle)) + 5.0*CLHEP::mm; // to avoid wrong material in fron of the 
    // spoiler ( or Hadron Monitor) due to the rotation. 
    const double totalLength = 
-      2.0*airBufferLength + 357.0*in/std::cos(fBeamlineAngle) + 36*in/std::cos(fBeamlineAngle) + 2.0*cm;
+      2.0*airBufferLength + 357.0*in/std::cos(fBeamlineAngle) + 36*in/std::cos(fBeamlineAngle) + 2.0*CLHEP::cm;
       //
       // Last term is the concrete wall  // Drawing received from Vladimir Sidorov, April 2015. 
    // See also LBNE doc-db 10095.  This does not include the ~ 2 feet of concrete at the back. 
@@ -73,7 +73,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
    const LBNEVolumePlacementData *plDecayPipe = 
          fPlacementHandler->Find(G4String("Absorber"), G4String("DecayPipeHall"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted"));
-   const double zLocTop = plDecayPipe->fPosition[2] + plDecayPipe->fParams[2]/2. +  totalLength/2. + 15.0*mm; 
+   const double zLocTop = plDecayPipe->fPosition[2] + plDecayPipe->fParams[2]/2. +  totalLength/2. + 15.0*CLHEP::mm; 
                          // last term is correction to avoid clashs with alcove or decay pipe..  
    std::cerr << " LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted, zLocTop " 
              << zLocTop << " Length of mother " << plTop->fParams[2] << std::endl 
@@ -86,23 +86,22 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
                                                 topVol, topVStr + std::string("_P"),
                                                 mother->GetLogicalVolume(), false, 1, true);
    const double aFoot = 12.0*in;
-   const double longSpacing = 5.0*mm;						
-   const double tranSpacing = 10.0*mm;
+   const double longSpacing = 5.0*CLHEP::mm;						
+   const double tranSpacing = 10.0*CLHEP::mm;
    //
    // Construct a subtraction from a box aligned whose long. axis is aligned with the beam direction, 
    // and a rotated box.  The dimension is the decaypiperadius. 
    const double radPipe = fPlacementHandler->GetDecayPipeRadius();
    const double lengthCylBuffer = (halfHeight + radPipe)*std::abs(std::tan(fBeamlineAngle));
    const double shortLengthCylBuffer = (2.0*radPipe)*std::abs(std::tan(fBeamlineAngle));
-   double zCurrentSl = - totalLength/2. + lengthCylBuffer/2. + 0.2*mm ;
+   double zCurrentSl = - totalLength/2. + lengthCylBuffer/2. + 0.2*CLHEP::mm ;
    std::cerr << " lengthCylBuffer " << lengthCylBuffer << " shortLengthCylBuffer " 
             << shortLengthCylBuffer << "  .. zCurrentSl " << zCurrentSl << std::endl;
    {
      const G4String aAirBuffTStrT("HadronAbsorberSculpAibufferTop");     
      const G4String aAirBuffTStrS("HadronAbsorberSculpAibufferSub");     
      const G4String aAirBuffTStrD("HadronAbsorberSculpAibufferDiag");     
-     const double radPipe = fPlacementHandler->GetDecayPipeRadius();
-     G4Tubs* aTubeAirbufferA = new G4Tubs(aAirBuffTStrT, 0., radPipe, lengthCylBuffer/2., 0., 360.0*degree);     
+     G4Tubs* aTubeAirbufferA = new G4Tubs(aAirBuffTStrT, 0., radPipe, lengthCylBuffer/2., 0., 360.0*CLHEP::degree);     
      G4Box* aBoxAirbufferB = new G4Box(aAirBuffTStrS, radPipe, radPipe, 1.05*shortLengthCylBuffer/2.); // could a bit longer..
      G4ThreeVector shiftZ(0., 0.,  lengthCylBuffer/2.);   
      G4SubtractionSolid* aSectionSubAirbufferA = 
@@ -114,8 +113,8 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
    }
    zCurrentSl += lengthCylBuffer/2.  - shortLengthCylBuffer/2. +  aFoot/2. ;						
    for (size_t kSlice=0; kSlice != 23; kSlice++) {
-     const double halfHSl = halfHeight - 2.0*cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
-     const double halfWSl = halfWidth - 2.0*cm;
+     const double halfHSl = halfHeight - 2.0*CLHEP::cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
+     const double halfWSl = halfWidth - 2.0*CLHEP::cm;
      std::ostringstream  aSlVStrStr;  aSlVStrStr << "HadronAbsorberSculpSlice-" << kSlice;
      std::ostringstream  akSlVStrStr;  akSlVStrStr << kSlice;
      const G4String aSlVStr(aSlVStrStr.str());     
@@ -131,13 +130,13 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
 	   std::string spoilVAStr("HadronAbsorberSculpSpoilerAir");					
 	   const double halfWidthSpoil = 40.0*in/2.; const double halfHeightSpoil = 40.0*in/2.;				
 	   G4Box* spoilerBoxAir = new G4Box(spoilVAStr, halfWidthSpoil+tranSpacing/2., halfHeightSpoil+tranSpacing/2.,
-	                                           aFoot/2. + longSpacing/2. - 0.1*mm);
+	                                           aFoot/2. + longSpacing/2. - 0.1*CLHEP::mm);
            G4LogicalVolume* slSpoilAir = new G4LogicalVolume(spoilerBoxAir, G4Material::GetMaterial("Air"), spoilVAStr);
 	   const G4ThreeVector spV(0., 0., 0.);	 
 	   new G4PVPlacement((G4RotationMatrix*) 0, spV, slSpoilAir, spoilVAStr + std::string("_P"), slVol , false, 1, true);					
 
 	   std::string spoilVStr("HadronAbsorberSculpSpoilerAl");					
-	   G4Box* spoilerBoxAlum = new G4Box(spoilVStr, halfWidthSpoil, halfHeightSpoil, aFoot/2. - 0.2*mm);
+	   G4Box* spoilerBoxAlum = new G4Box(spoilVStr, halfWidthSpoil, halfHeightSpoil, aFoot/2. - 0.2*CLHEP::mm);
            G4LogicalVolume* slSpoilAl = new G4LogicalVolume(spoilerBoxAlum, G4Material::GetMaterial("Aluminum"), spoilVAStr);
 	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slSpoilAl, spoilVStr + std::string("_P"), slSpoilAir, false, 1, true);
 	   break;					                                               
@@ -155,13 +154,13 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
 	   const double halfWidthMask = (kSlice%2 == 1) ? 79.0*in/2. : 77.0*in/2.; 
 	   const double halfHeightMask = 77.0*in/2.;				
 	   G4Box* maskerBoxAir = new G4Box(maskVAStr, halfWidthMask+tranSpacing/2., halfHeightMask+tranSpacing/2.,
-	                      aFoot/2. + longSpacing/2. - 0.1*mm);
+	                      aFoot/2. + longSpacing/2. - 0.1*CLHEP::mm);
            G4LogicalVolume* slMaskAir = new G4LogicalVolume(maskerBoxAir, G4Material::GetMaterial("Air"), maskVAStr);
 	   const G4ThreeVector spV(0., 0., 0.);	 
 	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAir, maskVAStr + std::string("_P"), slVol , false, 1, true);					
 
 	   std::string maskVAlStr("HadronAbsorberSculpMaskAl-");	maskVAlStr += akSlVStrStr.str();			
-	   G4Box* maskerBoxAlum = new G4Box(maskVAlStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*mm);
+	   G4Box* maskerBoxAlum = new G4Box(maskVAlStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*CLHEP::mm);
            G4LogicalVolume* slMaskAl = new G4LogicalVolume(maskerBoxAlum, G4Material::GetMaterial("Aluminum"), maskVAlStr);
 	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAl  , maskVAlStr + std::string("_P"), slMaskAir, false, 1, true);					
 
@@ -169,7 +168,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
 	   if ((kSlice == 3) || (kSlice == 4)) holeDiam = 20*in;
 	   if ((kSlice == 5) || (kSlice == 6)) holeDiam = 12*in; // An educated guess !. 
 	   std::string maskHVStr("HadronAbsorberSculpMaskHole-");	maskHVStr += akSlVStrStr.str();			
-	   G4Tubs* maskerTubsHole = new G4Tubs(maskHVStr, 0., holeDiam/2. , aFoot/2. - 0.2*mm, 0., 360.0*degree);
+	   G4Tubs* maskerTubsHole = new G4Tubs(maskHVStr, 0., holeDiam/2. , aFoot/2. - 0.2*CLHEP::mm, 0., 360.0*CLHEP::degree);
            G4LogicalVolume* slMaskHole = new G4LogicalVolume(maskerTubsHole, G4Material::GetMaterial("Air"), maskHVStr);
 	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskHole  , maskHVStr + std::string("_P"), slMaskAl, false, 1, true);
 	   break;					                                               
@@ -191,16 +190,16 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
 	   const double halfWidthMask = (kSlice%2 == 1) ?  62.0*in/2. : 60.0*in/2.; 
 	   const double halfHeightMask = 60.0*in/2.;				
 	   G4Box* maskerBoxAir = new G4Box(maskVAStr, halfWidthMask+tranSpacing/2., halfHeightMask+tranSpacing/2., 
-	                           aFoot/2. + longSpacing/2. - 0.1*mm);
+	                           aFoot/2. + longSpacing/2. - 0.1*CLHEP::mm);
            G4LogicalVolume* slMaskAir = new G4LogicalVolume(maskerBoxAir, G4Material::GetMaterial("Air"), maskVAStr);
 	   const G4ThreeVector spV(0., 0., 0.);	 
 	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAir, maskVAStr + std::string("_P"), slVol , false, 1, true);					
 
 	   std::string maskVBStr("HadronAbsorberSculpBoxAl-");	maskVBStr += 	akSlVStrStr.str();			
 	   std::string maskVSStr("HadronAbsorberSculpSphAl-");	maskVSStr += 	akSlVStrStr.str();			
-	   G4Box* maskerBoxAlum = new G4Box(maskVBStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*mm);
+	   G4Box* maskerBoxAlum = new G4Box(maskVBStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*CLHEP::mm);
 	   const double radSphere = 6.89286*in; // Solving (d+6)^2 = R^2, d + 3.5 = R Docdb 10095, page 7 
-           G4Sphere *aSphere= new G4Sphere (maskVSStr, 0., radSphere, 0., 360.*degree, 0., 360.*degree);
+           G4Sphere *aSphere= new G4Sphere (maskVSStr, 0., radSphere, 0., 360.*CLHEP::degree, 0., 360.*CLHEP::degree);
 
 	   std::string maskVTmpStr("HadronAbsorberSculpSculpAlTmp-");	maskVTmpStr += akSlVStrStr.str();
 	   std::string maskVFinalStr("HadronAbsorberSculpSculpAl-");	maskVFinalStr += akSlVStrStr.str();
@@ -228,13 +227,13 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
 	   const double halfWidthMask = (kSlice%2 == 1) ?  62.0*in/2. : 60.0*in/2.; 
 	   const double halfHeightMask = 60.0*in/2.;				
 	   G4Box* maskerBoxAir = new G4Box(maskVAStr, halfWidthMask+tranSpacing/2., halfHeightMask+tranSpacing/2., 
-	                                   aFoot/2. + longSpacing/2. - 0.1*mm);
+	                                   aFoot/2. + longSpacing/2. - 0.1*CLHEP::mm);
            G4LogicalVolume* slMaskAir = new G4LogicalVolume(maskerBoxAir, G4Material::GetMaterial("Air"), maskVAStr);
 	   const G4ThreeVector spV(0., 0., 0.);	 
 	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAir, maskVAStr + std::string("_P"), slVol , false, 1, true);
 	   
 	   std::string maskVStr("HadronAbsorberSculpSolidAl-");	maskVStr += akSlVStrStr.str();			
-	   G4Box* maskerBoxAlum = new G4Box(maskVStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*mm);
+	   G4Box* maskerBoxAlum = new G4Box(maskVStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*CLHEP::mm);
            G4LogicalVolume* slMaskAl = new G4LogicalVolume(maskerBoxAlum, G4Material::GetMaterial("Aluminum"), maskVStr);
 	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAl  , maskVStr + std::string("_P"), slMaskAir, false, 1, true);					
            break;
@@ -248,51 +247,51 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
 	   std::string maskVAStr("HadronAbsorberSculpEndAir-");	maskVAStr += 	akSlVStrStr.str();			
 	   const double halfWidthMask = 62.0*in/2.; const double halfHeightMask = 60.0*in/2.;				
 	   G4Box* maskerBoxAir = new G4Box(maskVAStr, halfWidthMask+tranSpacing/2., halfHeightMask+tranSpacing/2., 
-	                  aFoot/2. + longSpacing/2. - 0.1*mm);
+	                  aFoot/2. + longSpacing/2. - 0.1*CLHEP::mm);
            G4LogicalVolume* slMaskAir = new G4LogicalVolume(maskerBoxAir, G4Material::GetMaterial("Air"), maskVAStr);
 	   const G4ThreeVector spV(0., 0., 0.);	 
 	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAir, maskVAStr + std::string("_P"), slVol , false, 1, true);
 	   
 	   std::string maskVStr("HadronAbsorberSculpEndIron-");	maskVStr += akSlVStrStr.str();			
-	   G4Box* maskerBoxSteel = new G4Box(maskVStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*mm);
+	   G4Box* maskerBoxSteel = new G4Box(maskVStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*CLHEP::mm);
            G4LogicalVolume* slMaskIron = new G4LogicalVolume(maskerBoxSteel, G4Material::GetMaterial("Iron"), maskVStr);
      	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskIron  , maskVStr + std::string("_P"), slMaskAir, false, 1, true);					
            break;
 	}   					
      } // type of slices (switch)
-      zCurrentSl += aFoot + longSpacing + 2.0*mm;
+      zCurrentSl += aFoot + longSpacing + 2.0*CLHEP::mm;
    } // On longitudinal slices. 						  
    {
    // August 25 2015. 
    // We now the air-cooled steel at the end of HA. (approximated as ~ 4.5 of concrete. Let us do it right..
    // (or at least try to... ) 
    //
-     const double lengthSteelLast = 60.0*in + 5*mm;
-     const double halfHSl = halfHeight - 2.0*cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
-     const double halfWSl = halfWidth - 2.0*cm;
+     const double lengthSteelLast = 60.0*in + 5*CLHEP::mm;
+     const double halfHSl = halfHeight - 2.0*CLHEP::cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
+     const double halfWSl = halfWidth - 2.0*CLHEP::cm;
      std::string ACIronVStr("HadronAbsorberSculpEndIronAC");    
      G4Box* aBoxSlice = new G4Box(ACIronVStr, halfWSl, halfHSl, lengthSteelLast/2. );
      G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Iron"), ACIronVStr);
-     zCurrentSl += (-aFoot/2.) + lengthSteelLast/2. + 0.25*mm;
+     zCurrentSl += (-aFoot/2.) + lengthSteelLast/2. + 0.25*CLHEP::mm;
      G4ThreeVector posEndIron(0., 0., zCurrentSl); 
      new G4PVPlacement(&fRotBeamlineAngle, posEndIron, 
    					     slVol, ACIronVStr + std::string("_P"), topVol, false, 1, true);
      std::cerr << " Placing Air cooled Iron at Z = " << zCurrentSl << std::endl;
-	zCurrentSl +=	lengthSteelLast/2. + longSpacing + 2.0*mm;			     
+	zCurrentSl +=	lengthSteelLast/2. + longSpacing + 2.0*CLHEP::mm;			     
    }
    {
-     const double lengthConcBackWall = 36.0*in + 5*mm;
-     const double halfHSl = halfHeight - 2.0*cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
-     const double halfWSl = halfWidth - 2.0*cm;
+     const double lengthConcBackWall = 36.0*in + 5*CLHEP::mm;
+     const double halfHSl = halfHeight - 2.0*CLHEP::cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
+     const double halfWSl = halfWidth - 2.0*CLHEP::cm;
      std::string ACConcVStr("HadronAbsorberSculpBackWall");    
      G4Box* aBoxSlice = new G4Box(ACConcVStr, halfWSl, halfHSl, lengthConcBackWall/2. );
      G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Concrete"), ACConcVStr);
-     zCurrentSl += lengthConcBackWall/2. + 1.0*mm;
+     zCurrentSl += lengthConcBackWall/2. + 1.0*CLHEP::mm;
      G4ThreeVector posBackWall(0., 0., zCurrentSl); 
      std::cerr << " Placing Concrete Back wall at Z = " << zCurrentSl << std::endl;
      new G4PVPlacement(&fRotBeamlineAngle, posBackWall, 
    					     slVol, ACConcVStr + std::string("_P"), topVol, false, 1, true);
-     zCurrentSl += lengthConcBackWall/2. + 1.0*mm;
+     zCurrentSl += lengthConcBackWall/2. + 1.0*CLHEP::mm;
    
    }
    //
@@ -300,17 +299,14 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
    // We assume a simple alvove, 1.5 m. radius.  
    //
    {
-     const double radAlcove = 1.5*m;
-     const double lengthCylBuffer = (halfHeight + radAlcove)*std::abs(std::tan(fBeamlineAngle));
-     const double shortLengthCylBuffer = (2.0*radAlcove)*std::abs(std::tan(fBeamlineAngle));
-     double zCurrentSl = totalLength/2. - lengthCylBuffer/2. - 0.2*mm ;
+     const double radAlcove = 1.5*CLHEP::m;
      std::cerr << " Final air buffer...  " << lengthCylBuffer << " shortLengthCylBuffer " 
             << shortLengthCylBuffer << "  .. zCurrentSl " << zCurrentSl << std::endl;
      {
        const G4String aAirBuffTStrT("HadronAbsorberSculpAibufferLastTop");     
        const G4String aAirBuffTStrS("HadronAbsorberSculpAibufferLastSub");     
        const G4String aAirBuffTStrD("HadronAbsorberSculpAibufferLastEff");     
-       G4Tubs* aTubeAirbufferA = new G4Tubs(aAirBuffTStrT, 0., radAlcove, lengthCylBuffer/2., 0., 360.0*degree);     
+       G4Tubs* aTubeAirbufferA = new G4Tubs(aAirBuffTStrT, 0., radAlcove, lengthCylBuffer/2., 0., 360.0*CLHEP::degree);     
        G4Box* aBoxAirbufferB = new G4Box(aAirBuffTStrS, radPipe, radAlcove, 1.05*shortLengthCylBuffer/2.); // could a bit longer..
        G4ThreeVector shiftZ(0., 0.,  lengthCylBuffer/2.);   
        G4SubtractionSolid* aSectionSubAirbufferA = 
