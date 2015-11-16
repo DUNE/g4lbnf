@@ -3,8 +3,6 @@
 #ifndef LBNENUWEIGHT_H
 #define LBNENUWEIGHT_H 1
 
-#include "Rtypes.h"
-
 #include "LBNEDataNtp_t.hh"
 
 #include <vector>
