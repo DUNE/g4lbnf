@@ -15,7 +15,6 @@
 #include <iostream>
 #include <string>
 
-#include "Rtypes.h" // include Float_t, Double_t, etc definitions
 #include "TROOT.h"          // Top level (or root) structure for all classes
 #include "TObject.h"
 
