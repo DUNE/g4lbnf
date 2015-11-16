@@ -2,7 +2,6 @@
 #define LBNEPARTICLECODE_H
 
 #include "globals.hh"
-#include "Rtypes.h"
 #include <string>
 
 namespace LBNEParticleCode
