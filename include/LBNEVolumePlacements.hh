@@ -146,9 +146,6 @@ public:
   
   void PlaceFinalDecayPipeSnout(G4PVPlacement *mother);
   			       
-  // No change to either this data or the establish Geant4 geometry. 
-  // 
-  void TestVolumeOverlap(const G4String &name, G4VPhysicalVolume *mother) const;
   void PrintAll() const;
 
   inline double GetTargetHallZ() const { return fTargetHallZ; }
@@ -179,7 +176,7 @@ public:
   inline double GetTotalLengthOfRock() const { return fTotalLength;}
   inline void SetLengthOfRockDownstreamAlcove(double l) {
    fLengthOfRockDownstr = 2.0*l; // Downstream and upstream, actually, the latter does not matter.
-   const double aRockLength = 2.0*(fDecayPipeLength + 160.*m ); // before digging the tunnel. 
+   const double aRockLength = 2.0*(fDecayPipeLength + 160.*CLHEP::m ); // before digging the tunnel. 
       // Approximate.. 150 m. is for the target hall, Horn1 + horn2, and the Hadron absorber hall + muon alcove. 
    fTotalLength = aRockLength+fLengthOfRockDownstr;
   }
@@ -189,7 +186,7 @@ public:
  
   inline void SetDecayPipeLength(double l) {
      const double lCorr = l + fDecayPipeLengthCorrection;
-     fDecayPipeLength=lCorr; fTotalLength = 2.0*(fDecayPipeLength + 160.*m + fLengthOfRockDownstr);
+     fDecayPipeLength=lCorr; fTotalLength = 2.0*(fDecayPipeLength + 160.*CLHEP::m + fLengthOfRockDownstr);
   }
   inline void SetDecayPipeRadius(double l) {fDecayPipeRadius=l;}
   inline void SetDecayPipeLongPosition(double l) {fDecayPipeLongPosition=l;}
@@ -247,7 +244,7 @@ public:
            fTargetFinWidthRequired = fTargetFinWidth; 
            if (fTargetFinWidth > fTargetCTubeOuterRadius) {
 	      fTargetFinExtraWidth = (fTargetFinWidth - 2.0*fTargetCTubeOuterRadius);
-	      fTargetFinWidth = fTargetCTubeOuterRadius - 0.001*mm;
+	      fTargetFinWidth = fTargetCTubeOuterRadius - 0.001*CLHEP::mm;
 	   }
         }
   }
@@ -296,7 +293,7 @@ public:
   inline double GetHorn1ZDEndNeckRegion() const { return fHorn1ZDEndNeckRegion; } // same coordinate system.. 
   inline double GetHorn1ZEndIC() const { return fHorn1ZEndIC; } // the Z end of the inner conductor, rescaled..
   inline double GetHorn1EffectiveLength() const { return  (fHorn1TopUpstrLength + fHorn1TopDownstrLength); }
-  inline double GetHorn1DeltaZEntranceToZOrigin() const { return -fHorn1LongRescale*3.0*cm;} // To be checked!...
+  inline double GetHorn1DeltaZEntranceToZOrigin() const { return -fHorn1LongRescale*3.0*CLHEP::cm;} // To be checked!...
   inline double GetHorn1OuterTubeOuterRad() const {return  fHorn1OuterTubeOuterRad; }
   inline double GetHornsOuterTubeOuterRad(size_t iH) const {return  fHornsOuterTubeOuterRad[iH]; }
      //Same thing for Horn2 
@@ -525,7 +522,7 @@ public:
     fHornsPolyZStartPos[0] = 0.; // defining here the G4 world coordinate system with respect to the Horns
     if (n > 1) { 
       for (size_t k=1; k != static_cast<size_t>(n); k++) { 
-         fHornsPolyZStartPos[k] = -10000.*m; fHornsLength[k] = -1.;
+         fHornsPolyZStartPos[k] = -10000.*CLHEP::m; fHornsLength[k] = -1.;
        }
     } // used to check the initialization.
     fHornsOuterTubeOuterRad.resize(n);
@@ -580,7 +577,7 @@ public:
      if (hornNumber > 5) {
        G4Exception("SetUseHornsPolyZStartPos",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
      } 
-     if ((hornNumber == 1) && (std::abs(z) > 5.0*mm)) {
+     if ((hornNumber == 1) && (std::abs(z) > 5.0*CLHEP::mm)) {
        std::ostringstream mStrStr; mStrStr << " The Z start of the 1rst simple Horn must be at zero. Found value : " << z;
        std::string mStr(mStrStr.str()); 
        G4Exception("SetUseHornsPolyZStartPos",  " ", FatalErrorInArgument, mStr.c_str());
@@ -1009,7 +1006,6 @@ private:
 // 
   void PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mother);  
   void PlaceFinalUpstrTargetSimpleBox(G4PVPlacement *mother);  
-  void PlaceFinalDownstrTargetSimpleCylinder(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother); // obsolete..  
   void declareTargetFinVertCorners(LBNEVolumePlacementData &info);
 //Quynh add Sphere target choice----------------------------
   void PlaceFinalUpstrMultiSphereTarget(LBNEVolumePlacementData *plHelium, G4PVPlacement *mother);
