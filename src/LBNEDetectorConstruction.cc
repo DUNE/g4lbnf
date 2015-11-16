@@ -63,21 +63,20 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
   fDetectorMessenger = new LBNEDetectorMessenger(this);
 //
   // Used only in placing the absorber.. 
-  fBeamlineAngle = -101*mrad;
+  fBeamlineAngle = -101*CLHEP::mrad;
   fRotBeamlineAngle.rotateX(-fBeamlineAngle);  
 
-//  InitializeSubVolumes();  Obsolete. 
   InitializeMaterials();
   Initialize();
   fHasBeenConstructed = false; 
 //  Construct(); Not yet!  Need to read the data card first... 
-  fHornCurrent = 200.*ampere*1000; // in kA, defined via Detector GUImessenger if need be
-  fSkinDepthInnerRad = 1.0e10*mm; // infinitly long skin depth. (assume in default ) 
+  fHornCurrent = 200.*CLHEP::ampere*1000; // in kA, defined via Detector GUImessenger if need be
+  fSkinDepthInnerRad = 1.0e10*CLHEP::mm; // infinitly long skin depth. (assume in default ) 
 // 
 // for Perfect Focusing setting.. All Pions tracks withh be destroyed and recereated with px = py =pz 
 // in Stepping Action, should the Post Step Z coord. be greater than.. 
 //
-   fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *m; // There...  
+   fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *CLHEP::m; // There...  
    fConstructSimpAbsorber = false;
    fConstructSculptedAbsorber = false;
    
@@ -121,7 +120,6 @@ void LBNEDetectorConstruction::Initialize()
 {
   // Set standard (and safe) values for class variables
   fSimulationType = "Standard Neutrino Beam"; 
-  fCheckOverlaps = false;
   fConstructTarget = true;
   
 }
@@ -131,34 +129,34 @@ void LBNEDetectorConstruction::Initialize()
 
 void LBNEDetectorConstruction::InitializeMaterials() {
 
-  G4Element* elH  = new G4Element("Hydrogen","H" , 1., 1.01*g/mole);
-  new G4Element("Helium","He" , 2., 4.003*g/mole);
-  elC  = new G4Element("Carbon","C" , 6., 12.01*g/mole);
-  elN  = new G4Element("Nitrogen","N" , 7., 14.01*g/mole);
-  elO  = new G4Element("Oxygen"  ,"O" , 8., 16.00*g/mole); 
-  G4Element* elNa = new G4Element("Sodium"  ,"Na" , 11., 22.99*g/mole); 
-  G4Element* elMg = new G4Element("Magnesium"  ,"Mg" , 12., 24.305*g/mole); 
-  G4Element* elAl = new G4Element("Aluminum"  ,"Al" , 13., 26.98*g/mole); 
-  G4Element* elSi = new G4Element("Silicon"  ,"Si" , 14., 28.09*g/mole); 
-  G4Element* elP  = new G4Element("Phosphorus"  ,"P" , 15., 30.974*g/mole); 
-  G4Element* elS  = new G4Element("Sulfur"  ,"S" , 16., 32.065*g/mole); 
-  G4Element* elK  = new G4Element("Potassium"  ,"K" , 19., 39.1*g/mole); 
-  G4Element* elCa = new G4Element("Calcium"  ,"Ca" , 20., 40.09*g/mole); 
-  G4Element* elTi = new G4Element("Titanium"  ,"Ti" , 22., 47.867*g/mole); 
-  G4Element* elCr = new G4Element("Chromium"  ,"Cr" , 24., 51.9961*g/mole); 
-  G4Element* elMn = new G4Element("Manganese"  ,"Mn" , 25., 54.938*g/mole); 
-  G4Element* elFe = new G4Element("Iron"  ,"Fe" , 26., 55.85*g/mole); 
-  G4Element* elNi = new G4Element("Nickel"  ,"Ni" , 28., 58.6934*g/mole); 
-  G4Element* elCu = new G4Element("Copper"  ,"Cu" , 29., 63.546*g/mole); 
-  G4Element* elHg = new G4Element("Mercury"  ,"Hg" , 80., 200.59*g/mole); 
-  G4Element* elMo = new G4Element("Molybdenum"  ,"Mo" , 42., 95.96*g/mole); 
+  G4Element* elH  = new G4Element("Hydrogen","H" , 1., 1.01*CLHEP::g/CLHEP::mole);
+  new G4Element("Helium","He" , 2., 4.003*CLHEP::g/CLHEP::mole);
+  elC  = new G4Element("Carbon","C" , 6., 12.01*CLHEP::g/CLHEP::mole);
+  elN  = new G4Element("Nitrogen","N" , 7., 14.01*CLHEP::g/CLHEP::mole);
+  elO  = new G4Element("Oxygen"  ,"O" , 8., 16.00*CLHEP::g/CLHEP::mole); 
+  G4Element* elNa = new G4Element("Sodium"  ,"Na" , 11., 22.99*CLHEP::g/CLHEP::mole); 
+  G4Element* elMg = new G4Element("Magnesium"  ,"Mg" , 12., 24.305*CLHEP::g/CLHEP::mole); 
+  G4Element* elAl = new G4Element("Aluminum"  ,"Al" , 13., 26.98*CLHEP::g/CLHEP::mole); 
+  G4Element* elSi = new G4Element("Silicon"  ,"Si" , 14., 28.09*CLHEP::g/CLHEP::mole); 
+  G4Element* elP  = new G4Element("Phosphorus"  ,"P" , 15., 30.974*CLHEP::g/CLHEP::mole); 
+  G4Element* elS  = new G4Element("Sulfur"  ,"S" , 16., 32.065*CLHEP::g/CLHEP::mole); 
+  G4Element* elK  = new G4Element("Potassium"  ,"K" , 19., 39.1*CLHEP::g/CLHEP::mole); 
+  G4Element* elCa = new G4Element("Calcium"  ,"Ca" , 20., 40.09*CLHEP::g/CLHEP::mole); 
+  G4Element* elTi = new G4Element("Titanium"  ,"Ti" , 22., 47.867*CLHEP::g/CLHEP::mole); 
+  G4Element* elCr = new G4Element("Chromium"  ,"Cr" , 24., 51.9961*CLHEP::g/CLHEP::mole); 
+  G4Element* elMn = new G4Element("Manganese"  ,"Mn" , 25., 54.938*CLHEP::g/CLHEP::mole); 
+  G4Element* elFe = new G4Element("Iron"  ,"Fe" , 26., 55.85*CLHEP::g/CLHEP::mole); 
+  G4Element* elNi = new G4Element("Nickel"  ,"Ni" , 28., 58.6934*CLHEP::g/CLHEP::mole); 
+  G4Element* elCu = new G4Element("Copper"  ,"Cu" , 29., 63.546*CLHEP::g/CLHEP::mole); 
+  G4Element* elHg = new G4Element("Mercury"  ,"Hg" , 80., 200.59*CLHEP::g/CLHEP::mole); 
+  G4Element* elMo = new G4Element("Molybdenum"  ,"Mo" , 42., 95.96*CLHEP::g/CLHEP::mole); 
 
 
-  Air = new G4Material("Air"  , 1.290*mg/cm3, 2);
+  Air = new G4Material("Air"  , 1.290*CLHEP::mg/CLHEP::cm3, 2);
   Air->AddElement(elN, 0.7);
   Air->AddElement(elO, 0.3);
   
-  CT852 = new G4Material("CT852", 7.75*g/cm3, 10); 
+  CT852 = new G4Material("CT852", 7.75*CLHEP::g/CLHEP::cm3, 10); 
   CT852->AddElement(elC,  0.001); 
   CT852->AddElement(elSi, 0.008); 
   CT852->AddElement(elMn, 0.008); 
@@ -170,7 +168,7 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   CT852->AddElement(elNi, 0.006); 
   CT852->AddElement(elFe, 0.84145); 
 
-  Steel316 = new G4Material("Steel316", 8.0*g/cm3, 9); 
+  Steel316 = new G4Material("Steel316", 8.0*CLHEP::g/CLHEP::cm3, 9); 
   // Reference: Google search, found Anderson Schumake company.  
   Steel316->AddElement(elC,  0.015); 
   Steel316->AddElement(elSi, 0.005); 
@@ -182,10 +180,10 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   Steel316->AddElement(elNi, 0.12); 
   Steel316->AddElement(elFe, 0.6716); 
   
-  Titanium = new G4Material("Titanium", 22, 47.867*g/mole, 4.506*g/cm3);
+  Titanium = new G4Material("Titanium", 22, 47.867*CLHEP::g/CLHEP::mole, 4.506*CLHEP::g/CLHEP::cm3);
   
  // ASTM836 steel
-  Slab_Stl = new G4Material("Slab_Stl", 7.8416*g/cm3, 6);
+  Slab_Stl = new G4Material("Slab_Stl", 7.8416*CLHEP::g/CLHEP::cm3, 6);
   Slab_Stl->AddElement(elC,  0.001);
   Slab_Stl->AddElement(elSi, 0.001);
   Slab_Stl->AddElement(elMn, 0.004);
@@ -194,30 +192,30 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   Slab_Stl->AddElement(elCu, 0.002);
 
   // BluBlock Steel
-  Blu_Stl = new G4Material("Blu_Stl", 7.25*g/cm3, 1);
+  Blu_Stl = new G4Material("Blu_Stl", 7.25*CLHEP::g/CLHEP::cm3, 1);
   Blu_Stl->AddElement(elFe, 1.0);
 
-  Water = new G4Material("Water", 1.0*g/cm3, 2);
+  Water = new G4Material("Water", 1.0*CLHEP::g/CLHEP::cm3, 2);
   Water->AddElement(elH, 2);
   Water->AddElement(elO, 1);
 
-  Vacuum = new G4Material("Vacuum", 2.376e-15*g/cm3,1,kStateGas,300.*kelvin,2.0e-7*bar);
+  Vacuum = new G4Material("Vacuum", 2.376e-15*CLHEP::g/CLHEP::cm3,1,kStateGas,300.*CLHEP::kelvin,2.0e-7*CLHEP::bar);
   Vacuum->AddMaterial(Air, 1.);
 
-  new G4Material("Helium", 2, 4.0026*g/mole, 2.55*0.1785*kg/m3, kStateGas,
-                          300*kelvin, 2.55*atmosphere); // to fill the canister.For the decay pipe, see below. 
+  new G4Material("Helium", 2, 4.0026*CLHEP::g/CLHEP::mole, 2.55*0.1785*CLHEP::kg/CLHEP::m3, kStateGas,
+                          300*CLHEP::kelvin, 2.55*CLHEP::atmosphere); // to fill the canister.For the decay pipe, see below. 
 			  
-  new G4Material("HeliumTarget", 2, 4.0026*g/mole, 1.7436*0.1785*kg/m3, kStateGas,
-                          350*kelvin, 1.36*atmosphere); //20 psi.  The factor of 1.7436 assume perfect gas. 
+  new G4Material("HeliumTarget", 2, 4.0026*CLHEP::g/CLHEP::mole, 1.7436*0.1785*CLHEP::kg/CLHEP::m3, kStateGas,
+                          350*CLHEP::kelvin, 1.36*CLHEP::atmosphere); //20 psi.  The factor of 1.7436 assume perfect gas. 
 			  // density proportional to temperature and pression.  
 
-  new G4Material("Aluminum", 13, 26.98*g/mole, 2.7*g/cm3);
-  new G4Material("Argon", 18, 39.948*g/mole, 1.784*kg/m3, kStateGas,
-                          300*kelvin, atmosphere);
-  new G4Material("Lead", 82, 207.19*g/mole, 11.35*g/cm3);
-  new G4Material("Iron", 26, 55.85*g/mole, 7.86999*g/cm3);
+  new G4Material("Aluminum", 13, 26.98*CLHEP::g/CLHEP::mole, 2.7*CLHEP::g/CLHEP::cm3);
+  new G4Material("Argon", 18, 39.948*CLHEP::g/CLHEP::mole, 1.784*CLHEP::kg/CLHEP::m3, kStateGas,
+                          300*CLHEP::kelvin, CLHEP::atmosphere);
+  new G4Material("Lead", 82, 207.19*CLHEP::g/CLHEP::mole, 11.35*CLHEP::g/CLHEP::cm3);
+  new G4Material("Iron", 26, 55.85*CLHEP::g/CLHEP::mole, 7.86999*CLHEP::g/CLHEP::cm3);
 
-  Concrete = new G4Material("Concrete", 2.03*g/cm3, 10);
+  Concrete = new G4Material("Concrete", 2.03*CLHEP::g/CLHEP::cm3, 10);
   Concrete->AddElement( elH,  0.01);
   Concrete->AddElement( elO,  0.529);
   Concrete->AddElement( elNa, 0.016);
@@ -229,20 +227,20 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   Concrete->AddElement( elFe, 0.014);
   Concrete->AddElement( elC,  0.001);
   
-  G4Material *rockMat = new G4Material( "rockMat", 2.78*g/cm3, 4 ); //CaMg(CO3)2
+  G4Material *rockMat = new G4Material( "rockMat", 2.78*CLHEP::g/CLHEP::cm3, 4 ); //CaMg(CO3)2
   rockMat->AddElement( elCa, 1);
   rockMat->AddElement( elMg, 1); 
   rockMat->AddElement( elC,  2); 
   rockMat->AddElement( elO,  6); 
 
-  G4Material *graphiteBaffle = new G4Material( "GraphiteBaffle", 1.78*g/cm3, 3 ); //Carbon, air (Nitrogen and oxigen) 
+  graphiteBaffle = new G4Material( "GraphiteBaffle", 1.78*CLHEP::g/CLHEP::cm3, 3 ); //Carbon, air (Nitrogen and oxigen) 
   graphiteBaffle->AddElement( elC,  0.99); // 
   graphiteBaffle->AddElement( elN,  0.007); //  
   graphiteBaffle->AddElement( elO,  0.003); // 
   
-  new G4Material("Beryllium", 4, 9.0122*g/mole, 1.85*g/cm3); 
+  new G4Material("Beryllium", 4, 9.0122*CLHEP::g/CLHEP::mole, 1.85*CLHEP::g/CLHEP::cm3); 
   
-  G4Material *Mylar = new G4Material("Mylar", 1.397*g/cm3, 3);
+  G4Material *Mylar = new G4Material("Mylar", 1.397*CLHEP::g/CLHEP::cm3, 3);
   Mylar->AddElement(elC, 10);
   Mylar->AddElement(elH, 8);
   Mylar->AddElement(elO, 4);
@@ -257,7 +255,7 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
   if ((aNameT == G4String("Graphite")) || (aNameT == G4String("graphite")) ||
       (aNameT == G4String("Carbon")) || (aNameT == G4String("carbon"))) { 
   
-    G4Material *Target = new G4Material( "Target", 
+    Target = new G4Material( "Target", 
              fPlacementHandler->GetTargetDensity(), 3 ); //Carbon, air (Nitrogen and oxigen),
                                                                   // Assume density of POCO ZXF-5Q  
     Target->AddElement( elC,  0.99); 
@@ -265,12 +263,12 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
     Target->AddElement( elO,  0.003);
   } else if ((aNameT == G4String("Beryllium")) 
                || (aNameT == G4String("beryllium"))) {
-     new G4Material("Target", 4, 9.0122*g/mole, 1.85*g/cm3); 
+     new G4Material("Target", 4, 9.0122*CLHEP::g/CLHEP::mole, 1.85*CLHEP::g/CLHEP::cm3); 
   } else if ((aNameT == G4String("Aluminium")) 
             || (aNameT == G4String("aluminium"))) {   
-     new G4Material("Target", 13, 26.98*g/mole, 2.7*g/cm3);
+     new G4Material("Target", 13, 26.98*CLHEP::g/CLHEP::mole, 2.7*CLHEP::g/CLHEP::cm3);
   } else if (aNameT == G4String("lightCarbon")) { 
-      G4Material *Target = new G4Material( "Target", 
+      Target = new G4Material( "Target", 
              fPlacementHandler->GetTargetDensity()/100., 3 );
       Target->AddElement( elC,  0.99); 
       Target->AddElement( elN,  0.007); 
@@ -285,12 +283,12 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
   
   G4String aNameG(fPlacementHandler->GetDecayPipeGas());
   if ((aNameG == G4String("Air")) || (aNameG == G4String("air"))) {
-    G4Material *gas = new G4Material("DecayPipeGas" , 1.290*mg/cm3, 2);
+    G4Material *gas = new G4Material("DecayPipeGas" , 1.290*CLHEP::mg/CLHEP::cm3, 2);
     gas->AddElement(elN, 0.7);
     gas->AddElement(elO, 0.3);
   } else if ((aNameG == G4String("Helium")) || (aNameG == G4String("helium"))) {
-      new G4Material("DecayPipeGas", 2, 4.0026*g/mole, 0.1785*kg/m3, kStateGas,
-                          300*kelvin, 1.0*atmosphere);
+      new G4Material("DecayPipeGas", 2, 4.0026*CLHEP::g/CLHEP::mole, 0.1785*CLHEP::kg/CLHEP::m3, kStateGas,
+                          300*CLHEP::kelvin, 1.0*CLHEP::atmosphere);
   }  else {
     G4String mess(" Non-standard gas  : "); 
     mess += aNameG + G4String (" in the decay pipe .  \n");
@@ -338,9 +336,9 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   std::cout << " LBNEDetectorConstruction::Construct, Start !!! " << std::endl;
   std::cerr << " LBNEDetectorConstruction::Construct, Start !!! " << std::endl;
   
-  fRockX = 60.0*m;
-  fRockY = 60.0*m;
-  fRockLength = fPlacementHandler->GetTotalLengthOfRock() + 4.0*cm;
+  fRockX = 60.0*CLHEP::m;
+  fRockY = 60.0*CLHEP::m;
+  fRockLength = fPlacementHandler->GetTotalLengthOfRock() + 4.0*CLHEP::cm;
 //  std::cerr << "  ............  fRockLength " << fRockLength << std::endl;
    
       // See LBNEVolumePlacements constructor. 
@@ -362,7 +360,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
               << plTunnel->fParams[2]/2. << " At z  " << plTunnel->fPosition[2] << std::endl;
   G4VPhysicalVolume* tunnel = fPlacementHandler->PlaceFinal(G4String("Tunnel"), fRock ); // like Rock, oversized. Air. 
 
-  if (fPlacementHandler->GetHorn1MotherIsPolycone()  && fPlacementHandler->GetUseHorn1Polycone())
+  if (fPlacementHandler->GetUseHorn1Polycone())
            fPlacementHandler->UpdateParamsForHorn1MotherPoly(); // This could change the length of Horn1.. 
 
     // 
@@ -406,38 +404,17 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     //
     
     std::vector<G4PVPlacement*> vHornsAfterHorn1;
-    if (fPlacementHandler->GetHorn1MotherIsPolycone()) {
-      LBNEVolumePlacementData *plH1PolyDat = fPlacementHandler->Create(G4String("Horn1PolyM1"));
-      G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1PolyM1"), targethorn1Phys);
-      std::cerr << " Horn1PolyM1 Half Length " << plH1PolyDat->fParams[2]/2. << " At position " << plH1PolyDat->fPosition[2] << std::endl;
-      fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
-      
-      fPlacementHandler->PlaceFinalUpstrTarget((G4PVPlacement*) upstreamTargetAssPhys); 
-              // Method is a misnomer, if after Aug 2014, as the target is no longer split up  
+    LBNEVolumePlacementData *plH1PolyDat = fPlacementHandler->Create(G4String("Horn1PolyM1"));
+    G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1PolyM1"), targethorn1Phys);
+    std::cerr << " Horn1PolyM1 Half Length " << plH1PolyDat->fParams[2]/2. << " At position " << plH1PolyDat->fPosition[2] << std::endl;
+    fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
     
-      fPlacementHandler->PlaceFinalNoSplitHorn1((G4PVPlacement*) vHorn1, (G4PVPlacement*) targethorn1Phys);
-      vHornsAfterHorn1.push_back(0); // ==> not used for Horn1, used the old (LBNE < Summer 2015) magentic field. 
+    fPlacementHandler->PlaceFinalUpstrTarget((G4PVPlacement*) upstreamTargetAssPhys); 
+    	    // Method is a misnomer, if after Aug 2014, as the target is no longer split up  
     
-    } else { // Hopefully Obsolete. 
-      G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1Hall"), targethorn1Phys);
-      fPlacementHandler->SetHorn1HallPhysPtr(vHorn1);
-    //
-    // We will place the downstream part of the target in a container volume.  To support correct placement of the 
-    // Outer IOC for horn1 if the target is completely retracted, nova -like,
-    // We need to place then first..The place the target... Counter intuitive, due to the 
-    // akward longitudinal split Target and Horn1 for Nova Like ...  
-    //
-      fPlacementHandler->CreateHorn1TopLevelUpstr();
-      G4PVPlacement *vUpstr = fPlacementHandler->PlaceFinal("Horn1TopLevelUpstr", vHorn1);
+    fPlacementHandler->PlaceFinalNoSplitHorn1((G4PVPlacement*) vHorn1, (G4PVPlacement*) targethorn1Phys);
+    vHornsAfterHorn1.push_back(0); // ==> not used for Horn1, used the old (LBNE < Summer 2015) magentic field. 
     
-      fPlacementHandler->PlaceFinalUpstrTarget(upstreamTargetAssPhys);
-    
-    
-      fPlacementHandler->PlaceFinalDownstrTarget((G4PVPlacement*) vHorn1);
-    
-      fPlacementHandler->PlaceFinalHorn1((G4PVPlacement*) vHorn1, vUpstr); 
-       
-    }
     LBNEVolumePlacementData *plH2Dat = 0;
     G4PVPlacement *vHorn2  = 0;
     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
@@ -472,18 +449,9 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn1); //create a local field		 
     aFieldMgr->SetDetectorField(fieldHorn1); //set the field 
     aFieldMgr->CreateChordFinder(fieldHorn1); //create the objects which calculate the trajectory
-    if (fPlacementHandler->GetHorn1MotherIsPolycone()) { 
-      const LBNEVolumePlacementData *plH1Dat =
+    const LBNEVolumePlacementData *plH1Dat =
                  fPlacementHandler->Find("FieldHorn1", "Horn1PolyM1", "DetectorConstruction");
-      plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
-    } else { // Obsolete.. 
-      const LBNEVolumePlacementData *plH1TopDat =
-        fPlacementHandler->Find("FieldHorn1", "Horn1TopLevelUpstr", "DetectorConstruction");
-        plH1TopDat->fCurrent->SetFieldManager(aFieldMgr,true); // The upstream section of the horn as well (Obsolete! )  
-      const LBNEVolumePlacementData *plH1Dat =
-        fPlacementHandler->Find("FieldHorn1", "Horn1Hall", "DetectorConstruction");
-        plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true);// The main field.  
-    }
+    plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
     this->ConstructLBNEHorn1TrackingPlane(tunnel); //CAll the Horn1TrackingPlane Amit Bashyal
     
     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
@@ -501,7 +469,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
         LBNFMagneticFieldPolyconeHorn *fieldHorn = new LBNFMagneticFieldPolyconeHorn(iH);
         fieldHorn->SetHornCurrent(fHornCurrent);
         fieldHorn->SetSkinDepthInnerRad(fSkinDepthInnerRad);
-        G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn); //create a local field		 
+        aFieldMgr = new G4FieldManager(fieldHorn); //create a local field		 
         aFieldMgr->SetDetectorField(fieldHorn); //set the field 
         aFieldMgr->CreateChordFinder(fieldHorn); //create the objects which calculate the trajectory
         vHornsAfterHorn1[iH]->GetLogicalVolume()->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
@@ -585,27 +553,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 
   }
   
-
-
-
-  //-----tracking planes stuff.  Could add a region in the decay pipe here
-  //    G4Box *detSolid = new G4Box("detSolid",2.75*m, 3.0*m,1.0*cm);
-  //    G4Box *detSolid = new G4Box("detSolid",4.0*m,4.0*m,1.0*cm);
-  //    TrackingPlaneLogical =
-  //     new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"),
-  //			   "detLogical", 0,0,0);
-  //    G4ThreeVector planePos1 = G4ThreeVector(0,0,8.0*m);
-  
-  //--- change this line below to the decay pipe
-  //    G4PVPlacement *pTrackingPlane1 =  new G4PVPlacement(0, planePos1,
-  //		   TrackingPlaneLogical, "trackPln3", HadrBox_log , false, 0);
-
-  
- 
    fHasBeenConstructed = true;
-   
-//  LBNERunManager *aRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
-//  aRunManager->Initialize();
    
   return fRock;
 }
@@ -707,9 +655,9 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
            maxHalfHeight = std::abs(loc[0]) + aBox->GetXHalfLength();
 	    // Height is along Y G4lbne orientation, which is negative X in MARS 
      }
-     maxHalfHeight += 5.0*cm;
-     maxHalfWidth += 5.0*cm;
-     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*cm;;
+     maxHalfHeight += 5.0*CLHEP::cm;
+     maxHalfWidth += 5.0*CLHEP::cm;
+     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*CLHEP::cm;;
      std::cerr << " Container volume for Hadron absorber, 1/2 width " 
 	       << maxHalfWidth << " 1/2 Height " << maxHalfHeight 
 	     << " 1/2 length " << maxHalfLength << std::endl;
@@ -720,7 +668,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
          fPlacementHandler->Find(G4String("HadronAbsorber"), G4String("DecayPipeHall"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHadronAbsorber"));
      const double zzz = maxHalfLength + plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 
-         std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*cm;
+         std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*CLHEP::cm;
 	 	
      std::cerr << " half length Decay Pipe " << plDecayPipe->fParams[2]/2 
                << " Position in tunnel (center) " << plDecayPipe->fPosition[2] 
@@ -729,7 +677,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
 // One must adjust the height of the Absorber such the the beam line crosses the center of the 3 rth Core block in it's 
 // center.. 
 //
-     const double yyy = 2.3*m; // Adjusted by hand, looking Geantino's Acuracy: for crossing of block 3 and 4 
+     const double yyy = 2.3*CLHEP::m; // Adjusted by hand, looking Geantino's Acuracy: for crossing of block 3 and 4 
                                // Average of crossing -4 mm . Min Max average is 0.6 mm.  
      G4ThreeVector posTopHA(0., yyy, zzz);
      
@@ -744,19 +692,19 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
 //       const G4Box *aBox = static_cast<const G4Box *>(lVol->GetSolid());
        G4ThreeVector loc = pVol->GetObjectTranslation();
 //       const double yyy = loc[0]  - marsTopHeight + maxHalfHeight;  
-       double yyy = loc[0] ;  // Up to a sign!!! 
+       double yyyI = loc[0] ;  // Up to a sign!!! 
        const double xxx = loc[1]; // Y G4LBNE = -X Mars. Was centered in MARS, set to 0., o.k.
          // X G4LBNE = Y Mars. !! Not centered in Mars! Perhaps, ned a shift due to the 
         // the different size of the mother volume  
 //       const double zzz = loc[2] - marsTopLength + maxHalfLength;
-       double zzz = loc[2] - 27.9*m; // Setting up this last to avoid air to air volume overlap. 
+       double zzzI = loc[2] - 27.9*CLHEP::m; // Setting up this last to avoid air to air volume overlap. 
        if (lVol->GetName().find("AH_top") != std::string::npos) {
-          yyy += 0.1*mm; // To avoid clash.. Cosmetic 
+          yyyI += 0.1*CLHEP::mm; // To avoid clash.. Cosmetic 
        // Note: for release v3r0px up to v3r0p10, this was set to 27.9 m 
-	  zzz = loc[2] - 27.0*m; // Also to avoid clash.  Note that this volume is not 
+	  zzzI = loc[2] - 27.0*CLHEP::m; // Also to avoid clash.  Note that this volume is not 
 	                         // in the pion beam, it is up ~ 8 m. above the beam line. 
        }
-       G4ThreeVector posTmp(xxx, yyy, zzz);
+       G4ThreeVector posTmp(xxx, yyyI, zzzI);
 //       std::cerr << " Placing volume " << lVol->GetName() << " at " << posTmp << " 1/2 sizes (G4 coord)  " 
 //	  << aBox->GetYHalfLength() << " , " << aBox->GetXHalfLength() << " , " 
 //	<<  aBox->GetZHalfLength() << std::endl;
@@ -787,19 +735,19 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
 	   if (aVolNameTmp2 != std::string("AH_Muon_alkair")) continue;
 	   std::cerr << " Found AH_Muon_alk again  ... " << std::endl;
 
-	   G4Box *detSolid = new G4Box("detSolid",2.5*m,2.5*m,1.0*cm);
+	   G4Box *detSolid = new G4Box("detSolid",2.5*CLHEP::m,2.5*CLHEP::m,1.0*CLHEP::cm);
       
 	   TrackingPlaneLogical= new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"), "detLogical", 0,0,0);
 
 	   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
-	   posTmp[2] = -6.0*m; // placed right after absorber
+	   posTmp[2] = -6.0*CLHEP::m; // placed right after absorber
 
            std::cerr << " Placing test planes in absorber hall" << std::endl;                	 
 	   new G4PVPlacement((G4RotationMatrix *) 0,posTmp, TrackingPlaneLogical, 
 			  "trackPln1",lVol2, false, 1, true);          
 
 	   G4ThreeVector posTmp2; posTmp2[0] =0.; posTmp2[1] =0.;
-	   posTmp2[2] = -3.3*m; // placed after blue block     
+	   posTmp2[2] = -3.3*CLHEP::m; // placed after blue block     
 	   new G4PVPlacement((G4RotationMatrix *) 0,posTmp2, TrackingPlaneLogical, 
 			  "trackPln2",lVol2, false, 1, true);          
            std::cerr << " Top level daughter # " << i << " Name " << lVol1->GetName();                	 
@@ -825,13 +773,13 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
   G4double ConcWidth=this->GetDwStrAbsConcreteWidth();
   
    //Container Absorber(Air) (those measures are hard-coded but it would be better to define them dynamically)
-   G4double air_box_x = 16.223*m;
-   G4double air_box_y = 19.355*m;
-   G4double air_box_z = 20*m;
+   G4double air_box_x = 16.223*CLHEP::m;
+   G4double air_box_y = 19.355*CLHEP::m;
+   G4double air_box_z = 20*CLHEP::m;
 
 
    G4Box *air_Box = new G4Box("AirBox",air_box_x/2,air_box_y/2,air_box_z/2);
-   G4ThreeVector air_posBox; air_posBox[0] =0.; air_posBox[1] =0.45*m; air_posBox[2] = 231.0*m;
+   G4ThreeVector air_posBox; air_posBox[0] =0.; air_posBox[1] =0.45*CLHEP::m; air_posBox[2] = 231.0*CLHEP::m;
 
    G4LogicalVolume *air_logBox = 
      new G4LogicalVolume(air_Box, G4Material::GetMaterial("Air"), G4String("LogicalVAirBox"),0,0,0);
@@ -851,18 +799,19 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
    //------------------------------ Define Absorber Volumes ------------------------------------------------
    
    //~~~~~ Absorber (concrete volume) ~~~~~~~
-   G4double AH_ConcreteX = 10.23*m;
-   G4double AH_ConcreteY = 12.125*m;
-   G4double AH_ConcreteZ = 6.24*m+SteelWidth+ConcWidth;
+   G4double AH_ConcreteX = 10.23*CLHEP::m;
+   G4double AH_ConcreteY = 12.125*CLHEP::m;
+   G4double AH_ConcreteZ = 6.24*CLHEP::m + SteelWidth + ConcWidth;
 
    G4Box *ConcreteBox1= new G4Box("ConcreteBox1",AH_ConcreteX/2,AH_ConcreteY/2,AH_ConcreteZ/2);
 
-   G4Box *box1 = new G4Box("box1",3.5/2*m, 4.05/2*m,5*m );
-   G4SubtractionSolid *AH_Concrete= new G4SubtractionSolid("AH_Concrete",ConcreteBox1,box1,0,G4ThreeVector(0.,0.1*m,-4.37*m-AH_ConcreteZ/2));
+   G4Box *box1 = new G4Box("box1",3.5/2*CLHEP::m, 4.05/2*CLHEP::m,5*CLHEP::m );
+   G4SubtractionSolid *AH_Concrete= 
+     new G4SubtractionSolid("AH_Concrete",ConcreteBox1,box1,0,G4ThreeVector(0.,0.1*CLHEP::m,-4.37*CLHEP::m-AH_ConcreteZ/2));
    
-   G4ThreeVector posAH_Concrete; posAH_Concrete[0] =0.; posAH_Concrete[1] =0.4*m; posAH_Concrete[2] =AH_ConcreteZ/2-air_box_z/2;
+   G4ThreeVector posAH_Concrete; posAH_Concrete[0] =0.; posAH_Concrete[1] =0.4*CLHEP::m; posAH_Concrete[2] =AH_ConcreteZ/2-air_box_z/2;
   
-   G4ThreeVector posAH_AirBox1; posAH_AirBox1[0] =0.; posAH_AirBox1[1] =0.1*m; posAH_AirBox1[2] = (0.63/2)*m-AH_ConcreteZ/2;
+   G4ThreeVector posAH_AirBox1; posAH_AirBox1[0] =0.; posAH_AirBox1[1] =0.1*CLHEP::m; posAH_AirBox1[2] = (0.63/2)*CLHEP::m-AH_ConcreteZ/2;
   
    G4LogicalVolume *AH_ConcreteLV= 
      new G4LogicalVolume(AH_Concrete, G4Material::GetMaterial("Concrete"), G4String("LV_AHConcrete"),0,0,0);
@@ -880,14 +829,15 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
 
    //~~~~~ Daughter 1 (steel volume) ~~~~~~~
    
-   G4double AH_ShieldStlX = 5.46*m;
-   G4double AH_ShieldStlY = 5.59*m;
-   G4double AH_ShieldStlZ = 5.41*m+SteelWidth;
+   G4double AH_ShieldStlX = 5.46*CLHEP::m;
+   G4double AH_ShieldStlY = 5.59*CLHEP::m;
+   G4double AH_ShieldStlZ = 5.41*CLHEP::m+SteelWidth;
 
    G4Box *AH_ShieldStl= new G4Box("AH_ShieldStl",AH_ShieldStlX/2,AH_ShieldStlY/2,AH_ShieldStlZ/2);
    
 
-   G4ThreeVector posAH_ShieldStl; posAH_ShieldStl[0] =0.; posAH_ShieldStl[1] =0.; posAH_ShieldStl[2] =AH_ShieldStlZ/2-AH_ConcreteZ/2+0.63*m; //0.63m is the width of concrete front hole
+   G4ThreeVector posAH_ShieldStl; posAH_ShieldStl[0] =0.; 
+   posAH_ShieldStl[1] =0.; posAH_ShieldStl[2] =AH_ShieldStlZ/2-AH_ConcreteZ/2+0.63*CLHEP::m; //0.63m is the width of concrete front hole
 
    G4LogicalVolume *AH_ShieldStlLV= 
      new G4LogicalVolume(AH_ShieldStl,/*G4Material::GetMaterial("Air")*/G4Material::GetMaterial("Slab_Stl"), G4String("LV_AHShieldStl"),0,0,0);
@@ -904,18 +854,33 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
 
    //~~~~~ GrandDaughter 1 (Al hole volume) ~~~~~~~
 
-   G4double AH_AlholeX = 1.96*m;
-   G4double AH_AlholeY = 2.18*m;
-   G4double AH_AlholeZ = 1.83*m;
+   G4double AH_AlholeX = 1.96*CLHEP::m;
+   G4double AH_AlholeY = 2.18*CLHEP::m;
+   G4double AH_AlholeZ = 1.83*CLHEP::m;
 
    G4Box *AH_Alhole= new G4Box("AH_Alhole",AH_AlholeX/2,AH_AlholeY/2,AH_AlholeZ/2);
 
    //Create Polycone volume
-   G4double al = (-1.83/2)*m;
-   G4double posZ [8];posZ[0]=al; posZ[1]=al+0.305*m; posZ[2]=al+0.305*m;posZ[3]=al+0.610*m;posZ[4]=al+0.610*m;posZ[5]=0.305*m;posZ[6]=0.305*m;posZ[7]=0.915*m;
+   G4double al = (-1.83/2)*CLHEP::m;
+   G4double posZ [8];posZ[0]=al; posZ[1]=al+0.305*CLHEP::m; 
+   posZ[2]=al+0.305*CLHEP::m; posZ[3]=al+0.610*CLHEP::m; posZ[4]=al+0.610*CLHEP::m;
+   posZ[5]=0.305*CLHEP::m;posZ[6]=0.305*CLHEP::m;
+   posZ[7]=0.915*CLHEP::m;
    G4double Irad [8];Irad[0]=0.; Irad[1]=0.; Irad[2]=0.;Irad[3]=0.;Irad[4]=0.;Irad[5]=0.;Irad[6]=0.;Irad[7]=0.;
-   G4double Orad [8];Orad[0]=0.365*m; Orad[1]=0.365*m; Orad[2]=0.615*m;Orad[3]=0.615*m;Orad[4]=0.5*m;Orad[5]=0.5*m;Orad[6]=0.365*m;Orad[7]=0.365*m;
-   G4Polycone* pcone = new G4Polycone("pcone", 0.,2*M_PI*rad,8,posZ,Irad,Orad);
+   G4double Orad [8];Orad[0]=0.365*CLHEP::m; Orad[1]=0.365*CLHEP::m; 
+   Orad[2]=0.615*CLHEP::m;Orad[3]=0.615*CLHEP::m;Orad[4]=0.5*CLHEP::m;
+   Orad[5]=0.5*CLHEP::m;Orad[6]=0.365*CLHEP::m;Orad[7]=0.365*CLHEP::m;
+   // Convert to an array of z, r, wrapping on itself (old signature gives a run time exception..)  
+   std::vector<double> zzPolycone(16, 0.);
+   std::vector<double> rrPolycone(16, 0.);
+   for (size_t kPoly=0; kPoly != 8; kPoly++) {
+     zzPolycone[kPoly] = posZ[kPoly];
+     zzPolycone[kPoly+8] = posZ[7-kPoly];
+     rrPolycone[kPoly] = Irad[kPoly];
+     rrPolycone[kPoly+8] = Orad[kPoly];
+   }
+    
+   G4Polycone* pcone = new G4Polycone("pcone", 0.,2*M_PI*CLHEP::rad,8, &rrPolycone[0], &zzPolycone[0]);
 
    G4ThreeVector posAH_Alhole; posAH_Alhole[0] =0.; posAH_Alhole[1] =0.; posAH_Alhole[2] =AH_AlholeZ/2-AH_ShieldStlZ/2;
 
@@ -939,14 +904,15 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
 
 
    //~~~~~ GrandDaughter 2 (Al core volume) ~~~~~~~
-   G4double AH_AlcoreX = 1.52*m;
-   G4double AH_AlcoreY = 1.52*m;
-   G4double AH_AlcoreZ = 2.46*m;
+   G4double AH_AlcoreX = 1.52*CLHEP::m;
+   G4double AH_AlcoreY = 1.52*CLHEP::m;
+   G4double AH_AlcoreZ = 2.46*CLHEP::m;
 
    G4Box *AH_Alcore= new G4Box("AH_Alcore",AH_AlcoreX/2,AH_AlcoreY/2,AH_AlcoreZ/2);
    
 
-   G4ThreeVector posAH_Alcore; posAH_Alcore[0] =0.; posAH_Alcore[1] =-0.2*m; posAH_Alcore[2] =AH_AlcoreZ/2-AH_ShieldStlZ/2+AH_AlholeZ;
+   G4ThreeVector posAH_Alcore; posAH_Alcore[0] =0.; 
+   posAH_Alcore[1] =-0.2*CLHEP::m; posAH_Alcore[2] =AH_AlcoreZ/2-AH_ShieldStlZ/2+AH_AlholeZ;
 
    G4LogicalVolume *AH_AlcoreLV= 
      new G4LogicalVolume(AH_Alcore,G4Material::GetMaterial("Aluminum"), G4String("LV_AHAlcore"),0,0,0);
@@ -961,13 +927,14 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
 
 
  //~~~~~ GrandDaughter 3 (Steel absorber volume) ~~~~~~~
-   G4double AH_SteelX = 1.52*m;
-   G4double AH_SteelY = 1.52*m;
-   G4double AH_SteelZ = 1.22*m;
+   G4double AH_SteelX = 1.52*CLHEP::m;
+   G4double AH_SteelY = 1.52*CLHEP::m;
+   G4double AH_SteelZ = 1.22*CLHEP::m;
 
    G4Box *AH_Steel= new G4Box("Ah_Steel",AH_SteelX/2,AH_SteelY/2,AH_SteelZ/2);
 
-   G4ThreeVector posAH_Steel; posAH_Steel[0] =0.; posAH_Steel[1] =-0.2*m; posAH_Steel[2] =AH_SteelZ/2-AH_ShieldStlZ/2+(AH_AlholeZ+AH_AlcoreZ);
+   G4ThreeVector posAH_Steel; posAH_Steel[0] =0.; 
+   posAH_Steel[1] =-0.2*CLHEP::m; posAH_Steel[2] =AH_SteelZ/2-AH_ShieldStlZ/2+(AH_AlholeZ+AH_AlcoreZ);
 
    G4LogicalVolume *AH_SteelLV= 
      new G4LogicalVolume(AH_Steel, G4Material::GetMaterial("Slab_Stl"), G4String("LV_AHSteel"),0,0,0);
@@ -984,18 +951,18 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
    //~~~~~Tracking Planes ~~~~~~~
    //Position of planes is dynamically coded so that they are 2.7m apart from each other and 4m away from the end of the absorber and surround the Blueblock. 
    //If you change geometry of "simple detector" consider changing those measures (2.7m and 4m). 
-    G4Box *detSolid = new G4Box("detSolid",2.5*m,2.5*m,1.0*cm);
+    G4Box *detSolid = new G4Box("detSolid",2.5*CLHEP::m,2.5*CLHEP::m,1.0*CLHEP::cm);
       
    TrackingPlaneLogical= new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"), "detLogical", 0,0,0);
 
-   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =-0.45*m;
-   posTmp[2] = ConcWidth+4*m; // placed right after absorber
+   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =-0.45*CLHEP::m;
+   posTmp[2] = ConcWidth+4*CLHEP::m; // placed right after absorber
    std::cerr << " Placing test planes in absorber hall" << std::endl;                	 
    new G4PVPlacement((G4RotationMatrix *) 0,posTmp, TrackingPlaneLogical, 
 			  "trackPln1",air_logBox, false, 1, true);          
 
-   G4ThreeVector posTmp2; posTmp2[0] =0.; posTmp2[1] =-0.45*m;
-   posTmp2[2] =posTmp[2]+2.7*m; // placed after blue block     
+   G4ThreeVector posTmp2; posTmp2[0] =0.; posTmp2[1] =-0.45*CLHEP::m;
+   posTmp2[2] =posTmp[2]+2.7*CLHEP::m; // placed after blue block     
    new G4PVPlacement((G4RotationMatrix *) 0,posTmp2, TrackingPlaneLogical, 
    "trackPln2",air_logBox, false, 1, true);
 
@@ -1010,7 +977,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
 
 void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mother) {
 
-   const double in = 25.4*mm;
+   const double in = 25.4*CLHEP::mm;
 //
 // Install steel shielding around the Horn1 and the target. 
 //
@@ -1031,7 +998,7 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mo
    G4String bName = G4String("ShieldingHorn1Bottom"); 
    const double bWidth = 208*in;
    const double bHeight = 72.0*in;
-   const double bLength = plTop->fParams[2] - 2.*bHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double bLength = plTop->fParams[2] - 2.*bHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *bBox = new G4Box(bName, bWidth/2., bHeight/2., bLength/2.);
    G4LogicalVolume *bLVol = new G4LogicalVolume(bBox, G4Material::GetMaterial(std::string("Slab_Stl")), bName); 
    G4ThreeVector posTmp(0., 0., 0.); 
@@ -1051,12 +1018,12 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mo
 //
    G4String sName = G4String("ShieldingHorn1Side"); 
    const double sWidth = 72.0*in;
-   const double sHeight = 270.8*in - 72.0*in - 4.0*cm; // oversize a bit, but no matter.. 
-   const double sLength = plTop->fParams[2] - 2.*sHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double sHeight = 270.8*in - 72.0*in - 4.0*CLHEP::cm; // oversize a bit, but no matter.. 
+   const double sLength = plTop->fParams[2] - 2.*sHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *sBox = new G4Box(sName, sWidth/2., sHeight/2., sLength/2.);
    G4LogicalVolume *sLVol = new G4LogicalVolume(sBox, G4Material::GetMaterial(std::string("Slab_Stl")), sName); 
    posTmp[0] = (-32.0 - 36.0)*in;
-   posTmp[1] = sHeight/2. - horn1HeightAtMCZERO + 2.0*cm; 
+   posTmp[1] = sHeight/2. - horn1HeightAtMCZERO + 2.0*CLHEP::cm; 
    // MCZERO is G4 coordinate 0.0, the center of tunnel, so the above number needs to be corrected for the 
    // shift in the center of the mother volume  
    posTmp[1]  -= yCorr;
@@ -1079,12 +1046,12 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mo
    G4String tName = G4String("ShieldingHorn1Top"); 
    const double tWidth = 208*in;
    const double tHeight = 94.0*in;
-   const double tLength = plTop->fParams[2] - 2.*tHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double tLength = plTop->fParams[2] - 2.*tHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *tBox = new G4Box(tName, tWidth/2., tHeight/2., tLength/2.);
    G4LogicalVolume *tLVol = new G4LogicalVolume(tBox, G4Material::GetMaterial(std::string("Slab_Stl")), tName); 
    
    posTmp[0] =0.; 
-   posTmp[1] += sHeight/2. + tHeight/2. + 4.0*cm; 
+   posTmp[1] += sHeight/2. + tHeight/2. + 4.0*CLHEP::cm; 
    new G4PVPlacement(&fRotBeamlineAngle, posTmp, tLVol, bName + std::string("_P"),
                        mother->GetLogicalVolume(), false, 1, true);
  
@@ -1105,13 +1072,13 @@ void LBNEDetectorConstruction::ConstructLBNEHorn1TrackingPlane(G4VPhysicalVolume
    const LBNEVolumePlacementData *plH1 = 
          fPlacementHandler->Find(G4String("Horn1TrackingPlane"), G4String("TargetHallAndHorn1"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn1TrackingPlane"));
-   const double z = plH1->fPosition[2] + plH1->fParams[2]/2.0 + 2.0*cm; //Position set at 2 cm after the end of Horn 1.
+   const double z = plH1->fPosition[2] + plH1->fParams[2]/2.0 + 2.0*CLHEP::cm; //Position set at 2 cm after the end of Horn 1.
 
-   const double widthTop =  80.00*cm; //Set the Dimension such that it just covers the mouth of Horn 1 end.
-   const double heightTop = 80.00*cm;
+   const double widthTop =  80.00*CLHEP::cm; //Set the Dimension such that it just covers the mouth of Horn 1 end.
+   const double heightTop = 80.00*CLHEP::cm;
    
 //   G4String topNameBetween = G4String("Horn1TrackingPlane");
-   G4Box *topBox = new G4Box("Horn1TrackingPlane", widthTop/2., heightTop/2.,0.5*mm); //Thickness of  0.5mm
+   G4Box *topBox = new G4Box("Horn1TrackingPlane", widthTop/2., heightTop/2.,0.5*CLHEP::mm); //Thickness of  0.5mm
    TrackingPlaneH1Logical = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")),"Horn1TrackingPlaneLogical"); 
    G4ThreeVector posTopLevel (0., 0., z);
 std::cerr
@@ -1131,7 +1098,7 @@ std::cerr
 
 void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother) {
 
-   const double in = 25.4*mm;
+   const double in = 25.4*CLHEP::mm;
 //
 // Install steel shielding around the Horn2 and the target. 
 //
@@ -1154,7 +1121,7 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother
    G4String bName = G4String("ShieldingHorn2Bottom"); 
    const double bWidth = 168*in;
    const double bHeight = 52.0*in;
-   const double bLength = plTop->fParams[2] - 2.*bHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double bLength = plTop->fParams[2] - 2.*bHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *bBox = new G4Box(bName, bWidth/2., bHeight/2., bLength/2.);
    G4LogicalVolume *bLVol = new G4LogicalVolume(bBox, G4Material::GetMaterial(std::string("Slab_Stl")), bName); 
    G4ThreeVector posTmp(0., 0., 0.); 
@@ -1176,12 +1143,12 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother
 //
    G4String sName = G4String("ShieldingHorn2Side"); 
    const double sWidth = 52.0*in;
-   const double sHeight = 256.8*in - 52.0*in - 4.0*cm; // oversize a bit, but no matter.. 
-   const double sLength = plTop->fParams[2] - 2.*sHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double sHeight = 256.8*in - 52.0*in - 4.0*CLHEP::cm; // oversize a bit, but no matter.. 
+   const double sLength = plTop->fParams[2] - 2.*sHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *sBox = new G4Box(sName, sWidth/2., sHeight/2., sLength/2.);
    G4LogicalVolume *sLVol = new G4LogicalVolume(sBox, G4Material::GetMaterial(std::string("Slab_Stl")), sName); 
    posTmp[0] = (-32.0 - 26.0)*in;
-   posTmp[1] = sHeight/2. - horn2Height + 2.0*cm; 
+   posTmp[1] = sHeight/2. - horn2Height + 2.0*CLHEP::cm; 
    // MCZERO is G4 coordinate 0.0, the center of tunnel, so the above number needs to be corrected for the 
    // shift in the center of the mother volume  
    posTmp[1]  -= yCorr;
@@ -1204,12 +1171,12 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother
    G4String tName = G4String("ShieldingHorn2Top"); 
    const double tWidth = 168*in;
    const double tHeight = 94.0*in;
-   const double tLength = plTop->fParams[2] - 2.*tHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double tLength = plTop->fParams[2] - 2.*tHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *tBox = new G4Box(tName, tWidth/2., tHeight/2., tLength/2.);
    G4LogicalVolume *tLVol = new G4LogicalVolume(tBox, G4Material::GetMaterial(std::string("Slab_Stl")), tName); 
    
    posTmp[0] =0.; 
-   posTmp[1] += sHeight/2. + tHeight/2. + 4.0*cm; 
+   posTmp[1] += sHeight/2. + tHeight/2. + 4.0*CLHEP::cm; 
    new G4PVPlacement(&fRotBeamlineAngle, posTmp, tLVol, bName + std::string("_P"),
                        mother->GetLogicalVolume(), false, 1, true);
  
@@ -1232,12 +1199,12 @@ void LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume
    const LBNEVolumePlacementData *plH2 = 
          fPlacementHandler->Find(G4String("Horn2TrackingPlane"), G4String("Horn2Hall"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
-   const double z = plH2->fPosition[2] + plH2->fParams[2]/2.0 + 2*cm; //2cm after the end of Horn 2
+   const double z = plH2->fPosition[2] + plH2->fParams[2]/2.0 + 2*CLHEP::cm; //2cm after the end of Horn 2
 
-   const double widthTop = 400*cm; //
-   const double heightTop =400*cm;
+   const double widthTop = 400*CLHEP::cm; //
+   const double heightTop =400*CLHEP::cm;
 //   G4String topNameBetween = G4String("Horn2TrackingPlane");
-   G4Box *topBox = new G4Box("Horn2TrackingPlane", widthTop/2., heightTop/2.,0.5*mm);
+   G4Box *topBox = new G4Box("Horn2TrackingPlane", widthTop/2., heightTop/2.,0.5*CLHEP::mm);
    TrackingPlaneH2Logical = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")),"Horn2TrackingPlaneLogical"); 
    G4ThreeVector posTopLevel (0., 0., z);
 std::cerr
@@ -1254,7 +1221,7 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
 // We have to construct a mother volume located in the tunnel, in between the 2 horns 
 // Based on the Horn1 and Honr 2 placements. 
 //
-   const double in = 25.4*mm;
+   const double in = 25.4*CLHEP::mm;
    const G4String nameM = mother->GetLogicalVolume()->GetName();
    if (nameM != G4String("Tunnel")) {
      std::cerr 
@@ -1270,12 +1237,12 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
    const LBNEVolumePlacementData *plH2 = 
          fPlacementHandler->Find(G4String("ShieldingBetweenHornsHorn"), G4String("Horn2Hall"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns"));
-   const double zStart = plH1->fPosition[2] + plH1->fParams[2]/2.0 + 5.0*cm;
-   const double zEnd = plH2->fPosition[2] - plH2->fParams[2]/2.0 - 5.0*cm;
+   const double zStart = plH1->fPosition[2] + plH1->fParams[2]/2.0 + 5.0*CLHEP::cm;
+   const double zEnd = plH2->fPosition[2] - plH2->fParams[2]/2.0 - 5.0*CLHEP::cm;
    const double lengthTop = zEnd - zStart;
 //   std::cerr << " Length of the Horn1 to Horn2 corridor " << lengthTop << std::endl;
-   const double widthTop = plMother->fParams[0] - 10.0*cm;
-   const double heightTop = plMother->fParams[1] - 10.0*cm;
+   const double widthTop = plMother->fParams[0] - 10.0*CLHEP::cm;
+   const double heightTop = plMother->fParams[1] - 10.0*CLHEP::cm;
    G4String topNameBetween = G4String("Horn1ToHorn2Corridor");
    G4Box *topBox = new G4Box(topNameBetween, widthTop/2., heightTop/2.,lengthTop/2.);
    G4LogicalVolume *topLevVol = new G4LogicalVolume(topBox, G4Material::GetMaterial(G4String("Air")), topNameBetween); 
@@ -1293,7 +1260,7 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
    G4String bName = G4String("ShieldingHornCorridorBottom"); 
    const double bWidth = 168*in; // take the width of Horn2.  
    const double bHeight = 52.0*in;
-   const double bLength = lengthTop - 2.*bHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double bLength = lengthTop - 2.*bHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *bBox = new G4Box(bName, bWidth/2., bHeight/2., bLength/2.);
    G4LogicalVolume *bLVol = new G4LogicalVolume(bBox, G4Material::GetMaterial(std::string("Slab_Stl")), bName); 
    G4ThreeVector posTmp(0., 0., 0.); 
@@ -1308,12 +1275,12 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
 //
    G4String sName = G4String("ShieldingHornCorridorSide"); 
    const double sWidth = 52.0*in;
-   const double sHeight = 256.8*in - 52.0*in - 5.0*cm ; // approximate  
-   const double sLength = lengthTop - 2.*sHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double sHeight = 256.8*in - 52.0*in - 5.0*CLHEP::cm ; // approximate  
+   const double sLength = lengthTop - 2.*sHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *sBox = new G4Box(sName, sWidth/2., sHeight/2., sLength/2.);
    G4LogicalVolume *sLVol = new G4LogicalVolume(sBox, G4Material::GetMaterial(std::string("Slab_Stl")), sName); 
    posTmp[0] = (-32.0 - 26.0)*in;
-   posTmp[1] = sHeight/2. - beamlineHeight + 2.0*cm; 
+   posTmp[1] = sHeight/2. - beamlineHeight + 2.0*CLHEP::cm; 
 //   std::cerr << "ConstructLBNEShieldingBetweenHorns .... "<< sName  
 //	   <<  "   X pos. = " << posTmp[0] << " Y " << posTmp[1] << std::endl;
    new G4PVPlacement(&fRotBeamlineAngle, posTmp, sLVol, sName + std::string("_LeftP"),
@@ -1327,12 +1294,12 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVol
    G4String tName = G4String("ShieldingHornCorridorTop"); 
    const double tWidth = 168*in;
    const double tHeight = 94.0*in;
-   const double tLength = lengthTop - 2.*tHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*cm;
+   const double tLength = lengthTop - 2.*tHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *tBox = new G4Box(tName, tWidth/2., tHeight/2., tLength/2.);
    G4LogicalVolume *tLVol = new G4LogicalVolume(tBox, G4Material::GetMaterial(std::string("Slab_Stl")), tName); 
    
    posTmp[0] =0.; 
-   posTmp[1] += sHeight/2. + tHeight/2. + 4.0*cm; 
+   posTmp[1] += sHeight/2. + tHeight/2. + 4.0*CLHEP::cm; 
    new G4PVPlacement(&fRotBeamlineAngle, posTmp, tLVol, bName + std::string("_P"),
                        vTopLevel->GetLogicalVolume(), false, 1, true);
 }
@@ -1352,18 +1319,18 @@ void LBNEDetectorConstruction::ConstructLBNFShielding(G4VPhysicalVolume *mother)
    const LBNEVolumePlacementData *plH1 = 
          fPlacementHandler->Find(G4String("LBNFShielding"), G4String("TargetHallAndHorn1"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNFShielding"));
-   const double zStart = plH1->fPosition[2] + plH1->fParams[2]/2.0 + 5.0*cm;
-   const double zEnd = fPlacementHandler->GetDecayPipeLongPosition() - 5.0*cm;
+   const double zStart = plH1->fPosition[2] + plH1->fParams[2]/2.0 + 5.0*CLHEP::cm;
+   const double zEnd = fPlacementHandler->GetDecayPipeLongPosition() - 5.0*CLHEP::cm;
    const double lengthAll = zEnd - zStart;
-   const double widthSide = 0.5*(plMother->fParams[0] - 2.0*cm - fPlacementHandler->GetChaseWidthForLBNF());
-   const double heightTopBot = 0.5*(plMother->fParams[1] - 2.0*cm - fPlacementHandler->GetChaseWidthForLBNF());
-   const double widthTopBot = plMother->fParams[0] - 2.0*cm;
-   const double heightSide = (plMother->fParams[1] - 1.0*cm - 2.0*heightTopBot);
+   const double widthSide = 0.5*(plMother->fParams[0] - 2.0*CLHEP::cm - fPlacementHandler->GetChaseWidthForLBNF());
+   const double heightTopBot = 0.5*(plMother->fParams[1] - 2.0*CLHEP::cm - fPlacementHandler->GetChaseWidthForLBNF());
+   const double widthTopBot = plMother->fParams[0] - 2.0*CLHEP::cm;
+   const double heightSide = (plMother->fParams[1] - 1.0*CLHEP::cm - 2.0*heightTopBot);
   // Bottom, or top, since the tunnel is symmetric. But we keep names, duplicate volume, but easier to debug.  
    G4String botName = G4String("LBNFChaseShieldBottom");
    G4Box *botBox = new G4Box(botName, widthTopBot/2., heightTopBot/2., lengthAll/2.);
    G4LogicalVolume *botLevVol = new G4LogicalVolume(botBox, G4Material::GetMaterial(G4String("Slab_Stl")), botName);
-   const double botY = -1.0*(plMother->fParams[1]/2. - heightTopBot/2. - 0.5*cm);
+   const double botY = -1.0*(plMother->fParams[1]/2. - heightTopBot/2. - 0.5*CLHEP::cm);
    G4ThreeVector botPosV (0., botY, 0.5*(zStart + zEnd));
    new G4PVPlacement((G4RotationMatrix *) 0, botPosV, botLevVol , botName + std::string("_P"),
                                                 mother->GetLogicalVolume(), false, 1, true);
@@ -1380,7 +1347,7 @@ void LBNEDetectorConstruction::ConstructLBNFShielding(G4VPhysicalVolume *mother)
    G4String sideName = G4String("LBNFChaseShieldSide");
    G4Box *sideBox = new G4Box(sideName, widthSide/2., heightSide/2., lengthAll/2.);
    G4LogicalVolume *sideVol = new G4LogicalVolume(sideBox, G4Material::GetMaterial(G4String("Slab_Stl")), sideName);
-   const double sideX = -1.0 *(plMother->fParams[0]/2. -  widthSide/2. -0.5*cm);
+   const double sideX = -1.0 *(plMother->fParams[0]/2. -  widthSide/2. -0.5*CLHEP::cm);
    G4ThreeVector sidePosV (-sideX, 0., 0.5*(zStart + zEnd));
    new G4PVPlacement((G4RotationMatrix *) 0, sidePosV, sideVol , sideName + std::string("_PxN"),
                                                 mother->GetLogicalVolume(), false, 1, true);
@@ -1401,13 +1368,13 @@ void LBNEDetectorConstruction::ConstructLBNEDecayPipeTrackingPlane(G4VPhysicalVo
    const LBNEVolumePlacementData *plD1 = 
          fPlacementHandler->Find(G4String("DPTrackingPlane"), G4String("DecayPipeHall"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEDecayPipeTrackingPlane"));
-   const double z = plD1->fPosition[2] - plD1->fParams[2]/2.0 - 0.5*cm;
+   const double z = plD1->fPosition[2] - plD1->fParams[2]/2.0 - 0.5*CLHEP::cm;
 
-   const double widthTop =  250.00*cm;
-   const double heightTop = 250.00*cm;
+   const double widthTop =  250.00*CLHEP::cm;
+   const double heightTop = 250.00*CLHEP::cm;
    
 //   G4String topNameBetween = G4String("Horn1TrackingPlane");
-   G4Box *topBox = new G4Box("DPTrackingPlane", widthTop/2., heightTop/2.,0.5*mm);
+   G4Box *topBox = new G4Box("DPTrackingPlane", widthTop/2., heightTop/2.,0.5*CLHEP::mm);
    TrackingPlaneDPLogical = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")),"DecayPipeTrackingPlaneLogical"); 
    G4ThreeVector posTopLevel (0., 0., z);
 std::cerr
@@ -1521,9 +1488,9 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
 	 maxHalfHeight = std::abs(loc[0]) + aTube->GetOuterRadius();
        // Height is along Y G4lbne orientation, which is negative X in MARS 
      }
-     maxHalfHeight += 5.0*cm;
-     maxHalfWidth += 5.0*cm;
-     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*cm;;
+     maxHalfHeight += 5.0*CLHEP::cm;
+     maxHalfWidth += 5.0*CLHEP::cm;
+     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*CLHEP::cm;;
      std::cerr << " Container volume for MARS, 1/2 width " 
 	       << maxHalfWidth << " 1/2 Height " << maxHalfHeight 
 	     << " 1/2 length " << maxHalfLength << std::endl;
@@ -1537,17 +1504,17 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
        fPlacementHandler->Find(G4String("MarsHorn1"), G4String("Tunnel"), 
 	                         G4String("LBNEDetectorConstruction::DropMarsTargetHorns"));
      //const double zzz = maxHalfLength + plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 
-     //    std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*cm;
+     //    std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*CLHEP::cm;
 	
-     double zzz = 1.365*m;
+     double zzz = 1.365*CLHEP::m;
  	
      std::cerr << " Position in tunnel (center) " << plTunnel->fPosition[2] 
 	       << " ZPosMars " << zzz <<  std::endl;
        
      // One may have to adjust the height of the mars geometry ... not done yet
 
-     //const double yyy = 2.3*m; 
-     const double yyy = 0*m; 
+     //const double yyy = 2.3*CLHEP::m; 
+     const double yyy = 0.; 
      G4ThreeVector posHorn1Mars(0., yyy, zzz);
      
      new G4PVPlacement(0, posHorn1Mars, aMarsHorn1L, "MarsHorn1", 
@@ -1561,18 +1528,18 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
        const G4Tubs *aBox = static_cast<const G4Tubs *>(lVol->GetSolid());
        G4ThreeVector loc = pVol->GetObjectTranslation();
 //       const double yyy = loc[0]  - marsHorn1Height + maxHalfHeight;  
-       double yyy = loc[0] ;  // Up to a sign!!! 
+       double yyyI = loc[0] ;  // Up to a sign!!! 
        const double xxx = loc[1]; // Y G4LBNE = -X Mars. Was centered in MARS, set to 0., o.k.
          // X G4LBNE = Y Mars. !! Not centered in Mars! Perhaps, ned a shift due to the 
         // the different size of the mother volume  
 //       const double zzz = loc[2] - marsHorn1Length + maxHalfLength;
-       double zzz = loc[2]; // Setting up this last to avoid air to air volume overlap. 
+       double zzzI = loc[2]; // Setting up this last to avoid air to air volume overlap. 
        if (lVol->GetName().find("AH_horn1") != std::string::npos) {
-          yyy += 0.1*mm; // To avoid clash.. Cosmetic 
+          yyyI += 0.1*CLHEP::mm; // To avoid clash.. Cosmetic 
        // Note: for release v3r0px up to v3r0p10, this was set to 27.9 m 
-	  zzz = loc[2] - 27.0*m; 
+	  zzzI = loc[2] - 27.0*CLHEP::m; 
        }
-       G4ThreeVector posTmp(xxx, yyy, zzz);
+       G4ThreeVector posTmp(xxx, yyyI, zzzI);
        std::cerr << " Placing volume " << lVol->GetName() << " at " << posTmp << " 1/2 length (G4 coord)  " 
 	<<  aBox->GetZHalfLength() << std::endl;
        //std::cerr << "  .... Extend in X " << posTmp[0] - aBox->GetYHalfLength() 
@@ -1621,9 +1588,9 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
 	 maxHalfHeight = std::abs(loc[0]) + aTube->GetOuterRadius();
        // Height is along Y G4lbne orientation, which is negative X in MARS 
      }
-     maxHalfHeight += 5.0*cm;
-     maxHalfWidth += 5.0*cm;
-     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*cm;;
+     maxHalfHeight += 5.0*CLHEP::cm;
+     maxHalfWidth += 5.0*CLHEP::cm;
+     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*CLHEP::cm;
      std::cerr << " Container volume for MARS, 1/2 width " 
 	       << maxHalfWidth << " 1/2 Height " << maxHalfHeight 
 	     << " 1/2 length " << maxHalfLength << std::endl;
@@ -1637,17 +1604,16 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
        fPlacementHandler->Find(G4String("MarsHorn2"), G4String("Tunnel"), 
 	                         G4String("LBNEDetectorConstruction::DropMarsTargetHorns"));
      //const double zzz = maxHalfLength + plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 
-     //    std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*cm;
+     //    std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*CLHEP::cm;
 	
-     zzz = 8.365*m;
+     zzz = 8.365*CLHEP::m;
  	
      std::cerr << " Position in tunnel (center) " << plTunnel2->fPosition[2] 
 	       << " ZPosMars " << zzz <<  std::endl;
        
      // One may have to adjust the height of the mars geometry ... not done yet
 
-     //const double yyy = 2.3*m; 
-     const double yyy2 = 0*m; 
+     const double yyy2 = 0; 
      G4ThreeVector posHorn2Mars(0., yyy2, zzz);
      
      new G4PVPlacement(0, posHorn2Mars, aMarsHorn2L, "MarsHorn2", 
@@ -1661,18 +1627,18 @@ void LBNEDetectorConstruction::DropMarsTargetHorns(G4VPhysicalVolume *tunnel) {
        const G4Tubs *aBox = static_cast<const G4Tubs *>(lVol->GetSolid());
        G4ThreeVector loc = pVol->GetObjectTranslation();
 //       const double yyy = loc[0]  - marsHorn2Height + maxHalfHeight;  
-       double yyy = loc[0] ;  // Up to a sign!!! 
+       double yyy3 = loc[0] ;  // Up to a sign!!! 
        const double xxx = loc[1]; // Y G4LBNE = -X Mars. Was centered in MARS, set to 0., o.k.
          // X G4LBNE = Y Mars. !! Not centered in Mars! Perhaps, ned a shift due to the 
         // the different size of the mother volume  
 //       const double zzz = loc[2] - marsHorn2Length + maxHalfLength;
-       double zzz = loc[2]; // Setting up this last to avoid air to air volume overlap. 
+       double zzz3 = loc[2]; // Setting up this last to avoid air to air volume overlap. 
        if (lVol->GetName().find("AH_horn2") != std::string::npos) {
-          yyy += 0.1*mm; // To avoid clash.. Cosmetic 
+          yyy3 += 0.1*CLHEP::mm; // To avoid clash.. Cosmetic 
        // Note: for release v3r0px up to v3r0p10, this was set to 27.9 m 
-	  zzz = loc[2] - 27.0*m; 
+	  zzz3 = loc[2] - 27.0*CLHEP::m; 
        }
-       G4ThreeVector posTmp(xxx, yyy, zzz);
+       G4ThreeVector posTmp(xxx, yyy3, zzz3);
        std::cerr << " Placing volume " << lVol->GetName() << " at " << posTmp << " 1/2 length (G4 coord)  " 
 	<<  aBox->GetZHalfLength() << std::endl;
        //std::cerr << "  .... Extend in X " << posTmp[0] - aBox->GetYHalfLength() 
@@ -1770,18 +1736,18 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
     DwStrAbsSteelWidth = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DwStrAbsSteelWidth",this);
     DwStrAbsSteelWidth->SetParameterName("Steel Downstr Width",true);
     DwStrAbsSteelWidth->SetGuidance("Define the downstream width (m) of the steel volume in the simple geometry of absorber. Default value is ...");
-    LBNEDetector->SetDwStrAbsSteelWidth(1.865*m);
+    LBNEDetector->SetDwStrAbsSteelWidth(1.865*CLHEP::m);
     DwStrAbsSteelWidth->SetDefaultUnit("m");
     DwStrAbsSteelWidth->AvailableForStates(G4State_PreInit);
 
     DwStrAbsConcreteWidth = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DwStrAbsConcreteWidth",this);
     DwStrAbsConcreteWidth->SetParameterName("Concrete Downstr Width",true);
     DwStrAbsConcreteWidth->SetGuidance("Define the downstream width (m) of the concrete volume in the simple geometry of absorber. Default value is ...");
-    LBNEDetector->SetDwStrAbsConcreteWidth(1.33*m);
+    LBNEDetector->SetDwStrAbsConcreteWidth(1.33*CLHEP::m);
     DwStrAbsConcreteWidth ->SetDefaultUnit("m");
     DwStrAbsConcreteWidth->AvailableForStates(G4State_PreInit);
 
-   new G4UnitDefinition("kiloampere" , "kA", "Electric current", 1000.*ampere);   
+   new G4UnitDefinition("kiloampere" , "kA", "Electric current", 1000.*CLHEP::ampere);   
    SetHornCurrent = new
      G4UIcmdWithADoubleAndUnit("/LBNE/det/seHornCurrent",this);
    SetHornCurrent->SetParameterName("Horn Current", false);
@@ -1797,7 +1763,7 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
    aGuidance += std::string("  MINOS Document 5694-v1, section 5.2.4, p150 - 156 \n");
    SetSkinDepthInnerRad->SetGuidance(aGuidance.c_str());
    SetSkinDepthInnerRad->SetParameterName("SetSkinDepthInnerRad",true);
-   SetSkinDepthInnerRad->SetDefaultValue (1.0e10*mm);
+   SetSkinDepthInnerRad->SetDefaultValue (1.0e10*CLHEP::mm);
    SetSkinDepthInnerRad->AvailableForStates(G4State_PreInit);
    }
    {
