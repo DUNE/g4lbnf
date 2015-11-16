@@ -85,8 +85,6 @@ private:
    G4ThreeVector fPosition;  // The actual position with respect to the nominal alignment.
                             //  That is, if the alignment is really really good, then fPosition goes towards the null vector. 
 
-//   LBNESurveyorMessenger fMessenger; Obsolete...
-
 public:
    inline const std::string& GetName() const {return fName;}
    inline void SetTolerance(const  G4ThreeVector &tolerance) { fTolerance = tolerance; }
