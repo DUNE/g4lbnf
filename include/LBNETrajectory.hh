@@ -105,7 +105,7 @@ class LBNETrajectory : public G4VTrajectory
   
    virtual void ShowTrajectory() const;
    virtual void ShowTrajectory(std::ostream& o) const;
-   virtual void DrawTrajectory(G4int i_mode=0) const;
+   virtual void DrawTrajectory() const;
 
    virtual const std::map<G4String,G4AttDef>* GetAttDefs() const;
    virtual std::vector<G4AttValue>* CreateAttValues() const;
