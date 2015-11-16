@@ -15,8 +15,6 @@
 #include "G4UIdirectory.hh"
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
-//#include "LBNEStandardPerson.hh"
-//#include "LBNEDetectorMessenger.hh"
 #include "LBNEVolumePlacements.hh"
 #include "G4Element.hh"
 
@@ -29,13 +27,6 @@ class G4VisAttributes;
 class LBNEMagneticField;
 class LBNEMagneticFieldIC;
 class LBNEMagneticFieldOC;
-
-//class LBNESubVolume;
-//class LBNEHadronAbsorber;
-//class LBNEDecayPipe;
-//class LBNETarget;
-//class LBNEBaffle;
-//class LBNEHornAssembly;
 
 class LBNEDetectorConstruction : public G4VUserDetectorConstruction
 {
@@ -50,11 +41,8 @@ public:
   
   void CheckOverlaps();
     
-  void UpdateGeometry(); // Obsolete..
-
   void InitializeSubVolumes();
   void InitializeMaterials();
-  void SetCheckOverlaps(bool val){ fCheckOverlaps = val; }
   void SetConstructTarget(bool val) { fConstructTarget = val; }
   void SetSimulationType(G4String val) { fSimulationType = val; }
   void SetBeamlineAngle(G4double angle) { fBeamlineAngle = angle; }
@@ -81,13 +69,6 @@ private:
 
   // Geometric instantiations
   LBNEVolumePlacements*                  fPlacementHandler;
-
-  //LBNETarget                            *fTarget;
-  //LBNEBaffle                            *fBaffle;
-  //LBNEHornAssembly                      *fHornAssembly;
-//  LBNEDecayPipe*                        fDecayPipe;
-//  LBNEHadronAbsorber*                   fHadronAbsorber;
-//  LBNEStandardPerson*                   fStandardPerson;
    
   // Horn current value
   G4double fHornCurrent;
@@ -112,7 +93,6 @@ private:
   G4double fAbsorberHallY;
   G4double fAbsorberHallZ;
   // Flags that can be set by messenger
-  bool fCheckOverlaps; // Obsolete, handled in LBNEVolumePlacements
   bool fConstructTarget;
   G4String fSimulationType;
   bool fConstructSimpAbsorber;
@@ -138,10 +118,7 @@ private:
 
 //
 //LBNE stuff
-// some of these are old remant definition from v2. Obsolete, but cost little to keep.. 
 
-  void ConstructLBNEBaffle();
-  void ConstructLBNEDecayPipe();
   void ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolume* vPhys); //simpler absorber
   void ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVolume* vPhys); //simpler absorber
   void ConstructLBNEHadronAbsorber(G4VPhysicalVolume* vPhys);
