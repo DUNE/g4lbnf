@@ -144,7 +144,7 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   KillTrackingThreshold = new G4UIcmdWithADoubleAndUnit("/LBNE/run/KillTrackingThreshold",this);
   KillTrackingThreshold->SetGuidance("Sets Kill Tracking on or off");
   KillTrackingThreshold->SetParameterName("KillTrackingThreshold",true);
-  KillTrackingThreshold->SetDefaultValue(0.050*GeV);
+  KillTrackingThreshold->SetDefaultValue(0.050*CLHEP::GeV);
   KillTrackingThreshold->AvailableForStates(G4State_PreInit,G4State_Idle);
 
   setStepLimit = new G4UIcmdWithADoubleAndUnit("/LBNE/run/setStepLimit",this);
@@ -336,7 +336,6 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    {
       std::cerr << " Physics List Name is now  " << newValues << std::endl;
 //      std::cerr << " .... And quit nonsense physics list  " << std::endl; exit(2);
-      LBNERunManager* runManager = dynamic_cast<LBNERunManager *>(G4RunManager::GetRunManager());
       runManager->SetPhysicsListName(newValues);
       runManager->InitializePhysics();
       std::cerr << " G4 Physics has been re-initialized .... " << std::endl;
@@ -365,7 +364,6 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
      } 
     if (command == SetSelectionByImportanceWeight) {
     
-       LBNERunManager* runManager = dynamic_cast<LBNERunManager *>(G4RunManager::GetRunManager());
        const LBNEStackingAction *staAct = reinterpret_cast<const LBNEStackingAction *> (runManager->GetUserStackingAction());
        staAct->SetDoImportanceWeightSelection(SetSelectionByImportanceWeight->GetNewBoolValue(newValues));
        if (staAct->GetDoImportanceWeightSelection()) 
@@ -398,7 +396,6 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    }   
    if (command == setRunID)
    {
-      G4RunManager* runManager = G4RunManager::GetRunManager();
       runManager->SetRunIDCounter(setRunID->GetNewIntValue(newValues));
    }
 
