@@ -49,7 +49,7 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
 
     //fTunnelPos(0),
 
-    fProtonMomentumMag(120.0*GeV),
+    fProtonMomentumMag(120.0*CLHEP::GeV),
     fProtonOrigin(0),
     fProtonMomentum(0),
     fProtonIntVertex(0),
@@ -64,14 +64,14 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
     fBeamOnTarget(false),
     fBeamOffsetX(0.0),
     fBeamOffsetY(0.0),
-    fBeamOffsetZ(-3.6*m), // beam divergence assumed to be very small... 
+    fBeamOffsetZ(-3.6*CLHEP::m), // beam divergence assumed to be very small... 
                           // If old way of defining the beam!.. See below. 
                           // Should place well in front of the baffle, 
 			  // hopefully not too much air in the way.. 
-    fBeamMaxValX(1.0*m),  // No truncation of the beam by default. 
-    fBeamMaxValY(1.0*m), // No truncation of the beam by default. 
-    fBeamSigmaX(1.3*mm),
-    fBeamSigmaY(1.3*mm),
+    fBeamMaxValX(1.0*CLHEP::m),  // No truncation of the beam by default. 
+    fBeamMaxValY(1.0*CLHEP::m), // No truncation of the beam by default. 
+    fBeamSigmaX(1.3*CLHEP::mm),
+    fBeamSigmaY(1.3*CLHEP::mm),
     fBeamAngleTheta(0.0),
     fBeamAnglePhi(0.0),
     fUseCourantSniderParams(true),
@@ -103,7 +103,7 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
    //
    // New default situation: for the 1.2 MW option.. 
    //
-    fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; fBeamBetaFunctionX = 110.9; fBeamBetaFunctionY = 110.9;
+    fBeamSigmaX = 1.7*CLHEP::mm; fBeamSigmaY = 1.7*CLHEP::mm; fBeamBetaFunctionX = 110.9; fBeamBetaFunctionY = 110.9;
    //
    // Test the estimate fo the beta function 
    //
@@ -145,8 +145,8 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
   }
   else fParticleGun->SetParticleDefinition(particleTable->FindParticle("proton"));
   
-  const double eBeam = std::sqrt(fProtonMomentumMag*fProtonMomentumMag + 0.938272*GeV*0.938272*GeV); 
-  const double pEkin = eBeam - 0.938272*GeV;
+  const double eBeam = std::sqrt(fProtonMomentumMag*fProtonMomentumMag + 0.938272*CLHEP::GeV*0.938272*CLHEP::GeV); 
+  const double pEkin = eBeam - 0.938272*CLHEP::GeV;
   fParticleGun->SetParticleEnergy(pEkin);
   // This needs to be implemented via data cards!!!
   G4ThreeVector beamPosition(0., 0., fBeamOffsetZ);
@@ -164,43 +164,43 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
 //  LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
 //  bool use1p2MW = volP->GetUse1p2MW();
   // Upgrade the beam sigma April 17: also the beam emittance!
-//  if (use1p2MW) { fBeamSigmaX = 1.7*mm; fBeamSigmaY = 1.7*mm; fBeamBetaFunctionX = 110.9; fBeamBetaFunctionY = 110.9;}
+//  if (use1p2MW) { fBeamSigmaX = 1.7*CLHEP::mm; fBeamSigmaY = 1.7*CLHEP::mm; fBeamBetaFunctionX = 110.9; fBeamBetaFunctionY = 110.9;}
 
 
   G4String spaces = "   ";
   std::cout << spaces << "Configuring the Proton beam..." << std::endl
-	    << spaces << "   Momentum          = " << fParticleGun->GetParticleMomentum()/GeV << " GeV/c" << std::endl
-	    << spaces << "   Kinetic Energy    = " << fParticleGun->GetParticleEnergy()/GeV << " GeV" << std::endl
-	    << spaces << "   Beam Offset, X    = " << fBeamOffsetX/mm << " mm" << std::endl
-	    << spaces << "   Beam Offset, Y    = " << fBeamOffsetY/mm << " mm" << std::endl
-	    << spaces << "   Beam Offset, Z    = " << fBeamOffsetZ/m << " m" << std::endl
-	    << spaces << "   Beam Sigma, X     = " << fBeamSigmaX/mm << " mm" << std::endl
-	    << spaces << "   Beam Sigma, Y     = " << fBeamSigmaY/mm << " mm" << std::endl
-	    << spaces << "   Beam Max. d|X|    = " << fBeamMaxValX/mm << " mm" << std::endl
-	    << spaces << "   Beam Max, d|Y|    = " << fBeamMaxValY/mm << " mm" << std::endl
+	    << spaces << "   Momentum          = " << fParticleGun->GetParticleMomentum()/CLHEP::GeV << " GeV/c" << std::endl
+	    << spaces << "   Kinetic Energy    = " << fParticleGun->GetParticleEnergy()/CLHEP::GeV << " GeV" << std::endl
+	    << spaces << "   Beam Offset, X    = " << fBeamOffsetX/CLHEP::mm << " mm" << std::endl
+	    << spaces << "   Beam Offset, Y    = " << fBeamOffsetY/CLHEP::mm << " mm" << std::endl
+	    << spaces << "   Beam Offset, Z    = " << fBeamOffsetZ/CLHEP::m << " m" << std::endl
+	    << spaces << "   Beam Sigma, X     = " << fBeamSigmaX/CLHEP::mm << " mm" << std::endl
+	    << spaces << "   Beam Sigma, Y     = " << fBeamSigmaY/CLHEP::mm << " mm" << std::endl
+	    << spaces << "   Beam Max. d|X|    = " << fBeamMaxValX/CLHEP::mm << " mm" << std::endl
+	    << spaces << "   Beam Max, d|Y|    = " << fBeamMaxValY/CLHEP::mm << " mm" << std::endl
 	    << spaces << "   Direction         = " << fParticleGun->GetParticleMomentumDirection() << std::endl;
 
   if (fUseCourantSniderParams && (!fUseMuonGeantino) && (!fUseChargedGeantino)) {
      
-     const double gammaLorentz = eBeam/(0.938272*GeV);
+     const double gammaLorentz = eBeam/(0.938272*CLHEP::GeV);
      const double betaLorentz = std::sqrt(1.0 - 1.0/(gammaLorentz*gammaLorentz));
      const double betaGammaLorentz = gammaLorentz*betaLorentz;
      
-     const double betaFuncStarX = (std::abs(fProtonMomentumMag - 120.*GeV) < 0.1) ? 
+     const double betaFuncStarX = (std::abs(fProtonMomentumMag - 120.*CLHEP::GeV) < 0.1) ? 
                               fBeamBetaFunctionX : 
-			      GetBetaFunctionvsBeamEnergy(fProtonMomentumMag/GeV); // in meters, not mm 
-     const double betaFuncStarY = (std::abs(fProtonMomentumMag - 120.*GeV) < 0.1) ? 
+			      GetBetaFunctionvsBeamEnergy(fProtonMomentumMag/CLHEP::GeV); // in meters, not mm 
+     const double betaFuncStarY = (std::abs(fProtonMomentumMag - 120.*CLHEP::GeV) < 0.1) ? 
                               fBeamBetaFunctionY : 
-			      GetBetaFunctionvsBeamEnergy(fProtonMomentumMag/GeV);
+			      GetBetaFunctionvsBeamEnergy(fProtonMomentumMag/CLHEP::GeV);
 			         
-     fBeamAlphaFunctionX = -(fBeamOffsetZ/m)/betaFuncStarX;
-     fBeamAlphaFunctionY = -(fBeamOffsetZ/m)/betaFuncStarY;
+     fBeamAlphaFunctionX = -(fBeamOffsetZ/CLHEP::m)/betaFuncStarX;
+     fBeamAlphaFunctionY = -(fBeamOffsetZ/CLHEP::m)/betaFuncStarY;
      
-     fBeamBetaFuncGenX = betaFuncStarX + ((fBeamOffsetZ/m)*(fBeamOffsetZ/m))/betaFuncStarX;// in meters
-     fBeamBetaFuncGenY = betaFuncStarY + ((fBeamOffsetZ/m)*(fBeamOffsetZ/m))/betaFuncStarY;
+     fBeamBetaFuncGenX = betaFuncStarX + ((fBeamOffsetZ/CLHEP::m)*(fBeamOffsetZ/CLHEP::m))/betaFuncStarX;// in meters
+     fBeamBetaFuncGenY = betaFuncStarY + ((fBeamOffsetZ/CLHEP::m)*(fBeamOffsetZ/CLHEP::m))/betaFuncStarY;
      
-     fBeamSigmaX = std::sqrt( 1.0e3 * fBeamBetaFuncGenX/m * fBeamEmittanceX/ (6.0*betaGammaLorentz)); // in mm 
-     fBeamSigmaY = std::sqrt(  1.0e3 * fBeamBetaFuncGenY/m * fBeamEmittanceY/ (6.0*betaGammaLorentz));
+     fBeamSigmaX = std::sqrt( 1.0e3 * fBeamBetaFuncGenX/CLHEP::m * fBeamEmittanceX/ (6.0*betaGammaLorentz)); // in mm 
+     fBeamSigmaY = std::sqrt(  1.0e3 * fBeamBetaFuncGenY/CLHEP::m * fBeamEmittanceY/ (6.0*betaGammaLorentz));
      std::cout << spaces << "Re-Configuring the Proton beam using Courant-Snider parameters " << std::endl;
      std::cout << spaces << "  Beta function X at Point of creation " << fBeamBetaFuncGenX << " m " << std::endl;
      std::cout << spaces << "  Beta function Y at Point of creation " << fBeamBetaFuncGenY << " m " << std::endl;
@@ -427,10 +427,10 @@ void LBNEPrimaryGeneratorAction::GenerateG4ProtonBeam(G4Event* anEvent)
                                    // but this is small error. 
         phaseX = 2.0*M_PI*G4RandFlat::shoot();
 	const double amplX = xFromEmitt/std::cos(phaseX);
-	dx += (std::sin(phaseX)*amplX - fBeamAlphaFunctionX*xFromEmitt)/(fBeamBetaFuncGenX*m); // in radian (mm/mm) 
+	dx += (std::sin(phaseX)*amplX - fBeamAlphaFunctionX*xFromEmitt)/(fBeamBetaFuncGenX*CLHEP::m); // in radian (mm/mm) 
         phaseY = 2.0*M_PI*G4RandFlat::shoot();
 	const double amplY = yFromEmitt/std::cos(phaseY);
-	dy += (std::sin(phaseY)*amplY - fBeamAlphaFunctionY*yFromEmitt)/(fBeamBetaFuncGenY*m);
+	dy += (std::sin(phaseY)*amplY - fBeamAlphaFunctionY*yFromEmitt)/(fBeamBetaFuncGenY*CLHEP::m);
     }
 
 //    if (std::abs(y0) > 5.0) {
@@ -472,9 +472,9 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 //        dPhi = 2.0*M_PI*G4RandFlat::shoot();
 	
     // Back door to test limits in case of Helium tube misalignments. 
-//    const double dPhi = 2.0*M_PI*G4RandFlat::shoot();
+    const double dPhi = 2.0*M_PI*G4RandFlat::shoot();
 //      const double dPhi = 0.;
-    const double dPhi = -M_PI/2. + 0.07893; // Shooting in a fixed direction.. Temporary 
+//    const double dPhi = -M_PI/2. + 0.07893; // Shooting in a fixed direction.. Temporary 
     double dx = dr*std::cos(dPhi);
 //    if (dx < 0.) dx *=-1.0; // Studying the right side (x > 0.);
     double dy = dr*std::sin(dPhi);
@@ -495,7 +495,7 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 //    const double dPhiPos = 2.0*M_PI*G4RandFlat::shoot();
 //    const double x =  G4RandGauss::shoot(0.0, 0.00001) + 26.0 * std::sin(dPhiPos);  
 //    const double y =  G4RandGauss::shoot(0.0, 0.00001) + 26.0 * std::cos(dPhiPos);
-//    const double x =  0.040*mm;
+//    const double x =  0.040*CLHEP::mm;
     double z =  fZOriginGeantino +  G4RandGauss::shoot(0.0, fSigmaZOriginGeantino);
     //
     // November 2014: scan in either Z, Y, angle or momentum. 
@@ -518,13 +518,13 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
       if (doScanInZPos) z += (evtId)*fZOriginForMuGeantino[1];
       double pMu = fMomentumForMuGeantino[0];
       if (doScanInMomentum) pMu += (evtId)*fMomentumForMuGeantino[1];
-      fProtonMomentumMag = std::sqrt(pMu*pMu + (105.658*105.658*MeV*MeV)); // misnomer.. 
+      fProtonMomentumMag = std::sqrt(pMu*pMu + (105.658*105.658*CLHEP::MeV*CLHEP::MeV)); // misnomer.. 
       if (fPtForMuGeantino[2] > 1.) { // Per request from Jim H. and Alberto, scan either in Z position of momentum, 
                                       // but at a fixed Pt 
         const double Pt = fPtForMuGeantino[0];
 	const double pTotal = std::sqrt(pMu*pMu + Pt*Pt); // pMu is Pz, here..
         direction = G4ThreeVector(0., Pt/pTotal, pMu/pTotal);
-        fProtonMomentumMag = std::sqrt(pTotal*pTotal + (105.658*105.658*MeV*MeV)); // misnomer.. 
+        fProtonMomentumMag = std::sqrt(pTotal*pTotal + (105.658*105.658*CLHEP::MeV*CLHEP::MeV)); // misnomer.. 
       }
        fMuGeantinoCnt++;
 //      std::cerr << " fAngleForMuGeantino .. " << fAngleForMuGeantino << " dy " << dy << std::endl;
@@ -534,7 +534,7 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
     fParticleGun->SetParticleMomentumDirection(direction);
 //    std::cerr << " Muon Vertex " << G4ThreeVector(x, y, z) << " direction " << direction << std::endl;
     if (fUseMuonGeantino || fUseChargedGeantino) {
-         fParticleGun->SetParticleEnergy(fProtonMomentumMag -  (105.658*MeV));
+         fParticleGun->SetParticleEnergy(fProtonMomentumMag -  (105.658*CLHEP::MeV));
 //	 std::cerr << " I am indeed calling for muon .. and quit " << std::endl; exit(2);
     }
      // back door use of the proton momentum data card.,
@@ -575,7 +575,7 @@ void LBNEPrimaryGeneratorAction::GenerateBeamFromInput(G4Event* anEvent)
     //
      if(fParticleGun){ delete fParticleGun; fParticleGun = 0;}
      fParticleGun = new G4ParticleGun(1);
-     fParticleGun->SetParticleEnergy(0.0*GeV);
+     fParticleGun->SetParticleEnergy(0.0*CLHEP::GeV);
     
     G4double x0,y0,z0,px,py,pz;
     G4String particleName;
@@ -583,15 +583,15 @@ void LBNEPrimaryGeneratorAction::GenerateBeamFromInput(G4Event* anEvent)
 
     fProtonN = fInputTree->GetLeaf("event")->GetValue();
     
-    x0 = fInputTree->GetLeaf("x")->GetValue()*cm;
-    y0 = fInputTree->GetLeaf("y")->GetValue()*cm;
+    x0 = fInputTree->GetLeaf("x")->GetValue()*CLHEP::cm;
+    y0 = fInputTree->GetLeaf("y")->GetValue()*CLHEP::cm;
     z0 = fBeamOffsetZ; // fixed translation!!! Input file not yet supported anyways... 
-//    z0 = fInputTree->GetLeaf("z")->GetValue()*cm+fLBNEData->GetTargetZ0(0)+fLBNEData->GetExtraFlukaNumiTargetZShift();
-    //z0 = fInputTree->GetLeaf("z")->GetValue()*cm+fLBNEData->TargetZ0+fLBNEData->GetExtraFlukaNumiTargetZShift();
+//    z0 = fInputTree->GetLeaf("z")->GetValue()*CLHEP::cm+fLBNEData->GetTargetZ0(0)+fLBNEData->GetExtraFlukaNumiTargetZShift();
+    //z0 = fInputTree->GetLeaf("z")->GetValue()*CLHEP::cm+fLBNEData->TargetZ0+fLBNEData->GetExtraFlukaNumiTargetZShift();
     
-    px = fInputTree->GetLeaf("px")->GetValue()*GeV;
-    py = fInputTree->GetLeaf("py")->GetValue()*GeV;
-    pz = fInputTree->GetLeaf("pz")->GetValue()*GeV;
+    px = fInputTree->GetLeaf("px")->GetValue()*CLHEP::GeV;
+    py = fInputTree->GetLeaf("py")->GetValue()*CLHEP::GeV;
+    pz = fInputTree->GetLeaf("pz")->GetValue()*CLHEP::GeV;
     
     fParticlePosition=G4ThreeVector(x0,y0,z0);
     fParticleMomentum=G4ThreeVector(px,py,pz);
@@ -600,30 +600,30 @@ void LBNEPrimaryGeneratorAction::GenerateBeamFromInput(G4Event* anEvent)
     fType = G4int(fInputTree->GetLeaf("type")->GetValue());
     fTgen = G4int(fInputTree->GetLeaf("gener")->GetValue());
     particleName=LBNEParticleCode::AsString(LBNEParticleCode::IntToEnum(fType));
-    fProtonOrigin   = G4ThreeVector(fInputTree->GetLeaf("protx")->GetValue()*cm,
-                                    fInputTree->GetLeaf("proty")->GetValue()*cm,
-                                    fInputTree->GetLeaf("protz")->GetValue()*cm);
-    fProtonMomentum = G4ThreeVector(fInputTree->GetLeaf("protpx")->GetValue()*cm,
-                                    fInputTree->GetLeaf("protpy")->GetValue()*cm,
-                                    fInputTree->GetLeaf("protpz")->GetValue()*cm);
+    fProtonOrigin   = G4ThreeVector(fInputTree->GetLeaf("protx")->GetValue()*CLHEP::cm,
+                                    fInputTree->GetLeaf("proty")->GetValue()*CLHEP::cm,
+                                    fInputTree->GetLeaf("protz")->GetValue()*CLHEP::cm);
+    fProtonMomentum = G4ThreeVector(fInputTree->GetLeaf("protpx")->GetValue()*CLHEP::cm,
+                                    fInputTree->GetLeaf("protpy")->GetValue()*CLHEP::cm,
+                                    fInputTree->GetLeaf("protpz")->GetValue()*CLHEP::cm);
     
 /*
     if (fLBNEData->GetUseMarsInput()){
-      fProtonIntVertex = G4ThreeVector(fInputTree->GetLeaf("pvtxx")->GetValue()*cm,
-                                       fInputTree->GetLeaf("pvtxy")->GetValue()*cm,
-                                       fInputTree->GetLeaf("pvtxz")->GetValue()*cm);
+      fProtonIntVertex = G4ThreeVector(fInputTree->GetLeaf("pvtxx")->GetValue()*CLHEP::cm,
+                                       fInputTree->GetLeaf("pvtxy")->GetValue()*CLHEP::cm,
+                                       fInputTree->GetLeaf("pvtxz")->GetValue()*CLHEP::cm);
     }
     else if (fLBNEData->GetUseFlukaInput()){
-      fProtonIntVertex = G4ThreeVector(fInputTree->GetLeaf("protvx")->GetValue()*cm,
-                                       fInputTree->GetLeaf("protvy")->GetValue()*cm,
-                                       fInputTree->GetLeaf("protvz")->GetValue()*cm);
+      fProtonIntVertex = G4ThreeVector(fInputTree->GetLeaf("protvx")->GetValue()*CLHEP::cm,
+                                       fInputTree->GetLeaf("protvy")->GetValue()*CLHEP::cm,
+                                       fInputTree->GetLeaf("protvz")->GetValue()*CLHEP::cm);
     }
 */    
     G4ParticleTable* particleTable = G4ParticleTable::GetParticleTable();
     fParticleGun->SetParticleDefinition(particleTable->FindParticle(particleName));
     //G4double mass=particleTable->FindParticle(particleName)->GetPDGMass();
     
-    //fParticleGun->SetParticleEnergy(sqrt(mass*mass+px*px+py*py+pz*pz)-mass);
+    //fParticleGun->SetParticleEnergy(sqrt(mass*CLHEP::mass+px*px+py*py+pz*pz)-mass);
     fParticleGun->SetParticlePosition(G4ThreeVector(x0,y0,z0));
     fParticleGun->SetParticleMomentum(G4ThreeVector(px,py,pz));
     fParticleGun->GeneratePrimaryVertex(anEvent);
@@ -652,10 +652,10 @@ void LBNEPrimaryGeneratorAction::GenerateFlukaPrimary(G4Event* anEvent) {
   std::string llStr(lineForFluka);
   std::istringstream llStrStr(llStr);  
   G4ThreeVector beamPosition(0., 0., 0.);
-  for (size_t k=0; k !=3; k++) { llStrStr >> beamPosition[k]; beamPosition[k] *= 1.0*cm; } 
+  for (size_t k=0; k !=3; k++) { llStrStr >> beamPosition[k]; beamPosition[k] *= 1.0*CLHEP::cm; } 
   fParticleGun->SetParticlePosition(beamPosition);  
   G4ThreeVector partMomentum(0.,0.,0.);
-  for (size_t k=0; k !=3; k++) { llStrStr >> partMomentum[k]; partMomentum[k] *= 1.0*GeV; }
+  for (size_t k=0; k !=3; k++) { llStrStr >> partMomentum[k]; partMomentum[k] *= 1.0*CLHEP::GeV; }
   G4ThreeVector beamDirection(partMomentum);
   double pTotTmp = beamDirection.mag();
   for (size_t k=0; k !=3; k++) beamDirection[k] /= pTotTmp;
