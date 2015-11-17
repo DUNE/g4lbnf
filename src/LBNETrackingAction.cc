@@ -78,12 +78,12 @@ void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
       int myPid = aTrack->GetParticleDefinition()->GetPDGEncoding();
       if ((std::abs(myPid) == 211) || (myPid == 2212)) {     
         double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += aTrack->GetMomentum()[k]*aTrack->GetMomentum()[k];
-        double pTot = std::sqrt(pTotSq)/GeV;
+        double pTot = std::sqrt(pTotSq)/CLHEP::GeV;
         if ((myPid == 2212) || ((pTot > 0.050) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
 	  int evtId = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
 	  fOutHadronAtVectex << " " << evtId;
           for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << aTrack->GetPosition()[k];
-          for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << (aTrack->GetMomentum()[k])/GeV;
+          for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << (aTrack->GetMomentum()[k])/CLHEP::GeV;
           fOutHadronAtVectex  << " " << myPid << std::endl; 
 	} 
       
