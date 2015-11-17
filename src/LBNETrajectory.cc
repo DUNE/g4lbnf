@@ -286,7 +286,7 @@ void LBNETrajectory::ShowTrajectory(std::ostream& o) const
     G4VTrajectory::ShowTrajectory(o);
 }
 //-------------------------------------------------------------------------
-void LBNETrajectory::DrawTrajectory(G4int /*i_mode*/) const
+void LBNETrajectory::DrawTrajectory() const
 {
    G4VVisManager* pVVisManager = G4VVisManager::GetConcreteInstance();
    G4ThreeVector pos;
