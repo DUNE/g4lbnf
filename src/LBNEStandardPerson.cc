@@ -61,25 +61,25 @@ void LBNEStandardPerson::ConstructSubvolume()
 //---------------------------------------------------------------------------// 
 
 //---------------------------------------------------------------------------// 
-//  G4double eps = 1.0e-6*cm;
+//  G4double eps = 1.0e-6*CLHEP::cm;
 
-  fHeadRadius = 10*cm;
-  fHeight = 170*cm;
-  fLegLength = 80*cm;
-  fLegRadius = 15*cm;
+  fHeadRadius = 10*CLHEP::cm;
+  fHeight = 170*CLHEP::cm;
+  fLegLength = 80*CLHEP::cm;
+  fLegRadius = 15*CLHEP::cm;
   fTorsoLength = fHeight - fLegLength;
-  fTorsoRadius = 18*cm;
+  fTorsoRadius = 18*CLHEP::cm;
   
   // Base Solids
   G4Sphere* headSolid = new G4Sphere("headSolid", 0, fHeadRadius, 
-                                      0, 360*deg, 
-                                      0, 180*deg);
+                                      0, 360*CLHEP::deg, 
+                                      0, 180*CLHEP::deg);
 
   G4Tubs* torsoSolid = new G4Tubs("torsoSolid", 0, fTorsoRadius,
-                                  fTorsoLength/2, 0, 360*deg);
+                                  fTorsoLength/2, 0, 360*CLHEP::deg);
 
   G4Tubs* legSolid = new G4Tubs("legSolid", 0, fLegRadius,
-                                  fLegLength/2, 0, 360*deg);
+                                  fLegLength/2, 0, 360*CLHEP::deg);
 
   G4UnionSolid *humanSolid = new G4UnionSolid("humanSolid", legSolid,
                                               torsoSolid, 0,
