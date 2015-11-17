@@ -21,8 +21,8 @@ fHornCurrent(0.),
 fEffectiveLength(0.),
 fOuterRadius(1.0e9),
 fOuterRadiusEff(1.0e9),
-fSkinDepth(4.1*mm),
-fSkinDepthInnerRad(1.0e10*mm), // Unrealistic high, because that was the default sometime ago. 
+fSkinDepth(4.1*CLHEP::mm),
+fSkinDepthInnerRad(1.0e10*CLHEP::mm), // Unrealistic high, because that was the default sometime ago. 
 fShift(2, 0.),
 fShiftSlope(2,0.)
 {
@@ -106,7 +106,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 {
 
   
-   G4double current = fHornCurrent/ampere/1000.;
+   G4double current = fHornCurrent/CLHEP::ampere/1000.;
 //   std::cerr << " LBNFMagneticFieldPolyconeHorn::GetFieldValue Z " << Point[2] << " current " << current << std::endl;
    for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
    // Intialization of the coordinate transform. 
@@ -119,7 +119,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
    if (r > fOuterRadius) return;
    if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm 
 
-   double magBField = current / (5.*r/cm)/10*tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
+   double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
 
    double radIC=0.;
    double radOC=0.;   
@@ -148,7 +148,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
         const double deltaRSq = (r*r - radIC*radIC);
 	const double factR = deltaRSq/surfCyl;     
 	fEffectiveSkinDepthFact = factR;
-       if (fSkinDepthInnerRad > 10.*mm) { // default assume very large skin depth, assume constant current 
+       if (fSkinDepthInnerRad > 10.*CLHEP::mm) { // default assume very large skin depth, assume constant current 
                                       // current density .
          magBField *= factR; // Assume uniform current density and apply Amps law. 
        } else { // Realistic skin depth. 
@@ -164,7 +164,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 //     std::cerr << " Field region at Z " << Point[2] << " r = " << r 
 //	   << " radIC " << radIC << " radOC " 
 //	   << radOC << "zLocD " << zLocD << " magBField " 
-//	   <<  magBField/tesla << " Bx " << Bfield[0]/tesla << std::endl;
+//	   <<  magBField/CLHEP::tesla << " Bx " << Bfield[0]/CLHEP::tesla << std::endl;
 }
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
 
@@ -174,7 +174,7 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
   fOut << " z zd r bphi " << std::endl;
   double zStart = -500. + fZShiftDrawingCoordinate;
   double zEnd = zStart + fEffectiveLength;
-  double rMax = fOuterRadius + 5.0*mm;
+  double rMax = fOuterRadius + 5.0*CLHEP::mm;
 //  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
 //  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
   const int numZStep = 1000;
@@ -188,7 +188,7 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
     const double zLocD = point[2] - fZShiftDrawingCoordinate;
     double radIC = 0.; double radOC = 0.;
     this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
-    double r = radIC - 0.25*mm;
+    double r = radIC - 0.25*CLHEP::mm;
     // inside the conductor... 
     while (r < rMax)  {
       const double phi = 2.0*M_PI*G4RandFlat::shoot();
@@ -197,8 +197,8 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
       double bf[3];
       this->GetFieldValue(point, &bf[0]);
       fOut << " " << z << "  " << zLocD << " " << r << " " 
-           << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/tesla << std::endl;
-      if (r < (radIC + 5.0*mm)) r += 0.1*mm;
+           << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/CLHEP::tesla << std::endl;
+      if (r < (radIC + 5.0*CLHEP::mm)) r += 0.1*CLHEP::mm;
       else  r += rStep;
     }
   } 
@@ -210,7 +210,7 @@ void LBNFMagneticFieldPolyconeHorn::fillTrajectories(const double Point[3], doub
  LBNERunManager* pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
  fOutTraj << " " << pRunManager->GetCurrentEvent()->GetEventID();
  for (size_t k=0; k!= 3; k++) fOutTraj << " " << Point[k];
- fOutTraj << " " << bx/tesla << " " << " " << by/tesla << std::endl;
+ fOutTraj << " " << bx/CLHEP::tesla << " " << " " << by/CLHEP::tesla << std::endl;
  // we flush, the destructor never called.. 
  fOutTraj.flush();
 }
