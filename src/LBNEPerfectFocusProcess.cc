@@ -54,10 +54,10 @@ LBNEPerfectFocusParticleChange* LBNEPerfectFocusProcess::PostStepDoIt (const G4T
    //
    // Displace the track radially and in Z to avoid having it going through the perfect focusing again. 
    //
-   aNewPos[2] += 1.*mm;
+   aNewPos[2] += 1.*CLHEP::mm;
    const double phi = std::atan2(aNewPos[1], aNewPos[0]);
-   aNewPos[0] += std::cos(phi)*1.*mm;
-   aNewPos[1] += std::sin(phi)*1.*mm;
+   aNewPos[0] += std::cos(phi)*1.*CLHEP::mm;
+   aNewPos[1] += std::sin(phi)*1.*CLHEP::mm;
    newTrInfo->SetPFFlag(1);
    newTrInfo->SetDecayCode(oldTrInfo->GetDecayCode());
    newTrInfo->SetTgen(oldTrInfo->GetTgen());
@@ -67,7 +67,7 @@ LBNEPerfectFocusParticleChange* LBNEPerfectFocusProcess::PostStepDoIt (const G4T
    G4DynamicParticle *aNewPart =  new G4DynamicParticle(pDef->GetDefinition(), aNewP);
    G4Track *aNewTrack = new G4Track(aNewPart, aTrack.GetLocalTime(), aNewPos);
 //   aNewTrack->SetUserInformation(newTrInfo); // It will get lost, G4 tracking Kernel does not bother to copy the User information. 
-// So, we comment this out... Sad... 
+// So, we coCLHEP::mment this out... Sad... 
    delete newTrInfo;
    // 
    fParticleChange = new LBNEPerfectFocusParticleChange();
@@ -119,12 +119,12 @@ G4double LBNEPerfectFocusProcess::GetFreePath(const G4Track &aTrack, G4double pr
    if (fZCoordForPerfectFocusing < 0. ) {
         const G4ThreeVector posT = aTrack.GetPosition(); 
      	const double radSq= posT[0]*posT[0] + posT[1]*posT[1];
-	if ((std::abs(radSq - fRCoordOutOfTargetSq) < 0.5*mm) && (posT[2] < 5000.*mm)) {
+	if ((std::abs(radSq - fRCoordOutOfTargetSq) < 0.5*CLHEP::mm) && (posT[2] < 5000.*CLHEP::mm)) {
 	 // it is unlikely that we will ever have a target longer than 5 meters 
 	  fRAtTriggerSq = radSq;
           fZAtTrigger = posT[2];
 //          std::cerr << "  LBNEPerfectFocusProcess::GetMeanFreePath, at crit. radius " << std::sqrt(rAtTriggerSq) << std::endl;
-          return 1.0e-5*mm; 
+          return 1.0e-5*CLHEP::mm; 
 	} else {
           return 1.0e103;
 	}					        
