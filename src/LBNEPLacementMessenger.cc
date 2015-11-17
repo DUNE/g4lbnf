@@ -19,10 +19,6 @@ LBNEPlacementMessenger* LBNEPlacementMessenger::Instance() {
 
 LBNEPlacementMessenger::~LBNEPlacementMessenger() {
 
-//  delete fWaterLayerThickInHorn;  // They belong to Geant4?  Actually, since we do single runs, don't matter.. 
-//  delete fDecayPipeLength;
-//  delete fHorn1Length;
-
 }
 
 LBNEPlacementMessenger::LBNEPlacementMessenger()
@@ -30,6 +26,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
 
 //   std::cerr << " LBNEPlacementMessenger::LBNEPlacementMessenger, contructor, starts " << std::endl;
    LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
+   {
    fDecayPipeLength  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/decayPipeLength",this);
    fDecayPipeLength->SetGuidance("Length of the decay Pipe");
    fDecayPipeLength->SetParameterName("decayPipeLength",true);
@@ -38,6 +35,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    fDecayPipeLength->SetDefaultUnit ("m");
    fDecayPipeLength->SetUnitCandidates ("cm m");
    fDecayPipeLength->AvailableForStates(G4State_PreInit);
+   }
    {
    fDecayPipeLongPosition  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/decayPipeLongPosition",this);
    fDecayPipeLongPosition->SetGuidance("Longitudinal Position of the entrance window of the decay pipe with respect to target");
@@ -591,7 +589,8 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
       fUseNumberOfHornsPoly->SetDefaultValue(0);
    }
    //
-   // October 2015, John LoSecco, P. L., adding the possibility 
+   // October/November 2015, John LoSecco, P. L., adding the possibility of parabolic
+   //  horns. 
    //
    {
       fSetPolyconeHornParabolic = new G4UIcmdWithAnInteger("/LBNE/det/SetPolyconeHornParabolic", this);
@@ -642,7 +641,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn2 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn2    \n  ");
      fHorn2PolyZStartPos->SetGuidance(guidance);
      fHorn2PolyZStartPos->SetParameterName("Horn2PolyZStartPos", true);
-     bool value = -5.0e3*m; // 
+     bool value = -5.0e3*CLHEP::m; // 
      fHorn2PolyZStartPos->SetDefaultValue(value);
      fHorn2PolyZStartPos->SetDefaultUnit ("mm");
      fHorn2PolyZStartPos->SetUnitCandidates ("mm cm m");
@@ -677,7 +676,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn3 Polycone Outer Radius conductor, for Horn3    \n  ");
      fHorn3PolyOuterRadius->SetGuidance(guidance);
      fHorn3PolyOuterRadius->SetParameterName("Horn3PolyOuterRadius", true);
-     fHorn3PolyOuterRadius->SetDefaultValue(75.0*cm);
+     fHorn3PolyOuterRadius->SetDefaultValue(75.0*CLHEP::cm);
      fHorn3PolyOuterRadius->SetDefaultUnit ("mm");
      fHorn3PolyOuterRadius->SetUnitCandidates ("mm cm m");
    }
@@ -686,7 +685,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn3 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn3    \n  ");
      fHorn3PolyZStartPos->SetGuidance(guidance);
      fHorn3PolyZStartPos->SetParameterName("Horn3PolyZStartPos", true);
-     bool value = -5.0e3*m; // 
+     bool value = -5.0e3*CLHEP::m; // 
      fHorn3PolyZStartPos->SetDefaultValue(value);
      fHorn3PolyZStartPos->SetDefaultUnit ("mm");
      fHorn3PolyZStartPos->SetUnitCandidates ("mm cm m");
@@ -721,7 +720,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn4 Polycone Outer Radius conductor, for Horn4    \n  ");
      fHorn4PolyOuterRadius->SetGuidance(guidance);
      fHorn4PolyOuterRadius->SetParameterName("Horn4PolyOuterRadius", true);
-     fHorn4PolyOuterRadius->SetDefaultValue(75.0*cm);
+     fHorn4PolyOuterRadius->SetDefaultValue(75.0*CLHEP::cm);
      fHorn4PolyOuterRadius->SetDefaultUnit ("mm");
      fHorn4PolyOuterRadius->SetUnitCandidates ("mm cm m");
    }
@@ -730,7 +729,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn4 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn4    \n  ");
      fHorn4PolyZStartPos->SetGuidance(guidance);
      fHorn4PolyZStartPos->SetParameterName("Horn4PolyZStartPos", true);
-     bool value = -5.0e3*m; // 
+     bool value = -5.0e3*CLHEP::m; // 
      fHorn4PolyZStartPos->SetDefaultValue(value);
      fHorn4PolyZStartPos->SetDefaultUnit ("mm");
      fHorn4PolyZStartPos->SetUnitCandidates ("mm cm m");
@@ -765,7 +764,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn5 Polycone Outer Radius conductor, for Horn5    \n  ");
      fHorn5PolyOuterRadius->SetGuidance(guidance);
      fHorn5PolyOuterRadius->SetParameterName("Horn5PolyOuterRadius", true);
-     fHorn5PolyOuterRadius->SetDefaultValue(75.0*cm);
+     fHorn5PolyOuterRadius->SetDefaultValue(75.0*CLHEP::cm);
      fHorn5PolyOuterRadius->SetDefaultUnit ("mm");
      fHorn5PolyOuterRadius->SetUnitCandidates ("mm cm m");
    }
@@ -774,7 +773,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn5 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn5    \n  ");
      fHorn5PolyZStartPos->SetGuidance(guidance);
      fHorn5PolyZStartPos->SetParameterName("Horn5PolyZStartPos", true);
-     bool value = -5.0e3*m; // 
+     bool value = -5.0e3*CLHEP::m; // 
      fHorn5PolyZStartPos->SetDefaultValue(value);
      fHorn5PolyZStartPos->SetDefaultUnit ("mm");
      fHorn5PolyZStartPos->SetUnitCandidates ("mm cm m");
@@ -899,12 +898,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      /*
      ** Obsolete, August - Sept 2014. Assume from now on 
      double valueL = volP->GetTargetSLengthGraphite(); //
-     const double lengthReturnFlow = 25.3*mm; //  empirically set.. Needs improvement. Must use variable in VolumePlacements. 
+     const double lengthReturnFlow = 25.3*CLHEP::mm; //  empirically set.. Needs improvement. Must use variable in VolumePlacements. 
            volP->SetTargetLengthOutsideHorn(cmdWD->GetNewDoubleValue(newValue) );
      double valIH =  valueL - cmdWD->GetNewDoubleValue(newValue) + lengthReturnFlow;
      // Not sure what to do for the multiSphere target. Need more info about the extra space for return 
      // flow of Helium.  Also, study precedence of data cards!!!! P.L., August 2014. 
-     if (valIH <  -2*mm) {
+     if (valIH <  -2*CLHEP::mm) {
        if (!volP->GetUse1p2MW()) {
           std::ostringstream mStrStr;
           mStrStr << " The target is completely retracted from Horn1. We assume a \"Nova-like\" configuration. \n " 
@@ -923,7 +922,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 	 } 	   
        } 
      }
-     else if ((!volP->GetHorn1MotherIsPolycone()) && (valIH <  (lengthReturnFlow + 5.0*mm)) && ( valIH > -2.0*mm)) {
+     else if ((!volP->GetHorn1MotherIsPolycone()) && (valIH <  (lengthReturnFlow + 5.0*CLHEP::mm)) && ( valIH > -2.0*CLHEP::mm)) {
           std::ostringstream mStrStr;
           mStrStr << " The target is almost completely retracted from Horn1. " <<
 	          " The Upstream/Downstream arbitrary split cuts into the target end.  " 
@@ -954,6 +953,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetRemoveTargetAlltogether(cmdB->GetNewBoolValue(newValue.c_str()));
    }
   
+   
    if (command == fUseSimpleTargetCylinder) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetUseSimpleTargetCylinder(cmdB->GetNewBoolValue(newValue.c_str()));
