@@ -39,7 +39,7 @@
 LBNESteppingAction::LBNESteppingAction()
 {
   pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
- fKillTrackingThreshold = 0.050*GeV;
+ fKillTrackingThreshold = 0.050*CLHEP::GeV;
  if (pRunManager->GetVerboseLevel() > 0) {
    std::cerr << " LBNESteppingAction::LBNESteppingAction called ... " << std::endl;
  }
@@ -63,12 +63,13 @@ LBNESteppingAction::LBNESteppingAction()
  fGenerateVoxelsRScale = 5.0;
  fGenerateVoxelsRMax = 2000.0;
  fGenerateVoxelsIRKMax = fGenerateVoxelsRScale*std::log(fGenerateVoxelsRMax);
+ 
+ 
 }
 //----------------------------------------------------------------------
 LBNESteppingAction::~LBNESteppingAction()
 {
  if (fOutStudy.is_open()) {
-    std::cerr << " fOutStudy is open !.. " << std::endl;
     if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) {
      std::cerr << " Dumping in for RZVoxels, num Voxels = " << fRZVoxelsData.size() << std::endl;
      for(std::map<int, int>::const_iterator itMRZ=fRZVoxelsData.begin(); 
@@ -229,7 +230,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 //  const G4Track *theTrack = theStep->GetTrack();
 //  const G4DynamicParticle *pDef = theTrack->GetDynamicParticle();
 //  const int pId = pDef->GetDefinition()->GetPDGEncoding();
-//  if (((std::abs(pId) == 211) || (std::abs(pId) == 321)) && (theStep->GetPreStepPoint()->GetPosition()[2] < 2000.*mm)) {
+//  if (((std::abs(pId) == 211) || (std::abs(pId) == 321)) && (theStep->GetPreStepPoint()->GetPosition()[2] < 2000.*CLHEP::mm)) {
 //      const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(theTrack->GetUserInformation());
 //      std::cerr << " Pion or Kaon, Id " << theTrack->GetTrackID() << "  at " << theStep->GetPreStepPoint()->GetPosition() 
 //                << " Momentum " << theTrack->GetMomentum() << " Flag " << oldTrInfo->GetPFFlag() << std::endl;
@@ -689,7 +690,7 @@ void LBNESteppingAction::StudyAbsorption(const G4Step * theStep) {
    }
    if (!goneThroughHorn2Entr) {
      totalAbsHorn2Entr += ll/material->GetNuclearInterLength();
-//     if (theTrack->GetTrackLength() < (6000.0*mm)) 
+//     if (theTrack->GetTrackLength() < (6000.0*CLHEP::mm)) 
 //       std::cerr << " trackLength = " << theTrack->GetTrackLength() << " Z = " << postPtr->GetPosition()[2] << 
 //         " Abs L " << totalAbsHorn2Entr << std::endl;
      
@@ -722,7 +723,7 @@ void LBNESteppingAction::StudyPropagation(const G4Step * theStep) {
    if (prePtr == 0) return;
    G4StepPoint* postPtr = theStep->GetPostStepPoint();
    if (postPtr == 0) return;
-   if (theStep->GetStepLength() < 0.1*mm) return;
+   if (theStep->GetStepLength() < 0.1*CLHEP::mm) return;
    G4LogicalVolume *volPost = postPtr->GetPhysicalVolume()->GetLogicalVolume();
    G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();
    std::string volNamePost(volPost->GetName());
@@ -835,6 +836,7 @@ void LBNESteppingAction::StudyCheckOverlap(const G4Step * theStep) {
      fOutStudy << std::endl;
   }
 }
+
 void LBNESteppingAction::StudyCheckMagneticTilts(const G4Step * theStep) {
 //
 //make sure we are dealing with a geantino... 
@@ -933,7 +935,6 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
   int idEvt = pRunManager->GetCurrentEvent()->GetEventID();
   if (fEvtIdPrevious != idEvt) {
       if (fOutStepStudy.is_open()) fOutStepStudy.close();
-      int idEvt = pRunManager->GetCurrentEvent()->GetEventID();
       std::ostringstream fNameStrStr; fNameStrStr << "./StepSudiesMagn_Evt" << idEvt << ".txt";
       std::string fNameStr(fNameStrStr.str());
       fOutStepStudy.open(fNameStr.c_str());
@@ -958,19 +959,19 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
   G4ThreeVector preVec = prePtr->GetMomentum();
   fOutStepStudy << " " << postVec[0]/postVec[2];
   fOutStepStudy << " " << postVec[1]/postVec[2];
-  const double ptPre = std::sqrt(preVec[0]*preVec[0] + preVec[1]*preVec[1])/GeV;
-  const double ptPost = std::sqrt(postVec[0]*postVec[0] + postVec[1]*postVec[1])/GeV;
+  const double ptPre = std::sqrt(preVec[0]*preVec[0] + preVec[1]*preVec[1])/CLHEP::GeV;
+  const double ptPost = std::sqrt(postVec[0]*postVec[0] + postVec[1]*postVec[1])/CLHEP::GeV;
   fOutStepStudy << " " << ptPost - ptPre;
   // Use our our utility to navigate to find the right field
   const G4Field *aField = 0;
-  LBNEMagneticFieldHorn *myField = 0;
+  const LBNEMagneticFieldHorn *myField;
   double effInnerRad = 0; double effOuterRad = 0; double effSkinD = 0.;
   LBNEVolumePlacements *aPlacementHandler= LBNEVolumePlacements::Instance();
   if ((postPtr->GetPosition()[2] > -500.) && (postPtr->GetPosition()[2] < 5000.)) {
     const LBNEVolumePlacementData *pl = 
         aPlacementHandler->Find("FieldHorn1", "Horn1PolyM1", "DetectorConstruction");
     aField = pl->fCurrent->GetFieldManager()->GetDetectorField();
-    const LBNEMagneticFieldHorn *myField = dynamic_cast<const LBNEMagneticFieldHorn *> (aField); 
+    myField = dynamic_cast<const LBNEMagneticFieldHorn *> (aField); 
     effInnerRad = myField->GetEffectiveInnerRad(); 
     effOuterRad = myField->GetEffectiveOuterRad();
     effSkinD = myField->GetEffectiveSkinDepthFact();
@@ -979,7 +980,7 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
     const LBNEVolumePlacementData *pl = 
         aPlacementHandler->Find("FieldHorn2", "Horn2Hall", "DetectorConstruction");
     aField = pl->fCurrent->GetFieldManager()->GetDetectorField();
-    const LBNEMagneticFieldHorn *myField = dynamic_cast<const LBNEMagneticFieldHorn *> (aField); 
+    myField = dynamic_cast<const LBNEMagneticFieldHorn *> (aField); 
     effInnerRad =myField->GetEffectiveInnerRad(); 
     effOuterRad = myField->GetEffectiveOuterRad();
     effSkinD = myField->GetEffectiveSkinDepthFact();
@@ -995,7 +996,7 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
    double bf[3];
    if (myField != 0) myField->GetFieldValue(pos, &bf[0]);
    else aField->GetFieldValue(pos, &bf[0]);
-   fOutStepStudy << " " << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/tesla;
+   fOutStepStudy << " " << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/CLHEP::tesla;
    fOutStepStudy << " " << effInnerRad << " " << effOuterRad << " " << effSkinD; 
   } 
   fOutStepStudy << " " << postPtr->GetPhysicalVolume()->GetLogicalVolume()->GetName() << std::endl;
@@ -1049,8 +1050,8 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
    if ((volNamePre.find("Horn2") != std::string::npos) && 
        (volNamePost == std::string("Tunnel"))) ofInterest=true;
    if (!ofInterest) return;
-   if (pTot < 1.*GeV) return;
-   if (pTot > 50.*GeV) return;
+   if (pTot < 1.*CLHEP::GeV) return;
+   if (pTot > 50.*CLHEP::GeV) return;
    fOutStudy << " " << pRunManager->GetCurrentEvent()->GetEventID(); 
    fOutStudy << " " << theTrack->GetParticleDefinition()->GetPDGEncoding();
    for (int k=0; k != 3; k++) fOutStudy << " " << postPtr->GetPosition()[k];
@@ -1332,7 +1333,7 @@ void LBNESteppingAction::FillHadronFluxFromTargetASCII(const G4Step *theStep) co
      double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += theTrack->GetMomentum()[k]*theTrack->GetMomentum()[k];
      if (pTotSq < 2500) return;
      for (int k=0; k != 3; k++) fStrHadronFluxFromTargetASCII << " " << postPtr->GetPosition()[k];
-     for (int k=0; k != 3; k++) fStrHadronFluxFromTargetASCII << " " << (theTrack->GetMomentum()[k])/GeV;
+     for (int k=0; k != 3; k++) fStrHadronFluxFromTargetASCII << " " << (theTrack->GetMomentum()[k])/CLHEP::GeV;
      fStrHadronFluxFromTargetASCII << " " << theTrack->GetParticleDefinition()->GetPDGEncoding(); 
      fStrHadronFluxFromTargetASCII << std::endl;
      //
@@ -1409,9 +1410,9 @@ void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
    G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
    fOutMuonSculptedAbsorber << " " << evtno << " " << aTrack->GetTrackID() << " " << pdg << " " << aSlice;
    for (size_t k=0; k!=3; k++) fOutMuonSculptedAbsorber << " " << prePt->GetPosition()[k];
-   for (size_t k=0; k!=3; k++) fOutMuonSculptedAbsorber << " " << aTrack->GetMomentum()[k]/GeV;
+   for (size_t k=0; k!=3; k++) fOutMuonSculptedAbsorber << " " << aTrack->GetMomentum()[k]/CLHEP::GeV;
    LBNETrackInformation* info = (LBNETrackInformation*)(aTrack->GetUserInformation());
-   fOutMuonSculptedAbsorber << " " << aTrack->GetDynamicParticle()->GetKineticEnergy()/GeV << " " 
+   fOutMuonSculptedAbsorber << " " << aTrack->GetDynamicParticle()->GetKineticEnergy()/CLHEP::GeV << " " 
                             << info->GetNImpWt();
    if (fThisParticleGotToHAFront) fOutMuonSculptedAbsorber << " 1";
    else fOutMuonSculptedAbsorber << " 0";
