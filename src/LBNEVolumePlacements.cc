@@ -17,6 +17,7 @@
 #include "G4Trap.hh"
 #include "G4Cons.hh"
 #include "G4Polycone.hh"
+#include "G4GenericPolycone.hh"
 #include "G4Torus.hh"
 #include "G4Sphere.hh"
 #include "G4LogicalVolume.hh"
@@ -82,29 +83,27 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fUseNumberOfHornsPoly = 0; // ditto 			       
    fHorn1RadiusBigEnough = false; // To fully contain (~ 1 m. long) the target.  October 2014: a rather stale command...
                                   // No longer recommended for use. 
-   // Simplify the geometry to support the construction of a Horn1 that can be be easily rescaled. 
-   fHorn1MotherIsPolycone = true;
-//   fHorn1MotherIsPolycone = false;
-   fArbitraryOffsetHystericalOne = 25.3*mm;
-   const G4double in = 2.54*cm;
+
+   fArbitraryOffsetHystericalOne = 25.3*CLHEP::mm;
+   const G4double in = 2.54*CLHEP::cm;
     // declaration of some constant which should not impact the physics at all, 
     // but are needed to build the G4 geometry. 
-   fDecayPipeLength=203.7*m; // CDR, Vol 2 LBNE Doc Db 4317-v25
-   fDecayPipeLengthCorrection = -1996*mm;  // Thic correction 
+   fDecayPipeLength=203.7*CLHEP::m; // CDR, Vol 2 LBNE Doc Db 4317-v25
+   fDecayPipeLengthCorrection = -1996*CLHEP::mm;  // Thic correction 
    // comes about the fact that the Hadron absorber had to be placed a bit recessed with respect to 
    // end of the decay pipe to avoid volume overlaps. The Hadron absorber is tilte by the beamline angle,
    // as it has be vertical for mechanical reasons. The value above for that correction has been obtained empirically 
    // by running geantino down the beam line. The shift makes sense, based on the height of the Hadron Absorber 
    // enclosure.
    fDecayPipeLength += fDecayPipeLengthCorrection;
-   const double aRockLength = 2.0*(fDecayPipeLength + 160.*m ); 
+   const double aRockLength = 2.0*(fDecayPipeLength + 160.*CLHEP::m ); 
       // Approximate.. 150 m. is for the target hall, Horn1 + horn2, and the Hadron absorber hall + muon alcove. 
-   fLengthOfRockDownstr = 2.0*250.0*m; // to absorb muons.. 
+   fLengthOfRockDownstr = 2.0*250.0*CLHEP::m; // to absorb muons.. 
    fTotalLength = aRockLength+fLengthOfRockDownstr;
-   fDecayPipeRadius = 4.0*m/2.;
-   fDecayPipeUpstrWindowThick = 1.3*mm; // After discussion with Alberto M., Sept 3 2013. Material is Berylium 
-   fDecayPipeWallThick = 12.5*mm; // CDR, March 2012, Vol-2, p 3.130 
-   fDecayPipeLongPosition = 22.2*m; // From the target, CDR-Vol2, March 2012, Decay pipe section, p. 3.130
+   fDecayPipeRadius = 4.0*CLHEP::m/2.;
+   fDecayPipeUpstrWindowThick = 1.3*CLHEP::mm; // After discussion with Alberto M., Sept 3 2013. Material is Berylium 
+   fDecayPipeWallThick = 12.5*CLHEP::mm; // CDR, March 2012, Vol-2, p 3.130 
+   fDecayPipeLongPosition = 22.2*CLHEP::m; // From the target, CDR-Vol2, March 2012, Decay pipe section, p. 3.130
    // The above will be overwritten in placing the DecayPipeHall, downstream of the decay pipe snout. 
    fDecayPipeGas = G4String("Helium");
     
@@ -115,82 +114,78 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //
 // Target The first quantity is the target length as far as the beam is concerned 
 //  Can be changed vis G4UIMessenger command 
-  fTargetSLengthGraphite = 953.8*mm; // Russian drawing 7589-00-00-00.  
+  fTargetSLengthGraphite = 953.8*CLHEP::mm; // Russian drawing 7589-00-00-00.  
 
   fTargetSLengthDownstrEnd = 0.964*in; // Doc db 6100. Consistent with Russian drawing. 
 // 
 // The following quantity can be changed via messenger command. 
 // 
-  fTargetLengthIntoHorn = fTargetSLengthGraphite - 350.*mm + fArbitraryOffsetHystericalOne; //  Integration drawing 8875.000-ME-363028
+  fTargetLengthIntoHorn = fTargetSLengthGraphite - 350.*CLHEP::mm + fArbitraryOffsetHystericalOne; //  Integration drawing 8875.000-ME-363028
    //last number emprically set 
      // to have the first fin target at coord 0.3mm, to follow the convention. 
      // Related to the following quantity... 
      
-  fTargetLengthOutsideHorn = 450.0*mm; // Default with 1.2 mW (to avoid overlap.. ) 
+  fTargetLengthOutsideHorn = 450.0*CLHEP::mm; // Default with 1.2 mW (to avoid overlap.. ) 
   fTargetMaterialName = G4String("Graphite");
-  fTargetDensity =  1.78*g/cm3; // Assume density of POCO ZXF-5Q  graphite
+  fTargetDensity =  1.78*CLHEP::g/CLHEP::cm3; // Assume density of POCO ZXF-5Q  graphite
   fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
   // No fTargetX0, Y0:  These would be surveyed point, part of the alignement 
   // realm, i.e. handled in the Surveyor class.
-  fTargetFinHeight = 21.4*mm - 0.005*mm; // It includes half of the cooling tube, which will be inside the fins
+  fTargetFinHeight = 21.4*CLHEP::mm - 0.005*CLHEP::mm; // It includes half of the cooling tube, which will be inside the fins
     // Subract 200 microns such that the segments in the He containment tube. 
                              // Drawing 7589-01-50-02 
   // The round edges (grinded 
-//  fTargetFinWidth = 6.4*mm;
-  fTargetFinWidth = 7.4*mm; // 6.4 -> 7.4 Per discussion with Jim and Alberto, July 25 2013.
+//  fTargetFinWidth = 6.4*CLHEP::mm;
+  fTargetFinWidth = 7.4*CLHEP::mm; // 6.4 -> 7.4 Per discussion with Jim and Alberto, July 25 2013.
   fTargetFinWidthRequired =  fTargetFinWidth; // Used only for 1p2MW option..
   fTargetFinContainerWidth = fTargetFinWidth; // old behavior, prior to 1p2 MW upgrade. 
-  fTargetFinLength = 20*mm; // 
+  fTargetFinLength = 20*CLHEP::mm; // 
    // We add the fin that span the Usptream target and downstream target part. 
   
  //  fTargetNumberFins = 47; //  LBNE Doc 6100.. But we have to compute it from the graphite target length 
   // Since fTargetSLengthGraphite can be changed..Use the same algorithm.. 
-  fTargetZOffsetStart = 32.2*mm; // From Russian drawing 7589-00-00-00 
-  fTargetUpstrUpstrMargin = 1.0*cm; // Perhaps one ought to extend it is Upstream vacuum flange thicker. 
-  fTargetUpstrDwnstrMargin = 1.0*mm; 
+  fTargetZOffsetStart = 32.2*CLHEP::mm; // From Russian drawing 7589-00-00-00 
+  fTargetUpstrUpstrMargin = 1.0*CLHEP::cm; // Perhaps one ought to extend it is Upstream vacuum flange thicker. 
+  fTargetUpstrDwnstrMargin = 1.0*CLHEP::mm; 
   fTargetUpstrPlateMaterial = std::string("Aluminum");
-  fTargetUpstrPlateHoleRadius = (35.0/2.)*mm;//From Russian drawing 7589-00-00-00
-  fTargetUpstrPlateOuterRadius = (214./2.)*mm; //From Russian drawing 7589-00-00-00
-  fTargetUpstrPlateThick = 18.4*mm; // From Russian drawing 7589-00-00-00
+  fTargetUpstrPlateHoleRadius = (35.0/2.)*CLHEP::mm;//From Russian drawing 7589-00-00-00
+  fTargetUpstrPlateOuterRadius = (214./2.)*CLHEP::mm; //From Russian drawing 7589-00-00-00
+  fTargetUpstrPlateThick = 18.4*CLHEP::mm; // From Russian drawing 7589-00-00-00
   fTargetCanMaterial = std::string("Aluminum");
-  fTargetCanInnerRadius = (155./2.)*mm; // From Russian drawing 7589-00-00-00
-  fTargetCanOuterRadius = fTargetCanInnerRadius + 6.6*mm;
+  fTargetCanInnerRadius = (155./2.)*CLHEP::mm; // From Russian drawing 7589-00-00-00
+  fTargetCanOuterRadius = fTargetCanInnerRadius + 6.6*CLHEP::mm;
   fTargetCanLength = 9.80*in; // read out from my scree from LBNE Doc 6100, page 1
   fTargetDownstrCanFlangeThick = 0.85*in;
   fTargetDownstrCanFlangeMaterial = std::string("Aluminum"); 
-  fTargetDownstrCanFlangeInnerRadius = (155.0/2.)*mm;
-  fTargetDownstrCanFlangeOuterRadius = 120.0*mm; // Approximate
+  fTargetDownstrCanFlangeInnerRadius = (155.0/2.)*CLHEP::mm;
+  fTargetDownstrCanFlangeOuterRadius = 120.0*CLHEP::mm; // Approximate
 //  fTargetDownstrCanFlangeThick = (3.0/8.0)*in; ??? mistake See above 
   fTargetFlangeMaterial = std::string("Steel316"); 
-  fTargetFlangeInnerRadius =  15.8*mm; // Approximate... +- 0.5 mm 
+  fTargetFlangeInnerRadius =  15.8*CLHEP::mm; // Approximate... +- 0.5 mm 
   fTargetFlangeOuterRadius= (8.24/2.)*in;;
-  fTargetFlangeThick = 25.*mm;
+  fTargetFlangeThick = 25.*CLHEP::mm;
   fTargetCTubeMaterial = std::string("Titanium"); 
-  fTargetCTubeOuterRadius = (3. + 0.2)*mm ; // Doc db 6100 
-  fTargetCTubeInnerRadius = 3.0*mm;
+  fTargetCTubeOuterRadius = (3. + 0.2)*CLHEP::mm ; // Doc db 6100 
+  fTargetCTubeInnerRadius = 3.0*CLHEP::mm;
   fTargetCTubeUpstrLength = 9.621*in; // Length from the upstream bend to the fron the steel drawnstream flange  
   fTargetCTubeUpstrOffset = 2.32*in; // from the beam line tp to the center of the cooling tube. 
   fTargetCTubeUpstrRadCurve = 0.965*in;
   fTargetCTubeUpstrNumSegCurve = 12; // 30 degrees angles Should be good enough. 
   fTargetCTubeReturnHOffset = 0.1*in; // guess !!! barely at 3 sigma of the beam...
-  // Content of the downstream tip of the target containment tube 
-  fTargetCTubeReturnLengthDownstr = fTargetSLengthDownstrEnd - 2.0*mm;
-  // The above qantity is obsolete. A better and simplfied model 
-  // based on 3 Tubs one titanium, followed by water, followed by titanium
   fTargetCTubeReturnDownstrCutAngleStart = 0.35; 
   fTargetCTubeReturnDownstrCutAngleSize = M_PI - 2.0*fTargetCTubeReturnDownstrCutAngleStart;
   fTargetLengthOutsideExtra = 0.; // differ from zero only for the Pseudo Nova option. 
   // Above quantity obsolete, use a simple model for the downstream end of the Helium target return 
   // cooling pipe.   
   // We will model the bends in the cooling tube with a simple tubular section, of titanium, filled with water. 
-  const double lEffCTubeReturnDownstr = 2.0*(0.6*in) + 15*mm;  // 1rst term is the bend, horizontal part, top & bottom. 
+  const double lEffCTubeReturnDownstr = 2.0*(0.6*in) + 15*CLHEP::mm;  // 1rst term is the bend, horizontal part, top & bottom. 
   const double vCTubeReturnDownstrTitanium = lEffCTubeReturnDownstr*M_PI*
      ( fTargetCTubeOuterRadius*fTargetCTubeOuterRadius - fTargetCTubeInnerRadius*fTargetCTubeInnerRadius);
   const double vCTubeReturnDownstrWater = lEffCTubeReturnDownstr*M_PI*
                                          fTargetCTubeInnerRadius*fTargetCTubeInnerRadius;
-  fTargetCTubeReturnDownstrRadInner = 11.0*mm; // Rougly 14.5 - 3 - a bit, to make up the mass 
+  fTargetCTubeReturnDownstrRadInner = 11.0*CLHEP::mm; // Rougly 14.5 - 3 - a bit, to make up the mass 
                                                // without increasing the thickness by too much
-  fTargetCTubeReturnDownstrRadOuter = 14.25*mm;
+  fTargetCTubeReturnDownstrRadOuter = 14.25*CLHEP::mm;
   const double aSurfWedge = fTargetCTubeReturnDownstrRadOuter*fTargetCTubeReturnDownstrRadOuter - 
                           fTargetCTubeReturnDownstrRadInner*fTargetCTubeReturnDownstrRadInner;
   const double aWedgeRelSize = fTargetCTubeReturnDownstrCutAngleSize/(2.0*M_PI);
@@ -202,26 +197,26 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //               " Water " << fTargetCTubeReturnDownstrThickWater << std::endl;
  
   // A small correction for the tilt angle 
-  fTargetDistFlangeToTargetStart = 32.2*mm;
+  fTargetDistFlangeToTargetStart = 32.2*CLHEP::mm;
   fTargetCTubeReturnLengthUpstr = fTargetDistFlangeToTargetStart + 10.25*in; // from the upstream end of target to 
                                  // Upstr bend return 
   fTargetCTubeReturnLengthUpstrEnd = 6.604*in - fTargetDistFlangeToTargetStart;
-  fTargetHeContTubeThickness = 0.4*mm;
-  fTargetHeContTubeInnerRadius = 30.0*mm/2.0 - fTargetHeContTubeThickness; // Doc DB 6100, page 1 
+  fTargetHeContTubeThickness = 0.4*CLHEP::mm;
+  fTargetHeContTubeInnerRadius = 30.0*CLHEP::mm/2.0 - fTargetHeContTubeThickness; // Doc DB 6100, page 1 
   fTargetAlignRingMaterial = std::string("Aluminum");
   
-  fTargetAlignRingThick = 11.0*mm; // Accurate to +- 1 mm, from Russian drawing. Err on the excess side. 
-  fTargetAlignRingInnerRadius = (18.0/2)*mm + 0.25*mm; // final tweak to avoid overlaps. compensate by increaing thickness.
-  fTargetAlignRingOuterRadius = fTargetHeContTubeInnerRadius - 0.1*mm;
+  fTargetAlignRingThick = 11.0*CLHEP::mm; // Accurate to +- 1 mm, from Russian drawing. Err on the excess side. 
+  fTargetAlignRingInnerRadius = (18.0/2)*CLHEP::mm + 0.25*CLHEP::mm; // final tweak to avoid overlaps. compensate by increaing thickness.
+  fTargetAlignRingOuterRadius = fTargetHeContTubeInnerRadius - 0.1*CLHEP::mm;
 //  fTargetAlignRingCutAngle = 0.1735; // Assume atan(3.4 mm/fTargetAlignRingInnerRadius), to remove overlaps 
   fTargetAlignRingCutAngle = 0.45; // Too tight... increase it 
   fTargetAlignRingThick *= 1.0 + 2.0*fTargetAlignRingCutAngle/M_PI; // We compensate the deleted region of the rings 
                                                    // by increasing the thickness.                  // 
-  fTargetAlignRingSpacing = 243.6*mm; // Such we can have 5 alignment rings over the entire distance. 
+  fTargetAlignRingSpacing = 243.6*CLHEP::mm; // Such we can have 5 alignment rings over the entire distance. 
   fMaxNumAlignRings = 5; // assiming a target length of ~ 1 m. long 
-  fTargetBerylDownstrWindowThick = 0.5*mm; // Docdb 6100 
+  fTargetBerylDownstrWindowThick = 0.5*CLHEP::mm; // Docdb 6100 
   fTargetBerylDownstrWindowRadius = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness; 
-  fTargetBerylUpstrWindowThick = 1.0*mm; // pure guess 
+  fTargetBerylUpstrWindowThick = 1.0*CLHEP::mm; // pure guess 
   fTargetBerylUpstrWindowRadius = 0.8425*in/2.; // ???? Again, guessing... 
 //  
 // Simple target code: 
@@ -230,13 +225,13 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fRemoveTargetAlltogether = false;  
   fUseSimpleTargetCylinder = false;  
   fSimpleTargetLength = fTargetSLengthGraphite; // default should be what NUMI used, respecting traditions. 
-  fSimpleTargetRadius = 7.4*mm; // not used if box. 
-  fSimpleTargetHeight = 19.0*mm; // not used if cylinder 
-  fSimpleTargetWidth = 7.4*mm; // not used if cylinder 
+  fSimpleTargetRadius = 7.4*CLHEP::mm; // not used if box. 
+  fSimpleTargetHeight = 19.0*CLHEP::mm; // not used if cylinder 
+  fSimpleTargetWidth = 7.4*CLHEP::mm; // not used if cylinder 
 // Quynh, August 2014. 
   fUseMultiSphereTarget = false;//Quynh. Set by G4 UI card /LBNE/det/UseMultiSphereTarget
   fMultiSphereTargetLength = fTargetSLengthGraphite;// Quynh.real target.(1) - // Preliminary value, see AdaptForMultiSphereTarget
-  fMultiSphereTargetRadius = 8.5*mm ; //controllabe by a UI card
+  fMultiSphereTargetRadius = 8.5*CLHEP::mm ; //controllabe by a UI card
   
   // Section of Horn1 which is the logical volume of the target Upstream Assembly.
   // Drawing NUMI HORN#1, TRANSITION INNER TO OUTER Drawing number 8875. 112-MD-363097
@@ -269,23 +264,23 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fTargetHorn1Lengths[2] = 0.370*in; // Increase thickness 
   // August 2014 Minor adjustments.. 
   const double aTotalPseudoTargetHorn1Length =  
-           fTargetHorn1Lengths[0] +  fTargetHorn1Lengths[1] + fTargetHorn1Lengths[2] + 0.05*mm;
-//  fTargetHorn1ZPositions[0] = -fTargetHorn1Lengths[0]/2.  - 2.5*mm ; // With respect to MCZero, or the dowstream end of Upstream Target Assembly
+           fTargetHorn1Lengths[0] +  fTargetHorn1Lengths[1] + fTargetHorn1Lengths[2] + 0.05*CLHEP::mm;
+//  fTargetHorn1ZPositions[0] = -fTargetHorn1Lengths[0]/2.  - 2.5*CLHEP::mm ; // With respect to MCZero, or the dowstream end of Upstream Target Assembly
 //                                                          // push them bacward a bit to avoid overlaps 
 // With respecto the center of the container volume. (August 2014.. )   
   fTargetHorn1ZPositions[0] = aTotalPseudoTargetHorn1Length/2. - fTargetHorn1Lengths[0]/2. - 0.005;
   fTargetHorn1ZPositions[4] = fTargetHorn1ZPositions[0];
   fTargetHorn1ZPositions[1] = -aTotalPseudoTargetHorn1Length/2. + fTargetHorn1Lengths[2] + fTargetHorn1Lengths[1]/2.;
   fTargetHorn1ZPositions[3] = fTargetHorn1ZPositions[1];
-  fTargetHorn1ZPositions[2] = -aTotalPseudoTargetHorn1Length/2. + fTargetHorn1Lengths[2]/2 + 0.005*mm; // 
+  fTargetHorn1ZPositions[2] = -aTotalPseudoTargetHorn1Length/2. + fTargetHorn1Lengths[2]/2 + 0.005*CLHEP::mm; // 
    //
    // Basic algorithm to determine position of the target main daughter volumes 
    //
    // Details about the baffle 
-   fBaffleInnerRadius = 6.5*mm; // Per discussion with Jim Hylen, July 22 2013 
-   fBaffleOuterRadius = 28.3*mm; // from previous version and le010z185i_NumiDPHelium.input
-   fBaffleLength = 1474.8*mm; // Drawing 8875.000-ME-363028
-   fBaffleWindowThickness = 0.5*mm; // e-mail from Bob Zwaska to Minerva et al, August 2014. 
+   fBaffleInnerRadius = 6.5*CLHEP::mm; // Per discussion with Jim Hylen, July 22 2013 
+   fBaffleOuterRadius = 28.3*CLHEP::mm; // from previous version and le010z185i_NumiDPHelium.input
+   fBaffleLength = 1474.8*CLHEP::mm; // Drawing 8875.000-ME-363028
+   fBaffleWindowThickness = 0.5*CLHEP::mm; // e-mail from Bob Zwaska to Minerva et al, August 2014. 
    fBaffleZPosition = -1.0e19; // to be determined one the Target Usptream segment is installed 
         // offset with respecto MCZERO of the center of target mother volume,  
   //
@@ -297,38 +292,34 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
                              // values found in drawing 8875.112-MD-363xxx
   fHorn1LongRescale = 1.0;
   fWaterLayerThickInHorns = 0.; 
-  fWaterLayerThickInHorns = 1.*mm;  // Sept. 2014:New default value, e-mail from Cory Crowfields to Laura, March 26 2014. 
+  fWaterLayerThickInHorns = 1.*CLHEP::mm;  // Sept. 2014:New default value, e-mail from Cory Crowfields to Laura, March 26 2014. 
   
 //   std::cerr << " LBNEVolumePlacements::LBNEVolumePlacements, O.K. done " << std::endl;
 // Now configure the target.  Note: this method can be called from the messenger callback, should the 
 // the users decide to run with non-standard target. 
 //
    if (fUse1p2MW) this->adaptTargetFor1p2MW();
-   if (!fHorn1MotherIsPolycone) { // Before the simplification change, August/Sept 2014 
-     this->SegmentTarget(); 
-     this->DeclareHorn1Dims();  // See in file LBNEDownstrVolPlacements.cc 
-   } else {
-     this->setEntireTargetDims();  // See below, first coded up August 18 2014. 
-     this->DeclareHorn1Dims();  // See in file LBNEDownstrVolPlacements.cc 
-     this->setMotherVolumeForHorn1(); // We do not want top do this for the multiHorn Polygone, but it should not hurt... 
-   }
+   this->setEntireTargetDims();  // See below, first coded up August 18 2014. 
+   this->DeclareHorn1Dims();  // See in file LBNEDownstrVolPlacements.cc 
+   this->setMotherVolumeForHorn1(); // We do not want top do this for the multiHorn Polygone, but it should not hurt... 
    
    fExtendChaseLength = 0.;
    
    this->DeclareHorn2Dims();  // See in file LBNEDownstrVolPlacements.cc 
    
        // Details about the plug 
-   fPlugInnerRadius = 0.*mm; // Solid cylinder
-   fPlugOuterRadius = 26.*mm; // To fit inside Horn2
+   fPlugInnerRadius = 0.*CLHEP::mm; // Solid cylinder
+   fPlugOuterRadius = 26.*CLHEP::mm; // To fit inside Horn2
    fPlugLength = fHorn2Length; // No Drawing
    fPlugZPosition = 0.;
    // Default file name forthe GDML file describing the Hadron generator. 
 //
 // Ad the decay pipe snout info, this is not very long... 
 //
-   fDecayPipeLongPosition = 17.3*m; // Tentatively fixzed!!! See "Location Plans and List of Drawing, LBNE CD1 review, CDR-30" 
+   fDecayPipeLongPosition = 17.3*CLHEP::m; // Tentatively fixzed!!! See "Location Plans and List of Drawing, LBNE CD1 review, CDR-30" 
    // However, for the purpose of Horn placement optimization, this could be overwritten in 
-   // ExtendChaseLengthForHorn2 Paul Lebrun, Feb 2015 
+   // ExtendChaseLengthForHorn2 Paul Lebrun, Feb 2015
+   // This will be the case for LBNF 
    //
    fDecayPipeWindowZLocation = fHorn2LongPosition +  (fHorn2LongRescale-1.0)*fHorn2Length + 201.484*in; 
 //
@@ -376,6 +367,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    
    fRadiusMilindWire = 0.;
    fCurrentMilindWire = 0.;
+
 //
 // Octobre 2015, John LoSecco, P.L.  
 //   
@@ -389,21 +381,21 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
 void LBNEVolumePlacements::SegmentTarget() {
 
-  const G4double in = 2.54*cm;
+  const G4double in = 2.54*CLHEP::cm;
   // simplify the geometry if we have a simple target. No front can, all target related dimensions, including He Comtainment vessel, 
   // have no materail to speak off .. 
   //
   if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
     fTargetSLength = fSimpleTargetLength;
-    fTargetSLengthGraphite = fSimpleTargetLength+ 0.1*mm;
+    fTargetSLengthGraphite = fSimpleTargetLength+ 0.1*CLHEP::mm;
     fTargetCTubeMaterial = std::string("HeliumTarget");
     double effectiveRadius = fUseSimpleTargetCylinder ? fSimpleTargetRadius :
                         std::max(fSimpleTargetHeight, fSimpleTargetWidth);
-    fTargetCTubeOuterRadius = effectiveRadius + 0.020*mm;
-    fTargetCTubeInnerRadius = effectiveRadius + 0.010*mm;
+    fTargetCTubeOuterRadius = effectiveRadius + 0.020*CLHEP::mm;
+    fTargetCTubeInnerRadius = effectiveRadius + 0.010*CLHEP::mm;
     // We do not change the lengths, they won't create conflicts in the Russina-doll type of geometry we have.. 
-    fTargetHeContTubeThickness = 0.005*mm;
-    fTargetHeContTubeInnerRadius =  effectiveRadius + 0.025*mm;
+    fTargetHeContTubeThickness = 0.005*CLHEP::mm;
+    fTargetHeContTubeInnerRadius =  effectiveRadius + 0.025*CLHEP::mm;
     return;
   }
 
@@ -414,7 +406,7 @@ void LBNEVolumePlacements::SegmentTarget() {
       fTargetLengthOutsideExtra = fTargetLengthOutsideHorn - fTargetSLength;
       fTargetLengthOutsideHorn = fTargetSLength;
   }
-  fTargetFinSpacingLength = 0.3*mm; // Nominal value.. 
+  fTargetFinSpacingLength = 0.3*CLHEP::mm; // Nominal value.. 
   double  targetNumFinsNominal = fTargetSLengthGraphite/(fTargetFinLength + fTargetFinSpacingLength); 
   fTargetNumFins = (int) (targetNumFinsNominal + 0.5);
   double deltaNumFins =  targetNumFinsNominal - (double) fTargetNumFins; 
@@ -467,18 +459,18 @@ void LBNEVolumePlacements::SegmentTarget() {
   
   // more deduced variables.. 		       
 //  fTargetHeContTubeLengthInHorn = fTargetLengthIntoHorn + fTargetSLengthDownstrEnd;
-    fTargetHeContTubeLengthInHorn = fTargetLengthIntoHorn + 0.025*mm;
+    fTargetHeContTubeLengthInHorn = fTargetLengthIntoHorn + 0.025*CLHEP::mm;
     fTargetZ0Upstr = (-1.0* (fTargetSLength - fTargetLengthIntoHorn))/2. ; // Obsolete... 
     fTargetZ0Downstr = fTargetLengthIntoHorn/2. ;
   }
-  fTargetAlignRingSpacing *= fTargetSLengthGraphite/953.8*mm; // must fit 5 rings within the prescribed space. 
+  fTargetAlignRingSpacing *= fTargetSLengthGraphite/953.8*CLHEP::mm; // must fit 5 rings within the prescribed space. 
 //  std::cerr << " Target after segmentation " <<  fTargetSLengthGraphite << std::endl;
   fTargetHeContTubeLengthUpstr = 2.0*in + fTargetCanLength  + fTargetDownstrCanFlangeThick + 
                                  fTargetFlangeThick + fTargetDistFlangeToTargetStart;
 				 // Approximate... 
   fTargetAndBaffleLengthApprox = fBaffleLength + fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
-	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*mm + 44.18*in + fTargetLengthOutsideExtra +
-			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn + 2.0*mm;
+	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*CLHEP::mm + 44.18*in + fTargetLengthOutsideExtra +
+			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn + 2.0*CLHEP::mm;
 			    // NUMI Drawing 8875.000-ME-363028 with 2 mm margin of error. 
   
 }
@@ -487,7 +479,7 @@ void LBNEVolumePlacements::SegmentTarget() {
 // 
 void LBNEVolumePlacements::setEntireTargetDims() {
 
-  const G4double in = 2.54*cm;
+  const G4double in = 2.54*CLHEP::cm;
   fTargetSLength = fTargetSLengthDownstrEnd + fTargetSLengthGraphite; // Russian drawing 7589-00-00-00 
 //  if (!fUsePseudoNova) { // Oboslete, August 2014. 
 //    fTargetLengthOutsideHorn = fTargetSLength - fTargetLengthIntoHorn + fTargetFinLength;
@@ -496,8 +488,8 @@ void LBNEVolumePlacements::setEntireTargetDims() {
 //      fTargetLengthOutsideHorn = fTargetSLength;
 //  }
 // Nominal does not defines fTargetLengthOutsideHorn..Must do it here... 
-  fTargetLengthOutsideExtra = 95.53*mm; // due to various offsets in the upstream target...
-  fTargetFinSpacingLength = 0.3*mm; // Nominal value.. 
+  fTargetLengthOutsideExtra = 95.53*CLHEP::mm; // due to various offsets in the upstream target...
+  fTargetFinSpacingLength = 0.3*CLHEP::mm; // Nominal value.. 
   double  targetNumFinsNominal = fTargetSLengthGraphite/(fTargetFinLength + fTargetFinSpacingLength); 
   fTargetNumFins = (int) (targetNumFinsNominal + 0.5);
   double deltaNumFins =  targetNumFinsNominal - (double) fTargetNumFins; 
@@ -515,8 +507,8 @@ void LBNEVolumePlacements::setEntireTargetDims() {
   fTargetZ0Upstr = 0.;    // ??? Possibly resurrect for Horn1Mother in one piece,/ Aug/Sept 2014. 
   fTargetZ0Downstr = 0. ;
   // More deduced variables. 
-  fTargetHeContTubeLength = fTargetSLengthDownstrEnd + fTargetSLengthGraphite + 0.025*mm; // To bechecked, August/Sept 2014. 
-  fTargetAlignRingSpacing *= fTargetSLengthGraphite/953.8*mm; // must fit 5 rings within the prescribed space. 
+  fTargetHeContTubeLength = fTargetSLengthDownstrEnd + fTargetSLengthGraphite + 0.025*CLHEP::mm; // To bechecked, August/Sept 2014. 
+  fTargetAlignRingSpacing *= fTargetSLengthGraphite/953.8*CLHEP::mm; // must fit 5 rings within the prescribed space. 
 //  std::cerr << " Target after segmentation " <<  fTargetSLengthGraphite << std::endl;
   fTargetHeContTubeLengthUpstr = 2.0*in + fTargetCanLength  + fTargetDownstrCanFlangeThick + 
                                  fTargetFlangeThick + fTargetDistFlangeToTargetStart;
@@ -552,7 +544,7 @@ LBNEVolumePlacementData*
       G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
     }
 
-   const G4double in = 2.54*cm;
+   const G4double in = 2.54*CLHEP::cm;
   // look for a pre-existing placement.  If there, fatal error, exit 
   LBNEVolumePlacementData info;
   info.fAlignmentModel = eNominal;
@@ -565,10 +557,10 @@ LBNEVolumePlacementData*
   info.fTypeName = G4String("Tubs"); // most common type of volume.. 
   std::string volumeName(name); // volumeName += std::string("_solid"); Not necessary 
   if (name == G4String("Tunnel")) {
-    info.fParams[0] = std::max((18.5*m), 2.0*(fDecayPipeRadius)); 
+    info.fParams[0] = std::max((18.5*CLHEP::m), 2.0*(fDecayPipeRadius)); 
        // Note: the total volume is 60 m. wide => plenty enough rocks. The last term is for the Hadron Absorber cavern  
-    info.fParams[1] = std::max((50*m), 2.0*(fDecayPipeRadius)); // Too tall... Set by the Hadron absorber requirement 
-    info.fParams[2] = fTotalLength - fLengthOfRockDownstr -2.0*cm;
+    info.fParams[1] = std::max((50*CLHEP::m), 2.0*(fDecayPipeRadius)); // Too tall... Set by the Hadron absorber requirement 
+    info.fParams[2] = fTotalLength - fLengthOfRockDownstr -2.0*CLHEP::cm;
     std::cerr << " Total half length of the tunnel " << info.fParams[2]/2. << std::endl;
     std::cerr << " Total half Height of the tunnel " << info.fParams[1]/2. << std::endl;
     std::cerr << " Total half Width of the tunnel " << info.fParams[0]/2. << std::endl;
@@ -579,9 +571,9 @@ LBNEVolumePlacementData*
   if (name == G4String("TargetHallAndHorn1")) {
     const LBNEVolumePlacementData *plInfo = Find(name, "Tunnel", "Create");
     for (size_t k=0; k != 2; ++k) 
-      info.fParams[k] = plInfo->fParams[k] - 2.0*cm; 
+      info.fParams[k] = plInfo->fParams[k] - 2.0*CLHEP::cm; 
     info.fParams[2] = fHorn1DownstreamPlateLength 
-                      + fHorn1Length + 1.0*cm + fTargetAndBaffleLengthApprox  ; // 1 cm longitudinally for spare?  
+                      + fHorn1Length + 1.0*CLHEP::cm + fTargetAndBaffleLengthApprox  ; // 1 cm longitudinally for spare?  
 // Release r0 : this implies a relatiion ship between MCZERO and the word coordinate in G4 that 
 // depends on the tagert Length. 
 // Since the tunnel is centered on Rock and TargetHallAndHorn1 is subdivied in the Upstream Target Assembly and the 
@@ -591,60 +583,53 @@ LBNEVolumePlacementData*
 // Horn1 starts at Z = 0. 
 // Formula found for placing Horn1 in TargetHallAndHorn1 (release r0) 
 //    
-//    info.fPosition[2] = -1.0*plInfoM->fParams[2]/2. + plInfoC->fParams[2] + info.fParams[2]/2. + 0.020*mm;
+//    info.fPosition[2] = -1.0*plInfoM->fParams[2]/2. + plInfoC->fParams[2] + info.fParams[2]/2. + 0.020*CLHEP::mm;
 // 
-    const double totalLengthHorn1 = fHorn1DownstreamPlateLength + fHorn1Length + 0.5*cm;
+    const double totalLengthHorn1 = fHorn1DownstreamPlateLength + fHorn1Length + 0.5*CLHEP::cm;
     const double totalLengthUpstr = fTargetAndBaffleLengthApprox;
     info.fParams[2] = totalLengthHorn1 + totalLengthUpstr; // Obsolete, August 2014.. 
      
-    if (fHorn1MotherIsPolycone) { // August 2014  
-       fTotalLengthUpstreamAssembly = fBaffleLength +  fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
-	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*mm + 2.0*fBaffleWindowThickness + 
-			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart; 
-       info.fParams[2] = fHorn1Length + 1.0*cm + fTargetLengthOutsideHorn + 
-                         fTotalLengthUpstreamAssembly ; //To be adjusted..
-       fTotalLengthTargetAndHorn1Hall = info.fParams[2];
-    }
+    fTotalLengthUpstreamAssembly = fBaffleLength +  fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
+     			+ fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*CLHEP::mm + 2.0*fBaffleWindowThickness + 
+     			fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart; 
+    info.fParams[2] = fHorn1Length + 1.0*CLHEP::cm + fTargetLengthOutsideHorn + 
+    		      fTotalLengthUpstreamAssembly ; //To be adjusted..
+    fTotalLengthTargetAndHorn1Hall = info.fParams[2];
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
     info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName); 
-    info.fPosition[2] = (info.fParams[2]/2 - totalLengthUpstr + 0.5*cm); // Defining MCZERO, Drawing 8875. 112-MD-363097, annotated by jim Hylen
+    info.fPosition[2] = (info.fParams[2]/2 - totalLengthUpstr + 0.5*CLHEP::cm); // Defining MCZERO, Drawing 8875. 112-MD-363097, annotated by jim Hylen
     // Correction for Pseudo Nova: one must shift this volume by the extra length due to the comlete retraction.. 
     info.fPosition[2] -= fTargetLengthOutsideExtra; 
-    if (fHorn1MotherIsPolycone) {
-        const double distHorn1UpstrToZ0 = fTotalLengthTargetAndHorn1Hall/2. - (fHorn1Length 
-	                                   - 2.0*(2.436*in*fHorn1LongRescale) + 30.0*mm);
-        info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*mm; // Last offset due to various margins.  Adjusted with Geantino's  
-	std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "  length " <<  info.fParams[2]
-	          << " as upst off " << distHorn1UpstrToZ0 << std::endl << " ...... H1 Length " << fHorn1Length
-		  << " with fTargetLengthOutsideHorn = " <<  fTargetLengthOutsideHorn << std::endl;
-    }
+    const double distHorn1UpstrToZ0 = fTotalLengthTargetAndHorn1Hall/2. - (fHorn1Length 
+    				       - 2.0*(2.436*in*fHorn1LongRescale) + 30.0*CLHEP::mm);
+    info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*CLHEP::mm; // Last offset due to various margins.  Adjusted with Geantino's  
+    std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "  length " <<  info.fParams[2]
+    	      << " as upst off " << distHorn1UpstrToZ0 << std::endl << " ...... H1 Length " << fHorn1Length
+    	      << " with fTargetLengthOutsideHorn = " <<  fTargetLengthOutsideHorn << std::endl;
    // Such that we keep the same global coordinate system. 
     info.fTypeName = G4String("Box");
   
   } else if (name == G4String("UpstreamTargetAssembly")) {
     const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
-    info.fParams[0] = 64*in - 1.0*cm;
-    info.fParams[1] = 60*in - 1.0*cm; // approximate, we need room for the rotation (Horn is tilted with respect to 
+    info.fParams[0] = 64*in - 1.0*CLHEP::cm;
+    info.fParams[1] = 60*in - 1.0*CLHEP::cm; // approximate, we need room for the rotation (Horn is tilted with respect to 
                                       // true horizontal 
-    info.fParams[2] = fTotalLengthUpstreamAssembly - 0.001*mm;
+    info.fParams[2] = fTotalLengthUpstreamAssembly - 0.001*CLHEP::mm;
     info.fPosition[2] =-plInfo->fParams[2]/2. + fTotalLengthUpstreamAssembly/2.;
     // August 2014: Push the target into the horn, by pushing the whole assembly. 
     if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {  // Remove geometrical constraint, such that 
-     	info.fParams[0] = 2.0*(fTargetHeContTubeInnerRadius + 0.175*mm);
+     	info.fParams[0] = 2.0*(fTargetHeContTubeInnerRadius + 0.175*CLHEP::mm);
      	info.fParams[1] = info.fParams[0];
      	std::cerr << " Creating UpstreamTargetAssembly with transv. size " 
 	          << info.fParams[0] << " fTotalLengthUpstreamAssembly "  
 		  << fTotalLengthUpstreamAssembly << " Position " << info.fPosition[2] << std::endl; 
     } 
-    if (fHorn1MotherIsPolycone) {
-        info.fParams[2] = fTotalLengthUpstreamAssembly;
-        info.fPosition[2] =-plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.5*mm;
-	if ((!fUseHorn1Polycone) && (!fUseHornsPolycone)) info.fPosition[2] += fTargetLengthOutsideExtra;
-     	std::cerr << " Correcting..  UpstreamTargetAssembly with transv. size " 
-	          << info.fParams[0] << " fTotalLengthUpstreamAssembly "  
-		  << fTotalLengthUpstreamAssembly << " Position " << info.fPosition[2] << std::endl; 
- 	//Not so if we have the simple Custom Horn1. November 9 2014.. 
-    }	
+    info.fParams[2] = fTotalLengthUpstreamAssembly;
+    info.fPosition[2] =-plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.5*CLHEP::mm;
+    if ((!fUseHorn1Polycone) && (!fUseHornsPolycone)) info.fPosition[2] += fTargetLengthOutsideExtra;
+    std::cerr << " Correcting..  UpstreamTargetAssembly with transv. size " 
+    	      << info.fParams[0] << " fTotalLengthUpstreamAssembly "  
+    	      << fTotalLengthUpstreamAssembly << " Position " << info.fPosition[2] << std::endl; 
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
     info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName); 
     info.fTypeName = G4String("Box");
@@ -656,10 +641,10 @@ LBNEVolumePlacementData*
     const LBNEVolumePlacementData *plInfo = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
     info.fParams[0] = fBaffleInnerRadius; 
     info.fParams[1] = fBaffleOuterRadius; 
-    info.fParams[2] = fBaffleLength - 0.75*mm; // to put the windows in... 
-    G4Tubs* baffleTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+    info.fParams[2] = fBaffleLength - 0.75*CLHEP::mm; // to put the windows in... 
+    G4Tubs* baffleTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
     info.fCurrent = new G4LogicalVolume(baffleTube, G4Material::GetMaterial("GraphiteBaffle"), volumeName); 
-    info.fPosition[2] = -plInfo->fParams[2]/2. + fBaffleLength/2.0 + 0.505*mm; 
+    info.fPosition[2] = -plInfo->fParams[2]/2. + fBaffleLength/2.0 + 0.505*CLHEP::mm; 
   } else if (name == G4String("BaffleWindowUpstr")) {
   // more cases here... a long list.. a too long of a  list? 
   // We now go one level down in the hierachy. Start from upstream 
@@ -667,9 +652,9 @@ LBNEVolumePlacementData*
     info.fParams[0] = 0.; 
     info.fParams[1] = 1.5*fBaffleInnerRadius; // not critical 
     info.fParams[2] = fBaffleWindowThickness;
-    G4Tubs* baffleTubeW = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+    G4Tubs* baffleTubeW = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
     info.fCurrent = new G4LogicalVolume(baffleTubeW, G4Material::GetMaterial("Beryllium"), volumeName); 
-    info.fPosition[2] = -plInfo->fParams[2]/2. + info.fParams[2]/2 + 0.005*mm; 
+    info.fPosition[2] = -plInfo->fParams[2]/2. + info.fParams[2]/2 + 0.005*CLHEP::mm; 
   } else if (name == G4String("BaffleWindowDownstr")) { // duplicate..except for position.  
   // more cases here... a long list.. a too long of a  list? 
   // We now go one level down in the hierachy. Start from upstream 
@@ -677,58 +662,47 @@ LBNEVolumePlacementData*
     info.fParams[0] = 0.; 
     info.fParams[1] = 1.5*fBaffleInnerRadius; // not critical  
     info.fParams[2] = fBaffleWindowThickness;
-    G4Tubs* baffleTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+    G4Tubs* baffleTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
     info.fCurrent = new G4LogicalVolume(baffleTube, G4Material::GetMaterial("Beryllium"), volumeName); 
-    info.fPosition[2] = -plInfo->fParams[2]/2. + fBaffleLength + 0.050*mm + info.fParams[2]/2 + fBaffleWindowThickness;
+    info.fPosition[2] = -plInfo->fParams[2]/2. + fBaffleLength + 0.050*CLHEP::mm + info.fParams[2]/2 + fBaffleWindowThickness;
   } 
   //
   // Target stuff.. Lots of it
   // 
   if (name.find("Target") != std::string::npos) {
     if (name.find("TargetUpstr") != std::string::npos) {
-      const LBNEVolumePlacementData *plInfo = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
       if (name == G4String("TargetUpstrMTop")) { 
+         const LBNEVolumePlacementData *plInfo = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
          // Complete container the target Canister and the portion of the target outside the horn 
 	 // Subject to misalignment!!!
          info.fParams[1] =  10.*in; // mother volume, must hold the Inner/Outer Horn1 transition. 
 	 if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
-	   info.fParams[1] = plInfo->fParams[0]/2. - 0.025*mm; // radius is 1/2 the width (or height) 
+	   info.fParams[1] = plInfo->fParams[0]/2. - 0.025*CLHEP::mm; // radius is 1/2 the width (or height) 
 	   std::cerr << " Creating TargetUpstrMTop .... with radius " << info.fParams[1] << std::endl;
          } 
          info.fParams[2] = fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
-	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.05*mm +
+	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.05*CLHEP::mm +
 			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart; 
-	 if (!fHorn1MotherIsPolycone) {
-	   std::cerr << " Length of TargetUpstrMTop, Obsolete code...  " << 	info.fParams[2]	
-	           << " L Ouside Horn1 " << fTargetLengthOutsideHorn + fTargetLengthOutsideExtra << std::endl; 
-	 } else {
-//           info.fParams[2] = fTotalLengthUpstreamAssembly - fBaffleLength - 0.050*mm; // room for the downstream window of the baffle.
-	   std::cerr << " Length of TargetUpstrMTop, ( with Horn1 Mother is Polycone) " << info.fParams[2] << std::endl;
-	 } 
+	 std::cerr << " Length of TargetUpstrMTop, ( with Horn1 Mother is Polycone) " << info.fParams[2] << std::endl;
 	    
-         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
          info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial("Air"), volumeName); 
-         info.fPosition[2] = plInfo->fParams[2]/2. - info.fParams[2]/2. - 0.01*mm; // Nominal: 
+         info.fPosition[2] = plInfo->fParams[2]/2. - info.fParams[2]/2. - 0.01*CLHEP::mm; // Nominal: 
 	           // Half length of UpstreamTargetAssembly - length of this  
 		   
        } 
       if (name == G4String("TargetUpstrM0")) { // Complete container for the target Canister and flange  
          const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrMTop"), G4String("Create"));
-         info.fParams[1] = fTargetDownstrCanFlangeOuterRadius + 1.0*cm; 
+         info.fParams[1] = fTargetDownstrCanFlangeOuterRadius + 1.0*CLHEP::cm; 
          info.fParams[2] = fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
 	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick;
-	 if (!fHorn1MotherIsPolycone) {
-	   std::cerr << " Length of TargetUpstrMTop, Obsolete code...  " << 	info.fParams[2]	
-	           << " L Ouside Horn1 " << fTargetLengthOutsideHorn + fTargetLengthOutsideExtra << std::endl; 
-	 } else {
 	   // This volume hierarchy could be cleanup some more, evidently. 
 	   // August 27 2014.. Leave it as such for now.. 
-           info.fParams[2] = plInfo->fParams[2] - 0.010*mm ; // room for the downstream window of the baffle.
-	   std::cerr << " Length of TargetUpstrMTop, ( with Horn1 Mother is Polycone) " << info.fParams[2] << std::endl;
-	 } 
-         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+         info.fParams[2] = plInfo->fParams[2] - 0.010*CLHEP::mm ; // room for the downstream window of the baffle.
+	 std::cerr << " Length of TargetUpstrMTop, ( with Horn1 Mother is Polycone) " << info.fParams[2] << std::endl;
+         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
          info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial("HeliumTarget"), volumeName); 
-         info.fPosition[2] = -1.0*plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.002*mm; // 
+         info.fPosition[2] = -1.0*plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.002*CLHEP::mm; // 
        } 
        if (name.find("TargetUpstrUpstr") != std::string::npos) {
           const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrM0"), G4String("Create"));
@@ -736,7 +710,7 @@ LBNEVolumePlacementData*
             info.fParams[0] = fTargetUpstrPlateHoleRadius; 
             info.fParams[1] = fTargetUpstrPlateOuterRadius; 
             info.fParams[2] = fTargetUpstrPlateThick ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial("Aluminum"), volumeName); 
             info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin + fTargetUpstrPlateThick/2.;
          } 
@@ -744,7 +718,7 @@ LBNEVolumePlacementData*
             info.fParams[0] = fTargetCanInnerRadius; 
             info.fParams[1] = fTargetCanOuterRadius; 
             info.fParams[2] = fTargetCanLength ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(fTargetCanMaterial), volumeName); 
             info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
 	                        fTargetUpstrPlateThick + fTargetCanLength/2.0;
@@ -753,7 +727,7 @@ LBNEVolumePlacementData*
             info.fParams[0] = fTargetCanInnerRadius; 
             info.fParams[1] = fTargetCanOuterRadius + 0.5*in; // ?? Guess  for the 1/2 inch extra. not critical 
             info.fParams[2] = fTargetDownstrCanFlangeThick;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(fTargetCanMaterial), volumeName); 
             info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
 	                        fTargetUpstrPlateThick + fTargetCanLength + fTargetDownstrCanFlangeThick/2.;
@@ -764,7 +738,7 @@ LBNEVolumePlacementData*
             info.fParams[0] = fTargetFlangeInnerRadius; 
             info.fParams[1] = fTargetFlangeOuterRadius; 
             info.fParams[2] = fTargetFlangeThick ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(fTargetFlangeMaterial), volumeName); 
             info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
 	                         fTargetUpstrPlateThick + fTargetCanLength + 
@@ -774,7 +748,7 @@ LBNEVolumePlacementData*
             info.fParams[0] = 0.; // Solid tube of copper, we'll define water below 
             info.fParams[1] = fTargetCTubeOuterRadius; 
             info.fParams[2] = fTargetCTubeUpstrLength ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(fTargetCTubeMaterial), volumeName); 
 	    // Leave the position blanks, as there will two copies (top and bottom.) 
 	 }
@@ -782,64 +756,64 @@ LBNEVolumePlacementData*
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeInnerRadius; 
             info.fParams[2] = fTargetCTubeUpstrLength ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
 	    // Leave the position blanks, as there will two copies (top and bottom.) 
 	 }
            if (name == G4String("TargetUpstrUpstrSupportBlockTopLeft")) { // 
-            info.fParams[0] = 15.0*mm; // A block of presumed steel to support cooling tubes. +- 2 mm or so. 
-            info.fParams[1] = 10.0*mm; 
-            info.fParams[2] = 10.0*mm;
+            info.fParams[0] = 15.0*CLHEP::mm; // A block of presumed steel to support cooling tubes. +- 2 mm or so. 
+            info.fParams[1] = 10.0*CLHEP::mm; 
+            info.fParams[2] = 10.0*CLHEP::mm;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Steel316")), volumeName); 
 	    info.fPosition[0] = -1.0;// Drawing 7589-00-00-00  Approximate. +- 1 mm 
 	    info.fPosition[1] = 22.5;// Drawing 7589-00-00-00
 	    info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
-	                         fTargetUpstrPlateThick + 140.*mm;// Drawing 7589-00-00-00
+	                         fTargetUpstrPlateThick + 140.*CLHEP::mm;// Drawing 7589-00-00-00
             info.fTypeName = G4String("Box");
 	 }
            if (name == G4String("TargetUpstrUpstrSupportBlockBottomLeft")) { // 
-            info.fParams[0] = 15.0*mm; // A block of presumed steel to support cooling tubes. +- 2 mm or so.  
-            info.fParams[1] = 10.0*mm; 
-            info.fParams[2] = 11.0*mm;
+            info.fParams[0] = 15.0*CLHEP::mm; // A block of presumed steel to support cooling tubes. +- 2 mm or so.  
+            info.fParams[1] = 10.0*CLHEP::mm; 
+            info.fParams[2] = 11.0*CLHEP::mm;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Steel316")), volumeName); 
-	    info.fPosition[0] = -1.0*mm;// Drawing 7589-00-00-00
+	    info.fPosition[0] = -1.0*CLHEP::mm;// Drawing 7589-00-00-00
 	    info.fPosition[1] = -20.0;// Drawing 7589-00-00-00
 	    info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
-	                         fTargetUpstrPlateThick + 140*mm;// Drawing 7589-00-00-00
+	                         fTargetUpstrPlateThick + 140*CLHEP::mm;// Drawing 7589-00-00-00
             info.fTypeName = G4String("Box");
 	 }
            if (name == G4String("TargetUpstrUpstrSupportBlockRight")) { // 
-            info.fParams[0] = 10.0*mm; // A block of presumed steel to support cooling tubes. +- 2 mm or so.  
-            info.fParams[1] = 15.0*mm; 
-            info.fParams[2] = 11.0*mm;
+            info.fParams[0] = 10.0*CLHEP::mm; // A block of presumed steel to support cooling tubes. +- 2 mm or so.  
+            info.fParams[1] = 15.0*CLHEP::mm; 
+            info.fParams[2] = 11.0*CLHEP::mm;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Steel316")), volumeName); 
 	    info.fPosition[0] = 14.0;// Drawing 7589-00-00-00
 	    info.fPosition[1] = 7.5;// Drawing 7589-00-00-00
 	    info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
-	                         fTargetUpstrPlateThick + 140*mm;// Drawing 7589-00-00-00
+	                         fTargetUpstrPlateThick + 140*CLHEP::mm;// Drawing 7589-00-00-00
             info.fTypeName = G4String("Box");
 	 }
             if (name == G4String("TargetUpstrUpstrSupportRod")) { // 
             info.fParams[0] = 0.; // 
-            info.fParams[1] = 12.*mm; // A bit oversize, the upstream part is thicker.. 
-            info.fParams[2] = 163.0*mm; // Approx to ~ 3 mm. 
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*deg);
+            info.fParams[1] = 12.*CLHEP::mm; // A bit oversize, the upstream part is thicker.. 
+            info.fParams[2] = 163.0*CLHEP::mm; // Approx to ~ 3 mm. 
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Steel316")), volumeName); 
             // See special implementation due to multiple copies.  These rods will not be "surveyable"
 	    
 	 }
             if (name == G4String("TargetUpstrUpstrSupportSleeve")) { // 
-            info.fParams[0] = fTargetFlangeInnerRadius - 0.2*mm; // 
-            info.fParams[1] = info.fParams[0] + 3.0*mm; //  Approx to 500 microns
-            info.fParams[2] = 72.0*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*deg );
+            info.fParams[0] = fTargetFlangeInnerRadius - 0.2*CLHEP::mm; // 
+            info.fParams[1] = info.fParams[0] + 3.0*CLHEP::mm; //  Approx to 500 microns
+            info.fParams[2] = 72.0*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Steel316")), volumeName); 
 	    info.fPosition[2] =-1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
 	                         fTargetUpstrPlateThick + fTargetCanLength 
-				 + fTargetDownstrCanFlangeThick - info.fParams[2]/2. -0.1*mm;
+				 + fTargetDownstrCanFlangeThick - info.fParams[2]/2. -0.1*CLHEP::mm;
 	 }
           if (name == G4String("TargetUpstrUstrHorFin")) { // 
             info.fParams[0] = fTargetFinHeight; // X-Y inverted 
@@ -848,7 +822,7 @@ LBNEVolumePlacementData*
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
 	    info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
-	                         fTargetUpstrPlateThick + 140*mm;// Drawing 7589-00-00-00
+	                         fTargetUpstrPlateThick + 140*CLHEP::mm;// Drawing 7589-00-00-00
             info.fTypeName = G4String("Box");
 	 }
 	 // The following are probably too detailed, and too far away from axis. 
@@ -856,16 +830,16 @@ LBNEVolumePlacementData*
            if (name == G4String("TargetUpstrUpstrCoolingTubeBendSection")) { // 
             info.fParams[0] = 0.; // Solid block of copper, we'll define water below 
             info.fParams[1] = fTargetCTubeOuterRadius; 
-            info.fParams[2] = fTargetCTubeUpstrRadCurve/fTargetCTubeUpstrNumSegCurve - 0.1*mm; // 100 microns to avoid overlaps
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = fTargetCTubeUpstrRadCurve/fTargetCTubeUpstrNumSegCurve - 0.1*CLHEP::mm; // 100 microns to avoid overlaps
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(fTargetCTubeMaterial), volumeName); 
 	    // Leave the position blanks, as there will two copies (top and bottom.) 
 	 }
            if (name == G4String("TargetUpstrUpstrCoolingTubeBendSectionWater")) { // 
             info.fParams[0] = 0.; // Solid block of copper, we'll define water below 
             info.fParams[1] = fTargetCTubeInnerRadius; 
-            info.fParams[2] = fTargetCTubeUpstrRadCurve/fTargetCTubeUpstrNumSegCurve - 0.1*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = fTargetCTubeUpstrRadCurve/fTargetCTubeUpstrNumSegCurve - 0.1*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
 	    // Leave the position blanks, as there will two copies (top and bottom.) 
 	 }
@@ -873,7 +847,7 @@ LBNEVolumePlacementData*
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeOuterRadius; 
             info.fParams[2] = fTargetFlangeThick;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(fTargetCTubeMaterial), volumeName); 
 	    // Leave the position blanks, as there will be two copies (top and bottom.) 
 	 }
@@ -881,7 +855,7 @@ LBNEVolumePlacementData*
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeInnerRadius; 
             info.fParams[2] = fTargetFlangeThick;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
 	    // at (0.,0., 0.) 
 	 }
@@ -891,36 +865,13 @@ LBNEVolumePlacementData*
        } // UpstreamTargetAssembly as mother volume. 
        
 
-      // Obsolete, August-Sept  2014.
-      // Kept for bacward compatibility and checks.   
-       if (name == G4String("TargetUpstrM1")) { // Complete container volume in the upstream target hall 
-                                                // to contain whatever is dowstream of the above flange 
-						// and upstream of the Horn. 
-	 // The out radius is set by the components of the Horn1 that infringe upstream of MCZERO.
-	 // That is, the Inner to Outer transition piece 
-	 double maxRadIOHorn1 = -1.0;
-	 for (size_t iR = 0; iR != fTargetHorn1InnerRadsDownstr.size(); iR++) 
-	     if (fTargetHorn1InnerRadsDownstr[iR] > maxRadIOHorn1) maxRadIOHorn1 = fTargetHorn1InnerRadsDownstr[iR];
-	 for (size_t iR = 0; iR != fTargetHorn1InnerRadsUpstr.size(); iR++) 
-	     if (fTargetHorn1InnerRadsUpstr[iR] > maxRadIOHorn1) maxRadIOHorn1 = fTargetHorn1InnerRadsUpstr[iR];
-	 maxRadIOHorn1 += 2.0*cm;    
-         info.fParams[1] = std::max(maxRadIOHorn1, (fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness+ 1.0*cm));
-	        // mother volume, safety factor of 1. 0 cm
-	 // Obsolote algorithm in the case of NOSplit option 	
-         info.fParams[2] = fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn - fTargetFinLength;
-	 if (fUsePseudoNova) info.fParams[2] += fTargetFinLength; // No need to subtract one fin length, no split, and roon to spare.. 
-         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
-         info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
-          const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrMTop"), G4String("Create"));
-         info.fPosition[2] = plInfo->fParams[2]/2. - info.fParams[2]/2. - 0.005*mm; // in TargetUpstrMTop 
-       } 
        if (name.find("TargetUpstrDownstr") != std::string::npos) {
-          const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetUpstrM1"), G4String("Create"));
           if (name == G4String("TargetUpstrDownstrHeContainer")) { // 
+            const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetUpstrM1"), G4String("Create"));
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness; 
-            info.fParams[2] = plInfoM->fParams[2]- .005*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = plInfoM->fParams[2]- .005*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Beryllium")), volumeName); 
             info.fPosition[2] = 0.; // possibly tweak for the margin... 
          }
@@ -928,8 +879,8 @@ LBNEVolumePlacementData*
             const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetUpstrDownstrHeContainer"), G4String("Create"));
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetHeContTubeInnerRadius; 
-            info.fParams[2] = plInfoM->fParams[2]- .005*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = plInfoM->fParams[2]- .005*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
             info.fPosition[2] = 0.; // possibly tweak for the margin... 
          }
@@ -937,23 +888,23 @@ LBNEVolumePlacementData*
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeOuterRadius; 
             info.fParams[2] = fTargetFinLength+ 0.9*fTargetFinSpacingLength ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Titanium")), volumeName); 
-            info.fPosition[2] = fTargetFinHeight + 0.005*mm; // possibly tweak for the margin... 
+            info.fPosition[2] = fTargetFinHeight + 0.005*CLHEP::mm; // possibly tweak for the margin... 
          }
           if (name == G4String("TargetUpstrDownstrCoolingTubeWater")) { // 
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeInnerRadius; 
             info.fParams[2] = fTargetFinLength+ 0.9*fTargetFinSpacingLength ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
          }
           if ((name == G4String("TargetUpstrDownstrSegment")) || 
 	      (name == G4String("TargetUpstrDownstrSegmentLeft")) ||
 	      (name == G4String("TargetUpstrDownstrSegmentRight")) ) { //
 	      
-            info.fParams[0] = fTargetFinContainerWidth + 0.025*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*mm; 
+            info.fParams[0] = fTargetFinContainerWidth + 0.025*CLHEP::mm; 
+            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*CLHEP::mm; 
 	    // To avoid having to place bits of graphit in the corner, extend the segment upwards/downwards 
 	    // to completely encompass the cooling tubes. 
 	    if (fUse1p2MW) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
@@ -968,25 +919,25 @@ LBNEVolumePlacementData*
           if (name == G4String("TargetUpstrDownstrCoolingTubeLast")) { // 
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeOuterRadius; 
-            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.025*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.025*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Titanium")), volumeName); 
-            info.fPosition[2] = fTargetFinHeight + 0.005*mm; // possibly tweak for the margin... 
+            info.fPosition[2] = fTargetFinHeight + 0.005*CLHEP::mm; // possibly tweak for the margin... 
          }
           if (name == G4String("TargetUpstrDownstrCoolingTubeLastWater")) { // 
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeInnerRadius; 
-            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.03*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.03*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
          }
           if ((name == G4String("TargetUpstrDownstrSegmentLast")) || 
 	      (name == G4String("TargetUpstrDownstrSegmentLastLeft")) || 
 	      (name == G4String("TargetUpstrDownstrSegmentLastRight"))) { // 
-            info.fParams[0] = fTargetFinContainerWidth + 0.025*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*mm; 
+            info.fParams[0] = fTargetFinContainerWidth + 0.025*CLHEP::mm; 
+            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*CLHEP::mm; 
  	    if (fUse1p2MW) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
-            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.01*mm;
+            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.01*CLHEP::mm;
 	    
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
 	    if (!fUse1p2MW) 
@@ -1006,25 +957,24 @@ LBNEVolumePlacementData*
                                                 // to contain the downstream part of the target, i.e., the Helium container tube. 
 	 std::cerr << " Creating TargetNoSplitM1 ... " << std::endl;					 
          info.fParams[0] = 0.;
-         info.fParams[1] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 0.1*mm; // August 2014, tighter 
+         info.fParams[1] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 0.1*CLHEP::mm; // August 2014, tighter 
 	 // December 16 2014: save this radius for Perfect Focusing studies. 
 	 LBNERunManager *pRunManager=static_cast<LBNERunManager*> (LBNERunManager::GetRunManager());
          const LBNEDetectorConstruction *pDetTmp = 
 	    static_cast<const LBNEDetectorConstruction*> (pRunManager->GetUserDetectorConstruction());
 	 pDetTmp->SetRCoordOutOfTarget(fTargetHeContTubeInnerRadius); // mutable here, casting away constness... 
-         info.fParams[2] = fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetSLength + 0.01*mm;
-         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+         info.fParams[2] = fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetSLength + 0.01*CLHEP::mm;
+         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
          info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
          const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrMTop"), G4String("Create"));
-         info.fPosition[2] = plInfo->fParams[2]/2. - info.fParams[2]/2. - 0.005*mm; // in TargetUpstrMTop To be checked, Aug - Sept 2014.  
+         info.fPosition[2] = plInfo->fParams[2]/2. - info.fParams[2]/2. - 0.005*CLHEP::mm; // in TargetUpstrMTop To be checked, Aug - Sept 2014.  
 	  // August 2014: the mother has to be the TargetHallAndHorn1, such that it can be instered in Horn1 
-	 if (fHorn1MotherIsPolycone) {
-	   plInfo = Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
-	   const LBNEVolumePlacementData *plInfoUp = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
+	 plInfo = Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
+	 const LBNEVolumePlacementData *plInfoUp = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
 //
 // We attached the real part of the target the upstream segment .
 // 
-	   info.fPosition[2] = -plInfo->fParams[2]/2. + plInfoUp->fParams[2] + 1.0*cm + info.fParams[2]/2.; 
+	   info.fPosition[2] = -plInfo->fParams[2]/2. + plInfoUp->fParams[2] + 1.0*CLHEP::cm + info.fParams[2]/2.; 
 //	   if ((!fUseHorn1Polycone) && (!fUseHornsPolycone)) info.fPosition[2] += fTargetLengthOutsideExtra;
 //
 // P.L., L. F.,  Oct 7 2015:  	   
@@ -1033,20 +983,18 @@ LBNEVolumePlacementData*
 // where this move was done for the NuMI-stlye or the Polycone horn, 
 // we now just have 
 
-           info.fPosition[2] += fTargetLengthOutsideExtra;
-	   
-	 }  
+         info.fPosition[2] += fTargetLengthOutsideExtra;
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << plInfo->fParams[2] << " length here " << info.fParams[2] << std::endl
 		   << " ...... Length of Graphite " << fTargetSLengthGraphite << " Zoffset  "  
 	           << info.fPosition[2] << std::endl;					 
        } else {
-          const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetNoSplitM1"), G4String("Create"));
           if (name == G4String("TargetNoSplitHeContainer")) { // 
+            const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetNoSplitM1"), G4String("Create"));
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness; 
-            info.fParams[2] = plInfoM->fParams[2]- .005*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = plInfoM->fParams[2]- .005*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Beryllium")), volumeName); 
             info.fPosition[2] = 0.; // possibly tweak for the margin... 
          }
@@ -1054,8 +1002,8 @@ LBNEVolumePlacementData*
             const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetNoSplitHeContainer"), G4String("Create"));
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetHeContTubeInnerRadius; 
-            info.fParams[2] = plInfoM->fParams[2]- .005*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = plInfoM->fParams[2]- .005*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
 	    std::cerr << " Length of TargetNoSplitHelium " << info.fParams[2] << std::endl;
             info.fPosition[2] = 0.; // possibly tweak for the margin... 
@@ -1064,23 +1012,23 @@ LBNEVolumePlacementData*
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeOuterRadius; 
             info.fParams[2] = fTargetFinLength+ 0.9*fTargetFinSpacingLength ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Titanium")), volumeName); 
-            info.fPosition[2] = fTargetFinHeight + 0.005*mm; // possibly tweak for the margin... 
+            info.fPosition[2] = fTargetFinHeight + 0.005*CLHEP::mm; // possibly tweak for the margin... 
          }
           if (name == G4String("TargetNoSplitCoolingTubeWater")) { // 
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeInnerRadius; 
             info.fParams[2] = fTargetFinLength+ 0.9*fTargetFinSpacingLength ;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
          }
           if ((name == G4String("TargetNoSplitSegment")) || 
 	      (name == G4String("TargetNoSplitSegmentLeft")) ||
 	      (name == G4String("TargetNoSplitSegmentRight")) ) { //
 	      
-            info.fParams[0] = fTargetFinContainerWidth + 0.025*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*mm; 
+            info.fParams[0] = fTargetFinContainerWidth + 0.025*CLHEP::mm; 
+            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*CLHEP::mm; 
 	    // To avoid having to place bits of graphit in the corner, extend the segment upwards/downwards 
 	    // to completely encompass the cooling tubes. 
 	    if (fUse1p2MW) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
@@ -1095,25 +1043,25 @@ LBNEVolumePlacementData*
           if (name == G4String("TargetNoSplitCoolingTubeLast")) { // 
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeOuterRadius; 
-            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.025*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.025*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Titanium")), volumeName); 
-            info.fPosition[2] = fTargetFinHeight + 0.005*mm; // possibly tweak for the margin... 
+            info.fPosition[2] = fTargetFinHeight + 0.005*CLHEP::mm; // possibly tweak for the margin... 
          }
           if (name == G4String("TargetNoSplitCoolingTubeLastWater")) { // 
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetCTubeInnerRadius; 
-            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.03*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.03*CLHEP::mm;
+            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
          }
           if ((name == G4String("TargetNoSplitSegmentLast")) || 
 	      (name == G4String("TargetNoSplitSegmentLastLeft")) || 
 	      (name == G4String("TargetNoSplitSegmentLastRight"))) { // 
-            info.fParams[0] = fTargetFinContainerWidth + 0.025*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*mm; 
+            info.fParams[0] = fTargetFinContainerWidth + 0.025*CLHEP::mm; 
+            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*CLHEP::mm; 
  	    if (fUse1p2MW) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
-            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.01*mm;
+            info.fParams[2] = fTargetFinLengthSplitUpstr - 0.01*CLHEP::mm;
 	    
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
 	    if (!fUse1p2MW) 
@@ -1131,17 +1079,15 @@ LBNEVolumePlacementData*
        if (name == G4String("TargetSimpleUpstrTube")) { // 
           info.fParams[0] = 0.; 
           info.fParams[1] = fSimpleTargetRadius; 
-          info.fParams[2] = fTargetLengthOutsideHorn ;
-	  if (fHorn1MotherIsPolycone) info.fParams[2] = fTargetSLength; // To be recommissioned, August 28 2014. 
-          G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+	  info.fParams[2] = fTargetSLength; // To be recommissioned, August 28 2014. 
+          G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
           info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Target")), volumeName); 
           // at (0.,0., 0.) 
        }
        if (name == G4String("TargetSimpleUpstrBox")) { // 
           info.fParams[0] = fSimpleTargetWidth; 
           info.fParams[1] = fSimpleTargetHeight; 
-          info.fParams[2] = fTargetLengthOutsideHorn ;
-	  if (fHorn1MotherIsPolycone) info.fParams[2] = fTargetSLength;
+	  info.fParams[2] = fTargetSLength;
           G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
           info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
           // at (0.,0., 0.) 
@@ -1151,7 +1097,7 @@ LBNEVolumePlacementData*
           info.fParams[0] = 0.; 
           info.fParams[1] = fSimpleTargetRadius; 
           info.fParams[2] = fTargetSLengthGraphite - fTargetLengthOutsideHorn ;
-          G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+          G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
           info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Target")), volumeName); 
           // at (0.,0., 0.) 
        }
@@ -1172,7 +1118,7 @@ LBNEVolumePlacementData*
           G4Sphere* aSphere = new G4Sphere(volumeName,
                                          info.fParams[0],//inner radius = 0
                                          info.fParams[1],//outer radius
-                                         0.,360.*deg,0.,180.*deg); //Phi and Theta angles
+                                         0.,360.*CLHEP::degree,0.,180.*CLHEP::degree); //Phi and Theta angles
           info.fCurrent = new G4LogicalVolume(aSphere, G4Material::GetMaterial(std::string("Target")), volumeName); 
           
        }
@@ -1182,7 +1128,7 @@ LBNEVolumePlacementData*
     //
     if (name == G4String("TargetFinVert")) { // 
             info.fParams[0] = fTargetFinWidth; 
-            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.05*mm; 
+            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.05*CLHEP::mm; 
             info.fParams[2] = fTargetFinLength ;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
@@ -1197,7 +1143,7 @@ LBNEVolumePlacementData*
                   G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
 	    }                   
             info.fParams[0] = fTargetFinExtraWidth; 
-            info.fParams[1] = fTargetFinHeight - 0.05*mm; 
+            info.fParams[1] = fTargetFinHeight - 0.05*CLHEP::mm; 
             info.fParams[2] = fTargetFinLength ;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
@@ -1206,7 +1152,7 @@ LBNEVolumePlacementData*
     if (name == G4String("TargetFinVertHeliumSide")) { //  The fin container is made of graphite, or whatever target material  
        // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
        // then the cooling tube radius, which sets the size of the container. 
-            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidthRequired - 0.005*mm; 
+            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidthRequired - 0.005*CLHEP::mm; 
 	    if (widthHe < 0.) {
                   std::ostringstream mStrStr;
                   mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
@@ -1214,12 +1160,12 @@ LBNEVolumePlacementData*
                   G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
 	    }                   
             info.fParams[0] = widthHe; 
-            info.fParams[1] = fTargetFinHeight - 0.07*mm; 
+            info.fParams[1] = fTargetFinHeight - 0.07*CLHEP::mm; 
             info.fParams[2] = fTargetFinLength ;
 	    // exclude the round corners.. They will already filled with Helium  This is getting out of hand!.. 
 	    
 	    if (fUseRoundedTargetFins) {
-	       info.fParams[2] -= 2.0*fTargetFinWidthRequired - 0.001*mm;
+	       info.fParams[2] -= 2.0*fTargetFinWidthRequired - 0.001*CLHEP::mm;
 	    }
  	    std::cerr << " Creating TargetFinVertHeliumSide, width .." << widthHe 
 	              << " heigth " <<  info.fParams[1] << std::endl;
@@ -1230,34 +1176,34 @@ LBNEVolumePlacementData*
     if (name.find("TargetFinVertHeliumRounded") != std::string::npos) { //  We carve out the rounded edges
        // We create 4 distinct volumes, because their orientation differ. 
        // all of them carved out the same box 
-       info.fParams[0] = fTargetFinContainerWidth - 0.005*mm; 
+       info.fParams[0] = fTargetFinContainerWidth - 0.005*CLHEP::mm; 
        info.fParams[1] = fTargetFinWidthRequired;
-       info.fParams[2] = fTargetFinHeight - 0.010*mm; // Along z. We'll rotate once the volume subtraction is done.
+       info.fParams[2] = fTargetFinHeight - 0.010*CLHEP::mm; // Along z. We'll rotate once the volume subtraction is done.
        std::string aCuboidName(name); aCuboidName += std::string("_Cuboid");
         // Not really a cuboid, only if 12 mm target width       
        G4Box* aCuboid = new G4Box(aCuboidName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
        info.fParams.resize(10);
        info.fParams[3] = 0.; 
        info.fParams[4] = fTargetFinWidthRequired; 
-       info.fParams[5] = fTargetFinHeight - 0.0076*mm;
+       info.fParams[5] = fTargetFinHeight - 0.0076*CLHEP::mm;
        if (name == G4String("TargetFinVertHeliumRoundedDownstrLeft")) {
-         info.fParams[6] = 90.*deg;
-	 info.fParams[7] = 180.*deg;
+         info.fParams[6] = 90.*CLHEP::degree;
+	 info.fParams[7] = 180.*CLHEP::degree;
 	 info.fParams[8] = info.fParams[0]/2.;
 	 info.fParams[9] = -info.fParams[1]/2.;
        } else  if (name == G4String("TargetFinVertHeliumRoundedDownstrRight")) {
-         info.fParams[6] = 0.*deg;
-	 info.fParams[7] = 90.*deg;
+         info.fParams[6] = 0.*CLHEP::degree;
+	 info.fParams[7] = 90.*CLHEP::degree;
 	 info.fParams[8] = -info.fParams[0]/2.;
 	 info.fParams[9] = -info.fParams[1]/2.;
        } else if (name == G4String("TargetFinVertHeliumRoundedUpstrRight")) {
-         info.fParams[6] = 270.*deg;
-	 info.fParams[7] = 360.*deg;
+         info.fParams[6] = 270.*CLHEP::degree;
+	 info.fParams[7] = 360.*CLHEP::degree;
 	 info.fParams[8] = -info.fParams[0]/2.;
 	 info.fParams[9] = info.fParams[1]/2.;
        } else  if (name == G4String("TargetFinVertHeliumRoundedUpstrLeft")) {
-         info.fParams[6] = 180.*deg;
-	 info.fParams[7] = 270.*deg;
+         info.fParams[6] = 180.*CLHEP::degree;
+	 info.fParams[7] = 270.*CLHEP::degree;
 	 info.fParams[8] = info.fParams[0]/2.;
 	 info.fParams[9] = info.fParams[1]/2.;
        }
@@ -1278,7 +1224,7 @@ LBNEVolumePlacementData*
     if (name == G4String("TargetFinVertLastHeliumSide")) { //  The fin container might be made of graphite. 
        // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
        // then the cooling tube radius, which sets the size of the container. 
-            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidth - 0.005*mm; 
+            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidth - 0.005*CLHEP::mm; 
 	    if (widthHe < 0.) {
                   std::ostringstream mStrStr;
                   mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
@@ -1286,31 +1232,31 @@ LBNEVolumePlacementData*
                   G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
 	    }                   
             info.fParams[0] = widthHe; 
-            info.fParams[1] = fTargetFinHeight - 0.07*mm; 
-            info.fParams[2] =  fTargetFinLengthSplitUpstr  - 0.02*mm;
+            info.fParams[1] = fTargetFinHeight - 0.07*CLHEP::mm; 
+            info.fParams[2] =  fTargetFinLengthSplitUpstr  - 0.02*CLHEP::mm;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
             info.fTypeName = G4String("Box");
     }
     if (name == G4String("TargetFinHorizontal")) { // only one of those, fixed size  
-            info.fParams[0] = 62.0*mm; 
+            info.fParams[0] = 62.0*CLHEP::mm; 
             info.fParams[1] = fTargetFinWidth; 
             info.fParams[2] = fTargetFinLength ;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
-	    info.fPosition[0] = -info.fParams[0]/2. + 10.0*mm; // Russian drawing 7589-00-00 
+	    info.fPosition[0] = -info.fParams[0]/2. + 10.0*CLHEP::mm; // Russian drawing 7589-00-00 
             const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrM0"), G4String("Create"));
-	    info.fPosition[0] = -info.fParams[0]/2.0 + 10.*mm;
+	    info.fPosition[0] = -info.fParams[0]/2.0 + 10.*CLHEP::mm;
 	    info.fPosition[1] = 0.;
 	    info.fPosition[2] = -1.0*plInfo->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
 	                         fTargetUpstrPlateThick + fTargetCanLength + fTargetDownstrCanFlangeThick
-				 - 100.0*mm; // Russian drawing 7589-00-00 
+				 - 100.0*CLHEP::mm; // Russian drawing 7589-00-00 
             info.fTypeName = G4String("Box");
       } 
     if (name == G4String("TargetFinVertUpstrLast")) { // 
             info.fParams[0] = fTargetFinWidth; 
-            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.1*mm; 
-            info.fParams[2] = fTargetFinLengthSplitUpstr  - 0.02*mm; // 20 micron safety. 
+            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.1*CLHEP::mm; 
+            info.fParams[2] = fTargetFinLengthSplitUpstr  - 0.02*CLHEP::mm; // 20 micron safety. 
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName);
             info.fTypeName = G4String("Box");
@@ -1325,8 +1271,8 @@ LBNEVolumePlacementData*
                   G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
 	    }                   
             info.fParams[0] = fTargetFinExtraWidth; 
-            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.05*mm; 
-            info.fParams[2] = fTargetFinLengthSplitUpstr  - 0.02*mm; // 20 micron safety.;
+            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.05*CLHEP::mm; 
+            info.fParams[2] = fTargetFinLengthSplitUpstr  - 0.02*CLHEP::mm; // 20 micron safety.;
             G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
             info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
             info.fTypeName = G4String("Box");
@@ -1342,25 +1288,25 @@ LBNEVolumePlacementData*
 // Obsolete.. 
        } else { 
          info.fParams.resize(7);
-         info.fParams[0] = fTargetFinContainerWidth/2. - 0.025*mm; 
-         info.fParams[1] = fTargetCTubeOuterRadius - 0.025*mm; 
+         info.fParams[0] = fTargetFinContainerWidth/2. - 0.025*CLHEP::mm; 
+         info.fParams[1] = fTargetCTubeOuterRadius - 0.025*CLHEP::mm; 
          info.fParams[2] = fTargetFinLength ;
  	 info.fParams[3] = 0.;
-	 info.fParams[4] = fTargetCTubeOuterRadius + 0.250*mm;
+	 info.fParams[4] = fTargetCTubeOuterRadius + 0.250*CLHEP::mm;
 	 info.fParams[5] = fTargetFinLength ;
 	 if (name.find("TargetFinVertCornerUpstrLast") != std::string::npos) {
-	   info.fParams[2] = fTargetFinLengthSplitUpstr  - 0.02*mm;
-	   info.fParams[5] = fTargetFinLengthSplitUpstr  - 0.02*mm;
+	   info.fParams[2] = fTargetFinLengthSplitUpstr  - 0.02*CLHEP::mm;
+	   info.fParams[5] = fTargetFinLengthSplitUpstr  - 0.02*CLHEP::mm;
 	 }
 	 if (name.find("TargetFinVertCornerDownstrFirst") != std::string::npos) {
-	   info.fParams[2] = fTargetFinLengthSplitDwnstr  - 0.02*mm;
-	   info.fParams[5] = fTargetFinLengthSplitDwnstr  - 0.02*mm;
+	   info.fParams[2] = fTargetFinLengthSplitDwnstr  - 0.02*CLHEP::mm;
+	   info.fParams[5] = fTargetFinLengthSplitDwnstr  - 0.02*CLHEP::mm;
 	 }
          G4Box* aBox = new G4Box(volumeName+G4String("Box"), 
 	 			 info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
 	 
 	 G4Tubs* aTubs = new G4Tubs(volumeName+G4String("Tube"), 
-	                            info.fParams[3], info.fParams[4], info.fParams[5]/2., 0., 360.0*deg);
+	                            info.fParams[3], info.fParams[4], info.fParams[5]/2., 0., 360.0*CLHEP::degree);
 	 G4ThreeVector trans(0., 0., 0.);
         if (name.find("UpLeft") != std::string::npos) { //
 	    trans[0] = fTargetFinContainerWidth/4.; trans[1] = fTargetCTubeOuterRadius/2.; 
@@ -1418,80 +1364,19 @@ LBNEVolumePlacementData*
     } 
   // Things that are physically part of Horn1, but placed in at the dowstream end of the target volume 
   // These volumes are surrounding the target.
-    if (!fHorn1MotherIsPolycone) {
-       // Obsolete. 
-      if (name == G4String("TargetHorn1TransInnerOuterCont")) { // Approximate!... 
-            info.fParams[0] = fTargetHorn1InnerRadsDownstr[0] - 0.2*mm;
-            info.fParams[1] = fTargetHorn1InnerRadsDownstr[4] + fTargetHorn1TransThick[4] + 1.*mm; 
-            info.fParams[2] = -1.0*fTargetHorn1ZPositions[2] + 0.3*in + 5.0*mm; // few mm safety... 
-//	    if (fUsePseudoNova) !! Will have to be installed in
+     if (name == G4String("UpstrHorn1TransInnerOuterCont")) { // Approximate!... 
+            info.fParams[0] = fTargetHorn1InnerRadsDownstr[0] - 0.2*CLHEP::mm;
+            info.fParams[1] = fTargetHorn1InnerRadsDownstr[4] + fTargetHorn1TransThick[4] + 1.*CLHEP::mm; 
+            info.fParams[2] = fTargetHorn1Lengths[0] +  fTargetHorn1Lengths[1] + fTargetHorn1Lengths[2] + 0.05*CLHEP::mm;; // few mm safety... 
             G4Tubs* aTubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
-	                           0., 360.0*deg);
-            info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Air")), volumeName);
-	    // Pick volume Upstream TargetAssembly. 
-            const LBNEVolumePlacementData *plInfo = fUsePseudoNova ? 
-	        Find(name, G4String("Horn1Hall"), G4String("Create")) :
-	        Find(name, G4String("TargetUpstrM1"), G4String("Create"));
-	   // Correction for Pseudo Nova: Shifted by the extra space we now have between the downstream end of the target. 
-	   // The mother volume for this container volume will be Horn1Hall, and it will be placed a bit  upstream 
-	   // of the Horn1TopLevelUpstr
-	    if (fUsePseudoNova) {
-	      const LBNEVolumePlacementData *plInfoC = Find(name, G4String("Horn1TopLevelUpstr"), G4String("Create")); // Should be defined...
-	      info.fPosition[2] = plInfoC->fPosition[2] - plInfoC->fParams[2]/2 - info.fParams[2]/2. - 0.5*mm;
-	      std::cerr << " Position of Horn1TopLevelUpstr in Horn1Hall " << plInfoC->fPosition[2] 
-	                << " 1/2 Length of Horn1TopLevelUpstr " << plInfoC->fParams[2]/2. << std::endl;
-	    } else {	
-	      info.fPosition[2] = 1.0*plInfo->fParams[2]/2.0  - info.fParams[2]/2 - 0.25*mm; // Appro to a fraction of mm. 
-	    }
-	    std::cerr << " Setting position for TargetHorn1TransInnerOuterCont, length " << info.fParams[2] 
-	              << " length mother " << plInfo->fParams[2] << " zRel " << info.fPosition[2] << std::endl;
-       }
-       if (name.find("TargetHorn1TransInnerOuterPart") != std::string::npos) { // Still even more approximate!... 
-            size_t nameIndex= name.find("TargetHorn1TransInnerOuterPart") + name.length() - 1;
-	    std::string nameIndexStr(name.substr(nameIndex));
-	    std::istringstream nameIndexStrStr(nameIndexStr); 
-	    int iPart = -1;
-	    nameIndexStrStr >> iPart;
-//	    std::cerr << " from LBNEVolumePlacements::Create, for " << name << " Part number " << iPart << std::endl;
-	    if (iPart != 2) {
-	      info.fParams.resize(5); 
-              info.fParams[0] = fTargetHorn1InnerRadsUpstr[iPart];
-              info.fParams[2] = fTargetHorn1InnerRadsDownstr[iPart]; 
-              info.fParams[1] = fTargetHorn1InnerRadsUpstr[iPart] + fTargetHorn1TransThick[iPart];
-              info.fParams[3] = fTargetHorn1InnerRadsDownstr[iPart] + fTargetHorn1TransThick[iPart];
-	      info.fParams[4] = fTargetHorn1Lengths[iPart];
-              G4Cons* aCons = new G4Cons(volumeName, info.fParams[0], info.fParams[1], info.fParams[2], info.fParams[3],
-	                              info.fParams[4]/2., 0., 360.0*deg);
-              info.fCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
-              info.fTypeName = G4String("Cons");
-	    } else { 
-              info.fParams[0] = fTargetHorn1InnerRadsUpstr[iPart];
-              info.fParams[1] = fTargetHorn1InnerRadsUpstr[iPart] + fTargetHorn1TransThick[iPart];
-	      info.fParams[2] = fTargetHorn1Lengths[iPart];
-              G4Tubs* aTubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
-	                           0., 360.0*deg);
-				   // Use Aluminum !  P.L. July 2014... 
-	      		   
-              info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
-	    }
-	    // Pick container volume . 
-            const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetHorn1TransInnerOuterCont"), G4String("Create"));
-	    info.fPosition[2] = 1.0*plInfo->fParams[2]/2.0  + fTargetHorn1ZPositions[iPart]; // Position were given with respect to MCZero
-      }
-     } else { // Horn1 Mother is polycone. Almost clone from above, but not quite, as the mother volumes differ   
-      if (name == G4String("UpstrHorn1TransInnerOuterCont")) { // Approximate!... 
-            info.fParams[0] = fTargetHorn1InnerRadsDownstr[0] - 0.2*mm;
-            info.fParams[1] = fTargetHorn1InnerRadsDownstr[4] + fTargetHorn1TransThick[4] + 1.*mm; 
-            info.fParams[2] = fTargetHorn1Lengths[0] +  fTargetHorn1Lengths[1] + fTargetHorn1Lengths[2] + 0.05*mm;; // few mm safety... 
-            G4Tubs* aTubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
-	                           0., 360.0*deg);
+	                           0., 360.0*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("Air")), volumeName);
 	    // Pick volume Upstream TargetAssembly. 
             const LBNEVolumePlacementData *plInfo = Find(name, G4String("Horn1PolyM1"), G4String("Create"));
 	   // Correction for Pseudo Nova: Shifted by the extra space we now have between the downstream end of the target. 
 	   // The mother volume for this container volume will be Horn1Hall, and it will be placed a bit  upstream 
 	   // of the Horn1TopLevelUpstr
-	    double lHorn1Real = -10000.0*m;
+	    double lHorn1Real = -10000.0*CLHEP::m;
             for (std::vector<double>::const_iterator il = fMotherHorn1AllLengths.begin(); il != fMotherHorn1AllLengths.end(); il++) 
                 if (*il > lHorn1Real  ) lHorn1Real = *il;
 	    info.fPosition[2] = -lHorn1Real/2. + info.fParams[2]/2; 
@@ -1513,7 +1398,7 @@ LBNEVolumePlacementData*
               info.fParams[3] = fTargetHorn1InnerRadsDownstr[iPart] + fTargetHorn1TransThick[iPart];
 	      info.fParams[4] = fTargetHorn1Lengths[iPart];
               G4Cons* aCons = new G4Cons(volumeName, info.fParams[0], info.fParams[1], info.fParams[2], info.fParams[3],
-	                              info.fParams[4]/2., 0., 360.0*deg);
+	                              info.fParams[4]/2., 0., 360.0*CLHEP::degree);
               info.fCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
               info.fTypeName = G4String("Cons");
 	    } else { 
@@ -1521,15 +1406,13 @@ LBNEVolumePlacementData*
               info.fParams[1] = fTargetHorn1InnerRadsUpstr[iPart] + fTargetHorn1TransThick[iPart];
 	      info.fParams[2] = fTargetHorn1Lengths[iPart];
               G4Tubs* aTubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
-	                           0., 360.0*deg);
+	                           0., 360.0*CLHEP::degree);
 				   // Use Aluminum !  P.L. July 2014... 
               info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), volumeName);
 	    }
 	    info.fPosition[0] = 0.; info.fPosition[1] = 0.; 
 	    info.fPosition[2] = fTargetHorn1ZPositions[iPart];
       }
-      
-  }
   //
   // Beginning of Horn1 declarations 
   //
@@ -1537,114 +1420,15 @@ LBNEVolumePlacementData*
     if (name == G4String("Horn1Hall")) {
       const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
        const LBNEVolumePlacementData *plInfoC = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
-       info.fParams[0] = 64.0*in - 1.0*cm;
-       info.fParams[1] = 50.0*in - 1.0*cm;
+       info.fParams[0] = 64.0*in - 1.0*CLHEP::cm;
+       info.fParams[1] = 50.0*in - 1.0*CLHEP::cm;
        info.fParams[2] = fHorn1Length + fHorn1DownstreamPlateLength;
        G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
        info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName); 
-       info.fPosition[2] = -1.0*plInfoM->fParams[2]/2. + plInfoC->fParams[2] + info.fParams[2]/2. + 0.020*mm;
+       info.fPosition[2] = -1.0*plInfoM->fParams[2]/2. + plInfoC->fParams[2] + info.fParams[2]/2. + 0.020*CLHEP::mm;
     }  
     // Note: to optimize the geometry, we place the downstream end of the target into the 
     // horn1. Target is not a typo, nor misplaced in the information flow. 
-    if ((!fHorn1MotherIsPolycone) && (name.find("Horn1Target") == 0)) {
-      if (name ==  G4String("Horn1TargetDownstrHeContainer")) {    
-        const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1Hall"), G4String("Create"));
-        info.fParams[0] = 0.; 
-        info.fParams[1] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness; 
-        info.fParams[2] = fTargetHeContTubeLengthInHorn + 3.0*mm; // extra 3mm to be able to place the return cooling tube
-        G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
-        info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Beryllium")), volumeName); 
-        info.fPosition[2] = -plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.002*mm; //
-       // This is a surveyed volume, tweaked in PlaceFinal  
-      }
-      if (name ==  G4String("Horn1TargetDownstrHelium")) {
-    
- //       const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1TargetDownstrHeContainer"), G4String("Create"));
-       info.fParams[0] = 0.; 
-       info.fParams[1] = fTargetHeContTubeInnerRadius ; 
-       info.fParams[2] = fTargetHeContTubeLengthInHorn + 0.010*mm;
-       G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
-       info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
-       info.fPosition[2] = 0.; //
-       // That was is a surveyed volume, tweaked in PlaceFinal         
-      }   
-      if (name == G4String("Horn1TargetFinVertFirst") ) { // 
-            info.fParams[0] = fTargetFinWidth; 
-            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.1*mm; 
-            info.fParams[2] = fTargetFinLengthSplitDwnstr  - 0.02*mm; // 20 micron safety. 
-            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
-            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName);
-            info.fTypeName = G4String("Box");
- // despite being a single copy, do the placement in a separate method. 	    
-      }
-      if (name == G4String("Horn1TargetFinVertExtraFirst")) { // 
-            info.fParams[0] = fTargetFinExtraWidth; 
-            info.fParams[1] = fTargetFinHeight - 2.0*fTargetCTubeOuterRadius - 0.1*mm; 
-            info.fParams[2] = fTargetFinLengthSplitDwnstr  - 0.02*mm; // 20 micron safety. 
-            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
-            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName);
-            info.fTypeName = G4String("Box");
- // despite being a single copy, do the placement in a separate method. 	    
-      }
-      if (name == G4String("Horn1TargetCoolingTubeFirst")) { // 
-            info.fParams[0] = 0.; 
-            info.fParams[1] = fTargetCTubeOuterRadius; 
-            info.fParams[2] = fTargetFinLengthSplitDwnstr - 0.025*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
-            info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Titanium")), volumeName); 
-            info.fPosition[2] = fTargetFinHeight + 0.005*mm; // possibly tweak for the margin... 
-      }
-      if (name == G4String("Horn1TargetCoolingTubeFirstWater")) { // 
-            info.fParams[0] = 0.; 
-            info.fParams[1] = fTargetCTubeInnerRadius; 
-            info.fParams[2] = fTargetFinLengthSplitDwnstr - 0.03*mm;
-            G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
-            info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
-      }
-      if ((name == G4String("Horn1TargetSegmentFirst")) ||
-          (name == G4String("Horn1TargetSegmentFirstLeft")) || 
-	  (name == G4String("Horn1TargetSegmentFirstRight"))) { //
-          const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1TargetDownstrHelium"), G4String("Create"));
-            info.fParams[0] = fTargetFinContainerWidth + 0.025*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*mm; 
-            info.fParams[2] = fTargetFinLengthSplitDwnstr - 0.01*mm;
- 	    if (fUse1p2MW) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
-            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
-            info.fCurrent = (fUse1p2MW) ?
-	       new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName) :
-	       new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName);
-            info.fTypeName = G4String("Box");
-	    info.fPosition[2] = -1.0*plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.010*mm;
-      }
-      if (name == G4String("Horn1TargetFinVertFirstHeliumSide")) { //  The fin container might be made of graphite. 
-       // if so, we must replace some of back with helium, if the nominal target Fin width is smaller 
-       // then the cooling tube radius, which sets the size of the container. 
-            const double widthHe = 2.0*fTargetCTubeOuterRadius - fTargetFinWidth - 0.005*mm; 
-	    if (widthHe < 0.) {
-                  std::ostringstream mStrStr;
-                  mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
-                  G4String mStr(mStrStr.str());
-                  G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
-	    }                   
-            info.fParams[0] = widthHe; 
-            info.fParams[1] = fTargetFinHeight - 0.07*mm; 
-            info.fParams[2] = fTargetFinLengthSplitDwnstr - 0.02*mm; 
-            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2, info.fParams[1]/2, info.fParams[2]/2.);
-            info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
-            info.fTypeName = G4String("Box");
-     }
-     if (name == G4String("Horn1TargetSegment")) { // A duplicate of the Upstream segment.  Geatn4 does not see the daughter volume 
-            // above ???
-            info.fParams[0] = fTargetFinContainerWidth + 0.2*mm; 
-            info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.2*mm; 
-            info.fParams[2] = fTargetFinLength+ 0.95*fTargetFinSpacingLength ;
-            G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
-            info.fCurrent = (fUse1p2MW) ?
-	       new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName) :
-	       new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName);
-            info.fTypeName = G4String("Box");
-      }
-    } // End of Horn1 target region, should the target be splitted. 
     
     if (name == G4String("Horn1TargetCoolingTubeDwnRetTit")) { // 
 	    info.fParams.resize(5);
@@ -1668,10 +1452,7 @@ LBNEVolumePlacementData*
 	   // for the 1.2 MW target. 
 	   //
             const LBNEVolumePlacementData *plInfoM;
-	    if (!fHorn1MotherIsPolycone)         
-                  plInfoM = (fUsePseudoNova) ? Find(name, G4String("TargetUpstrDownstrHelium"), G4String("Create")) :
-	                                       Find(name, G4String("Horn1TargetDownstrHelium"), G4String("Create"));
-	    else plInfoM = Find(name, G4String("TargetNoSplitHelium"), G4String("Create"));
+            plInfoM = Find(name, G4String("TargetNoSplitHelium"), G4String("Create"));
 	    info.fParams.resize(5);
             info.fParams[0] = fTargetCTubeReturnDownstrRadInner; 
             info.fParams[1] = fTargetCTubeReturnDownstrRadOuter; 
@@ -1683,8 +1464,8 @@ LBNEVolumePlacementData*
            info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Water")), volumeName); 
            info.fPosition[0] = 0.; info.fPosition[1] = 0.;
            info.fPosition[2] = 	plInfoM->fParams[2]/2 - 
-	       fTargetCTubeReturnDownstrThickWater/2. - fTargetCTubeReturnDownstrThickTitanium/2 - 1.5*mm  ; // leave room for the cap. 
-	   if (fUsePseudoNova) info.fPosition[2] += 0.1*mm; // A bit too tight is the target is not split
+	       fTargetCTubeReturnDownstrThickWater/2. - fTargetCTubeReturnDownstrThickTitanium/2 - 1.5*CLHEP::mm  ; // leave room for the cap. 
+	   if (fUsePseudoNova) info.fPosition[2] += 0.1*CLHEP::mm; // A bit too tight is the target is not split
 //	   std::cerr << " Params for " << name << std::endl;
 //	   for (size_t k=0; k != info.fParams.size(); k++) {
 //	     std::cerr << " k " << k << " " << info.fParams[k] << std::endl; 
@@ -1692,16 +1473,13 @@ LBNEVolumePlacementData*
      }
      if (name == G4String("Horn1TargetDownstrHeContainerCap")) { // 
             const LBNEVolumePlacementData *plInfoM;
-	    if (!fHorn1MotherIsPolycone)         
-                  plInfoM = (fUsePseudoNova) ? Find(name, G4String("TargetUpstrDownstrHelium"), G4String("Create")) :
-	                                       Find(name, G4String("Horn1TargetDownstrHelium"), G4String("Create"));
-	    else plInfoM = Find(name, G4String("TargetNoSplitHelium"), G4String("Create"));
+            plInfoM = Find(name, G4String("TargetNoSplitHelium"), G4String("Create"));
            info.fParams[0] = 0.; 
-           info.fParams[1] = fTargetHeContTubeInnerRadius-0.010*mm; 
+           info.fParams[1] = fTargetHeContTubeInnerRadius-0.010*CLHEP::mm; 
            info.fParams[2] = fTargetBerylDownstrWindowThick; // Nominal value 
-           G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+           G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
            info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Beryllium")), volumeName); 
-	   info.fPosition[2] = plInfoM->fParams[2]/2 - info.fParams[2] - 0.5*mm;
+	   info.fPosition[2] = plInfoM->fParams[2]/2 - info.fParams[2] - 0.5*CLHEP::mm;
      }
     //
     // End of target related stuff. 
@@ -1709,18 +1487,16 @@ LBNEVolumePlacementData*
     if (name.find("Horn1IOTrans") == 0) { 
       if (name ==  G4String("Horn1IOTransCont")) {  // Transition Inner to Outer Drawing 8875-112-MD-363097
         // This is the part downstream of Z=0., MCZERO (not ACTRN1) 
-        const LBNEVolumePlacementData *plInfoM = (fHorn1MotherIsPolycone) ?
-	   Find(name, G4String("Horn1PolyM1"), G4String("Create")) : 
-	   Find(name, G4String("Horn1TopLevelUpstr"), G4String("Create"));
+        const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1PolyM1"), G4String("Create")); 
        info.fParams[0] = fHorn1IOTransInnerRad;
        info.fParams[1] = fHorn1IOTransOuterRad;        
        info.fParams[2] = fHorn1IOTransLength;
        std::cerr << " Params for " << name << " " << info.fParams[0] << " / " << info.fParams[1] 
 		 << " / " << info.fParams[2] << "  mother length " << plInfoM->fParams[2] << std::endl;
-       G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+       G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
        info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
-       info.fPosition[2] = -plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.025*mm; 
-       if (fHorn1MotherIsPolycone)  info.fPosition[2] += (2.436*in - 30*mm)*fHorn1LongRescale; //  Worked on, for Horn1PolyM1 August 22 2014.
+       info.fPosition[2] = -plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.025*CLHEP::mm; 
+       info.fPosition[2] += (2.436*in - 30*CLHEP::mm)*fHorn1LongRescale; //  Worked on, for Horn1PolyM1 August 22 2014.
        std::cerr << " Checking long offset for " << name << " length of mother " 
                  << plInfoM->fParams[2] << " offset " << info.fPosition[2] << std::endl;
       }
@@ -1730,11 +1506,11 @@ LBNEVolumePlacementData*
     if (name ==  G4String("Horn1TopLevelUpstr")) {  // A container for the section of inner and outer conductors enveloping 
                                                    // the target.  Obsolete!!! Aug-Sept 2014. 
         const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1Hall"), G4String("Create"));
-//        info.fParams[0] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 1.5*mm;
+//        info.fParams[0] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 1.5*CLHEP::mm;
 // Above is not optimum if misalignment Use the equation set
 // Improved a bit on March 25 2014. See below.. 
 //  
-        const double zMaxDC = fHorn1TopUpstrLength - 3.0*cm;
+        const double zMaxDC = fHorn1TopUpstrLength - 3.0*CLHEP::cm;
 //	const size_t iEqn = (zMaxDC < (21.0888*in*fHorn1LongRescale)) ? 0 : 1;
 // Better model with smooth change in equation number, as in the PlaceFinalHorn1. 
 //
@@ -1742,11 +1518,11 @@ LBNEVolumePlacementData*
         const double rMinEqn2 = fHorn1Equations[1].GetVal(zMaxDC); // Equation 1 or 0
 	const double ratio0vs1 = std::min(1.0, (zMaxDC/(21.0888*in*fHorn1LongRescale)));
         const double rMin = rMinEqn2*ratio0vs1 + (1.0-ratio0vs1)*rMinEqn1;
-//	info.fParams[0] = rMin - 0.5*mm;
+//	info.fParams[0] = rMin - 0.5*CLHEP::mm;
 // Too loose !... Leave only 5 microns We get wrong overlap at 2.9 mm offset. 
-	info.fParams[0] = rMin - 0.005*mm;
-	if (fUsePseudoNova) info.fParams[0] = 1.0*mm;  // The above equation are not applicable if zMaxDC  ~ fHorn1TopUpstrLength
-	const double rMaxOut = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness +0.050*mm;
+	info.fParams[0] = rMin - 0.005*CLHEP::mm;
+	if (fUsePseudoNova) info.fParams[0] = 1.0*CLHEP::mm;  // The above equation are not applicable if zMaxDC  ~ fHorn1TopUpstrLength
+	const double rMaxOut = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness +0.050*CLHEP::mm;
 	
 	if ((!fUsePseudoNova) && (info.fParams[0] <  rMaxOut) && (!fHorn1RadiusBigEnough)) {
 	  std::ostringstream mStrStr; 
@@ -1760,14 +1536,14 @@ LBNEVolumePlacementData*
 	   << " (Drawing CS), rMin = " << rMin << std::endl;
 	}
         info.fParams[1] = fHorn1TopUpstrOuterRad + 3.0*in;  // room for the flanges.        
-        info.fParams[2] = fHorn1TopUpstrLength - 0.010*mm;
+        info.fParams[2] = fHorn1TopUpstrLength - 0.010*CLHEP::mm;
 //        std::cerr << " Params for " << name << " " << info.fParams[0] << " / " << info.fParams[1] 
 //		 << " / " << info.fParams[2] << std::endl;
 //        std::cerr << "  .... into Horn1Hall " << plInfoM->fParams[0] << " / " << plInfoM->fParams[1] 
 //		 << " / " << plInfoM->fParams[2] << std::endl;
-        G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+        G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
         info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
-        info.fPosition[2] = -plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.005*mm;
+        info.fPosition[2] = -plInfoM->fParams[2]/2. + info.fParams[2]/2. + 0.005*CLHEP::mm;
 	// Correction for Pseudo Nova: Shift by the extra space we now have between the downstream end of the target. 
 	// and  Horn1.
 	info.fPosition[2] += fTargetLengthOutsideExtra;
@@ -1776,37 +1552,29 @@ LBNEVolumePlacementData*
     if (name ==  G4String("Horn1TopLevelDownstr")) {  // A container for the section of inner and outer conductors 
                                                       // downstream of the target 
         const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Horn1Hall"), G4String("Create"));
-        const LBNEVolumePlacementData *plInfoC = (fHorn1MotherIsPolycone) ?
-	   Find(name, G4String("Horn1PolyM1"), G4String("Create")) : 
-	   Find(name, G4String("Horn1TopLevelUpstr"), G4String("Create"));
+        const LBNEVolumePlacementData *plInfoC =  Find(name, G4String("Horn1PolyM1"), G4String("Create")); 
        info.fParams[0] = 0.;
        info.fParams[1] = fHorn1TopDownstrOuterRad + 15.0*in;  // big stuff at the downstream end..       
-       info.fParams[2] = fHorn1TopDownstrLength +  0.010*mm;
-       G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*deg);
+       info.fParams[2] = fHorn1TopDownstrLength +  0.010*CLHEP::mm;
+       G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
        info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
-       info.fPosition[2] = -plInfoM->fParams[2]/2. + plInfoC->fParams[2] + info.fParams[2]/2. + 0.005*mm;
+       info.fPosition[2] = -plInfoM->fParams[2]/2. + plInfoC->fParams[2] + info.fParams[2]/2. + 0.005*CLHEP::mm;
        // This is a surveyed volume, tweaked in PlaceFinal  
 	// Correction for Pseudo Nova: Shift by the extra space we now have between the downstream end of the target. 
 	// and  Horn1.
 	// Correction for the NoSplit configuration: Offsets to be checked, August 22 2014 
 	info.fPosition[2] += fTargetLengthOutsideExtra;
-	if (fHorn1MotherIsPolycone) {
-	   double rMin = 1.0e10*mm;
-	   for (std::vector<double>::const_iterator il=fMotherHorn1AllRads.begin(); il != fMotherHorn1AllRads.end(); il++) 
-	     if (*il < rMin) rMin = *il;
-	   info.fParams[0] = rMin - 0.010*mm ;
-	   const double z30p150 = fHorn1LongRescale*30.150*in; //Equation change.  We will put the split Upst/Downstr here. 
-           const double zOffsetDrawingUpstrEdge = 5.752*in*fHorn1LongRescale; // Drawing 363097 
-	  info.fPosition[2] = - plInfoC->fParams[2]/2. + zOffsetDrawingUpstrEdge + z30p150 + fHorn1TopDownstrLength/2. + 0.005*mm; 
-	  // see PlaceFinalNoSplitHorn1.. 
-	  std::cerr << " Checking long offset for " << name 
-	            << " length of mother " << plInfoC->fParams[2] << " length " << info.fParams[2] << " ZPos " 
-	            << info.fPosition[2] << std::endl;
-	} else { 
-           std::cerr << " Checking long offset for " << name << " length of mother " 
-                 << plInfoM->fParams[2] << "InfoC offset " << plInfoC->fParams[2] 
-		 <<  " offset " << info.fPosition[2] << std::endl;
-        }
+	double rMin = 1.0e10*CLHEP::mm;
+	for (std::vector<double>::const_iterator il=fMotherHorn1AllRads.begin(); il != fMotherHorn1AllRads.end(); il++) 
+	   if (*il < rMin) rMin = *il;
+	info.fParams[0] = rMin - 0.010*CLHEP::mm ;
+	const double z30p150 = fHorn1LongRescale*30.150*in; //Equation change.  We will put the split Upst/Downstr here. 
+        const double zOffsetDrawingUpstrEdge = 5.752*in*fHorn1LongRescale; // Drawing 363097 
+	info.fPosition[2] = - plInfoC->fParams[2]/2. + zOffsetDrawingUpstrEdge + z30p150 + fHorn1TopDownstrLength/2. + 0.005*CLHEP::mm; 
+	// see PlaceFinalNoSplitHorn1.. 
+	std::cerr << " Checking long offset for " << name 
+		  << " length of mother " << plInfoC->fParams[2] << " length " << info.fParams[2] << " ZPos " 
+		  << info.fPosition[2] << std::endl;
      }
 
      if (name ==  G4String("Horn1PolyM1")) {  // A container for the section of inner and outer conductors 
@@ -1815,27 +1583,27 @@ LBNEVolumePlacementData*
 	std::cerr << " Horn1Poly Placement, mother info , long. info, length  " 
                   << plInfoM->fParams[2] << " at Z = " << plInfoM->fPosition[2] << std::endl;
         info.fParams[0] = 0.; info.fParams[1] = 0.; 
-	info.fParams[2] = -100000.*m; 
+	info.fParams[2] = -100000.*CLHEP::m; 
 	for (std::vector<double>::const_iterator il = fMotherHorn1AllLengths.begin(); il != fMotherHorn1AllLengths.end(); il++) 
 	    if (*il > info.fParams[2]) info.fParams[2] = *il;
 	//
 	// We shift the Z position by half the length, such the relative definition is the same as for the other volumes. 
 	std::vector<double> zz(fMotherHorn1AllLengths);
 	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;
-//	std::cerr << " Dump of Horn1 Polygon parameters.. Ih Z r  " << std::endl; 
-//	for (size_t k=0; k!= zz.size(); k++) 
-//	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
-        G4Polycone* aPCon = new G4Polycone(volumeName, 0.*deg, 360.0*deg, static_cast<int>(fMotherHorn1AllLengths.size()), 
+	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
+	for (size_t k=0; k!= zz.size(); k++) 
+	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
+        G4GenericPolycone* aPCon = new G4GenericPolycone(volumeName, 0.*CLHEP::degree, 360.0*CLHEP::degree, static_cast<int>(fMotherHorn1AllLengths.size()), 
 	                                    &fMotherHorn1AllRads[0], &zz[0]);
 	if (fFillHornsWithArgon) {  				    
            info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Argon")), volumeName); 
 	} else {
            info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Air")), volumeName); 
 	}
-	const double lastCorrOnHorn1 = 9.99*mm*fHorn1LongRescale;
+	const double lastCorrOnHorn1 = 9.99*CLHEP::mm*fHorn1LongRescale;
         info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - lastCorrOnHorn1; // Probably needs corrections.
 	// Indeed... No need for this last correction.. if Custom Horn1. November 7 2014. 
-	if (fUseHorn1Polycone || fUseHornsPolycone)  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - 0.005*mm;
+	if (fUseHorn1Polycone || fUseHornsPolycone)  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - 0.005*CLHEP::mm;
 	std::cerr << " Horn1Poly Placed, long. info, length  " 
                   << info.fParams[2] << " at Z = " << info.fPosition[2] << std::endl;
       }
@@ -1845,7 +1613,7 @@ LBNEVolumePlacementData*
      if (name == G4String("Horn2Hall")) { // not align-able. 
         const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));
         for (size_t k=0; k != 2; ++k) 
-        info.fParams[k] = plInfoTunnel->fParams[k] - 0.5*cm; 
+        info.fParams[k] = plInfoTunnel->fParams[k] - 0.5*CLHEP::cm; 
         info.fParams[2] = fHorn2Length + 4.0*fHorn2LengthMargin; // Add extra margin, 2 on each side, as there will 
 	                                                         // be the container volume  
         G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
@@ -1859,7 +1627,7 @@ LBNEVolumePlacementData*
        info.fParams[2] = fHorn2Length + 2.0*fHorn2LengthMargin; // Add extra margin, 2 on each side, as there will 
 	                                                         // be the container volume  
         G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], 
-	                           info.fParams[2]/2., 0. , 360.0*deg );
+	                           info.fParams[2]/2., 0. , 360.0*CLHEP::degree );
 	if (fFillHornsWithArgon) {  				    
            info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial(std::string("Argon")), volumeName); 
 	} else {
@@ -1874,17 +1642,17 @@ LBNEVolumePlacementData*
   if (name.find("LBNFChaseDwnstrHorn1") == 0) {
         const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));
         for (size_t k=0; k != 2; ++k) 
-        info.fParams[k] = plInfoTunnel->fParams[k] - 0.5*cm;
-	const double zBeg = fHornsPolyZStartPos[1] - 1.0*mm;
+        info.fParams[k] = plInfoTunnel->fParams[k] - 0.5*CLHEP::cm;
+	const double zBeg = fHornsPolyZStartPos[1] - 1.0*CLHEP::mm;
 	size_t lastIndex = fMotherHornsAllLengths[fHornsPolyZStartPos.size()-1].size() - 1;
 	const double zEnd = fHornsPolyZStartPos[fHornsPolyZStartPos.size()-1] + 
-	                    fMotherHornsAllLengths[fHornsPolyZStartPos.size()-1][lastIndex] + 1.0*mm;
+	                    fMotherHornsAllLengths[fHornsPolyZStartPos.size()-1][lastIndex] + 1.0*CLHEP::mm;
 			     
         info.fParams[2] = (zEnd - zBeg); //Simply.. They are ordered in Z.  
         G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
         info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName);
 // The geometric center of tunnel is at z=0 (MCZERO=0), so, we simply have: 
-        info.fPosition[2] = fHornsPolyZStartPos[1] + info.fParams[2]/2. - 0.5*mm;
+        info.fPosition[2] = fHornsPolyZStartPos[1] + info.fParams[2]/2. - 0.5*CLHEP::mm;
   }
   
   if (name.find("LBNFSimpleHorn") == 0) {
@@ -1893,17 +1661,17 @@ LBNEVolumePlacementData*
 	const char *hornNumChrPtr = &hornNumChr;
 	size_t iH = atoi(hornNumChrPtr) - 1;
         const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Tunnel"), G4String("Create"));
-        for (size_t k=0; k != 2; ++k)  info.fParams[k] = plInfoM->fParams[k] - 0.2*mm;
-        info.fParams[2] = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size() -1] + 2.*mm; //Simply.. They are ordered in Z.  
+        for (size_t k=0; k != 2; ++k)  info.fParams[k] = plInfoM->fParams[k] - 0.2*CLHEP::mm;
+        info.fParams[2] = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size() -1] + 2.*CLHEP::mm; //Simply.. They are ordered in Z.  
 //
 // Make it a tube, such that we can stick a plug if need be. Pick the smalles radii 
 //
         info.fParams[0] = 1.0e8;
 	for (size_t k=0; k != fMotherHornsAllRads[iH].size(); k++) 
 	  info.fParams[0] = std::min(info.fParams[0], fMotherHornsAllRads[iH][k]);
-	info.fParams[0] -= 0.1*mm;
-	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*mm; 
-        G4Tubs* hallTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*deg );
+	info.fParams[0] -= 0.1*CLHEP::mm;
+	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*CLHEP::mm; 
+        G4Tubs* hallTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
         info.fCurrent = new G4LogicalVolume(hallTube, G4Material::GetMaterial("Air"), volumeName);
 	// Assume the tunnel center is at Z = 0., G4 world coordinate.. 
 	info.fPosition[2] =  fHornsPolyZStartPos[iH] + info.fParams[2]/2.;
@@ -1914,8 +1682,8 @@ LBNEVolumePlacementData*
     if (name == G4String("DecayPipeHall")) { // Surveyable, for ease of convenience, let us do it at this level. 
        const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));
        for (size_t k=0; k != 2; ++k) 
-          info.fParams[k] = plInfoTunnel->fParams[k] - 50.*cm; // 50 cm misalignement unlikely. 
-       info.fParams[2] = fDecayPipeLength + 4.0*cm; // Add extra margin, 2 on each side, as there will 
+          info.fParams[k] = plInfoTunnel->fParams[k] - 50.*CLHEP::cm; // 50 cm misalignement unlikely. 
+       info.fParams[2] = fDecayPipeLength + 4.0*CLHEP::cm; // Add extra margin, 2 on each side, as there will 
 	                                                         // be the container volume  
        G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
        info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName);
@@ -1928,45 +1696,46 @@ LBNEVolumePlacementData*
 	             << " meters from the start of Horn1, without Decay Pipe snout..  " << std::endl; 
        }
 	// longitudinal position of the entrance of the decay pipe hall. 
-       info.fPosition[2] = info.fParams[2]/2. +  fDecayPipeLongPosition + 2.0*cm;
+       info.fPosition[2] = info.fParams[2]/2. +  fDecayPipeLongPosition + 2.0*CLHEP::cm;
        std::cerr << " VolumePlacement, decay pipe, position " <<  info.fPosition[2] << std::endl;
     }
     if (name == G4String("DecayPipeConcrete")) {
        const LBNEVolumePlacementData *plInfo = Find(name, G4String("DecayPipeHall"), G4String("Create"));       
-        info.fParams[0] = fDecayPipeRadius + 2.0*fDecayPipeWallThick + 20.0*cm + 2.0*cm;
-        info.fParams[1] = std::min(plInfo->fParams[0], plInfo->fParams[1])/2.0 - 1.0*m; // fill with concrete.  Rock is a bit different 
+        info.fParams[0] = fDecayPipeRadius + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm + 2.0*CLHEP::cm;
+        info.fParams[1] = std::min(plInfo->fParams[0], plInfo->fParams[1])/2.0 - 1.0*CLHEP::m; 
+	// fill with concrete.  Rock is a bit different 
 	// from concrete, but O.K. at such last distance from beam axis. Leave one meter for misalignment..
-        info.fParams[2] = fDecayPipeLength + 2.0*cm; // Add extra margin, 2 on each side, as there will 
+        info.fParams[2] = fDecayPipeLength + 2.0*CLHEP::cm; // Add extra margin, 2 on each side, as there will 
 	                                                         // be the container volume  
         G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
-	                            info.fParams[2]/2., 0., 360.0*deg );
+	                            info.fParams[2]/2., 0., 360.0*CLHEP::degree );
         info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Concrete"), volumeName);
     }
     if (name == G4String("DecayPipeWall")) {
         info.fParams[0] = fDecayPipeRadius; // such that the decay pipe wall & volume 
 	  // can be surveyable. 
         info.fParams[1] = fDecayPipeRadius + fDecayPipeWallThick;
-        info.fParams[2] = fDecayPipeLength + 1.0*cm; // Add extra margin 
+        info.fParams[2] = fDecayPipeLength + 1.0*CLHEP::cm; // Add extra margin 
         G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], 
-	                         info.fParams[2]/2., 0., 360.*deg);
+	                         info.fParams[2]/2., 0., 360.*CLHEP::degree);
         info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Steel316"), volumeName);
     }
     if (name == G4String("DecayPipeOuterWall")) {
-        info.fParams[0] = fDecayPipeRadius + 20.0*cm + fDecayPipeWallThick; // such that the decay pipe wall & volume 
+        info.fParams[0] = fDecayPipeRadius + 20.0*CLHEP::cm + fDecayPipeWallThick; // such that the decay pipe wall & volume 
 	  // can be surveyable. 
-        info.fParams[1] = fDecayPipeRadius + 2.0*fDecayPipeWallThick + 20.0*cm ;
-        info.fParams[2] = fDecayPipeLength + 1.0*cm; // Add extra margin 
+        info.fParams[1] = fDecayPipeRadius + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm ;
+        info.fParams[2] = fDecayPipeLength + 1.0*CLHEP::cm; // Add extra margin 
         G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], 
-	                         info.fParams[2]/2., 0., 360.*deg);
+	                         info.fParams[2]/2., 0., 360.*CLHEP::degree);
         info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Steel316"), volumeName);
     }
      if (name == G4String("DecayPipeVolume")) {
         info.fParams[0] = 0.; // such that the decay pipe wall & volume 
 	  // can be surveyable. 
-        info.fParams[1] = fDecayPipeRadius - 0.010*mm;
+        info.fParams[1] = fDecayPipeRadius - 0.010*CLHEP::mm;
         info.fParams[2] = fDecayPipeLength ; 
         G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
-	                         info.fParams[2]/2., 0., 360.0*deg);
+	                         info.fParams[2]/2., 0., 360.0*CLHEP::degree);
         info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("DecayPipeGas"), volumeName);
     }
      if (name == G4String("DecayPipeSnout")) {
@@ -1975,7 +1744,7 @@ LBNEVolumePlacementData*
 	    static_cast<const LBNEDetectorConstruction*> (pRunManager->GetUserDetectorConstruction());
         info.fParams[0] = 0.; // Centered  
 	  // can be surveyable. 
-        info.fParams[1] = ((50.0*in*std::sqrt(2.))/std::cos(pDet->GetBeamlineAngle()) + 1.0*cm)/2.;
+        info.fParams[1] = ((50.0*in*std::sqrt(2.))/std::cos(pDet->GetBeamlineAngle()) + 1.0*CLHEP::cm)/2.;
         info.fParams[2] = 25.5*in +
 	                  25.0*in*std::abs(std::sin(pDet->GetBeamlineAngle())) + 15.0*in + 201.*in;
 			  // 15 in is the space upstream of the window box 
@@ -1987,7 +1756,7 @@ LBNEVolumePlacementData*
 			  // see also Doc db 5339-v5, page 30 
 	std::cerr << " radius of the snout " << info.fParams[1] << " Length " << info.fParams[2] << std::endl;		  
         G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
-	                            info.fParams[2]/2., 0., 360.*deg);
+	                            info.fParams[2]/2., 0., 360.*CLHEP::degree);
         info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("DecayPipeGas"), volumeName);
 	info.fPosition[2] = fDecayPipeWindowZLocation + info.fParams[2]/2. - 19.84*in; 
 	 // This last number is the distance 
@@ -2021,10 +1790,8 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
     if (name == G4String("Horn1TopLevelUpstr")) surveyedPtName = std::string("Horn1");
     if (name == G4String("Horn1TopLevelDownstr")) surveyedPtName = std::string("Horn1");
     // Simplified geometry, Horn1 Mother volume is polycone and contains the entire Horn1 
-    if (fHorn1MotherIsPolycone) {
-      if (name == G4String("TargetNoSplitHeContainer")) surveyedPtName = std::string("HeTube");
-      if (name == G4String("Horn1PolyM1")) surveyedPtName = std::string("Horn1");
-    }
+    if (name == G4String("TargetNoSplitHeContainer")) surveyedPtName = std::string("HeTube");
+    if (name == G4String("Horn1PolyM1")) surveyedPtName = std::string("Horn1");
     if (name == G4String("Horn2Hall")) surveyedPtName = std::string("Horn2");
     if (name == G4String("DecayPipeHall")) surveyedPtName = std::string("DecayPipe");
    
@@ -2057,18 +1824,18 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
 	      } 
        }
       for (size_t k=0; k != 3; ++k)  {
-         if ((std::abs(deltaUpstrLeft[k]) > 2.0e-3*mm) && (std::abs(deltaUpstrLeft[k]) > 2.0e-3*mm)) 
+         if ((std::abs(deltaUpstrLeft[k]) > 2.0e-3*CLHEP::mm) && (std::abs(deltaUpstrLeft[k]) > 2.0e-3*CLHEP::mm)) 
 	   deltaUpstr[k] = 0.5*(deltaUpstrLeft[k] + deltaUpstrRight[k]);
-	 else if (std::abs(deltaUpstrLeft[k]) > 2.0e-3*mm)  deltaUpstr[k] = deltaUpstrLeft[k];
-	 else if (std::abs(deltaUpstrRight[k]) > 2.0e-3*mm)  deltaUpstr[k] = deltaUpstrRight[k];
-         if ((std::abs(deltaDownstrLeft[k]) > 2.0e-3*mm) && (std::abs(deltaDownstrLeft[k]) > 2.0e-3*mm)) 
+	 else if (std::abs(deltaUpstrLeft[k]) > 2.0e-3*CLHEP::mm)  deltaUpstr[k] = deltaUpstrLeft[k];
+	 else if (std::abs(deltaUpstrRight[k]) > 2.0e-3*CLHEP::mm)  deltaUpstr[k] = deltaUpstrRight[k];
+         if ((std::abs(deltaDownstrLeft[k]) > 2.0e-3*CLHEP::mm) && (std::abs(deltaDownstrLeft[k]) > 2.0e-3*CLHEP::mm)) 
 	   deltaDownstr[k] = 0.5*(deltaDownstrLeft[k] + deltaDownstrRight[k]);
-	 else if (std::abs(deltaDownstrLeft[k]) > 2.0e-3*mm)  deltaDownstr[k] = deltaDownstrLeft[k];
-	 else if (std::abs(deltaDownstrRight[k]) > 2.0e-3*mm)  deltaDownstr[k] = deltaDownstrRight[k];
+	 else if (std::abs(deltaDownstrLeft[k]) > 2.0e-3*CLHEP::mm)  deltaDownstr[k] = deltaDownstrLeft[k];
+	 else if (std::abs(deltaDownstrRight[k]) > 2.0e-3*CLHEP::mm)  deltaDownstr[k] = deltaDownstrRight[k];
 	 // Special case for the Helium tube that contains the target segments: 
 	 // Only the dowstream measurements make sense 
 	 if ((name == "TargetUpstrDownstrHeContainer") || (name == "Horn1TargetDownstrHeContainer"))  { 
-//	   if (std::abs(deltaUpstr[k]) >  2.0e-3*mm) {
+//	   if (std::abs(deltaUpstr[k]) >  2.0e-3*CLHEP::mm) {
 //	     std::cerr << " LBNEVolumePlacements::PlaceFinal The upstream section of the He Container is misaligned." << std::endl; 
 //	     std::cerr << "   This makes little sense from a mechanical point of view. " << std::endl; 
 //	     std::cerr << "   Suggested action: misaling the target canister instead. " << std::endl;
@@ -2077,46 +1844,21 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
 //	   }
 	 }
 	 if (k != 2) {// Case by case for composite volumes..
-	      if ((!fHorn1MotherIsPolycone) && (surveyedPtName == std::string("HeTube"))) { 
-	        const LBNEVolumePlacementData *plInfoAltUpstr= this->Find("Misalignments", "TargetUpstrDownstrHeContainer", 
-	                                        "LBNEVolumePlacements::PlaceFinal" );
-						
-                 const double trueLengthUpstrHeTube = plInfoAltUpstr->fParams[2];
-		 // Definition of the eefective length of the target for misalignment purpose. 
-	         deltaSlopes[k] = (deltaDownstr[k] - deltaUpstr[k]) /(fTargetSLengthGraphite + 10.0*cm); 
-                 const double posEndDwnstrHeTube = deltaUpstr[k] + (trueLengthUpstrHeTube)*deltaSlopes[k];
-	        if (name == G4String("TargetUpstrDownstrHeContainer")) {
-	          info.fPosition[k] += deltaUpstr[k] +
-		                       0.5*(trueLengthUpstrHeTube)*deltaSlopes[k];
-		  
-	        } else if (name == G4String("Horn1TargetDownstrHeContainer")) {
-	           const LBNEVolumePlacementData *plInfoAltDwnstr= 
-		          this->Find("Misalignments", name, 
-	                                        "LBNEVolumePlacements::PlaceFinal" );
-                   const double trueLengthDwnstrHeTube =  plInfoAltDwnstr->fParams[2];
-	           info.fPosition[k] += posEndDwnstrHeTube  + 0.5*trueLengthDwnstrHeTube*deltaSlopes[k];
-					// Ingore the small gap in between the two volumes. 
-	        }
-		std::cerr << " Misaligning Target He tube, coordinate " << k 
-		          << " deltaSlope " << deltaSlopes[k] << " New Position " << info.fPosition[k] 
-			  << " for volume named " << name << std::endl;
-		//
-		
-	      } else if (surveyedPtName == std::string("Horn1")) {
-	        const double aTotalLength = fHorn1TopUpstrLength + fHorn1TopDownstrLength;
-		
-	        deltaSlopes[k] = (deltaDownstr[k] - deltaUpstr[k])/aTotalLength;
-                if(name == G4String("Horn1TopLevelUpstr")) {
-		  info.fPosition[k] += deltaUpstr[k] + deltaSlopes[k]*(fHorn1TopUpstrLength/2.) ;
-	      	} else if(name == G4String("Horn1TopLevelDownstr")) {
-		  info.fPosition[k] += deltaUpstr[k] + deltaSlopes[k]*
-		              (fHorn1TopUpstrLength + fHorn1TopDownstrLength/2.) ;
-		} 
-             } else { //generic surveyed volume .
-	        info.fPosition[k] += 0.5*(deltaUpstr[k] + deltaDownstr[k]);
-                deltaSlopes[k] = (deltaDownstr[k] - deltaUpstr[k])/info.fParams[2]; 
-	      }
+           if (surveyedPtName == std::string("Horn1")) {
+	      const double aTotalLength = fHorn1TopUpstrLength + fHorn1TopDownstrLength;
+	
+	      deltaSlopes[k] = (deltaDownstr[k] - deltaUpstr[k])/aTotalLength;
+              if(name == G4String("Horn1TopLevelUpstr")) {
+	        info.fPosition[k] += deltaUpstr[k] + deltaSlopes[k]*(fHorn1TopUpstrLength/2.) ;
+	      } else if(name == G4String("Horn1TopLevelDownstr")) {
+	        info.fPosition[k] += deltaUpstr[k] + deltaSlopes[k]*
+	        	    (fHorn1TopUpstrLength + fHorn1TopDownstrLength/2.) ;
+	      } 
+           } else { //generic surveyed volume .
+	      info.fPosition[k] += 0.5*(deltaUpstr[k] + deltaDownstr[k]);
+              deltaSlopes[k] = (deltaDownstr[k] - deltaUpstr[k])/info.fParams[2]; 
 	   }
+	 }
       }
       if ((std::abs(deltaSlopes[0]) > 2.0e-9) || (std::abs(deltaSlopes[1]) > 2.0e-9)) { 
         info.fRotationIsUnitMatrix = false;
@@ -2165,302 +1907,10 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
 }
 //
 void LBNEVolumePlacements::PlaceFinalUpstrTarget(G4PVPlacement *mother) {
-			       
-    // Define in LBNEDetectorConstruction..    
-    //Start by defining the top level of the target container volume, which includes the canister (TargetUpstrM0) 
-   // and the target section which is outside Horn1 (TargetUpstrM1)
-    if (fUse1p2MW) {
-        this->PlaceFinalUpstrTarget1p2MW(mother);
-	return;
-    } else {
-      if (fHorn1MotherIsPolycone) {
-         std::string mStr(" Using now the no-split target, with the 700 MW target, which is obsolete.. Inconsistent option ");
-	 G4Exception("LBNEVolumePlacements::PlaceFinalUpstrTarget", " ", FatalErrorInArgument, mStr.c_str()); 
-      }
-    }
-    // Obsolete code... March 2015. 
-    if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
-         std::string mStr(" Using a simple target can only be done in the context of the 1p2MW option. ");
-	 G4Exception("LBNEVolumePlacements::PlaceFinalUpstrTarget", " ", FatalErrorInArgument, mStr.c_str()); 
-    }
-    Create("TargetUpstrMTop");
-    G4PVPlacement *vMTop = PlaceFinal(std::string("TargetUpstrMTop"), mother);
-//    std::cerr << " TargetUpstrMTop  created and placed ... " << std::endl;
-    LBNEVolumePlacementData *plM0 = Create("TargetUpstrM0");
-//    std::cerr << " TargetUpstrM0  created ... " << std::endl;
-    LBNEVolumePlacementData *plM1 = Create("TargetUpstrM1");
-//    std::cerr << " TargetUpstrM1  created ... " << std::endl;
-    G4PVPlacement *vM0 = PlaceFinal(std::string("TargetUpstrM0"), vMTop);
-//    std::cerr << " TargetUpstrM0  placed ... " << std::endl;
-    G4PVPlacement *vM1 = PlaceFinal(std::string("TargetUpstrM1"), vMTop);
-    std::string tUpUp("TargetUpstrUpstr");
-    Create(tUpUp + std::string("Plate"));
-    Create(tUpUp + std::string("Can"));
-    Create(tUpUp + std::string("CanEndPlate"));
-    Create(tUpUp + std::string("DwstrFlange"));
-    Create(tUpUp + std::string("CoolingTube"));
-    Create(tUpUp + std::string("CoolingTubeWater"));
-    Create(tUpUp + std::string("SupportBlockTopLeft"));
-    Create(tUpUp + std::string("SupportBlockBottomLeft"));
-    Create(tUpUp + std::string("SupportBlockRight"));
-    Create(tUpUp + std::string("SupportSleeve"));
-    // None of these are surveyable, position is fixed. 
-    PlaceFinal(tUpUp + std::string("Plate"), vM0);
-    PlaceFinal(tUpUp + std::string("Can"), vM0);
-    PlaceFinal(tUpUp + std::string("CanEndPlate"), vM0);
-    PlaceFinal(tUpUp + std::string("DwstrFlange"), vM0);
-    // Cooling tubes: two copies. This breaks the Placement data model. Never mind, assume here that misalignment 
-    // of these cooling tube has negligible effect on the physics. 
-    
-    G4String nameTmp5(tUpUp + std::string("CoolingTube"));
-    std::map<G4String, LBNEVolumePlacementData>::iterator itTmp = fSubVolumes.find(nameTmp5);
-    LBNEVolumePlacementData &infoTmp = itTmp->second;
-    G4ThreeVector posTmp;
-    posTmp[0] = 0.;
-    posTmp[1] = 0.5*fTargetFinHeight;
-    posTmp[2] = -1.0*plM0->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
-	                         fTargetUpstrPlateThick + fTargetCanLength + 
-				 fTargetDownstrCanFlangeThick + fTargetFlangeThick - infoTmp.fParams[2]/2 - 1.0*mm;
-    G4String vpNameTmp5(nameTmp5);				 			 
-//    std::cerr << " Position for " << vpNameTmp5+G4String("_PTop") << " X = " 
-//                                  << posTmp[0] << " Y " << posTmp[1] << " Z " << posTmp[2] << std::endl;  
-    G4PVPlacement *vCoolingTubeTop = new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, infoTmp.fCurrent, vpNameTmp5+G4String("_PTop"),
-				     vM0->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC );
-    posTmp[1] = -0.5*fTargetFinHeight;
-    G4PVPlacement *vCoolingTubeBottom = new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, infoTmp.fCurrent, vpNameTmp5+std::string("_PBottom"),
-				     vM0->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
-    
-    PlaceFinal(tUpUp + std::string("CoolingTubeWater"), vCoolingTubeTop);
-    PlaceFinal(tUpUp + std::string("CoolingTubeWater"), vCoolingTubeBottom);
-    PlaceFinal(tUpUp + std::string("SupportBlockTopLeft"), vM0);
-    PlaceFinal(tUpUp + std::string("SupportBlockBottomLeft"), vM0);
-    PlaceFinal(tUpUp + std::string("SupportBlockRight"), vM0);
-    PlaceFinal(tUpUp + std::string("SupportSleeve"), vM0);
-    // We need three support/alignment rods. Identical volume, but at different locations. 
-    std::string nameTmp10(tUpUp + std::string("SupportRod"));
-    Create(nameTmp10);
-    itTmp = fSubVolumes.find(nameTmp10);
-    infoTmp = itTmp->second;
-    // Top Left alignment/support rod. 
-    posTmp[0] = -20.5*mm; // Again, accurate to +- 1 mm or so. 
-    posTmp[1] = 24.0*mm;
-    posTmp[2] = -1.0*plM0->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
-	                         fTargetUpstrPlateThick + fTargetCanLength + 
-				 fTargetDownstrCanFlangeThick - infoTmp.fParams[2]/2 - 1.0*mm;
-    G4String vpNameTmp10(nameTmp10);				 			 
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, infoTmp.fCurrent, vpNameTmp10+std::string("_PTopLeft"), 
-				            vM0->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-    posTmp[0] = -15.5*mm; // Again, accurate to +- 1 mm or so. 
-    posTmp[1] = -36.0*mm;
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, infoTmp.fCurrent, vpNameTmp10+std::string("_PBottomLeft"),
-				     vM0->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
-    posTmp[0] = 33.0*mm; // Again, accurate to +- 1 mm or so. 
-    posTmp[1] = 5.0*mm;
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, infoTmp.fCurrent, vpNameTmp10+std::string("_PRight"), 
-				    vM0->GetLogicalVolume(), false, 2, fCheckVolumeOverLapWC);
-    
-//  Horizontal fin for beam alignment. Most important thing in the canister, in terms of material budget 
-
-    std::string nameTmp11("TargetFinHorizontal");
-    Create(nameTmp11);
-    PlaceFinal(nameTmp11, vM0);
-    
-    // Done with the target canister..Now assemble the upstream part of the target it self. (Upstream of the horn1)  
-    std::string tUpDown("TargetUpstrDownstr"); 
-    Create(tUpDown + std::string("HeContainer")); 
-    G4PVPlacement *vHeTube = PlaceFinal(tUpDown + std::string("HeContainer"), vM1); // Surveyable 
-    LBNEVolumePlacementData *plHelium = Create(tUpDown + std::string("Helium")); 
-    G4PVPlacement *vHelium = PlaceFinal(tUpDown + std::string("Helium"), vHeTube); // Fixed 
-    
-    // First alignment ring, locate flush with the end plate (within 1 mm ) , left and right      
-    LBNEVolumePlacementData *infoTmpRLeft = Create(G4String("TargetAlignmentRingLeft"));
-    LBNEVolumePlacementData *infoTmpRRight = Create(G4String("TargetAlignmentRingRight"));
-
-    posTmp[0] = 0.; // The alignment rings are always centered.. 
-    posTmp[1] = 0.;
-    posTmp[2] = -1.0*plHelium->fParams[2]/2.0 + infoTmpRLeft->fParams[2]/2. + 1.0*mm; // 1 mm spacing Left and right have the same thickness. 
-    int copyNumber = 0;
-    while (true) {
-      std::ostringstream cNumStrStr; cNumStrStr << "_P" << copyNumber;
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-				  posTmp, infoTmpRLeft->fCurrent, G4String("TargetAlignmentRingLeft")+cNumStrStr.str(), 
-					vHelium->GetLogicalVolume(), false, copyNumber, fCheckVolumeOverLapWC);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-				posTmp, infoTmpRRight->fCurrent, G4String("TargetAlignmentRingRight")+ cNumStrStr.str(), 
-				      vHelium->GetLogicalVolume(), false, copyNumber, fCheckVolumeOverLapWC);
-      posTmp[2] += fTargetAlignRingSpacing;      
-      copyNumber++;
-      if ( posTmp[2] > (plM1->fParams[2]/2.0 - 1.0*mm)) break;
-    }				  
-    //
-    // Define the 3 elementry volumes in a given 
-    LBNEVolumePlacementData *plTargetCoolingTube = Create(G4String("TargetUpstrDownstrCoolingTube"));    
-    LBNEVolumePlacementData  *plTargetCoolingTubeWater = Create(G4String("TargetUpstrDownstrCoolingTubeWater"));
-    LBNEVolumePlacementData *plTargetFin = Create(G4String("TargetFinVert"));
-    LBNEVolumePlacementData *plTargetFinCorUpLeft = Create(G4String("TargetFinVertCornerUpLeft"));
-    LBNEVolumePlacementData *plTargetFinCorUpRight = Create(G4String("TargetFinVertCornerUpRight"));
-    LBNEVolumePlacementData *plTargetFinCorDwnLeft = Create(G4String("TargetFinVertCornerDwnLeft"));
-    LBNEVolumePlacementData *plTargetFinCorDwnRight = Create(G4String("TargetFinVertCornerDwnRight"));
-    G4String nameTgtUpDownSeg("TargetUpstrDownstrSegment");
-    LBNEVolumePlacementData *plTargetUpstrDownstrSegment = Create(nameTgtUpDownSeg);
-    G4PVPlacement *vSeg = 0;
-    const double zCoordTmp = -1.0*plM1->fParams[2]/2.0 + fTargetZOffsetStart;
-    for (int iSeg=0; iSeg != fTargetNumFinsUpstr-1; iSeg++) { // Place with no misalignment,  The last segment is placed below  
-      posTmp[0] = 0.; posTmp[1] = 0.;
-      posTmp[2] =  zCoordTmp
-                  + plTargetUpstrDownstrSegment->fParams[2]/2. + iSeg*(fTargetFinLength + fTargetFinSpacingLength);
-      std::ostringstream cNumStrStr; cNumStrStr << "_P" << iSeg;
-      vSeg = new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetUpstrDownstrSegment->fCurrent, 
-				      nameTgtUpDownSeg+cNumStrStr.str(), 
-				          vHelium->GetLogicalVolume(), false, copyNumber, fCheckVolumeOverLapWC);
-//      std::cerr << " Placing target at Zs " << 	posTmp[2] << std::endl;			  
-    }
-    posTmp[0] = 0.; posTmp[1] = fTargetFinHeight/2.; posTmp[2] =	0.;			  
-    G4PVPlacement *vTubeUp =  new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTube->fCurrent, 
-				      nameTgtUpDownSeg+G4String("CoolingTubeUp_PTop"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-					  
-    posTmp[1] = -1.0*fTargetFinHeight/2.;			  
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTube->fCurrent,
-				     nameTgtUpDownSeg+ G4String("CoolingTubeUp_PBottom"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-    posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = 0.;			  
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTubeWater->fCurrent,
-				    nameTgtUpDownSeg+ G4String("CoolingTubeWater_P"), 
-				          vTubeUp->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFin->fCurrent, nameTgtUpDownSeg+G4String("TargetFinVert_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-					  
-    // for the generic (neither first nor last, not the fin which is split, we add the corners
-    // Oct 29 2013.. For sake of being complete, add also these corners for the last segments 
-    // Overzealous, but makes the picture more pretty...  
-    // Start with the one in the upper left corner
-    posTmp[0] = -fTargetFinWidth/4.; posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm;
-    posTmp[2] = 0.;    
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorUpLeft->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpLeft_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-    posTmp[0] = fTargetFinWidth/4.; posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm;
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorUpRight->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpRight_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-					  
-    posTmp[0] = -fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm);
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorDwnLeft->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerDwnLeft_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-    posTmp[0] = fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm);
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorDwnRight->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerDwnRight_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-   				  
-    // Repeat the last few mantra for the last segments 
-    if (fTargetFinLengthSplitUpstr > 0.3*mm) {
-      LBNEVolumePlacementData *plTargetCoolingTubeLast = Create(G4String("TargetUpstrDownstrCoolingTubeLast"));    
-      LBNEVolumePlacementData *plTargetCoolingTubeWaterLast = Create(G4String("TargetUpstrDownstrCoolingTubeLastWater"));
-      LBNEVolumePlacementData *plTargetFinLast = Create(G4String("TargetFinVertUpstrLast"));
-      G4String nameTgtUpDownSegLast("TargetUpstrDownstrSegmentLast");
-      LBNEVolumePlacementData *plTargetUpstrDownstrSegmentLast = Create(nameTgtUpDownSegLast);
-      posTmp[0] = 0.; posTmp[1] = 0.;
-    
-      posTmp[2] = zCoordTmp + plTargetUpstrDownstrSegmentLast->fParams[2]/2. + 
-		  (fTargetNumFinsUpstr-1)*(fTargetFinLength + fTargetFinSpacingLength);
-      vSeg = new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetUpstrDownstrSegmentLast->fCurrent, 
-				      G4String("TargetUpstrDowstrSegmentLast"),
-				          vHelium->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = 0.; posTmp[1] = fTargetFinHeight/2.; posTmp[2] = 0.;			  
-      vTubeUp =  new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTubeLast->fCurrent, 
-				    G4String("TargetUpstrDownstrCoolingTubeUpLast_PTop"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-					  
-      posTmp[1] = -1.0*fTargetFinHeight/2.;			  
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTubeLast->fCurrent, 
-				    G4String("TargetUpstrDownstrCoolingTubeUpLast_PBottom"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = 0.;			  
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTubeWaterLast->fCurrent, 
-				    nameTgtUpDownSeg+G4String("CoolingTubeWater_P"), 
-				          vTubeUp->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinLast->fCurrent, G4String("TargetFinVertLast_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-
 //
-// Oct. 29 2013 : add the 4 corners as well (overzealous, too much complexity already.. 
-// 
-      LBNEVolumePlacementData *plTargetFinCorULUpLeft = 
-        Create(G4String("TargetFinVertCornerUpstrLastUpLeft"));
-      LBNEVolumePlacementData *plTargetFinCorULUpRight = 
-        Create(G4String("TargetFinVertCornerUpstrLastUpRight"));
-      LBNEVolumePlacementData *plTargetFinCorULDwnLeft = 
-       Create(G4String("TargetFinVertCornerUpstrLastDwnLeft"));
-      LBNEVolumePlacementData *plTargetFinCorULDwnRight = 
-      Create(G4String("TargetFinVertCornerUpstrLastDwnRight"));
-   
-      posTmp[0] = -fTargetFinWidth/4.; 
-      posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm;
-      posTmp[2] = 0.;    
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorULUpLeft->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpstrLastUpLeft_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm;
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorULUpRight->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpstrLastUpRight_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-					  
-      posTmp[0] = -fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorULDwnLeft->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpstrLastDwnLeft_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorULDwnRight->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpstrLastDwnRight_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-
-   }					  				  
-    // End for the segment of the target which is outside Horn1
-    
-    // We now have to include at the end of VM1 the parts of the transition Inner to Outer from Horn1. 
-    // No misalignment implemented, dimensions are too crude to start with, material too far from the 
-    // beam line anyway. 
-    G4String nameHorn1IO("TargetHorn1TransInnerOuter");
-    G4String nameHorn1IOCont(nameHorn1IO + G4String("Cont"));
-    Create(nameHorn1IOCont);
-//    G4PVPlacement *motherIOC = fUsePseudoNova ? dynamic_cast<G4PVPlacement *>(fTargetHorn1HallPhysPtr) : vM1;
-    G4PVPlacement *motherIOC = fUsePseudoNova ? fHorn1HallPhysPtr : vM1;
-    std::cerr << " Placing motherIOC, mother volume will be " <<  motherIOC->GetLogicalVolume()->GetName() << std::endl;
-    G4PVPlacement *vHorn1IOCont = PlaceFinal(nameHorn1IOCont, motherIOC);
-    for (size_t iPartIO = 0; iPartIO != fTargetHorn1InnerRadsUpstr.size(); iPartIO++) {
-      std::ostringstream nameStrStr; nameStrStr << nameHorn1IO << "Part" << iPartIO;
-      G4String nameStr(nameStrStr.str());
-      Create(nameStr);
-      PlaceFinal(nameStr, vHorn1IOCont);
-    }        
+// We no longer support the 700 kW option, nor the implementation of the split target.. 			       
+     this->PlaceFinalUpstrTarget1p2MW(mother);
 }
-
 
 
 void LBNEVolumePlacements::PrintAll() const {
@@ -2490,58 +1940,6 @@ void LBNEVolumePlacements::PrintAll() const {
   std::cout << "======================================================================================" << std::endl;
 }
 			       
-void LBNEVolumePlacements::TestVolumeOverlap(const G4String &name, G4VPhysicalVolume *mother) const {
-
-//    G4PVPlacement *pvpMother= static_cast<G4PVPlacement *>(mother);
-    G4LogicalVolume *vMother=mother->GetLogicalVolume();			       
-    std::map<G4String, LBNEVolumePlacementData>::const_iterator it = fSubVolumes.find(name);
-    if (it == fSubVolumes.end()) {
-      std::ostringstream mStrStr;
-      mStrStr << " Internal error for " << name << " Volume not found " << std::endl;
-      G4String mStr(mStrStr.str());
-      G4Exception("LBNEVolumePlacements::TestVolumeOverlap", " ", FatalErrorInArgument, mStr.c_str()); 
-    }  
-    LBNEVolumePlacementData infoTmp(it->second); // deep copy 
-    G4VPhysicalVolume *placement=0;
-    const int numTrialsMax = 100;
-    int numTrials = 0;
-    if (name == G4String("Horn1Hall")) {
-     // "blind" test: shift until we are o.k. 
-//      std::cerr << " LBNEVolumePlacements::TestVolumeOverlap for volume " << name 
-//                << " in mother volume " << vMother->GetName() << std::endl;
-      while (numTrials < numTrialsMax) {
-       
-       // Special cases : not at the center of the mother volume.  It's downstream edge is the border 
-      // 10 micron safety zone. 
-       infoTmp.fPosition[2]= infoTmp.fParams[2]/2. + 0.010*mm - 5.0*mm ; // last 5 mm is a mistake... 
-       infoTmp.fPosition[2] += (G4RandGauss::shoot(0., 3.0))*mm; // randomly trial 
-//       std::cerr << " ... z Offset = " << infoTmp.fPosition[2] - infoTmp.fParams[2]/2. 
-//                << " mm, half size " <<  infoTmp.fParams[2]/2. << " mm, Pos " << infoTmp.fPosition[2] <<  std::endl;
-       // Ignore rotations for this tests 
-       std::string vpName(name); vpName += std::string("_Ptmp");
-//       std::cerr << " ... Before placing  " << vpName << " at Z = " << infoTmp.fPosition[2] << std::endl;
-       G4PVPlacement *placement=new G4PVPlacement((G4RotationMatrix *) 0, infoTmp.fPosition, 
-                                    infoTmp.fCurrent, vpName, vMother, false, 0, false);
-//       std::cerr << " ... Physical Volume   " << placement->GetName() << " placed "  << std::endl;
-       if (!this->CheckOverlaps(placement, 5000, 1.0e-4, false)) {
-          std::cerr << " O.K., it fits ! " << std::endl;
-          break;
-       } else {
-           std::cerr << " Nop, it does not fit, try again  " << std::endl;
-           std::map<G4String, LBNEVolumePlacementData>::const_iterator itM = fSubVolumes.find(vMother->GetName());
-           std::cerr << " Check Mother volume length " << itM->second.fParams[2] << " mm " << std::endl;
-           mother->GetLogicalVolume()->RemoveDaughter(placement);	   
-       }
-       numTrials++;
-     }
-     // Since this is only a test, remove it; 
-      mother->GetLogicalVolume()->RemoveDaughter(placement);
-    }  
-}   
-//
-// Utility routine to avoid code bloat
-//
-
 
 const LBNEVolumePlacementData* LBNEVolumePlacements::Find(const G4String &name, 
                                                           const char *motherName, const char *descr) const {
