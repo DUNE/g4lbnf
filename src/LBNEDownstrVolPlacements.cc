@@ -68,7 +68,7 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget(G4PVPlacement *mother) {
     G4ThreeVector posTmp;
     posTmp[0] = 0.; // The alignment rings are always centered.. 
     posTmp[1] = 0.; // We start upstream to keep the separation among rings. 
-    posTmp[2] = -1.0*plM1->fParams[2]/2.0 + infoTmpRLeft.fParams[2]/2. + 1.0*mm; // 1 mm spacing Left and right have the same thickness. 
+    posTmp[2] = -1.0*plM1->fParams[2]/2.0 + infoTmpRLeft.fParams[2]/2. + 1.0*CLHEP::mm; // 1 mm spacing Left and right have the same thickness. 
     int copyNumber = 0;
     int copyNumberHere = 0;
     bool transitionDone = false;
@@ -85,7 +85,7 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget(G4PVPlacement *mother) {
         std::ostringstream cNumStrStr; cNumStrStr << "_P" << copyNumber;
  	if (copyNumber == (fMaxNumAlignRings -1)) {
 	 // retract the last one a bit by 5 mm to place the return cooling pipe. 
-	 posTmp[2] -= 10.0*mm;
+	 posTmp[2] -= 10.0*CLHEP::mm;
 	}				  
         new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, infoTmpRLeft.fCurrent, G4String("TargetAlignmentRingLeft")+cNumStrStr.str(), 
@@ -100,7 +100,7 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget(G4PVPlacement *mother) {
     }
     // Deal with the first, split, target segment.  
     LBNEVolumePlacementData *infoTargSegFirst = 0;
-    if (fTargetFinLengthSplitDwnstr > 0.3*mm) { 
+    if (fTargetFinLengthSplitDwnstr > 0.3*CLHEP::mm) { 
       infoTargSegFirst = Create("Horn1TargetSegmentFirst");
       G4PVPlacement *vTargSegFirst = PlaceFinal("Horn1TargetSegmentFirst", vMHe);
       Create("Horn1TargetFinVertFirst");
@@ -132,24 +132,24 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget(G4PVPlacement *mother) {
       Create(G4String("TargetFinVertCornerDownstrFirstDwnRight"));
    
       posTmp[0] = -fTargetFinWidth/4.; 
-      posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm;
+      posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm;
       posTmp[2] = 0.;    
       new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, plTargetFinCorDFUpLeft->fCurrent, 
 				          G4String("Horn1TargetFinVertCornerDownstrFirstUpLeft_P"), 
 				          vTargSegFirst->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm;
+      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm;
       new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, plTargetFinCorDFUpRight->fCurrent, 
 				          G4String("Horn1TargetFinVertCornerDownstrFirstUpRight_P"), 
 				          vTargSegFirst->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
 					  
-      posTmp[0] = -fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm);
+      posTmp[0] = -fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm);
       new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, plTargetFinCorDFDwnLeft->fCurrent, 
 				          G4String("Horn1TargetFinVertCornerDownstrFirstDwnLeft_P"), 
 				          vTargSegFirst->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*mm);
+      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm);
       new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, plTargetFinCorDFDwnRight->fCurrent, 
 				          G4String("Horn1TargetFinVertCornerDownstrFirstDwnRight_P"), 
@@ -163,9 +163,9 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget(G4PVPlacement *mother) {
     LBNEVolumePlacementData  *plTargetUpstrDownstrSegment= &itTargSeg->second;    
     
     double zCoordTmp = (infoTargSegFirst == 0) ? 
-                       (-1.0*plDowstrHe->fParams[2]/2. + plTargetUpstrDownstrSegment->fParams[2]/2. + 0.005*mm) :
+                       (-1.0*plDowstrHe->fParams[2]/2. + plTargetUpstrDownstrSegment->fParams[2]/2. + 0.005*CLHEP::mm) :
                         ( infoTargSegFirst->fPosition[2] + infoTargSegFirst->fParams[2]/2. + 
-                       plTargetUpstrDownstrSegment->fParams[2]/2. + 0.002*mm);	       
+                       plTargetUpstrDownstrSegment->fParams[2]/2. + 0.002*CLHEP::mm);	       
     for (int iSeg=0; iSeg != fTargetNumFinsInHorn; iSeg++) { // Place with no misalignment
       posTmp[0] = 0.; posTmp[1] = 0.;
       posTmp[2] =  zCoordTmp;
@@ -181,13 +181,13 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget(G4PVPlacement *mother) {
     LBNEVolumePlacementData *plCoolingTubeReturn = Create("Horn1TargetCoolingTubeDwnRetTit");
     posTmp[0] = 0.; posTmp[1] = 0.; 
     posTmp[2] = plDowstrHe->fParams[2]/2 - 
-	       fTargetCTubeReturnDownstrThickWater - 1.5*fTargetCTubeReturnDownstrThickTitanium/2. - 2.0*mm;
+	       fTargetCTubeReturnDownstrThickWater - 1.5*fTargetCTubeReturnDownstrThickTitanium/2. - 2.0*CLHEP::mm;
 	       //  Hopefully some roo to spare.. 			  
     new G4PVPlacement(&plCoolingTubeReturn->fRotation, 
 	                            posTmp, plCoolingTubeReturn->fCurrent, 
 				    G4String("Horn1TargetCoolingTubeDwnRetTit_PFront"), 
 				          vMHe->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-    posTmp[2] = plDowstrHe->fParams[2]/2 -  0.5*fTargetCTubeReturnDownstrThickTitanium/2. - 1.3*mm;			  
+    posTmp[2] = plDowstrHe->fParams[2]/2 -  0.5*fTargetCTubeReturnDownstrThickTitanium/2. - 1.3*CLHEP::mm;			  
     new G4PVPlacement(&plCoolingTubeReturn->fRotation, 
 				  posTmp, plCoolingTubeReturn->fCurrent, 
 				  G4String("Horn1TargetCoolingTubeDwnRetTit_PBack"), 
@@ -305,13 +305,13 @@ void LBNEVolumePlacements::RescaleHorn1Radially() { // Note: not all variables a
 
 void LBNEVolumePlacements::DeclareHorn1Dims() {
   
-  const double in = 2.54*cm;
-  fHorn1IOTransLength = 3.0*cm + 3.316*in + 0.005*mm; 
+  const double in = 2.54*CLHEP::cm;
+  fHorn1IOTransLength = 3.0*CLHEP::cm + 3.316*in + 0.005*CLHEP::mm; 
                           // Drawing 8875.112 -MD-363097 The 3 cm is the MCZERO offset, per verbal discussion 
                               // with J. Hylen. The 5 microns if to avoid G4 volume overlaps.  
 			      
-//  fHorn1RadialSafetyMargin = 2.9*mm; // per agreement between Jim H. and Alberto M., Aug. 22 2013. 
-  fHorn1RadialSafetyMargin = 2.5*mm; // per agreement between Jim H. and Alberto M., Oct 4 2013 
+//  fHorn1RadialSafetyMargin = 2.9*CLHEP::mm; // per agreement between Jim H. and Alberto M., Aug. 22 2013. 
+  fHorn1RadialSafetyMargin = 2.5*CLHEP::mm; // per agreement between Jim H. and Alberto M., Oct 4 2013 
   
   fHorn1IOTransInnerRad = 2.520*in/2. - fHorn1RadialSafetyMargin/2. ; // last term is the 
   fHorn1IOTransOuterRad = 16.250*in/2.;
@@ -327,30 +327,30 @@ void LBNEVolumePlacements::DeclareHorn1Dims() {
   fHorn1UpstrInnerRadsOuterUpstr[0] = fHorn1UpstrInnerRadsUpstr[0] + 0.32*in; 
   fHorn1UpstrInnerRadsDownstr[0] = 1.41*in; 
   fHorn1UpstrInnerRadsOuterDownstr[0] = fHorn1UpstrInnerRadsDownstr[0] + 0.32*in; 
-  fHorn1UpstrLengths[0] = 0.508*in - 0.100*mm;
+  fHorn1UpstrLengths[0] = 0.508*in - 0.100*CLHEP::mm;
   fHorn1UpstrZPositions[0] = fHorn1UpstrLengths[0]/2. + 0.025; // With respect to the beginning of mother volume.  
   
   fHorn1UpstrInnerRadsUpstr[1] = fHorn1UpstrInnerRadsDownstr[0]; 
   fHorn1UpstrInnerRadsOuterUpstr[1] = fHorn1UpstrInnerRadsUpstr[1] + 0.32*in; 
   fHorn1UpstrInnerRadsDownstr[1] = 1.288*in; 
   fHorn1UpstrInnerRadsOuterDownstr[1] = fHorn1UpstrInnerRadsDownstr[1] + 0.3*in; 
-  fHorn1UpstrLengths[1] = 0.639*in  - 0.100*mm;
-  fHorn1UpstrZPositions[1] = fHorn1UpstrZPositions[0] + 0.025*mm + fHorn1UpstrLengths[0]/2 + fHorn1UpstrLengths[1]/2.;
+  fHorn1UpstrLengths[1] = 0.639*in  - 0.100*CLHEP::mm;
+  fHorn1UpstrZPositions[1] = fHorn1UpstrZPositions[0] + 0.025*CLHEP::mm + fHorn1UpstrLengths[0]/2 + fHorn1UpstrLengths[1]/2.;
   
   fHorn1UpstrInnerRadsUpstr[2] = fHorn1UpstrInnerRadsDownstr[1]; 
   fHorn1UpstrInnerRadsOuterUpstr[2] = fHorn1UpstrInnerRadsUpstr[2] + 0.28*in; 
   fHorn1UpstrInnerRadsDownstr[2] = 1.268*in; 
   fHorn1UpstrInnerRadsOuterDownstr[2] = fHorn1UpstrInnerRadsDownstr[2] + 0.118*in; 
-  fHorn1UpstrLengths[2] = 2.835*in  - 0.100*mm; // Reduce a bit, too tight..
-  fHorn1UpstrZPositions[2] = fHorn1UpstrZPositions[1] + 0.025*mm + fHorn1UpstrLengths[1]/2 + fHorn1UpstrLengths[2]/2.;
+  fHorn1UpstrLengths[2] = 2.835*in  - 0.100*CLHEP::mm; // Reduce a bit, too tight..
+  fHorn1UpstrZPositions[2] = fHorn1UpstrZPositions[1] + 0.025*CLHEP::mm + fHorn1UpstrLengths[1]/2 + fHorn1UpstrLengths[2]/2.;
   
   fHorn1UpstrInnerRadsUpstr[3] = fHorn1UpstrInnerRadsDownstr[2]; 
   fHorn1UpstrInnerRadsOuterUpstr[3] = fHorn1UpstrInnerRadsUpstr[2] + 0.118*in; 
   fHorn1UpstrInnerRadsDownstr[3] =  fHorn1UpstrInnerRadsUpstr[3]; 
   fHorn1UpstrInnerRadsOuterDownstr[3] = fHorn1UpstrInnerRadsDownstr[3] + 0.20*in; 
-  fHorn1UpstrLengths[3] = 0.479*in - 0.100*mm; // Nov 19 2013 : change from 0.40 inches to 0.479, per more 
+  fHorn1UpstrLengths[3] = 0.479*in - 0.100*CLHEP::mm; // Nov 19 2013 : change from 0.40 inches to 0.479, per more 
                                                // accurate reading of drawing 363097
-  fHorn1UpstrZPositions[3] = fHorn1UpstrZPositions[2] + 0.025*mm + fHorn1UpstrLengths[2]/2 + fHorn1UpstrLengths[3]/2.;
+  fHorn1UpstrZPositions[3] = fHorn1UpstrZPositions[2] + 0.025*CLHEP::mm + fHorn1UpstrLengths[2]/2 + fHorn1UpstrLengths[3]/2.;
  //
  // These are elements, approximated as tubes, of the Inner Outer transition piece of Horn1 
  // 
@@ -362,26 +362,26 @@ void LBNEVolumePlacements::DeclareHorn1Dims() {
   fHorn1UpstrOuterIOTransInnerRads[0] = 5.625*in;
   fHorn1UpstrOuterIOTransThicks[0] = 0.30*in;
   fHorn1UpstrOuterIOTransLengths[0] = 0.421*in;
-  fHorn1UpstrOuterIOTransPositions[0] = fHorn1UpstrOuterIOTransLengths[0]/2. + 0.005*mm;
+  fHorn1UpstrOuterIOTransPositions[0] = fHorn1UpstrOuterIOTransLengths[0]/2. + 0.005*CLHEP::mm;
 
   fHorn1UpstrOuterIOTransInnerRads[1] = 5.763*in;
   fHorn1UpstrOuterIOTransThicks[1] = 0.32*in;
   fHorn1UpstrOuterIOTransLengths[1] = 0.421*in;
   fHorn1UpstrOuterIOTransPositions[1] = 
-  fHorn1UpstrOuterIOTransLengths[0]+ fHorn1UpstrOuterIOTransLengths[1]/2. + 0.015*mm;
+  fHorn1UpstrOuterIOTransLengths[0]+ fHorn1UpstrOuterIOTransLengths[1]/2. + 0.015*CLHEP::mm;
   
   fHorn1UpstrOuterIOTransInnerRads[2] = 5.763*in;
   fHorn1UpstrOuterIOTransThicks[2] = 0.4*in;
   fHorn1UpstrOuterIOTransLengths[2] = 0.75*in;
   fHorn1UpstrOuterIOTransPositions[2] = fHorn1UpstrOuterIOTransLengths[0] +
-  fHorn1UpstrOuterIOTransLengths[1] + fHorn1UpstrOuterIOTransLengths[2]/2. + 0.050*mm;
+  fHorn1UpstrOuterIOTransLengths[1] + fHorn1UpstrOuterIOTransLengths[2]/2. + 0.050*CLHEP::mm;
 
   fHorn1UpstrOuterIOTransInnerRads[3] = 5.763*in;
   fHorn1UpstrOuterIOTransThicks[3] = 2.26*in;
-  fHorn1UpstrOuterIOTransLengths[3] = fHorn1IOTransLength - 0.250*mm - 
+  fHorn1UpstrOuterIOTransLengths[3] = fHorn1IOTransLength - 0.250*CLHEP::mm - 
     fHorn1UpstrOuterIOTransLengths[0] - fHorn1UpstrOuterIOTransLengths[1] - fHorn1UpstrOuterIOTransLengths[2];
     
-  fHorn1UpstrOuterIOTransPositions[3] = fHorn1IOTransLength - fHorn1UpstrOuterIOTransLengths[3]/2. - 0.01*mm;;
+  fHorn1UpstrOuterIOTransPositions[3] = fHorn1IOTransLength - fHorn1UpstrOuterIOTransLengths[3]/2. - 0.01*CLHEP::mm;;
 
 // Outer dimension of the big tube that contains almost everything.. 
 // Except the big connedtors rings downsream (max dim are 23.5 in 
@@ -392,7 +392,7 @@ void LBNEVolumePlacements::DeclareHorn1Dims() {
 
   //
  // Now the top level sections. Only two of them, alignable. 
-   fHorn1TopUpstrOuterRad = 16.250*in/2. +  5.0*mm; // safety 5 mm, big radius..// Drawing 8875.112-MD 363097
+   fHorn1TopUpstrOuterRad = 16.250*in/2. +  5.0*CLHEP::mm; // safety 5 mm, big radius..// Drawing 8875.112-MD 363097
    fHorn1NeckLength = 1.568*in; // Drawing 8875.112-MD  363105
    fHorn1NeckZPosition = 30.315*in + fHorn1NeckLength/2.;  // Drawing 8875.112-MD  363105
       // In Z Drawing coordinates. 
@@ -434,10 +434,10 @@ void LBNEVolumePlacements::DeclareHorn1Dims() {
   
 }
 void LBNEVolumePlacements::setMotherVolumeForHorn1() {
-  const double in = 2.54*cm;
+  const double in = 2.54*CLHEP::cm;
   fMotherHorn1AllRads.clear();
   fMotherHorn1AllLengths.clear();
-  const double epsilR = 0.050*mm;
+  const double epsilR = 0.050*CLHEP::mm;
   double zCurrent = 0.;
   fMotherHorn1AllRads.push_back(fHorn1IOTransInnerRad - epsilR);
   fMotherHorn1AllLengths.push_back(zCurrent);
@@ -451,7 +451,7 @@ void LBNEVolumePlacements::setMotherVolumeForHorn1() {
   double zz1 = 3.316*in;
   for(int iSect1 = 0; iSect1 != numSectEq1; iSect1++) {
     zz1 += lengthEq1;
-    const double rr1 = fHorn1Equations[0].GetVal(zz1) - epsilR - 0.300*mm -0.050*mm*iSect1;// needs a bit more room here, these subsection are too straight..
+    const double rr1 = fHorn1Equations[0].GetVal(zz1) - epsilR - 0.300*CLHEP::mm -0.050*CLHEP::mm*iSect1;// needs a bit more room here, these subsection are too straight..
     zCurrent += lengthEq1;
     fMotherHorn1AllRads.push_back(rr1); 
     fMotherHorn1AllLengths.push_back(zCurrent);
@@ -461,7 +461,7 @@ void LBNEVolumePlacements::setMotherVolumeForHorn1() {
   const double lengthEq2 = (4.9799*in + 9.2262*in)/numSectEq2; // Drawing 363104, 363105 
   for(int iSect2 = 0; iSect2 != numSectEq2; iSect2++) {
     zz1 += lengthEq2;
-    const double rr2 = fHorn1Equations[1].GetVal(zz1)  - epsilR - 0.8*mm - 0.1*mm*iSect2;// empirical, but it will need to be improved on for 
+    const double rr2 = fHorn1Equations[1].GetVal(zz1)  - epsilR - 0.8*CLHEP::mm - 0.1*CLHEP::mm*iSect2;// empirical, but it will need to be improved on for 
                                                           // misalignment studies. 
     zCurrent += lengthEq2;
     fMotherHorn1AllRads.push_back(rr2); 
@@ -481,7 +481,7 @@ void LBNEVolumePlacements::setMotherVolumeForHorn1() {
   const double lengthEq4 = (36.2709 - 31.8827)*in/numSectEq4; // Drawing 363105 
   for(int iSect4 = 0; iSect4 != numSectEq4; iSect4++) {
     zz1 += lengthEq4;
-    double rr4 = fHorn1Equations[3].GetVal(zz1)  - epsilR - 0.2*mm - 0.1*mm*iSect4;// empirical, but it will need to be improved on for 
+    double rr4 = fHorn1Equations[3].GetVal(zz1)  - epsilR - 0.2*CLHEP::mm - 0.1*CLHEP::mm*iSect4;// empirical, but it will need to be improved on for 
                                                           // misalignment studies. 
     if (iSect4 == 0) rr4 = (rr4 + neckRadius)/2.0; // take the average... Not really important, a realistic plug should nevr fit tightly. 
     zCurrent += lengthEq4;
@@ -495,7 +495,7 @@ void LBNEVolumePlacements::setMotherVolumeForHorn1() {
   double rLastParabolic = 0.;
   for(int iSect5 = 0; iSect5 != numSectEq5; iSect5++) {
     zz1 += lengthEq5;
-    const double rr5 = fHorn1Equations[4].GetVal(zz1)  - epsilR - 1.0*mm - 0.1*mm*iSect5;// empirical, but it will need to be improved on for 
+    const double rr5 = fHorn1Equations[4].GetVal(zz1)  - epsilR - 1.0*CLHEP::mm - 0.1*CLHEP::mm*iSect5;// empirical, but it will need to be improved on for 
                                                           // misalignment studies. 
     zCurrent += lengthEq5;
     fMotherHorn1AllRads.push_back(rr5); 
@@ -503,13 +503,13 @@ void LBNEVolumePlacements::setMotherVolumeForHorn1() {
 //    std::cerr << " Polycone Mother, subsection 5 , zz1 " << zz1 << " zCurrent " << zCurrent << " rr5 " << rr5 << std::endl;
     rLastParabolic = rr5;
   }  
-  zCurrent += 14.244*in + 3.0*cm; // xx cm safe for misalignment Drawing 363093 and 363096  
+  zCurrent += 14.244*in + 3.0*CLHEP::cm; // xx cm safe for misalignment Drawing 363093 and 363096  
   fMotherHorn1AllRads.push_back(rLastParabolic - epsilR);
   fMotherHorn1AllLengths.push_back(zCurrent);
   //
   // Now the outer...
   // 
-  const double rOut = 16.25*in + 15.0*in + 2.5*cm;
+  const double rOut = 16.25*in + 15.0*in + 2.5*CLHEP::cm;
   fMotherHorn1AllRads.push_back(rOut);
   fMotherHorn1AllLengths.push_back(zCurrent);
   fMotherHorn1AllRads.push_back(rOut);
@@ -526,636 +526,15 @@ void LBNEVolumePlacements::setMotherVolumeForHorn1() {
 //  fileOutTmp.close();
 //  std::cerr << " And quit !!! ... " << std::endl; exit(2);
 }
-//
-// August 2014. This will be obsolete code once the  "Horn1MotherIsPolycone" is adopted for good. 
-// See PlaceFinalNoSplitHorn1 method. 
-// 
-void LBNEVolumePlacements::PlaceFinalHorn1(G4PVPlacement *mother, G4PVPlacement *motherHorn1Upstr) {
 
-// 
-// Start with upstream Inner to Out transition. This one is surveyable (as well as optionally rescaled. )
-//
-   const double in = 2.54*cm;
-   const double innerConductThicknessNeck = 4.0*mm; // only relevant if fHorn1RadiusBigEnough is true. 
-   const double fHorn1RMinAllBG = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness + 1.25*mm; // Only 250 micron tolerance.  
-   const double fHorn1RMaxAllBG  = fHorn1RMinAllBG + innerConductThicknessNeck;
-//
-//   std::cerr << " Start testing PlaceFinalHorn1, mother Logical volume name " << mother->GetLogicalVolume()->GetName() << std::endl;
-   if ((std::abs(fHorn1LongRescale - 1.0) < 1.0e-5) && (std::abs(fHorn1RadialRescale - 1.0) < 1.0e-5)) 
-                  fHorn1Equations[0].test1(); // this supposed to work.  But not if we rescale the Horn1, 
-		  // since we compare with hardtyped data extracted from a blue print 
-//   std::cerr << " Test 1 passed " << std::endl;
-//   fHorn1Equations[3].test1(); // This supposed to fail... 
-   LBNEVolumePlacementData *plTrUpst = this->Create("Horn1IOTransCont");
-   G4PVPlacement *vTrUpst = this->PlaceFinal("Horn1IOTransCont", motherHorn1Upstr);
-   //
-   // These sub-volumes will be never misaligned with respect to each other, or the container volume 
-   // above.  So skip the VolumePlacement utilities. Code bloat here instead in the Create method.. Oh well.. 
-   //
-   for (size_t k=0; k!=fHorn1UpstrLengths.size(); k++) {
-     std::ostringstream nameStrStr; nameStrStr << "Horn1IOTransInnerPart" << k;
-     G4String nameStr(nameStrStr.str());
-     G4Cons *aCons = new G4Cons(nameStr, fHorn1UpstrInnerRadsUpstr[k],fHorn1UpstrInnerRadsOuterUpstr[k],
-                                         fHorn1UpstrInnerRadsDownstr[k],fHorn1UpstrInnerRadsOuterDownstr[k],
-	                              fHorn1UpstrLengths[k]/2., 0., 360.0*deg);
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;  
-     posTmp[2] = -1.0*(plTrUpst->fParams[2])/2. + fHorn1UpstrZPositions[k];			      
-     new G4PVPlacement((G4RotationMatrix *) 0,	posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vTrUpst->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
-// Debugging misshaped volume, Oct 28 2013. 
-//     if (k == 3) {
-//        this->CheckOverlaps(plHorn1IO, 10000, 1.0e-5, true); 	
-//        std::cerr << " Placing IOTrans Sub elem " << k << " at z = " << fHorn1UpstrZPositions[k] << " (abs), rel " << 
-//            posTmp[2] << " length " << fHorn1UpstrLengths[k] << std::endl;
-//        std::cerr << " RIUps " << fHorn1UpstrInnerRadsUpstr[k] << " ROUps " << fHorn1UpstrInnerRadsOuterUpstr[k];  			    
-//        std::cerr << " RIDwn " << fHorn1UpstrInnerRadsDownstr[k] << " RODwn " << fHorn1UpstrInnerRadsOuterDownstr[k] << std::endl; 
-//     }			    
-   }
-   
-   for (size_t k=0; k!= fHorn1UpstrOuterIOTransInnerRads.size(); k++) {
-     std::ostringstream nameStrStr; nameStrStr << "Horn1IOTransOuterPart" << k;
-     G4String nameStr(nameStrStr.str());
-     G4Tubs *aTubs = new G4Tubs(nameStr, fHorn1UpstrOuterIOTransInnerRads[k],
-                                          fHorn1UpstrOuterIOTransInnerRads[k] + fHorn1UpstrOuterIOTransThicks[k],
-	                              fHorn1UpstrOuterIOTransLengths[k]/2., 0., 360.0*deg);
-     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;  
-     posTmp[2] = -1.0*(plTrUpst->fParams[2])/2. + fHorn1UpstrOuterIOTransPositions[k];			      
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStr);
-     new G4PVPlacement(	(G4RotationMatrix *) 0,	posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vTrUpst->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	      
-   }
-
-   // O.K. Now the part of the Horn1 that surrounds the target. 
-   // We already defined this mother volume. It is the infamous volume Horn1TopLevelUpstr
-   // It is a cylinder (inner radius 0. ), or radius encompassing the inner and outer conductors. 
-   
-   G4PVPlacement *vUpst = motherHorn1Upstr;
-   const LBNEVolumePlacementData *plHUpst = Find(G4String("InnerConductors"), "Horn1TopLevelUpstr", G4String("Create"));
-  
-// Start by checking possible radial overlap at the downstream end of the target. 
-// The size and position of Horn1TopLevelUpstr and Horn1TargetDownstrHeContainer
-
-  fZHorn1ACRNT1Shift = 3.316*in*fHorn1LongRescale; //  Drawing 8875.112-MD-363097
-
-  if ((!fUsePseudoNova) && (!fHorn1RadiusBigEnough)) this->CheckHorn1InnerConductAndTargetRadii();
-   
-  double lengthInnerConductUpstr = fHorn1TopUpstrLength- fHorn1IOTransLength - 0.1*mm; // 100 microns safety margin 
-  // Don't need this, but who knows... 
-//  const double lengthInnerConductCoverTgt = lengthInnerConductUpstr; // 100 microns safety margin 
-  if (lengthInnerConductUpstr > (31.305*in*fHorn1LongRescale)) {
-    std::cerr << " Target fully engaged in Horn1, Length of InnerConductUpstr capped at 31.305*in*fHorn1LongRescale " << std::endl;
-    lengthInnerConductUpstr = (31.305*in*fHorn1LongRescale);
-  }
-  int numSubSect = GetNumberOfInnerHornSubSections(0, 0., lengthInnerConductUpstr, 10);
-   // Fill with it one or more inner conductor conical section
-   // We require a precision of 5 microns in the radius. 
-   const double deltaZ = lengthInnerConductUpstr/numSubSect;
-   for (int iSub=0; iSub != numSubSect; iSub++) { 
-     //
-      const double zzBegin = fZHorn1ACRNT1Shift + (iSub*deltaZ); // from the 
-      const double zzEnd = zzBegin + deltaZ;
-     std::ostringstream nameStrStr; nameStrStr << "Horn1UpstrSubSect" << iSub;
-     G4String nameStr(nameStrStr.str());
-// Smooth transition between equation 1 and 2 
-     const double rMin1Eqn1 = fHorn1Equations[0].GetVal(zzBegin); // Equation 1 or 0
-     const double rMin2Eqn1 = fHorn1Equations[0].GetVal(zzEnd);
-     const double rMin1Eqn2 = fHorn1Equations[1].GetVal(zzBegin); // Equation 1 or 0
-     const double rMin2Eqn2 = fHorn1Equations[1].GetVal(zzEnd);
-     const double ratio10vs1 = std::min(1.0, (zzBegin/(21.0888*in*fHorn1LongRescale)));
-     double rMin1 = rMin1Eqn2*ratio10vs1 + (1.0-ratio10vs1)*rMin1Eqn1;
-     const double ratio20vs1 = std::min(1.0, (zzEnd/(21.0888*in*fHorn1LongRescale)));
-     double rMin2 = rMin2Eqn2*ratio20vs1 + (1.0-ratio20vs1)*rMin2Eqn1;
-     double rMax1 = fHorn1Equations[5].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
-       // Equation 6 (Drawing 8875.112-MD 363104)
-     double rMax2 = fHorn1Equations[5].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;     
-     if (fHorn1RadiusBigEnough) {
-       rMin1 = std::max(rMin1, fHorn1RMinAllBG);
-       rMin2 = std::max(rMin2, fHorn1RMinAllBG);
-       rMax1 = std::max(rMax1, fHorn1RMaxAllBG);
-       rMax2 = std::max(rMax2, fHorn1RMaxAllBG);
-     }       
-     std::cerr << " Inner radius for section " << nameStr << " At zzBegin " << zzBegin << " to " << zzEnd 
-               << " rMin1 " << rMin1 << " rMin2 " << rMin2 
-	       << " rMax1 " << rMax1 << " rMax2 " << rMax2 << std::endl;
-     G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
-	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-     // plHUpst constain part of the Inner Outer Transition. Shift downtream by it's length 
-     posTmp[2] = -1.0*(plHUpst->fParams[2])/2. + fHorn1IOTransLength + deltaZ/2. + iSub*deltaZ + 0.055*mm;			      
-     G4PVPlacement *vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vUpst->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-			
-    if (fWaterLayerThickInHorns	> 0.002*mm) {
-     std::ostringstream nameStrStr; nameStrStr << "Horn1UpstrSubSect" << iSub << "Water";
-     G4String nameStr(nameStrStr.str());
-     G4Cons *aCons = new G4Cons(nameStr, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
-                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
-	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStr);
-     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-    }
-   }
-    // on the number of subsections for the inner conductor, for the upstream part of Horn1 
-   // Now add the welding joint between the most upstream part of the inner conductor and the Inner Outer transition section
-   // Drawing Drawing 8875.112-MD 363104
-   {
-     G4String nameStr("Horn1UpstrSubSect0WeldUpstr");
-     const double length = 12.0*mm; // Make it a bit shorter, it is rounded... 
-     double rTmp1 = fHorn1Equations[5].GetVal( fZHorn1ACRNT1Shift + 15.0*mm - length/2.) 
-                              + 0.02*mm + fWaterLayerThickInHorns;
-     if (fHorn1RadiusBigEnough) rTmp1 = std::max(rTmp1, fHorn1RMinAllBG);
-			      
-        // place it a little more detached..Also, the weld is on top of the layer of water.. Oh well.. 
-      const double rTmp2 = rTmp1 + 1.8*mm; // 
-     G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, 
-	                           length/2.   , 0., 360.0*deg);
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-     posTmp[2] = -1.0*(plHUpst->fParams[2])/2. + fHorn1IOTransLength + length/2. + 15.0*mm;
-    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vUpst->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-   
-   }
-   // Now place the first support ring, and the spider hang, if room.
-   const double lengthHangerRing = fHorn1LongRescale*0.750*in;
-   const double zLocFirstHangerDC = fHorn1LongRescale*(17.876 - 1.385)*in - lengthHangerRing/2.; // Drawing 8875.112-MD 363104
-   const double zLocFirstHanger = zLocFirstHangerDC + fHorn1LongRescale*3.0*cm;
-   // With respect to the starting point of Horn1TopLevelUpstr (assuming it is in the first section )
-//   std::cerr << " zLocFirstHanger " << zLocFirstHanger << " in drawing coord. " << zLocFirstHangerDC << std::endl;
-   const bool firstHangerinUpstrSect = (zLocFirstHanger < fHorn1TopUpstrLength);
-     //Must have room for the whole piece.. Move it to the left if need be 
-   const double zLocFirstHangerFull = zLocFirstHanger + lengthHangerRing/2. + 1.0*mm;
-   double zLocTweakedFirstHanger = zLocFirstHanger;
-   if (firstHangerinUpstrSect && (zLocFirstHangerFull > fHorn1TopUpstrLength)) {
-     zLocTweakedFirstHanger -= (zLocFirstHangerFull - fHorn1TopUpstrLength);
-   }
-//   std::cerr << " zLocTweakedFirstHanger " << zLocTweakedFirstHanger << std::endl;
-   if (firstHangerinUpstrSect) std::cerr << " First Spider Hanger is in Horn1Upstr section " << std::endl;
-   if (!firstHangerinUpstrSect) std::cerr << " First Spider Hanger is in Horn1Downstr section " << std::endl;
-   
-   G4String nameStrFirstHanger("Horn1UpstrSpiderHanger");
-   if ( firstHangerinUpstrSect ) {
-	const double zPosCenterMotherVolume = -1.0*(plHUpst->fParams[2])/2. + zLocTweakedFirstHanger + lengthHangerRing/2. ;  			   
-	const double zPosUpstrDrawingCoord = zLocTweakedFirstHanger - 0.5*lengthHangerRing - 3.0*cm*fHorn1LongRescale; 			   
-        this->Horn1InstallSpiderHanger(nameStrFirstHanger, zPosUpstrDrawingCoord, 
-	                                    zPosCenterMotherVolume, vUpst );			       
-   }
-   // Outer tube 
-   G4String nameStr("Horn1UpstrOutrTube");
-   const double lengthOutT =  fHorn1TopUpstrLength - fHorn1IOTransLength -  1.0*mm;; // Make it a bit shorter, it is rounded... 
-   G4Tubs *aTubs = new G4Tubs(nameStr, fHorn1OuterTubeInnerRad + 0.100*mm, 
-                                        fHorn1OuterTubeOuterRad, lengthOutT/2.   , 0., 360.0*deg);
-    G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStr);
-    G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-    posTmp[2] = -1.0*(plHUpst->fParams[2])/2. + fHorn1IOTransLength + lengthOutT/2. + 0.25*mm;			      
-    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vUpst->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
-				
-   // Outer Tube Upstream flange. See drawing  363094
-   G4String nameStrOutFlUpstr("Horn1UpstrOutrTubeFlange");
-   const double lengthOutFlUpstr = 1.0*in; //Not cleanly shown on drawing 363094 
-   const double rTmpOutFlUpstrInner = fHorn1OuterTubeOuterRad + 0.1*mm;
-   const double rTmpOutFlUpstrOuter = rTmpOutFlUpstrInner + 2.5*in; // Still a guess.. Probably a bit oversized.  
-   aTubs = new G4Tubs(nameStrOutFlUpstr,  rTmpOutFlUpstrInner, rTmpOutFlUpstrOuter, lengthOutFlUpstr/2.0, 0., 360.0*deg);
-   pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStrOutFlUpstr);
-   posTmp[0] = 0.; posTmp[1] = 0.;
-   posTmp[2] = -1.0*(plHUpst->fParams[2])/2. + fHorn1IOTransLength + lengthOutT/2. + 1.0*mm;			      
-   new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrOutFlUpstr + std::string("_P"), 
-                        vUpst->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
-			//
-   // 
-   // Now the dowstream section. 				
-   //
-//   std::cerr << " Note: the Horn1 fHorn1TopDownstrLength was declared to be  " 
-//             << fHorn1TopDownstrLength  << " mm " << std::endl;
-   fHorn1TopDownstrLength -= (fHorn1TopUpstrLength + 2.46*in -30.0*mm) - 0.010*mm; // the 2.46 brings to ACTRN1, then to MCZERO with 3 cm . 
-                                                                                   // Drawings 363092 and 363097 
-//   fHorn1TopDownstrLength -= (fHorn1TopUpstrLength - fHorn1IOTransLength) - 0.010*mm; // v2r3 
-//   std::cerr << " Note: the Horn1 fHorn1TopDownstrLength is now " << fHorn1TopDownstrLength 
-//             << " with fHorn1TopUpstrLength " << fHorn1TopUpstrLength << " I hope... " << std::endl;
-   LBNEVolumePlacementData *plHDwn = this->Create("Horn1TopLevelDownstr");
-   G4PVPlacement *vDown = this->PlaceFinal("Horn1TopLevelDownstr", mother);
-   //
-   // Used later... ZCoordinate translation from ZDrawing and the center of Horn1TopLevelDownstr
-   // Coordinate of the end of target container (that sets the length of the upstream section) and ZDrawing = 0. 
-   const double zUpstreamCrazy3cm =  fHorn1TopUpstrLength -3.0*cm*fHorn1LongRescale;
-//   std::cerr << " zUpstreamCrazy3cm " << zUpstreamCrazy3cm << std::endl;
-   // Used later... ZCoordinate translation from ZDrawing and the center of Horn1TopLevelDownstr
-   const double zShiftDrawingDownstr = -1.0*(plHDwn->fParams[2])/2. - zUpstreamCrazy3cm;
-   
-   double lengthToTheNeck = fHorn1NeckZPosition - 
-                          (fHorn1TopUpstrLength - 3.0*cm*fHorn1LongRescale)  - fHorn1NeckLength/2.;
-			    // Stupid 3 cm coordinate shift. again..
-   bool someLengthToNeck = true; // always true in v3r0p12 and before. 			    
-   if (lengthToTheNeck < 0.) {
-     if (!fHorn1RadiusBigEnough) { // we restrict the design by original Inner Conductor design 
-       std::ostringstream messStrStr; 
-       messStrStr << "Inconsistent length to the neck of" << lengthToTheNeck << " Neck Position (drawing) "
-               << fHorn1NeckZPosition << " fHorn1TopUpstrLength " <<  fHorn1TopUpstrLength;
-       G4String messStr(messStrStr.str());
-       G4Exception("LBNEVolumePlacements::PlaceFinalHorn1", " ",  FatalErrorInArgument, messStr.c_str());
-     } else {
-       someLengthToNeck = true;
-     }
-  }
-  //
-  // Install the length of inner conductor, from downstream end of the target to Zdrawing 21.0888 inches 
-  //
-  const double z21p088 = fHorn1LongRescale*21.088*in; //Equation change
-//  std::cerr << " ... Length to the neck " << lengthToTheNeck << std::endl;
-  double aLengthPreNeck = 0.;
-  double zLocPosIncremental = 0;
-  if (z21p088 > zUpstreamCrazy3cm) {
-     int numSubSect = GetNumberOfInnerHornSubSections(0, zUpstreamCrazy3cm, 
-                                                      z21p088, 10); // These Z position are from the start of the inner conductor.   
-     aLengthPreNeck =  z21p088 - zUpstreamCrazy3cm;
-     const double deltaZ = aLengthPreNeck/numSubSect;
-//     std::cerr << " ...... delta z to 21.0888 " << deltaZ << std::endl;
-     for (int iSub = 0; iSub != numSubSect; iSub++) {					      
-       const double zzBegin = zUpstreamCrazy3cm + iSub*deltaZ;
-       const double zzEnd = zzBegin + deltaZ;
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPartM0SubSect" << iSub;
-       G4String nameStr(nameStrStr.str());
-       const double rMin1Eqn1 = fHorn1Equations[0].GetVal(zzBegin); // Equation 1 or 0
-       const double rMin2Eqn1 = fHorn1Equations[0].GetVal(zzEnd);
-       const double rMin1Eqn2 = fHorn1Equations[1].GetVal(zzBegin); // Equation 1 or 0
-       const double rMin2Eqn2 = fHorn1Equations[1].GetVal(zzEnd);
-       const double rMin1 = ((numSubSect - iSub -1)*rMin1Eqn1 + ((iSub+1)*rMin1Eqn2))/numSubSect;
-       const double rMin2 = ((numSubSect - iSub -1)*rMin2Eqn1 + ((iSub+1)*rMin2Eqn2))/numSubSect;
-       const double rMax1 = fHorn1Equations[5].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
-       // Equation 6 (Drawing 8875.112-MD 363104)
-       const double rMax2 = fHorn1Equations[5].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;
-            
-       G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
-	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-       posTmp[2] = -1.0*(plHDwn->fParams[2])/2. + iSub*deltaZ + deltaZ/2.;
-       zLocPosIncremental += deltaZ ;
-       G4PVPlacement *vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-			
-      if (fWaterLayerThickInHorns	> 0.002*mm) {
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPartM0SubSect" << iSub << "Water";
-       G4String nameStr(nameStrStr.str());
-       G4Cons *aCons = new G4Cons(nameStr, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
-                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
-	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-      }
-    } // of the number of subsections in the upstream part of the neck region (zDrawing = 21.0888 inches) 
-    lengthToTheNeck -= aLengthPreNeck;
-  }
-  //
-  // Install the length of inner conductor, from either z = 21.0888 inches or zUpstreamCrazy3cm
-  // to the neck 
-  //
-  std::cerr << " ... Length to the neck after possible installation of pre Neck " << lengthToTheNeck << std::endl;
-  const double zStartToNeck = (z21p088 > zUpstreamCrazy3cm) ? z21p088 : zUpstreamCrazy3cm;
-  if (someLengthToNeck) {
-     std::cerr << " Some length availble up to the neck.. " << std::endl;
-     int numSubSect = GetNumberOfInnerHornSubSections(0, zStartToNeck, 
-                                                      fHorn1NeckZPosition, 10); // These Z position are from the start of the inner conductor.   
-     const double deltaZ = lengthToTheNeck/numSubSect;
-     for (int iSub = 0; iSub != numSubSect; iSub++) {					      
-       const double zzBegin = zStartToNeck + iSub*deltaZ;
-       const double zzEnd = zzBegin + deltaZ;
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart0SubSect" << iSub;
-       G4String nameStr(nameStrStr.str());
-       const double rMin1 = fHorn1Equations[1].GetVal(zzBegin); // Equation 1
-       const double rMin2 = fHorn1Equations[1].GetVal(zzEnd);
-       const double rMax1 = fHorn1Equations[5].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
-       // Equation 6 (Drawing 8875.112-MD 363104)
-       const double rMax2 = fHorn1Equations[5].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;     
-       G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
-	                              (deltaZ - 0.10*mm)/2., 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-       posTmp[2] = zLocPosIncremental -1.0*(plHDwn->fParams[2])/2. + iSub*deltaZ + deltaZ/2.;
-       G4PVPlacement *vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-			
-      if (fWaterLayerThickInHorns	> 0.002*mm) {
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart0SubSect" << iSub << "Water";
-       G4String nameStr(nameStrStr.str());
-       G4Cons *aCons = new G4Cons(nameStr, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
-                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
-	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-      }
-    } // of the number of subsection to the neck 
-    // Place the hanger, if not already done 
-    if (!firstHangerinUpstrSect) { // 
-     //Must have room for the whole piece.. Move it to the right if need be 
-      G4String nameStrFirstHanger("Horn1DownstrFirstSpiderHanger");
- 			    // Stupid 3 cm coordinate shift. again..
-       const double zLocPosM = zLocFirstHangerDC + zShiftDrawingDownstr + lengthHangerRing/2.;
-      // of the mother volume. 
-       this->Horn1InstallSpiderHanger( nameStrFirstHanger, zLocFirstHangerDC, zLocPosM,  vDown); 
-    }
-    // The first weld for this section. 
-   {
-     G4String nameStr("Horn1DownstrSubSect1Weld0");
-     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-     double length = 24.0*mm; //Cover two real sections... 
-     double zW = 21.0888*in*fHorn1LongRescale + length/2; // In Drawing coordinate system 
-     posTmp[2] =  zW + zShiftDrawingDownstr + length/2.; // with respecto the upstr edge of Horn1TopLevelDownstr
-     if ((posTmp[2] - 0.5*length) < -1.0*(plHDwn->fParams[2])/2.) {
-        const double posTmpW = posTmp[2];
-	posTmp[2] =-1.0*(plHDwn->fParams[2])/2.  + length/2. + 0.05*mm;	     
-       std::cout << " Weld should be placed in the upstream section, but placed in the downstream one.. "
-                 << std::endl << " shifted by "  << posTmpW - posTmp[2] << std::endl;
-     } 
-                    // Assuming it won't have to move because of the hanger ring
-                                                   //  Could collide with it. Take nominal position, but to be checked.  
-     double rTmp1 = fHorn1Equations[5].GetVal(zW - length - 1.0*mm) 
-                         + 0.015*mm + fWaterLayerThickInHorns;
-        // place it a little more detached..The radius is estimated on the upstream side, biggest radius.
-     double rTmp2 = rTmp1 + 1.8*mm; //
-     if (fHorn1RadiusBigEnough) {
-        rTmp1=std::max(rTmp1, (fHorn1RMaxAllBG + 0.5*mm + fWaterLayerThickInHorns)); // move outwards for possible clash with Neck. 
-        rTmp2=std::max(rTmp2, (fHorn1RMaxAllBG + 0.5*mm + fWaterLayerThickInHorns + 1.8*mm));
-	length *= 0.9; // twek to avoid volume clash.. 
-//	posTmp[2] -= 2.0*mm; // Probably wrong if Longitudinal rescale.. To be corrected.
-     }
-     G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-   }
-  } // From the downstream of the target to the neck, or from z=21.0888 to the neck  
-   //
-   // Now, the neck. Just a tube 
-   //
-   {
-     G4String nameStr("Horn1Neck");
-     const double zNeckDrawing = fHorn1LongRescale*(30.3150)*in; //start of the neck.. 
-     double rTmp1 = fHorn1RadialRescale*(0.709*in/2.); // Drawing 8875.112-MD 363105
-     double rTmp2 = fHorn1RadialRescale*(1.063*in/2.) + fWaterLayerThickInHorns + 0.025*mm; 
-     if (fHorn1RadiusBigEnough) {
-       rTmp1 = std::max(rTmp1, fHorn1RMinAllBG);
-       rTmp2 = std::max(rTmp2, fHorn1RMaxAllBG);
-     }
-       // Drawing 8875.112-MD 363105
-     fHorn1NeckInnerRadius = rTmp1; // For use in computing the magnetic field 
-//     fHorn1NeckOuterRadius = rTmp2; // For use in computing the magnetic field 
-// Bug fix, September 2014 : there are no skin depth effect in water!... 
-     fHorn1NeckOuterRadius = rTmp2 - fWaterLayerThickInHorns - 0.025*mm; // For use in computing the magnetic field 
-     const double length = fHorn1LongRescale*1.5680*in - 0.050*mm; // last term to absord 
-        // small shifts in the upstream part.. 
-     G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, 
-	                           length/2.   , 0., 360.0*deg);
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-     posTmp[2] = zNeckDrawing  + zShiftDrawingDownstr + length/2. + 0.025*mm;
-     			      
-     G4PVPlacement* vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
-     if (fWaterLayerThickInHorns > 0.002*mm) {
-       G4String nameStrW(nameStr); nameStrW += G4String("Water");
-       G4Tubs *aTubsW = new G4Tubs(nameStrW, rTmp2-fWaterLayerThickInHorns-0.012*mm, rTmp2-0.012*mm, 
-	                           length/2.   , 0., 360.0*deg);
-       G4LogicalVolume *pCurrentW = new G4LogicalVolume(aTubsW, 
-                             G4Material::GetMaterial(std::string("Water")), nameStrW);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrentW, nameStrW + std::string("_P"), 
-                        vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-      }
-   }				
-    // The downstream part of the real section that has the neck.  
-   {
-     const double zStartDrawing =  fHorn1LongRescale*31.8827*in;
-     const double zEndDrawing = fHorn1LongRescale*(41.0776)*in;
-     fHorn1ZDEndNeckRegion = zEndDrawing;
-     int numSubSect = GetNumberOfInnerHornSubSections(3, zStartDrawing, 
-                                                      zEndDrawing, 10); // These Z position are from the start of the inner conductor.   
-     const double deltaZ = (zEndDrawing - zStartDrawing)/numSubSect;
-     for (int iSub = 0; iSub != numSubSect; iSub++) {					      
-       const double zzBegin = zStartDrawing + iSub*deltaZ;
-       const double zzEnd = zzBegin + deltaZ;
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart1SubSect" << iSub;
-       G4String nameStr(nameStrStr.str());
-       double rMin1 = fHorn1Equations[3].GetVal(zzBegin); 
-       double rMin2 = fHorn1Equations[3].GetVal(zzEnd);
-       double rMax1 = fHorn1Equations[7].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
-                 // Equation 6 (Drawing 8875.112-MD 363104)
-       double rMax2 = fHorn1Equations[7].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;     
-       if (fHorn1RadiusBigEnough) { 
-         rMin1 = std::max(rMin1, fHorn1RMinAllBG);
-         rMin2 = std::max(rMin2, fHorn1RMinAllBG);
-         rMax1 = std::max(rMax1, fHorn1RMaxAllBG);
-         rMax2 = std::max(rMax2, fHorn1RMaxAllBG);
-       }
-       G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
-	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-       posTmp[2] = zzBegin   + zShiftDrawingDownstr + deltaZ/2.;			      
-       G4PVPlacement *vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-			
-      if (fWaterLayerThickInHorns > 0.002*mm) {
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart1SubSect" << iSub << "Water";
-       G4String nameStr(nameStrStr.str());
-       G4Cons *aCons = new G4Cons(nameStr, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
-                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
-	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-      }
-    } // of the number of subsection to the neck
-    // The weld at the end  
-   {
-     G4String nameStr("Horn1DownstrPart1Weld1");
-     const double zWW = fHorn1LongRescale*(41.0776)*in;; 
-      const double length = 24.0*mm; //Cover two real sections... 
-     const double rTmp1 = fHorn1Equations[7].GetVal(zWW + length) + 0.150*mm + fWaterLayerThickInHorns;
-        // place it a little more detached..Also, the weld is on top of the layer of water.. Oh well.. 
-      const double rTmp2 = rTmp1 + 1.8*mm; // 
-     G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, 
-	                           length/2.   , 0., 360.0*deg);
-     G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-     G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-     posTmp[2] = zWW  + zShiftDrawingDownstr + length/2.;			      
-     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-   }
-  } // The downstream part horn1, starting downstream of the real section that has the neck
-  // More Inner conductors, covering the drawings 8875.112-MD 363105 through 363109 included.
-  // Radial equation 5 and 8 (indices 4 and 7 in our arrays) 
-  // From ZDrawing 41.0576 to 117.126
-  {
-     const double zStartDrawing =  fHorn1LongRescale*41.108*in;
-     const double zEndDrawing = fHorn1LongRescale*117.126*in;
-     fHorn1ZEndIC = zEndDrawing; // For use in the Magnetic field class. 
-     int numSubSect = GetNumberOfInnerHornSubSections(4, zStartDrawing, 
-                                                      zEndDrawing, 10); // These Z position are from the start of the inner conductor.   
-     const double deltaZ = (zEndDrawing - zStartDrawing)/numSubSect;
-//     std::cerr << " Number of subsection for the downstream half of Horn1 " << numSubSect 
-//                 << " deltaz " << deltaZ << std::endl;
-     for (int iSub = 0; iSub != numSubSect; iSub++) {					      
-       const double zzBegin = zStartDrawing + iSub*deltaZ;
-       const double zzEnd = zzBegin + deltaZ;
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart1SubSect" << iSub;
-       G4String nameStr(nameStrStr.str());
-       const double rMin1 = fHorn1Equations[4].GetVal(zzBegin); // Equation 1
-       const double rMin2 = fHorn1Equations[4].GetVal(zzEnd);
-       const double rMax1 = fHorn1Equations[7].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
-          // Equation 6 (Drawing 8875.112-MD 363104)
-       const double rMax2 = fHorn1Equations[7].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;     
-       G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
-	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-       posTmp[2] = zzBegin  + zShiftDrawingDownstr + deltaZ/2.;			      
-       G4PVPlacement *vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-			
-      if (fWaterLayerThickInHorns > 0.002*mm) {
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart1SubSect" << iSub << "Water";
-       G4String nameStr(nameStrStr.str());
-       G4Cons *aCons = new G4Cons(nameStr, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
-                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
-	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-      }
-    } // of the number of subsection to the neck 
-   {
-     // Now the Hangers. (two of them.. ) 
-     {
-       G4String nameStrFirstHanger("Horn1DownstrSecondSpiderHanger");
-       double zLocDrawing = zStartDrawing + fHorn1LongRescale*1.416*in;
-       double zLocPosM = zLocDrawing + zShiftDrawingDownstr + 0.375*in*fHorn1LongRescale; // with respect to the center of 
-       // of the mother volume. 
-       this->Horn1InstallSpiderHanger( nameStrFirstHanger, zLocDrawing, zLocPosM, vDown); 
-       
-       G4String nameStrSecondHanger("Horn1DownstrThirdSpiderHanger");
-       zLocDrawing = fHorn1LongRescale*(80.9951 + 1.791)*in;
-       zLocPosM = zLocDrawing + zShiftDrawingDownstr + 0.375*in*fHorn1LongRescale;
-       this->Horn1InstallSpiderHanger( nameStrSecondHanger, zLocDrawing, zLocPosM, vDown); 
-     }
-     // now a few welds.. 
-     std::vector<double> zLocWelds(4,0.); // Drawing coordinate system
-     zLocWelds[0] = fHorn1LongRescale*61.0464*in;
-     zLocWelds[1] = fHorn1LongRescale*81.0151*in;
-     zLocWelds[2] = fHorn1LongRescale*100.9839*in;
-     zLocWelds[3] = fHorn1LongRescale*116.5*in; // Cheat a bit, place it upstream to make sure it does not overlap with the end
-     // April 2 .. Zeongtae notice this cheat, it manifest itself as a visible gap of a bout 1/2 inch in Z 
-     // Let us fix this by re-adjusting the position of this weld, which, after checking the end and 
-     // beginning of the sub section number 5 and flange below, we now have: 
-     zLocWelds[3] = fHorn1LongRescale*117.1126*in - 12.0*mm; 
-     // final adjustment to avoid collision with the flange.. Wehereby substract 1/2 of the length., + 
-     for (size_t iW=0; iW !=zLocWelds.size(); iW++) { 
-       std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart1Weld" << iW+2;
-       G4String nameStr(nameStrStr.str());
-       const double length = 24.0*mm; //Cover two real sections... 
-       const double zW = zLocWelds[iW];   
-       double rTmp1 = fHorn1Equations[7].GetVal(zW + length) + 0.015*mm + fWaterLayerThickInHorns;
-       // To make it a bit nice on fancy plots. 
-       if (iW == 3) rTmp1 += 0.150*mm; // To be safe at the downstream end. 
-       const double rTmp2 = rTmp1 + 1.8*mm; // 
-       G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, 
-	                           length/2.   , 0., 360.0*deg);
-       std::cerr << " Horn1, Weld " << iW  << " volume name " << nameStr << " rTmp1 " 
-                 << rTmp1 << " rTmp2 " << rTmp2 << std::endl;			   
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-       posTmp[2] = zW + zShiftDrawingDownstr + length/2.;			      
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-     }
-   }
-    {
-   //Flange for the Inner Downstream, drawing 8875-112 363096 .. Two tubes
-       // Upstream part 
-       G4String nameStr("Horn1InnerDownstrFlangePart0");
-       const double rTmp1 = fHorn1RadialRescale*(7.750*in/2.0);
-       const double rTmp2 = fHorn1RadialRescale*(8.50*in/2.0);; // 
-       const double length = fHorn1LongRescale*(12.244 - 1.10)*in - 12.5*mm; 
-       // Subtract the 1/2 the length weld to avoid collision with the Horn1DownstrPart1Weld
-       G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-       const double zDrawing = fHorn1LongRescale*(117.1126*in) + 12.5*mm; // small shift to handle collisions 
-       posTmp[2] = zDrawing + zShiftDrawingDownstr + length/2.;			      
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-      }
-     {
-   //Flange per-se drawing 8875-112 363096 ..
-       G4String nameStr("Horn1InnerDownstrFlangePart1");
-       const double rTmp1 = fHorn1RadialRescale*7.750*in/2.0 + 1.0*mm;
-       const double rTmp2 = fHorn1RadialRescale*11.271*in/2.0 + 1.0*mm; // 
-       const double length = fHorn1LongRescale*(1.25)*in; // Add a bit for the connectors.
-       G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
-       const double zDrawing = fHorn1LongRescale*117.1126*in + fHorn1LongRescale*((12.244 - 1.10)*in + 0.5*mm); 
-       posTmp[2] = zDrawing + zShiftDrawingDownstr + length/2.;			      
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-      }
-   
-   
-  }  // The downstream part of the real section that has the neck. 
-  
-  // The outer tube 
-  {
-       G4String nameStr("Horn1OuterTubeDowsntream");
-       const double rTmp1 = fHorn1OuterTubeInnerRad;
-       const double rTmp2 = fHorn1OuterTubeOuterRad; //
-       const double deltaZStrip = 43.1*mm; 
-       const double length = plHDwn->fParams[2] - deltaZStrip; 
-       // Subtract the space taken by the screws, i.e. 133.752 - 132.055 (Drawing 363092)
-       
-       G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = - deltaZStrip/2. + 0.100*mm;
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-  }
-  // The outer flange (downstream connector and bulk heads) Just a relatively thick tube. 
-   {
-       G4String nameStr("Horn1OuterTubeDowsntreamFlanges");
-       const double rTmp1 = fHorn1OuterTubeOuterRad + 2.0*mm;
-       const double rTmp2 = 23.5*in/2.; // 
-       const double length = 3.0*in; 
-       G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
-       G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1AllCondMat), nameStr);
-       G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; 
-//       posTmp[2] = plHDwn->fParams[2]/2. - fHorn1LongRescale*2.0*in; // Approximate.. 
-// A bit too approximate.. It ended up being downstream of the outer tube. 
-       // Re-adjusting, April 2 2014..  
-       posTmp[2] = zShiftDrawingDownstr + fHorn1LongRescale*(117.1126+7.346)*in;
-       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
-                        vDown->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
-  }
- 
-  
-}
 LBNEVolumePlacementData* LBNEVolumePlacements::CreateHorn1TopLevelUpstr() { 
 
      // A bit special, case, we have to compute the inner conductor radius..
      // at the length of the target.
      
-  const double in = 2.54*cm;   
+  const double in = 2.54*CLHEP::cm;   
   fHorn1TopUpstrLength  =  fTargetHeContTubeLengthInHorn -  // Not rescaled!!! 
-                           fHorn1LongRescale*(3.0*cm - 3.316*in + 7.0*mm); 
+                           fHorn1LongRescale*(3.0*CLHEP::cm - 3.316*in + 7.0*CLHEP::mm); 
 			   // The last factor is a tweak, coming from the various safety marging and/or arbitrariness 
 			   // in defining the geometry.  
   // The transition Inner to Outer is now included in the Horn1TopLevelUpstr volume!!
@@ -1164,11 +543,11 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateHorn1TopLevelUpstr() {
   // The above equation to determine fHorn1TopUpstrLength looks wrong based on Geantino analysis
   // Why not simply:
   
-  fHorn1TopUpstrLength  =  fTargetHeContTubeLengthInHorn + 7.0*mm;
+  fHorn1TopUpstrLength  =  fTargetHeContTubeLengthInHorn + 7.0*CLHEP::mm;
   //
   // Wrong if the entire target is out of Horn1.. 
   //
-  if (fUsePseudoNova) fHorn1TopUpstrLength = fHorn1IOTransLength + + 3.36*in + 60.0*mm + 3.0*mm; // The 60 mm 
+  if (fUsePseudoNova) fHorn1TopUpstrLength = fHorn1IOTransLength + + 3.36*in + 60.0*CLHEP::mm + 3.0*CLHEP::mm; // The 60 mm 
   // is very arbitrary.  It provide enough space for the weld of the I/O to the most upstream inner conductor 
   // piece.  Note that, if the target is completly outside Horn1, the raison d'etre 
   // of the split Upst/Downstream part of the Horn1 goes away.. But the structure of the code 
@@ -1181,7 +560,7 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateHorn1TopLevelUpstr() {
 //             <<  " fTargetHeContTubeLengthInHorn " << fTargetHeContTubeLengthInHorn 
 //	     <<  " fHorn1TopUpstrLength	" << fHorn1TopUpstrLength << " and quit " << std::endl;
 //	     exit(2);		   
-  double zEnd = fHorn1TopUpstrLength - fHorn1LongRescale*3.0*cm;  // Crappy convention again.. 
+  double zEnd = fHorn1TopUpstrLength - fHorn1LongRescale*3.0*CLHEP::cm;  // Crappy convention again.. 
   if (zEnd > fHorn1LongRescale*30.3150*in) { // Z (drawing coordinate system) 
      std::ostringstream messStrStr; 
     messStrStr << " Helium Tube target hitting the neck! zEnd " << zEnd << "\n";
@@ -1189,7 +568,7 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateHorn1TopLevelUpstr() {
     G4Exception("LBNEVolumePlacements::CreateHorn1TopLevelUpstr", " ", 
                    FatalErrorInArgument, messStr.c_str()); 
   }
-  fHorn1TopUpstrInnerRad = fHorn1Equations[0].GetVal(zEnd) - 0.005*mm; // recaled radially before construction, if need be.
+  fHorn1TopUpstrInnerRad = fHorn1Equations[0].GetVal(zEnd) - 0.005*CLHEP::mm; // recaled radially before construction, if need be.
   return this->Create("Horn1TopLevelUpstr");
 }
 // Checking the possible radial overlap at the downstream end of the target. 
@@ -1198,27 +577,17 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateHorn1TopLevelUpstr() {
 void LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii() {
 
   if (fRemoveTargetAlltogether) return;
-  const double in = 2.54*cm;   
+  const double in = 2.54*CLHEP::cm;   
   const LBNEVolumePlacementData *plSmallRing;
   const LBNEVolumePlacementData *plLargeRing;
-  if (!fHorn1MotherIsPolycone) {
-           plSmallRing  = this->Find(G4String("Check"), 
-                                 G4String("Horn1TargetDownstrHeContainer"), 
-                                 G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
-	
-           plLargeRing = this->Find(G4String("Check"), 
-                                  G4String("Horn1TopLevelUpstr"), 
-			          G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
-  } else {
-           plSmallRing  = this->Find(G4String("Check"), 
-                                 G4String("TargetNoSplitHeContainer"), 
-                                 G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
-	
-           plLargeRing = this->Find(G4String("Check"), 
-                                  G4String("Horn1PolyM1"), 
-			          G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
-  
-  }
+  plSmallRing  = this->Find(G4String("Check"), 
+ 		       G4String("TargetNoSplitHeContainer"), 
+ 		       G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
+
+  plLargeRing = this->Find(G4String("Check"), 
+ 			G4String("Horn1PolyM1"), 
+        		G4String("LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii"));
+
   const double xOffS = plSmallRing->fPosition[0] + 
                           (plSmallRing->fParams[2]/2.)*plSmallRing->fRotation.xz();	// Assumed misaligned once (withe respect to perfectly 
 			                                                               // aligned (HORN1. ) 					    
@@ -1233,20 +602,18 @@ void LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii() {
   double yOffL = plLargeRing->fPosition[1] + 
                           (plLargeRing->fParams[2]/2.)*plLargeRing->fRotation.yz();
 			  // Same, at the downstream end. But this is only approximate. 
-  if (fHorn1MotherIsPolycone) {
-     double maxLength = -100000.0*m;
-     for (std::vector<double>::const_iterator il = fMotherHorn1AllLengths.begin(); il != fMotherHorn1AllLengths.end(); il++) 
-         if (*il > maxLength ) maxLength = *il;
-     xOffL = plLargeRing->fPosition[0] + maxLength*plLargeRing->fRotation.xz()/2.;
-			                                                              					    
-     yOffL = plLargeRing->fPosition[1] + maxLength*plLargeRing->fRotation.yz()/2.;
-  }	// still approximate. 		  
+  double maxLength = -100000.0*CLHEP::m;
+  for (std::vector<double>::const_iterator il = fMotherHorn1AllLengths.begin(); il != fMotherHorn1AllLengths.end(); il++) 
+      if (*il > maxLength ) maxLength = *il;
+  xOffL = plLargeRing->fPosition[0] + maxLength*plLargeRing->fRotation.xz()/2.;
+     															 
+  yOffL = plLargeRing->fPosition[1] + maxLength*plLargeRing->fRotation.yz()/2.;
   const double xOff = xOffS - xOffL;// now translated to ref. frame of the large ring. 
   const double yOff = yOffS - yOffL;
   
   const double rSmall = plSmallRing->fParams[1]; // Outer radius
   // Compute the large radius based on equation 0, at the relevant Z 
-  const double zMaxDC  = fHorn1TopUpstrLength - 3.0*cm;
+  const double zMaxDC  = fHorn1TopUpstrLength - 3.0*CLHEP::cm;
   const double rMinEqn1 = fHorn1Equations[0].GetVal(zMaxDC); // Equation 1 or 0
   const double rMinEqn2 = fHorn1Equations[1].GetVal(zMaxDC); // Equation 1 or 0
   const double ratio0vs1 = std::min(1.0, (zMaxDC/(21.0888*in*fHorn1LongRescale)));
@@ -1257,7 +624,7 @@ void LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii() {
 //  std::cerr << " .. xOffS " << 	xOffS << "  yOffS  " <<  yOffS 
 //            << " xOffL " << xOffL  << " yOffL " << yOffL << std::endl;
   G4String messHeader(" The downstream end target is touching (or nearly touching)  the Horn1 inner conductor \n");
-  if ((std::abs(xOff) < 0.002*mm) && (std::abs(yOff) < 0.002*mm)) {
+  if ((std::abs(xOff) < 0.002*CLHEP::mm) && (std::abs(yOff) < 0.002*CLHEP::mm)) {
     if (rSmall + fHorn1RadialSafetyMargin < rLarge) return;
     
     std::ostringstream messStrStr; 
@@ -1309,13 +676,13 @@ int LBNEVolumePlacements::GetNumberOfInnerHornSubSections(size_t eqn, double z1,
      const double rMid = fHorn1Equations[eqn].GetVal((z1 + zEnd)/2.);
 //     std::cerr << " GetNumberOfInnerHornSubSections z1 " << z1 << " zEnd " << zEnd << 
 //                     " r0 " << r0 << " r1 " << r1 << " rMid " << rMid << std::endl;
-     if (std::abs(rMid - 0.5*(r0+r1)) < 0.050*mm) break; // 50 microns good enough for Gov. work. 
+     if (std::abs(rMid - 0.5*(r0+r1)) < 0.050*CLHEP::mm) break; // 50 microns good enough for Gov. work. 
                                                          // meachanical tolerance is one 5 mills, (127 microns)
      zLength /=2.;
      zEnd = z1 + zLength;
      numSubSect++;
      if (numSubSect > nMax) {
-       G4Exception("LBNEVolumePlacements::PlaceFinalHorn1", " ", FatalErrorInArgument, " Crazy subdivision! ");
+       G4Exception("LBNEVolumePlacements::GetNumberOfInnerHornSubSections", " ", FatalErrorInArgument, " Crazy subdivision! ");
        break;
      }
    }
@@ -1329,21 +696,21 @@ void LBNEVolumePlacements::Horn1InstallSpiderHanger(const G4String &nameStrH,
                                                     double zLocTweakedDC, double zPosMotherVolume, 
 						   G4PVPlacement *vMother ) {
 
-  const double in = 2.54*cm;
+  const double in = 2.54*CLHEP::cm;
   G4String nameStr(nameStrH);nameStr += G4String("Ring");
   const double length = 0.750*in*fHorn1LongRescale;
   const int eqnNum = (zLocTweakedDC < (41.076*fHorn1LongRescale*in)) ? 5 : 7;
   const double zSignLength = (eqnNum == 5) ? -1.0 : 1.0; // to avoid collision with the inner conductor outer radius 
                                                          // at the upstream or downstream end 
   double rTmp1 = fHorn1Equations[eqnNum].GetVal(zLocTweakedDC + length*zSignLength) 
-                          + 0.0015*mm + fWaterLayerThickInHorns;
+                          + 0.0015*CLHEP::mm + fWaterLayerThickInHorns;
   if (fHorn1RadiusBigEnough) {
      const double rr = fHorn1Equations[eqnNum].GetVal(zLocTweakedDC + length*zSignLength);
-     if (rr < fHorn1RMinAllBG ) rTmp1 = fHorn1RMinAllBG + 0.0015*mm + fWaterLayerThickInHorns;
+     if (rr < fHorn1RMinAllBG ) rTmp1 = fHorn1RMinAllBG + 0.0015*CLHEP::mm + fWaterLayerThickInHorns;
   }			  
   const double rTmp2 = rTmp1 + 0.24*in; // Deduced from 363104 and equation 6
   G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, 
-     				length/2.   , 0., 360.0*deg);
+     				length/2.   , 0., 360.0*CLHEP::degree);
   G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr);
   G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
   posTmp[2] = zPosMotherVolume;  			   
@@ -1353,7 +720,7 @@ void LBNEVolumePlacements::Horn1InstallSpiderHanger(const G4String &nameStrH,
   //The connecting piece ring to the hangers.. There are three of them, at 120 degrees from each other. 
   
   G4String nameStr2(nameStrH); nameStr2 += G4String("Riser");
-  const double heightRiser = 0.333*in - 0.020*mm;
+  const double heightRiser = 0.333*in - 0.020*CLHEP::mm;
   const double widthH = 1.5*in; // See drawing 8875.112-MD 363115
   const double thickH = 0.184*2*in; 
   G4Box *aBoxRiser = new G4Box(nameStr2, widthH/2., heightRiser/2.0, thickH/2.0);  
@@ -1361,7 +728,7 @@ void LBNEVolumePlacements::Horn1InstallSpiderHanger(const G4String &nameStrH,
     new G4LogicalVolume(aBoxRiser, G4Material::GetMaterial(fHorn1InnerCondMat), nameStr2);
     
   G4String nameStr3(nameStrH); nameStr3 += G4String("Hanger");
-  const double heightH = fHorn1OuterTubeInnerRad - rTmp2 - 1.0*mm - heightRiser;
+  const double heightH = fHorn1OuterTubeInnerRad - rTmp2 - 1.0*CLHEP::mm - heightRiser;
   const double widthH2 = 1.0*in; // 363115 Note: we collapsed both hanger along the horizontal, transverse 
                                 // direction. 
   const double thickH2 = 0.031*in; 
@@ -1382,7 +749,7 @@ void LBNEVolumePlacements::Horn1InstallSpiderHanger(const G4String &nameStrH,
       rMatPr->rotateZ(-2.0*M_PI/3.);
     }
     
-    const double dHRiser = rTmp2 + 0.010*mm + heightRiser/2.;
+    const double dHRiser = rTmp2 + 0.010*CLHEP::mm + heightRiser/2.;
     posTmp[0] = 0.;  posTmp[1] = dHRiser;
     if (iRot != 0) {
       posTmp[0] = dHRiser*rMatPr->xy();
@@ -1397,7 +764,7 @@ void LBNEVolumePlacements::Horn1InstallSpiderHanger(const G4String &nameStrH,
     }
 // Now the hanger it self 
     
-    const double dHHanger = rTmp2 + 0.010*mm + 0.5*mm + heightRiser + heightH/2.;
+    const double dHHanger = rTmp2 + 0.010*CLHEP::mm + 0.5*CLHEP::mm + heightRiser + heightH/2.;
     posTmp[0] = 0.;  posTmp[1] = dHHanger;
     if (iRot != 0) {
       posTmp[0] = dHHanger*rMatPr->xy();
@@ -1420,7 +787,7 @@ void LBNEVolumePlacements::Horn1InstallSpiderHanger(const G4String &nameStrH,
 // Horn2 code starts here... 
 void LBNEVolumePlacements::DeclareHorn2Dims() {
   
-  const double in = 2.54*cm;
+  const double in = 2.54*CLHEP::cm;
   fHorn2RadialRescale = 1.0;
   fHorn2RadialRescaleCst = 0.0;
   fHorn2LongRescale = 1.0;
@@ -1433,7 +800,7 @@ void LBNEVolumePlacements::DeclareHorn2Dims() {
   fHorn2OuterTubeOuterRadMax =  37.0*in/2.0; // Drawing 8875.112-MD 363385  Need an other drawing. 
   fHorn2OuterTubeOuterRad =  31.30*in/2.0; // Drawing 8875.112-MD 363385  Need an other drawing. 
   fHorn2OuterTubeInnerRad =  29.25*in/2.0; 
-  fHorn2LongPosition = 6600.0*mm; // Drawing received fropm Alberto M., who received from Rich Stefanek, we think. 
+  fHorn2LongPosition = 6600.0*CLHEP::mm; // Drawing received fropm Alberto M., who received from Rich Stefanek, we think. 
                                // From MCZero (our Zero in g4lbne ref. frame ), to the z=0. of drawing 8875.112Md 363383 
 			       
   for(size_t k=0; k!= fHorn2PartsRadii.size(); ++k) 
@@ -1489,13 +856,13 @@ void LBNEVolumePlacements::DeclareHorn2Dims() {
   fHorn2UpstrOuterIOTransRadsTwo.resize(numSctTr);
   fHorn2UpstrOuterIOTransPositions.resize(numSctTr);
   
-  fHorn2UpstrOuterIOTransLengths[1] = deltaRadIOTr - 0.010*mm; 
+  fHorn2UpstrOuterIOTransLengths[1] = deltaRadIOTr - 0.010*CLHEP::mm; 
   fHorn2UpstrOuterIOTransPositions[1] = deltaRadIOTr/2.; // with respect to the start of the mother volume   
   const double heightTmp1 = surfXSectPart/fHorn2UpstrOuterIOTransLengths[1];
   fHorn2UpstrOuterIOTransRadsOne[1] = bigRadIOTr - heightTmp1/2.;
   fHorn2UpstrOuterIOTransRadsTwo[1] = bigRadIOTr + heightTmp1/2.;
-  const double zMaxElemZeroUpstr = deltaRadIOTr + 0.010*mm;
-  const double zMaxElemZeroDownstr = fHorn2OffsetIOTr1 - 0.010*mm;
+  const double zMaxElemZeroUpstr = deltaRadIOTr + 0.010*CLHEP::mm;
+  const double zMaxElemZeroDownstr = fHorn2OffsetIOTr1 - 0.010*CLHEP::mm;
   fHorn2UpstrOuterIOTransLengths[0] = zMaxElemZeroDownstr - zMaxElemZeroUpstr;
   fHorn2UpstrOuterIOTransPositions[0] = (zMaxElemZeroDownstr + zMaxElemZeroUpstr)/2.;
   fHorn2UpstrOuterIOTransLengths[2] = fHorn2UpstrOuterIOTransLengths[0];
@@ -1506,15 +873,15 @@ void LBNEVolumePlacements::DeclareHorn2Dims() {
   fHorn2UpstrOuterIOTransRadsOne[2] = bigRadIOTr - heightTmp0/2. + radIOTrAv/sqrt(2.) ; 
   fHorn2UpstrOuterIOTransRadsTwo[2] = bigRadIOTr + heightTmp0/2. + radIOTrAv/sqrt(2.) ;
   // Top part. 
-  fHorn2UpstrOuterIOTransLengths[3] = 0.45*in - 0.010*mm;
-  fHorn2UpstrOuterIOTransPositions[3] = radIOTrOut + fHorn2UpstrOuterIOTransLengths[3]/2. + 0.005*mm;
+  fHorn2UpstrOuterIOTransLengths[3] = 0.45*in - 0.010*CLHEP::mm;
+  fHorn2UpstrOuterIOTransPositions[3] = radIOTrOut + fHorn2UpstrOuterIOTransLengths[3]/2. + 0.005*CLHEP::mm;
   fHorn2UpstrOuterIOTransRadsOne[3] = bigRadIOTr + radIOTrIn ;
   fHorn2UpstrOuterIOTransRadsTwo[3] = bigRadIOTr + radIOTrOut;
   // Fange part 
-  fHorn2UpstrOuterIOTransLengths[4] = 1.30*in - 0.010*mm;
-  fHorn2UpstrOuterIOTransPositions[4] = radIOTrOut +  0.0075*mm + 
+  fHorn2UpstrOuterIOTransLengths[4] = 1.30*in - 0.010*CLHEP::mm;
+  fHorn2UpstrOuterIOTransPositions[4] = radIOTrOut +  0.0075*CLHEP::mm + 
                                        fHorn2UpstrOuterIOTransLengths[3] + fHorn2UpstrOuterIOTransLengths[4]/2.;
-  fHorn2UpstrOuterIOTransRadsOne[4] = bigRadIOTr + fHorn2UpstrOuterIOTransLengths[3]/2. + 0.005*mm ;
+  fHorn2UpstrOuterIOTransRadsOne[4] = bigRadIOTr + fHorn2UpstrOuterIOTransLengths[3]/2. + 0.005*CLHEP::mm ;
   fHorn2UpstrOuterIOTransRadsTwo[4] = 33.75*in/2;
 
 
@@ -1573,7 +940,7 @@ void LBNEVolumePlacements::RescaleHorn2Lengthwise() {
   fHorn2NeckLength *= fHorn2LongRescale;
   fHorn2NeckZPosition *= fHorn2LongRescale;
   // We also have to move the decay pipe snout, as Horn2 is longer.. 
-  fDecayPipeWindowZLocation = fHorn2LongPosition + (fHorn2LongRescale-1.0)*fHorn2Length + 201.484*25.4*mm; 
+  fDecayPipeWindowZLocation = fHorn2LongPosition + (fHorn2LongRescale-1.0)*fHorn2Length + 201.484*25.4*CLHEP::mm; 
 
   
 }
@@ -1638,14 +1005,14 @@ void LBNEVolumePlacements::ShiftHorn2Radially() {
 
 void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
 
-  const double in = 2.54*cm;
+  const double in = 2.54*CLHEP::cm;
   LBNEVolumePlacementData *plInfoH2Top = this->Create("Horn2TopLevel");
   G4PVPlacement *vH2 = PlaceFinal("Horn2TopLevel", vH2Hall);
   std::string gasMaterial = fFillHornsWithArgon ? std::string("Argon") : std::string("Air");
 /* The Plug code */
   if(fConstructPlug){
     G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; 
-    G4Tubs* plugTube = new G4Tubs("Plug", fPlugInnerRadius, fPlugOuterRadius, fPlugLength*.5, 0., 360.*deg);
+    G4Tubs* plugTube = new G4Tubs("Plug", fPlugInnerRadius, fPlugOuterRadius, fPlugLength*.5, 0., 360.*CLHEP::deg);
     G4LogicalVolume *plugl = new G4LogicalVolume(plugTube, G4Material::GetMaterial("GraphiteBaffle"), "Plug");
     posTmp[2] = (plInfoH2Top->fParams[2]-fPlugLength)*.5-fPlugZPosition;
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, plugl, "Plug_P",
@@ -1668,7 +1035,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
     std::ostringstream nStrStr; nStrStr << "Horn2Part" << kPart;
     G4String nStr(nStrStr.str());
     G4Tubs* tubsPart = new G4Tubs(nStr, H2InnerRadius, fHorn2PartsRadii[kPart], 
-                                  (fHorn2PartsLengths[kPart]/2 - 0.002*mm ), 0., 360.0*deg);
+                                  (fHorn2PartsLengths[kPart]/2 - 0.002*CLHEP::mm ), 0., 360.0*CLHEP::degree);
     G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(gasMaterial.c_str()), nStr);
     G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; 
     zPosPart += fHorn2PartsLengths[kPart]/2;
@@ -1699,53 +1066,53 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
          const double rMax1 = fHorn2Equations[10].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
          const double rMax2 = fHorn2Equations[10].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;     
          G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
-	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
+	                              (deltaZ - 0.005*CLHEP::mm)/2., 0., 360.0*CLHEP::degree);
        
 
 
          G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
-         G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
+         posTmp[0] = 0.; posTmp[1] = 0.;
          posTmp[2] = zzBegin  + zShiftDrawingIOTrans + deltaZ/2.;			      
          G4PVPlacement *vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
                         vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
 			
-         if (fWaterLayerThickInHorns > 0.002*mm) {
-           std::ostringstream nameStrStr; nameStrStr << "Horn2InnerPartIOTransSub" << iSub << "Water";
-           G4String nameStr(nameStrStr.str());
-           G4Cons *aCons = new G4Cons(nameStr, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
-                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
-	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
-           G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStr);
-           G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-           new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
+         if (fWaterLayerThickInHorns > 0.002*CLHEP::mm) {
+           nameStrStr.str(""); nameStrStr.clear(); nameStrStr << "Horn2InnerPartIOTransSub" << iSub << "Water";
+           nameStr = nameStrStr.str();
+           G4Cons *aConsW2 = new G4Cons(nameStr, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*CLHEP::mm,
+                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*CLHEP::mm,
+	                              (deltaZ - 0.0075*CLHEP::mm)/2., 0., 360.0*CLHEP::degree);
+           G4LogicalVolume *pCurrentW2 = new G4LogicalVolume(aConsW2, G4Material::GetMaterial(std::string("Water")), nameStr);
+           posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
+           new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrentW2, nameStr + std::string("_P"), 
                         vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
          }
        } // on the number of sub section of the Inner Outer transition 
        // Outer parts 
        for (size_t kOut=0; kOut != fHorn2UpstrOuterIOTransLengths.size(); kOut++) {
-          std::ostringstream nStrStr; nStrStr << "Horn2IOTransOuterPart" << kOut;
-          G4String nStr(nStrStr.str());
-          G4Tubs* tubsPart = new G4Tubs(nStr, fHorn2UpstrOuterIOTransRadsOne[kOut], 
+          std::ostringstream nStrStrTR3; nStrStrTR3 << "Horn2IOTransOuterPart" << kOut;
+          G4String nStrTR3(nStrStrTR3.str());
+          G4Tubs* tubsPartTR3 = new G4Tubs(nStr, fHorn2UpstrOuterIOTransRadsOne[kOut], 
 	                                      fHorn2UpstrOuterIOTransRadsTwo[kOut], 
-					      fHorn2UpstrOuterIOTransLengths[kOut]/2., 0., 360.0*deg);
-          G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
-          G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; 
+					      fHorn2UpstrOuterIOTransLengths[kOut]/2., 0., 360.0*CLHEP::degree);
+          G4LogicalVolume *tubsLTR3 = new G4LogicalVolume(tubsPartTR3, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
+          posTmp[0] =0.; posTmp[1] =0.; 
 	  posTmp[2] = - fHorn2PartsLengths[kPart]/2 + fHorn2UpstrOuterIOTransPositions[kOut];
-          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
+          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLTR3, nStrTR3 + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
        }
        // The weld at the end. Shift it a bit upstream such that it does not interfere 
        {
-          G4String nStr("Horn2IOTransWeld");
+          G4String nStrTW4("Horn2IOTransWeld");
 	  const double weldLength = 0.386*in;
-	  const double zzEnd = fHorn2LongRescale*5.8610*in - weldLength - 0.050*mm;
+	  const double zzEnd = fHorn2LongRescale*5.8610*in - weldLength - 0.050*CLHEP::mm;
 	  const double radius = fHorn2Equations[10].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025; 
 	  const double thick = 0.0775*in; 
-          G4Tubs* tubsPart = new G4Tubs(nStr, radius, (radius+thick), weldLength/2., 0., 360.0*deg);
-          G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nStr);
-          G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
-	  posTmp[2] =  fHorn2PartsLengths[kPart]/2 - weldLength/2. - 0.025*mm;
-          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
+          G4Tubs* tubsPartTW4 = new G4Tubs(nStrTW4, radius, (radius+thick), weldLength/2., 0., 360.0*CLHEP::degree);
+          G4LogicalVolume *tubsLTW4 = new G4LogicalVolume(tubsPartTW4, G4Material::GetMaterial(fHorn2InnerCondMat), nStr);
+          posTmp[0] = 0.; posTmp[1] =0.; 
+	  posTmp[2] =  fHorn2PartsLengths[kPart]/2 - weldLength/2. - 0.025*CLHEP::mm;
+          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLTW4, nStrTW4 + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
         }
 	zStartDrawing += fHorn2InnerIOTransLength; // for the next section 
@@ -1755,31 +1122,31 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
        // There will be 5 parts .. Drawing 8875.112-MD 363387
        
       {
-        const double lengthNeck = fHorn2LongRescale*2.411*in - 0.020*mm; // approximate. Equation not available in usual form 
+        const double lengthNeck = fHorn2LongRescale*2.411*in - 0.020*CLHEP::mm; // approximate. Equation not available in usual form 
         fHorn2NeckLength = lengthNeck; // to compute the magnetic field 
         const double zPosNeck = fHorn2LongRescale*(39.8193 - 29.800)*in; // with respect to the start of the mother volume 
 	fHorn2NeckZPosition = zPosNeck;
         // We start by the neck 
 	{
-          G4String nStr("Horn2Part2Neck");
+          G4String nStrPN2("Horn2Part2Neck");
 	  const double radiusInner =  fHorn2RadialRescale*3.071*in/2. + fHorn2RadialRescaleCst;
 	  const double radiusOuter = fHorn2RadialRescale*3.465*in/2. + fWaterLayerThickInHorns + 0.0025 + fHorn2RadialRescaleCst; 
 	  fHorn2NeckOuterRadius = fHorn2RadialRescale*3.465*in/2.+fHorn2RadialRescaleCst;
 	  fHorn2NeckInnerRadius = radiusInner;
-          G4Tubs* tubsPart = new G4Tubs(nStr, radiusInner, radiusOuter, lengthNeck/2., 0., 360.0*deg );
-          G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nStr);
-          G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
+          G4Tubs* tubsPartPN2 = new G4Tubs(nStrPN2, radiusInner, radiusOuter, lengthNeck/2., 0., 360.0*CLHEP::degree );
+          G4LogicalVolume *tubsLPN2 = new G4LogicalVolume(tubsPartPN2, G4Material::GetMaterial(fHorn2InnerCondMat), nStr);
+          posTmp[0] = 0.; posTmp[1] =0.; 
 	  posTmp[2] =  -1.0*fHorn2PartsLengths[kPart]/2  + zPosNeck;
-          G4PVPlacement *vNeck = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
+          G4PVPlacement *vNeck = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLPN2, nStrPN2 + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
-         if (fWaterLayerThickInHorns > 0.002*mm) {
-           G4String nameStrW(nStr); nameStrW += std::string("Water");
-           G4Tubs* tubsPartW = new G4Tubs(nameStrW, radiusOuter -0.001*mm - fWaterLayerThickInHorns , 
-	                                  radiusOuter - 0.001*mm , 
-					  lengthNeck/2. - 0.002*mm, 0., 360.0*deg);
-           G4LogicalVolume *pCurrent = new G4LogicalVolume(tubsPartW, G4Material::GetMaterial(std::string("Water")), nameStrW);
-           G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-           new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrW + std::string("_P"), 
+         if (fWaterLayerThickInHorns > 0.002*CLHEP::mm) {
+           G4String nameStrW5(nStr); nameStrW5 += std::string("Water");
+           G4Tubs* tubsPartW5 = new G4Tubs(nameStrW5, radiusOuter -0.001*CLHEP::mm - fWaterLayerThickInHorns , 
+	                                  radiusOuter - 0.001*CLHEP::mm , 
+					  lengthNeck/2. - 0.002*CLHEP::mm, 0., 360.0*CLHEP::degree);
+           G4LogicalVolume *pCurrentW5 = new G4LogicalVolume(tubsPartW5, G4Material::GetMaterial(std::string("Water")), nameStrW5);
+           posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
+           new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrentW5, nameStrW5 + std::string("_P"), 
                         vNeck->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
          }
 	//    std::cerr<< "Rescaled Horn2 Neck Radius is, outer " << fHorn2NeckOuterRadius << "Inner "<<fHorn2NeckInnerRadius<<std::endl;
@@ -1793,19 +1160,19 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
 	  size_t eqnOuter[] = {0, 1, 2 ,3}; 
          // Now loop on these 4 subparts.  (this gona a bit tedious...) 
 	  for (size_t kSub=0; kSub!=4; kSub++) {
-	    const double zStartDrawing = fHorn2LongRescale*zStartDrawingsSubP2[kSub]*in;
-            const double zEndDrawing =  fHorn2LongRescale*zEndDrawingsSubP2[kSub]*in;
-            fHorn2ZEqnChanges.push_back(zStartDrawing);
+	    const double zStartDrawingPP2 = fHorn2LongRescale*zStartDrawingsSubP2[kSub]*in;
+            const double zEndDrawingPP2 =  fHorn2LongRescale*zEndDrawingsSubP2[kSub]*in;
+            fHorn2ZEqnChanges.push_back(zStartDrawingPP2);
 	    // Need to insert the neck one.. to get consistent set to compute the magnetic field. 
-	    if (kSub == 1) fHorn2ZEqnChanges.push_back(zEndDrawing);
-	    const double zShiftTmp = zStartDrawing - fHorn2LongRescale*zStartDrawingsSubP2[0]*in;
-            int numSubSect = GetNumberOfInnerHorn2SubSections(eqnInner[kSub], zStartDrawing, zEndDrawing, 10);   
-            const double deltaZ = (zEndDrawing - zStartDrawing)/numSubSect;
+	    if (kSub == 1) fHorn2ZEqnChanges.push_back(zEndDrawingPP2);
+	    const double zShiftTmp = zStartDrawingPP2 - fHorn2LongRescale*zStartDrawingsSubP2[0]*in;
+            int numSubSect = GetNumberOfInnerHorn2SubSections(eqnInner[kSub], zStartDrawingPP2, zEndDrawingPP2, 10);   
+            const double deltaZ = (zEndDrawingPP2 - zStartDrawingPP2)/numSubSect;
 //            std::cerr << " Number of subsection for the middle part of Horn2 index " << kPart 
 //	          << " Upstream of the neck,  is " << numSubSect 
 //                  << " deltaz " << deltaZ << std::endl;
             for (int iSub = 0; iSub != numSubSect; iSub++) {					      
-              const double zzBegin = zStartDrawing + iSub*deltaZ;
+              const double zzBegin = zStartDrawingPP2 + iSub*deltaZ;
               const double zzEnd = zzBegin + deltaZ;
               std::ostringstream nameStrStr; 
 	      nameStrStr << "Horn2InnerPart" << kPart << "NeckkSub" << kSub << "iSub" << iSub;
@@ -1817,42 +1184,42 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
 //              std::cerr << " Pre/Post Neck, zzbegin " << zzBegin << " radii " << 
 //	                 rMin1 << " / " << rMax1 << " / " << rMin2 <<" / " << rMax2 << std::endl;
               G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
-	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
+	                              (deltaZ - 0.005*CLHEP::mm)/2., 0., 360.0*CLHEP::degree);
 		      
               G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
-              G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
+              posTmp[0] = 0.; posTmp[1] = 0.;
               posTmp[2] = -fHorn2PartsLengths[kPart]/2 + iSub*deltaZ + deltaZ/2. + zShiftTmp;			      
               G4PVPlacement *vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
                         vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
 			
-             if (fWaterLayerThickInHorns > 0.002*mm) {
-               G4String nameStrW(nameStr); nameStrW += std::string("Water");
-               G4Cons *aCons = new G4Cons(nameStrW, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
-                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
-	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
-               G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStrW);
-               G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-               new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrW + std::string("_P"), 
+             if (fWaterLayerThickInHorns > 0.002*CLHEP::mm) {
+               G4String nameStrW6(nameStr); nameStrW6 += std::string("Water");
+               G4Cons *aConsW6 = new G4Cons(nameStrW6, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*CLHEP::mm,
+                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*CLHEP::mm,
+	                              (deltaZ - 0.0075*CLHEP::mm)/2., 0., 360.0*CLHEP::degree);
+               G4LogicalVolume *pCurrentW6 = new G4LogicalVolume(aConsW6, G4Material::GetMaterial(std::string("Water")), nameStrW6);
+               posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
+               new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrentW6, nameStrW6 + std::string("_P"), 
                         vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
              }
         }
        } // Parts surrounding the neck. 
        // Weld Only the downstream one. The upstream part is comprise in the previous volume 
-//       if (std::abs(fHorn2RadialRescaleCst) < 1.0e-10*mm) {
+//       if (std::abs(fHorn2RadialRescaleCst) < 1.0e-10*CLHEP::mm) {
        {
           std::ostringstream nameStrStr; nameStrStr << "Horn2NeckPart" << kPart << "WeldDownstr";
           G4String nameStr(nameStrStr.str());
 	  const double weldLength = 2.0 * 0.386*in; // double the length to include the part on the next volume 
-	  const double zzEndForWeld = fHorn2LongRescale*zEndDrawingsSubP2[3]*in + 0.50*mm; 
+	  const double zzEndForWeld = fHorn2LongRescale*zEndDrawingsSubP2[3]*in + 0.50*CLHEP::mm; 
 	  const double radius = fHorn2Equations[3].GetVal(zzEndForWeld) + fWaterLayerThickInHorns + 0.025; // Using equation e8, drawing 363387
 //	  std::cerr << " Debugging bad Radial Cst.. zzEndForWeld " <<  zzEndForWeld << " radius " << radius 
 //	            << " kPart " << kPart << " name " << nameStr << std::endl;
 	  const double thick = 0.0775*in; 
-          G4Tubs* tubsPart = new G4Tubs(nameStr, radius, (radius+thick), weldLength/2., 0., 360.0*deg);
-          G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
-          G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
-	  posTmp[2] =  fHorn2PartsLengths[kPart]/2 - weldLength - 0.025*mm;
-          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nameStr + std::string("_P"), 
+          G4Tubs* tubsPartN2P2 = new G4Tubs(nameStr, radius, (radius+thick), weldLength/2., 0., 360.0*CLHEP::degree);
+          G4LogicalVolume *tubsLN2P2 = new G4LogicalVolume(tubsPartN2P2, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
+          posTmp[0] = 0.; posTmp[1] =0.; 
+	  posTmp[2] =  fHorn2PartsLengths[kPart]/2 - weldLength - 0.025*CLHEP::mm;
+          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLN2P2, nameStr + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
         }
         zStartDrawing =  fHorn2LongRescale*49.820*in;
@@ -1863,28 +1230,28 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
       {
         {
          G4String nameStr("Horn2DownstrPart6");
-	 const double length = fHorn2LongRescale*(21.054 - 1.25)*in - 0.020*mm;
+	 const double length = fHorn2LongRescale*(21.054 - 1.25)*in - 0.020*CLHEP::mm;
 	 const double radInner = fHorn2RadialRescale*21.103*in/2. + fHorn2RadialRescaleCst;
 	 const double radOuter = fHorn2RadialRescale*21.853*in/2. + fHorn2RadialRescaleCst;
-         G4Tubs* tubs = new G4Tubs(nameStr, radInner, radOuter, length/2., 0., 360.0*deg);
-         G4LogicalVolume *tubsL = new G4LogicalVolume(tubs, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
-         G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
-	 posTmp[2] =  -fHorn2PartsLengths[kPart]/2 + length/2. + 0.0125*mm;
-         new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nameStr + std::string("_P"), 
+         G4Tubs* tubsDP6 = new G4Tubs(nameStr, radInner, radOuter, length/2., 0., 360.0*CLHEP::degree);
+         G4LogicalVolume *tubsLDP6 = new G4LogicalVolume(tubsDP6, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
+         posTmp[0] = 0.; posTmp[1] =0.; 
+	 posTmp[2] =  -fHorn2PartsLengths[kPart]/2 + length/2. + 0.0125*CLHEP::mm;
+         new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLDP6, nameStr + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
 	}
 	 // the flange/connector 
 	  
          {
          G4String nameStr("Horn2DownstrPart6Flange");
-	 const double length = fHorn2LongRescale*(1.25)*in - 0.020*mm;
+	 const double length = fHorn2LongRescale*(1.25)*in - 0.020*CLHEP::mm;
 	 const double radInner = fHorn2RadialRescale*21.103*in/2. + fHorn2RadialRescaleCst;
 	 const double radOuter = fHorn2RadialRescale*25.040*in/2. + fHorn2RadialRescaleCst;
-         G4Tubs* tubs = new G4Tubs(nameStr, radInner, radOuter, length/2., 0., 360.0*deg);
-         G4LogicalVolume *tubsL = new G4LogicalVolume(tubs, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
-         G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
-	 posTmp[2] =  fHorn2PartsLengths[kPart]/2 - length/2. - 0.0125*mm;
-         new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nameStr + std::string("_P"), 
+         G4Tubs* tubsFL6 = new G4Tubs(nameStr, radInner, radOuter, length/2., 0., 360.0*CLHEP::degree);
+         G4LogicalVolume *tubsLFL6 = new G4LogicalVolume(tubsFL6, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
+         posTmp[0] = 0.; posTmp[1] =0.; 
+	 posTmp[2] =  fHorn2PartsLengths[kPart]/2 - length/2. - 0.0125*CLHEP::mm;
+         new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLFL6, nameStr + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
 		     
 	}
@@ -1926,24 +1293,24 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
          const double rMax1 = fHorn2Equations[eqnOuter].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
          const double rMax2 = fHorn2Equations[eqnOuter].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025;     
          G4Cons *aCons = new G4Cons(nameStr, rMin1, rMax1,rMin2, rMax2,
-	                              (deltaZ - 0.005*mm)/2., 0., 360.0*deg);
+	                              (deltaZ - 0.005*CLHEP::mm)/2., 0., 360.0*CLHEP::degree);
 				      			      
          G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, 
 	                            G4Material::GetMaterial(std::string(fHorn2InnerCondMat)), nameStr);
-         G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
+         posTmp[0] = 0.; posTmp[1] = 0.;
          posTmp[2] = -fHorn2PartsLengths[kPart]/2 + iSub*deltaZ + deltaZ/2.;			      
          G4PVPlacement *vSub = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStr + std::string("_P"), 
                         vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
 			
-         if (fWaterLayerThickInHorns > 0.002*mm) {
+         if (fWaterLayerThickInHorns > 0.002*CLHEP::mm) {
            G4String nameStrW(nameStr); nameStrW += std::string("Water");
-           G4Cons *aCons = new G4Cons(nameStrW, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*mm,
-                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*mm,
-	                              (deltaZ - 0.0075*mm)/2., 0., 360.0*deg);
+           G4Cons *aConsW7 = new G4Cons(nameStrW, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*CLHEP::mm,
+                                         rMax2 - fWaterLayerThickInHorns, rMax2-0.001*CLHEP::mm,
+	                              (deltaZ - 0.0075*CLHEP::mm)/2., 0., 360.0*CLHEP::degree);
 				      
-           G4LogicalVolume *pCurrent = new G4LogicalVolume(aCons, G4Material::GetMaterial(std::string("Water")), nameStrW);
-           G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
-           new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrent, nameStrW + std::string("_P"), 
+           G4LogicalVolume *pCurrentW7 = new G4LogicalVolume(aConsW7, G4Material::GetMaterial(std::string("Water")), nameStrW);
+           posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] =0.;			      
+           new G4PVPlacement((G4RotationMatrix *) 0, posTmp, pCurrentW7, nameStrW + std::string("_P"), 
                         vSub->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);	
          }
         
@@ -1953,17 +1320,17 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
           std::ostringstream nameStrStr; nameStrStr << "Horn2InnerPart" << kPart << "Weld";
           G4String nameStr(nameStrStr.str());
 	  const double weldLength = 2.0 * 0.386*in; // double to include the next one.. Perhaps a bit oversized. 
-	  if (kPart == 1) zzEndForWeld -= weldLength - 0.50*mm; // oversizing a bit by moving while computing the radius
-	  else zzEndForWeld += 0.50*mm; 
+	  if (kPart == 1) zzEndForWeld -= weldLength - 0.50*CLHEP::mm; // oversizing a bit by moving while computing the radius
+	  else zzEndForWeld += 0.50*CLHEP::mm; 
 	  const double radius = fHorn2Equations[eqnOuter].GetVal(zzEndForWeld) + fWaterLayerThickInHorns + 0.0025; 
 	  const double thick = 0.0775*in; 
 //	  std::cerr << " Debugging bad Radial Cst.. zzEndForWeld " <<  zzEndForWeld << " radius " << radius 
 //	            << " kPart " << kPart << " name " << nameStr << std::endl;
-          G4Tubs* tubsPart = new G4Tubs(nameStr, radius, (radius+thick), weldLength/2., 0., 360.0*deg);
-          G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
-          G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] =0.; 
-	  posTmp[2] =  fHorn2PartsLengths[kPart]/2 - weldLength/2. - 0.025*mm;
-          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nameStr + std::string("_P"), 
+          G4Tubs* tubsPartWe7 = new G4Tubs(nameStr, radius, (radius+thick), weldLength/2., 0., 360.0*CLHEP::degree);
+          G4LogicalVolume *tubsLWe7 = new G4LogicalVolume(tubsPartWe7, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
+          posTmp[0] = 0.; posTmp[1] =0.; 
+	  posTmp[2] =  fHorn2PartsLengths[kPart]/2 - weldLength/2. - 0.025*CLHEP::mm;
+          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLWe7, nameStr + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
         }
      
@@ -1972,29 +1339,29 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
     } //end of special cases. 
     // Outer tube (not for k=0 ) 
     if (kPart != 0) {
-      std::ostringstream nStrStr; nStrStr << "Horn2OuterConductor" << kPart;
-      G4String nStr(nStrStr.str());
-      const double leff = (fHorn2PartsLengths[kPart] - 0.040*mm);
-      G4Tubs* tubsPart = new G4Tubs(nStr, fHorn2OuterTubeInnerRad, fHorn2OuterTubeOuterRad,
-         leff/2.0, 0., 360.0*deg);
-      G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
-      G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; posTmp[2] =0.; 
-      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
+      std::ostringstream nStrStrOU; nStrStrOU << "Horn2OuterConductor" << kPart;
+      G4String nStrOU(nStrStrOU.str());
+      const double leffOU = (fHorn2PartsLengths[kPart] - 0.040*CLHEP::mm);
+      G4Tubs* tubsPartOU = new G4Tubs(nStrOU, fHorn2OuterTubeInnerRad, fHorn2OuterTubeOuterRad,
+         leffOU/2.0, 0., 360.0*CLHEP::degree);
+      G4LogicalVolume *tubsLOU = new G4LogicalVolume(tubsPartOU, G4Material::GetMaterial(fHorn2AllCondMat), nStrOU);
+      posTmp[0] =0.; posTmp[1] =0.; posTmp[2] =0.; 
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLOU, nStrOU + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
     } else {
     
         // April 2 2014: per careful observations by Seongtae Park 
       // Talk delivered on March 27 2014. 
       // The I/O transition outer conductor does not completly covers the range. 
-       std::ostringstream nStrStr; nStrStr << "Horn2OuterConductor" << kPart << "Extra";
-      G4String nStr(nStrStr.str());
-      const double leff = fHorn2LongRescale*96.5*mm;
-      G4Tubs* tubsPart = new G4Tubs(nStr, fHorn2OuterTubeInnerRad, fHorn2OuterTubeOuterRad,
-         leff/2.0, 0., 360.0*deg);
-      G4LogicalVolume *tubsL = new G4LogicalVolume(tubsPart, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
-      G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
-      posTmp[2] = fHorn2PartsLengths[0]/2.0 - leff/2.0 - 0.010*mm;
-      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsL, nStr + std::string("_P"), 
+       std::ostringstream nStrStrOU2; nStrStrOU2 << "Horn2OuterConductor" << kPart << "Extra";
+      G4String nStrOU2(nStrStr.str());
+      const double leffOU2 = fHorn2LongRescale*96.5*CLHEP::mm;
+      G4Tubs* tubsPartOU2 = new G4Tubs(nStrOU2, fHorn2OuterTubeInnerRad, fHorn2OuterTubeOuterRad,
+         leffOU2/2.0, 0., 360.0*CLHEP::degree);
+      G4LogicalVolume *tubsLOU2 = new G4LogicalVolume(tubsPartOU2, G4Material::GetMaterial(fHorn2AllCondMat), nStrOU2);
+      posTmp[0] =0.; posTmp[1] =0.;
+      posTmp[2] = fHorn2PartsLengths[0]/2.0 - leffOU2/2.0 - 0.010*CLHEP::mm;
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLOU2, nStrOU2 + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
  
     }
@@ -2005,8 +1372,8 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
   } // Loop over the parts, daughters of top level. 
   // Final flange downstream flange Approximate Drawing 363382-E1  Length is still a guess.. 
   G4String nStr("Horn2DownstrOuterFlange");
-  G4Tubs* tubsOF1 = new G4Tubs(nStr, fHorn2OuterTubeOuterRad + 1.0*mm, 
-                                fHorn2OuterTubeOuterRadMax-1.0*mm, 0.50*in, 0., 360.0*deg);
+  G4Tubs* tubsOF1 = new G4Tubs(nStr, fHorn2OuterTubeOuterRad + 1.0*CLHEP::mm, 
+                                fHorn2OuterTubeOuterRadMax-1.0*CLHEP::mm, 0.50*in, 0., 360.0*CLHEP::degree);
   G4LogicalVolume *tubsL = new G4LogicalVolume(tubsOF1, G4Material::GetMaterial(fHorn2AllCondMat), nStr);
   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
   posTmp[2] = plInfoH2Top->fParams[2]/2 - fHorn2LongRescale*0.6*in; // approximate location
@@ -2017,7 +1384,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
 void LBNEVolumePlacements::PlaceFinalDecayPipeSnout(G4PVPlacement* tunnel) {
 
   // ref : Drawing number 2251-000-ME-487107 and phone converstion with Glenn Waver (MD/AD) 
-  const double in = 2.54*cm;
+  const double in = 2.54*CLHEP::cm;
   G4PVPlacement* vTop = this->PlaceFinal(G4String("DecayPipeSnout"), tunnel);
   const LBNEVolumePlacementData *plInfoTop = this->Find(G4String("Snout"), G4String("DecayPipeSnout"),
                                      G4String("LBNEVolumePlacements::PlaceFinalDecayPipeSnout"));
@@ -2032,14 +1399,14 @@ void LBNEVolumePlacements::PlaceFinalDecayPipeSnout(G4PVPlacement* tunnel) {
   beamAngleRot->rotateX(-angle);
 //  std::cerr << " Window angle, yz term " << beamAngleRot->yz() << " yy " 
 //            << beamAngleRot->yy() << " zz " << beamAngleRot->zz() << std::endl; 
-  double boxX = 50.0*in + 0.1*mm; 
-  double boxY = 48.0*in + 0.1*mm; 
-  double boxZ = 24.0*in + 0.1*mm;  
+  double boxX = 50.0*in + 0.1*CLHEP::mm; 
+  double boxY = 48.0*in + 0.1*CLHEP::mm; 
+  double boxZ = 24.0*in + 0.1*CLHEP::mm;  
   G4String boxCStr("DecayPipeUpstrWindowCont");
   G4Box* aBoxC = new G4Box(boxCStr, boxX/2., boxY/2., boxZ/2.);
   G4LogicalVolume *contL = new G4LogicalVolume(aBoxC, G4Material::GetMaterial("DecayPipeGas"), boxCStr);
   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
-  posTmp[2] = -plInfoTop->fParams[2]/2 + boxZ/2. + 0.5*cm; // approximate location, but accurate enough 
+  posTmp[2] = -plInfoTop->fParams[2]/2 + boxZ/2. + 0.5*CLHEP::cm; // approximate location, but accurate enough 
   posTmp[2] += 25.0*in*std::abs( beamAngleRot->yz()); // inclined! Shift a bit upstream 
 //  std::cerr << " Position of the rotated container  " << posTmp[2] << std::endl;
   G4PVPlacement *vCont = new G4PVPlacement(beamAngleRot, posTmp, contL, boxCStr + std::string("_P"), 
@@ -2048,9 +1415,9 @@ void LBNEVolumePlacements::PlaceFinalDecayPipeSnout(G4PVPlacement* tunnel) {
 // (3.5 million bugs saving, I am told..) 
 		      
    if (fDecayPipeGas == G4String("Air")) return;
-   boxX -= 0.1*mm;
-   boxY -= 0.1*mm;
-   boxZ -= 0.1*mm;
+   boxX -= 0.1*CLHEP::mm;
+   boxY -= 0.1*CLHEP::mm;
+   boxZ -= 0.1*CLHEP::mm;
    G4String boxFStr("DecayPipeUpstrWindowFrame");
    G4Box* aBoxF = new G4Box(boxFStr, boxX/2., boxY/2., boxZ/2.);
    G4LogicalVolume *frameL = new G4LogicalVolume(aBoxF, G4Material::GetMaterial("Aluminum"), boxFStr);
@@ -2060,8 +1427,8 @@ void LBNEVolumePlacements::PlaceFinalDecayPipeSnout(G4PVPlacement* tunnel) {
   		     vCont->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
 		     
    G4String holeFStr("DecayPipeUpstrWindowHole");
-   double holeRadius= fDecayPipeWindowRadiusAlum + 0.01*mm;
-   G4Tubs* holeR = new G4Tubs(holeFStr, 0., holeRadius, boxZ/2., 0., 360.0*deg);
+   double holeRadius= fDecayPipeWindowRadiusAlum + 0.01*CLHEP::mm;
+   G4Tubs* holeR = new G4Tubs(holeFStr, 0., holeRadius, boxZ/2., 0., 360.0*CLHEP::degree);
 				// The upstream part is Air.. 
    G4LogicalVolume *holeL = new G4LogicalVolume(holeR, G4Material::GetMaterial("Air"),holeFStr);
    G4PVPlacement *vHole = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, 
@@ -2070,20 +1437,20 @@ void LBNEVolumePlacements::PlaceFinalDecayPipeSnout(G4PVPlacement* tunnel) {
 //
    G4String windAlumStr("DecayPipeUpstrWindowAlum");
    G4Tubs* windAlum = new G4Tubs(windAlumStr, fDecayPipeWindowRadiusBeryl, 
-                             fDecayPipeWindowRadiusAlum , fDecayPipeWindowThickAlum/2., 0., 360.0*deg);
+                             fDecayPipeWindowRadiusAlum , fDecayPipeWindowThickAlum/2., 0., 360.0*CLHEP::degree);
 				// The upstream part is Air.. 
    G4LogicalVolume *windAlumL = new G4LogicalVolume(windAlum, G4Material::GetMaterial("Aluminum"), windAlumStr);
-   posTmp[2] = -boxZ/2. + 17.1*in + 3.0*mm; // first number picked up from drawing. We place the Alum a bit behind..  
+   posTmp[2] = -boxZ/2. + 17.1*in + 3.0*CLHEP::mm; // first number picked up from drawing. We place the Alum a bit behind..  
    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, 
                           windAlumL, windAlumStr + std::string("_P"), 
   		     vHole->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
    		     
    G4String windBerylStr("DecayPipeUpstrWindowBeryl");
    G4Tubs* windBeryl = new G4Tubs(windBerylStr, 0., 
-                             fDecayPipeWindowRadiusBeryl , fDecayPipeWindowThickBeryl/2., 0., 360.0*deg);
+                             fDecayPipeWindowRadiusBeryl , fDecayPipeWindowThickBeryl/2., 0., 360.0*CLHEP::degree);
 				// The upstream part is Air.. 
    G4LogicalVolume *windBerylL = new G4LogicalVolume(windBeryl, G4Material::GetMaterial("Beryllium"), windBerylStr);
-   posTmp[2] = -boxZ/2. + 17.1*in + 1.0*mm; // first number picked up from drawing.
+   posTmp[2] = -boxZ/2. + 17.1*in + 1.0*CLHEP::mm; // first number picked up from drawing.
    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, 
                           windBerylL, windBerylStr + std::string("_P"), 
   		     vHole->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
@@ -2101,7 +1468,7 @@ int LBNEVolumePlacements::GetNumberOfInnerHorn2SubSections(size_t eqn, double z1
      const double rMid = fHorn2Equations[eqn].GetVal((z1 + zEnd)/2.);
 //     std::cerr << " GetNumberOfInnerHorn2SubSections z1 " << z1 << " zEnd " << zEnd << 
 //                     " r0 " << r0 << " r1 " << r1 << " rMid " << rMid << std::endl;
-     if (std::abs(rMid - 0.5*(r0+r1)) < 0.050*mm) break; // 50 microns good enough for Gov. work. 
+     if (std::abs(rMid - 0.5*(r0+r1)) < 0.050*CLHEP::mm) break; // 50 microns good enough for Gov. work. 
                                                          // meachanical tolerance is one 5 mills, (127 microns)
      zLength /=2.;
      zEnd = z1 + zLength;
@@ -2117,21 +1484,21 @@ int LBNEVolumePlacements::GetNumberOfInnerHorn2SubSections(size_t eqn, double z1
 
 void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4PVPlacement *vMother ) {
 
-  const double in = 2.54*cm;
+  const double in = 2.54*CLHEP::cm;
   G4String nameStr(nameStrH);nameStr += G4String("Ring");
   // Drawing 8875.112-MD 363388 and 363405
   const double length = 0.750*in*fHorn2LongRescale;
   const int eqnNum = 3;
   const double zLocDrawing = fHorn2LongRescale*60.4681*in;
-  const double rTmp1 = fHorn2Equations[eqnNum].GetVal(zLocDrawing) + 0.015*mm + fWaterLayerThickInHorns;
-//  const double rTmp2 = fHorn2RadialRescale*11.625*in + fWaterLayerThickInHorns + 0.015*mm; // 
+  const double rTmp1 = fHorn2Equations[eqnNum].GetVal(zLocDrawing) + 0.015*CLHEP::mm + fWaterLayerThickInHorns;
+//  const double rTmp2 = fHorn2RadialRescale*11.625*in + fWaterLayerThickInHorns + 0.015*CLHEP::mm; // 
 // 11.625 inches is the outer diameter of this ring.  Not it's radius. Arghh! Feb 4 2014, P. Lebrun
-  const double rTmp2 = fHorn2RadialRescale*11.625*in/2.0 + fWaterLayerThickInHorns + 0.015*mm + fHorn2RadialRescaleCst; // 
+  const double rTmp2 = fHorn2RadialRescale*11.625*in/2.0 + fWaterLayerThickInHorns + 0.015*CLHEP::mm + fHorn2RadialRescaleCst; // 
 // Re instate the error to study it.. Feb 19 2014 
-//  const double rTmp2 = fHorn2RadialRescale*11.625*in + fWaterLayerThickInHorns + 0.015*mm; // 
+//  const double rTmp2 = fHorn2RadialRescale*11.625*in + fWaterLayerThickInHorns + 0.015*CLHEP::mm; // 
 //  std::cerr <<  " LBNEVolumePlacements::Horn2InstallSpiderHanger, radii of the rings.. " << rTmp1 << "  " << rTmp2 << std::endl;
 //  std::cerr <<  " .... Volume name ...  " << nameStr << " ... Aud quit !!! " << std::endl; exit(2);
-  G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*deg);
+  G4Tubs *aTubs = new G4Tubs(nameStr, rTmp1, rTmp2, length/2.   , 0., 360.0*CLHEP::degree);
   G4LogicalVolume *pCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(fHorn2AllCondMat), nameStr);
   G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;
   posTmp[2] = fHorn2LongRescale*in*(-0.0180); // computed from drawing 8875.112MD-363388 			   
@@ -2141,7 +1508,7 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
   //The connecting piece ring to the hangers.. There are three of them, at 120 degrees from each other. 
   
   G4String nameStr2(nameStrH); nameStr2 += G4String("Riser");
-  const double heightRiser = 0.333*in - 0.020*mm;
+  const double heightRiser = 0.333*in - 0.020*CLHEP::mm;
   const double widthH = 1.5*in; // See drawing 8875.112-MD 363115
   const double thickH = 0.184*2*in; 
   G4Box *aBoxRiser = new G4Box(nameStr2, widthH/2., heightRiser/2.0, thickH/2.0);  
@@ -2149,7 +1516,7 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
     new G4LogicalVolume(aBoxRiser, G4Material::GetMaterial(fHorn2AllCondMat), nameStr2);
     
   G4String nameStr3(nameStrH); nameStr3 += G4String("Hanger");
-  const double heightH = fHorn2OuterTubeInnerRad - rTmp2 - 1.0*mm - heightRiser;
+  const double heightH = fHorn2OuterTubeInnerRad - rTmp2 - 1.0*CLHEP::mm - heightRiser;
   const double widthH2 = 1.0*in; // 363115 Note: we collapsed both hanger along the horizontal, transverse 
                                 // direction. 
   const double thickH2 = 0.031*in; 
@@ -2170,7 +1537,7 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
       rMatPr->rotateZ(-2.0*M_PI/3.);
     }
     
-    const double dHRiser = rTmp2 + 0.010*mm + heightRiser/2.;
+    const double dHRiser = rTmp2 + 0.010*CLHEP::mm + heightRiser/2.;
     posTmp[0] = 0.;  posTmp[1] = dHRiser;
     if (iRot != 0) {
       posTmp[0] = dHRiser*rMatPr->xy();
@@ -2185,7 +1552,7 @@ void LBNEVolumePlacements::Horn2InstallSpiderHanger(const G4String &nameStrH, G4
     }
 // Now the hanger it self 
     
-    const double dHHanger = rTmp2 + 0.010*mm + 0.5*mm + heightRiser + heightH/2.;
+    const double dHHanger = rTmp2 + 0.010*CLHEP::mm + 0.5*CLHEP::mm + heightRiser + heightH/2.;
     posTmp[0] = 0.;  posTmp[1] = dHHanger;
     if (iRot != 0) {
       posTmp[0] = dHHanger*rMatPr->xy();
@@ -2207,27 +1574,27 @@ void LBNEVolumePlacements::ExtendChaseLengthForHorn2(){
   // is sufficient. If not, we do not extend the tunnel, but reduce the decay pipe length. Paul L. Lebrun, Feb 2015. 
   // Based on discussion with Alberto M., Feb 6 2015. 
   //
-  const double aH2AllLength = fHorn2Length + 4.0*fHorn2LengthMargin + 2.5*cm; // Last is the Amit's tracking plane
+  const double aH2AllLength = fHorn2Length + 4.0*fHorn2LengthMargin + 2.5*CLHEP::cm; // Last is the Amit's tracking plane
   // We assume here that the decay pipe snout will not be placed.. 
   const double aEndH2 = aH2AllLength + fHorn2LongPosition - fHorn2OffsetIOTr1; // See Placement of Horn2Hall
   if (aEndH2 > fDecayPipeLongPosition ) {
-    const double delta = aEndH2 - fDecayPipeLongPosition + 1.0*cm; // Last if for good measure..
+    const double delta = aEndH2 - fDecayPipeLongPosition + 1.0*CLHEP::cm; // Last if for good measure..
     fDecayPipeLongPosition += delta;
     fDecayPipeLength -= delta;
     std::cerr << " LBNEVolumePlacements::ExtendChaseLengthForHorn2, moving beginning of decay pipe downstream by " 
-              << delta/m  << " meters " << std::endl;
-    std::cerr << " New Decay length = " <<  fDecayPipeLength/m << " Starting at " 
-              <<  fDecayPipeLongPosition/m << " meters"  << std::endl;
+              << delta/CLHEP::m  << " meters " << std::endl;
+    std::cerr << " New Decay length = " <<  fDecayPipeLength/CLHEP::m << " Starting at " 
+              <<  fDecayPipeLongPosition/CLHEP::m << " meters"  << std::endl;
   }
   
 }
-double LBNEHornRadialEquation::inchDef = 2.54*cm;
+double LBNEHornRadialEquation::inchDef = 2.54*CLHEP::cm;
 
-LBNEHornRadialEquation::LBNEHornRadialEquation(double rc, double zc, double rOff, bool isParabolic):
+LBNEHornRadialEquation::LBNEHornRadialEquation(double rc, double zc, double rOffTmp, bool isParabolic):
 parabolic(isParabolic),
 rCoeff(rc),
 zCoeff(zc),
-rOff(rOff),
+rOff(rOffTmp),
 rResc(1.0),
 rRescCst(0.),
 zResc(1.0)
@@ -2256,12 +1623,12 @@ void LBNEHornRadialEquation::test1() const {
 
   //Test at the end of first section of Horn1 (8875.112-MD 363104) 
   const double argZ = (3.2645 + 17.876 - 0.031);
-  const double rTest = this->GetVal(argZ*25.4*mm*zResc);
+  const double rTest = this->GetVal(argZ*25.4*CLHEP::mm*zResc);
   std::cerr << " LBNEHornRadialEquation::test1, argZ " << argZ << "  rTest (mm) " << rTest <<  std::endl;
   std::cerr << " inchDef " << inchDef << " zCoeff " << zCoeff << " rCoeff " << rCoeff << " rOff " << rOff << std::endl;
-  const double delta = 2.0*rTest - 1.6326*25.4*mm*rResc; // Actually, the drawing says 1.6 !!! mistake of 700 microns. 
+  const double delta = 2.0*rTest - 1.6326*25.4*CLHEP::mm*rResc; // Actually, the drawing says 1.6 !!! mistake of 700 microns. 
   std::cerr << " delta (mm) " << delta << " zResc " << zResc << " rResc " << rResc <<  std::endl;
-  if (std::abs(delta) > 0.127*mm) { // 5 mill tolerance 
+  if (std::abs(delta) > 0.127*CLHEP::mm) { // 5 mill tolerance 
     G4Exception("LBNEHornRadialEquation::test1", " ", FatalErrorInArgument,
                 " Horn1 Equation 0 inconsistent with drawing 363104"); 
   } 
