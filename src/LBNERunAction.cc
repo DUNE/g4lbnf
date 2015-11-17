@@ -64,7 +64,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
    }
 
    
-   LBNERunManager *pRunManager = (LBNERunManager*)LBNERunManager::GetRunManager();
+   LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
 
    G4String spaces = "   ";
    //std::cout << std::endl;
@@ -102,7 +102,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
 //      dynamic_cast<const LBNEPrimaryGeneratorAction*>(pRunManager->GetUserPrimaryGeneratorAction());
 
    LBNEPrimaryGeneratorAction* primaryGeneratorAction = 
-      (pRunManager->GetLBNEPrimaryGeneratorAction());
+      (theRunManager->GetLBNEPrimaryGeneratorAction());
 
    
    if(!primaryGeneratorAction)
@@ -118,7 +118,6 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
 //      fLBNEData->GetSimulation() == "Horn 2 Tracking" )
    {
 
-    LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
       if (theRunManager->GetUseFlukaInput() || theRunManager->GetUseMarsInput()) 
       {
 	 G4bool ntpOpen = primaryGeneratorAction->OpenNtuple(theRunManager->GetNptInputFileName());
@@ -154,7 +153,6 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
    //
 
    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-   LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
    if(theRunManager -> GetCreateOutput()) 
       if(!(analysis->CreateOutput())) {
             std::ostringstream mStrStr;
@@ -178,12 +176,10 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
    if (doLBNEQuickPiToNu) {
       LBNEQuickPiToNuVect::Instance()->YesDoThis();
       
-      LBNERunManager *pRunManager=
-          dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
       std::ostringstream fNameStr; 
-      fNameStr << pRunManager->GetOutputNtpFileName() << "_";
+      fNameStr << theRunManager->GetOutputNtpFileName() << "_";
       fNameStr.setf(std::ios::right); fNameStr.fill('0'); fNameStr.width(3);
-      fNameStr << pRunManager->GetCurrentRun()->GetRunID();
+      fNameStr << theRunManager->GetCurrentRun()->GetRunID();
       std::string fName(fNameStr.str());
       std::cerr << " QuickPitoNu file name " << fName << std::endl;
       LBNEQuickPiToNuVect::Instance()->open(fName);
@@ -261,21 +257,21 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
      fMeanEDepInGraphite /= numEvts;
      double aa = fRMSEDepInGraphite;
      fRMSEDepInGraphite = (std::sqrt(aa - fMeanEDepInGraphite*fMeanEDepInGraphite*numEvts)/(numEvts - 1));
-     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in target [GeV]  " << fMeanEDepInGraphite/GeV <<
-                   " +- " << fRMSEDepInGraphite/GeV << std::endl;
+     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in target [GeV]  " 
+               << fMeanEDepInGraphite/CLHEP::GeV << " +- " << fRMSEDepInGraphite/CLHEP::GeV << std::endl;
    }
    if (fDoComputeEDepInArgonGas) { 
      int numEvts = aRun->GetNumberOfEvent();
      fMeanEDepInArgonGasHorn1 /= numEvts;
      double aa = fRMSEDepInArgonGasHorn1;
      fRMSEDepInArgonGasHorn1 = (std::sqrt(aa - fMeanEDepInArgonGasHorn1*fMeanEDepInArgonGasHorn1*numEvts)/(numEvts - 1));
-     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in Argon Gas Horn1 [MeV]  " << fMeanEDepInArgonGasHorn1/MeV <<
-                   " +- " << fRMSEDepInArgonGasHorn1/MeV << std::endl;
+     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in Argon Gas Horn1 [MeV]  "
+               << fMeanEDepInArgonGasHorn1/CLHEP::MeV <<  " +- " << fRMSEDepInArgonGasHorn1/CLHEP::MeV << std::endl;
      fMeanEDepInArgonGasHorn2 /= numEvts;
      aa = fRMSEDepInArgonGasHorn2;
      fRMSEDepInArgonGasHorn2 = (std::sqrt(aa - fMeanEDepInArgonGasHorn2*fMeanEDepInArgonGasHorn2*numEvts)/(numEvts - 1));
-     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in Argon Gas Horn2 [MeV]  " << fMeanEDepInArgonGasHorn2/MeV <<
-                   " +- " << fRMSEDepInArgonGasHorn2/MeV << std::endl;
+     std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in Argon Gas Horn2 [MeV]  " 
+              << fMeanEDepInArgonGasHorn2/CLHEP::MeV << " +- " << fRMSEDepInArgonGasHorn2/CLHEP::MeV << std::endl;
    }
    std::cout << "LBNERunAction::EndOfRunAction() - ...completed run termination. " << std::endl;
    std::cout << std::endl;
