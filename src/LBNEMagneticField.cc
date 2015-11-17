@@ -28,8 +28,8 @@ fHornNeckOuterRadius(-1.0e13),
 fHornNeckInnerRadius(-1.0e13),
 fOuterRadius(1.0e9),
 fOuterRadiusEff(1.0e9),
-fSkinDepth(4.1*mm),
-fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default sometime ago. 
+fSkinDepth(4.1*CLHEP::mm),
+fSkinDepthInnerRad(1.0e10*CLHEP::mm) // Unrealistic high, because that was the default sometime ago. 
 
 {
  // 
@@ -88,7 +88,7 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
      fEffectiveLength = aPlacementHandler->GetHorn1EffectiveLength();
      fOuterRadius = aPlacementHandler->GetHorn1OuterTubeOuterRad();
      fZShiftUpstrWorldToLocal = 0.; // by new definition (beginning of Oct. 2013 ) of the geometry. 
-     fZShiftDrawingCoordinate = 30.0*mm*aPlacementHandler->GetHorn1LongRescale(); // Drawing 8875.112-MD-363097
+     fZShiftDrawingCoordinate = 30.0*CLHEP::mm*aPlacementHandler->GetHorn1LongRescale(); // Drawing 8875.112-MD-363097
      if (aPlacementHandler->GetUseHorn1Polycone() || (aPlacementHandler->GetNumberOfHornsPolycone() > 0)) {
        fUseHorn1Polycone = true;
        fZShiftDrawingCoordinate = 0.; // Check with Geantino here... 
@@ -96,7 +96,8 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
        fRadsInnerC.clear();
        fRadsOuterC.clear();
 //       std::cerr << " Check coordinates of inner radius of Horn1 Polycone inner conductor... fOuterRadius " << fOuterRadius << std::endl;
-       if (aPlacementHandler->IsHornPnParabolic(1)) {
+     }
+     if (aPlacementHandler->IsHornPnParabolic(1)) {
          size_t nPts = aPlacementHandler->GetHornParabolicNumInnerPts(0);
          const double epsil = 0.050*CLHEP::mm; // from LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum
          for (size_t k=0; k !=  nPts; k++) {
@@ -118,7 +119,7 @@ fSkinDepthInnerRad(1.0e10*mm) // Unrealistic high, because that was the default 
 //       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
       }
     } // Polycone, Parabolic style...or straight...   
-  } else { // horn2, NuMI style, possibly rescaled..
+  } else {
      const LBNEVolumePlacementData *plDat = aPlacementHandler->Find("Bfield", 
                             "Horn2TopLevel", "LBNEMagneticFieldHorn::LBNEMagneticFieldHorn");
 //     std::cerr << " Number of equation changes " << aPlacementHandler->GetHorn2ZEqnChangeNumEqn() << std::endl;
@@ -253,7 +254,7 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
 {
 
   
-   G4double current = fHornCurrent/ampere/1000.;
+   G4double current = fHornCurrent/CLHEP::ampere/1000.;
 //   std::cerr << " LBNEMagneticFieldHorn::GetFieldValue Z " << Point[2] << " current " << current << std::endl;
    for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
    // Intialization of the coordinate transform. 
@@ -297,7 +298,7 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
    if (r > fOuterRadius) return;
    if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm 
 
-   double magBField = current / (5.*r/cm)/10*tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
+   double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
    double radIC = fHornNeckInnerRadius;
    double radOC = fHornNeckOuterRadius;
    if ( r > fOuterRadiusEff) {
@@ -359,7 +360,7 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
         const double deltaRSq = (r*r - radIC*radIC);
 	const double factR = deltaRSq/surfCyl;     
 	fEffectiveSkinDepthFact = factR;
-       if (fSkinDepthInnerRad > 10.*mm) { // default assume very large skin depth, assume constant current 
+       if (fSkinDepthInnerRad > 10.*CLHEP::mm) { // default assume very large skin depth, assume constant current 
                                       // current density .
          magBField *= factR; // Assume uniform current density and apply Amps law. 
        } else { // Realistic skin depth. 
@@ -389,7 +390,7 @@ void LBNEMagneticFieldHorn::dumpField() const {
   fOut << " z zd r bphi " << std::endl;
   double zStart = -500.;
   double zEnd = 4000.;
-  double rMax = fOuterRadius + 5.0*mm;
+  double rMax = fOuterRadius + 5.0*CLHEP::mm;
 //  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
 //  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
   if (!amHorn1) { zStart = 6000.; zEnd = 11000.; }
@@ -415,7 +416,7 @@ void LBNEMagneticFieldHorn::dumpField() const {
 //       radIC = (amHorn1) ? aPlacementHandler->GetConductorRadiusHorn1(zLocD,fEqnIndicesInner[kSelZ] ) : 
 //                        aPlacementHandler->GetConductorRadiusHorn2(zLocD, fEqnIndicesInner[kSelZ]);
 //    }
-    double r = radIC - 0.25*mm;
+    double r = radIC - 0.25*CLHEP::mm;
     // inside the conductor... 
     while (r < rMax)  {
       const double phi = 2.0*M_PI*G4RandFlat::shoot();
@@ -424,8 +425,8 @@ void LBNEMagneticFieldHorn::dumpField() const {
       double bf[3];
       this->GetFieldValue(point, &bf[0]);
       fOut << " " << z << "  " << zLocD << " " << r << " " 
-           << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/tesla << std::endl;
-      if (r < (radIC + 5.0*mm)) r += 0.1*mm;
+           << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/CLHEP::tesla << std::endl;
+      if (r < (radIC + 5.0*CLHEP::mm)) r += 0.1*CLHEP::mm;
       else  r += rStep;
     }
   } 
@@ -437,7 +438,7 @@ void LBNEMagneticFieldHorn::fillTrajectories(const double Point[3], double bx, d
  LBNERunManager* pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
  fOutTraj << " " << pRunManager->GetCurrentEvent()->GetEventID();
  for (size_t k=0; k!= 3; k++) fOutTraj << " " << Point[k];
- fOutTraj << " " << bx/tesla << " " << " " << by/tesla << std::endl;
+ fOutTraj << " " << bx/CLHEP::tesla << " " << " " << by/CLHEP::tesla << std::endl;
  // we flush, the destructor never called.. 
  fOutTraj.flush();
 }
@@ -458,7 +459,7 @@ void LBNEMagneticFieldDecayPipe::GetFieldValue(const double Point[3],double *Bfi
 {
 
   
-   G4double current = fWireCurrent/ampere/1000.;
+   G4double current = fWireCurrent/CLHEP::ampere/1000.;
    for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
 //
 // No misalignement of this wire..
@@ -466,7 +467,7 @@ void LBNEMagneticFieldDecayPipe::GetFieldValue(const double Point[3],double *Bfi
    const double r = std::sqrt(Point[0]*Point[0] + Point[1]*Point[1]); 
    if (r < fWireRadius) return;
    
-   double magBField = current / (5.*r/cm)/10*tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
+   double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
    Bfield[0] = -magBField*Point[1]/r;
    Bfield[1] = magBField*Point[0]/r;
    
