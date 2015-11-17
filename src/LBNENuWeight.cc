@@ -33,7 +33,7 @@ double LBNENuWeight::GetWeight(const LBNEDataNtp_t* nudata,
   G4ParticleTable* pTable=G4ParticleTable::GetParticleTable();
   string parent_name = 
     LBNEParticleCode::AsString(LBNEParticleCode::IntToEnum(nudata->ptype));
-  parent_mass=pTable->FindParticle(parent_name)->GetPDGMass()/GeV;
+  parent_mass=pTable->FindParticle(parent_name)->GetPDGMass()/CLHEP::GeV;
 
   double parent_energy = sqrt(nudata->pdPx*nudata->pdPx +
 			      nudata->pdPy*nudata->pdPy +
@@ -129,7 +129,7 @@ double LBNENuWeight::GetWeight(const LBNEDataNtp_t* nudata,
 	  wt_ratio = 1.-costh;
 	else if (nudata->Ntype == LBNEParticleCode::kMuonNeutrino || 
 		 nudata->Ntype == LBNEParticleCode::kMuonAntiNeutrino) {
-	  double mumass = pTable->FindParticle("mu+")->GetPDGMass()/GeV;
+	  double mumass = pTable->FindParticle("mu+")->GetPDGMass()/CLHEP::GeV;
 	  double xnu = 2.* enuzr / mumass;
 	  wt_ratio = ( (3.-2.*xnu) - (1.-2.*xnu)*costh ) / (3.-2.*xnu);
 	} else {
