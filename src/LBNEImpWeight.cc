@@ -40,7 +40,7 @@ G4double LBNEImpWeight::CalculateImpWeight(const G4Track *aTrack)
     G4int IMPWEIGHT_NBINS=40;
     G4double psave; 
     G4ParticleDefinition * particleType = aTrack->GetDefinition();
-    G4double totE=aTrack->GetTotalEnergy()/GeV;
+    G4double totE=aTrack->GetTotalEnergy()/CLHEP::GeV;
   
     //first find the importance weight of the parent
     G4TrajectoryContainer* container = 
