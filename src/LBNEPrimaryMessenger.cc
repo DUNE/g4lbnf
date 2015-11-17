@@ -101,7 +101,7 @@ LBNEPrimaryMessenger::LBNEPrimaryMessenger(LBNEPrimaryGeneratorAction* RA)
   fProtonMomentum  = new G4UIcmdWithADoubleAndUnit("/LBNE/primary/protonMomentum",this);
   fProtonMomentum->SetGuidance("Primary proton momentum delivered by the Fermilab Main Injector ");
   fProtonMomentum->SetParameterName("protonMomentum",true);
-  fProtonMomentum->SetDefaultValue (120.0*GeV);
+  fProtonMomentum->SetDefaultValue (120.0*CLHEP::GeV);
   fProtonMomentum->SetDefaultUnit ("GeV");
   fProtonMomentum->SetUnitCandidates ("GeV");
   fProtonMomentum->AvailableForStates(G4State_Idle);
@@ -164,7 +164,7 @@ LBNEPrimaryMessenger::LBNEPrimaryMessenger(LBNEPrimaryGeneratorAction* RA)
   fGeantinoOpeningAngle  = new G4UIcmdWithADoubleAndUnit("/LBNE/primary/geantinoOpeningAngle",this);
   fGeantinoOpeningAngle->SetGuidance("Polar angle generating the geantino (or mu geantino)  ");
   fGeantinoOpeningAngle->SetParameterName("GeantinoOpeningAngle",true);
-  fGeantinoOpeningAngle->SetDefaultValue (0.005*radian);
+  fGeantinoOpeningAngle->SetDefaultValue (0.005*CLHEP::radian);
   fGeantinoOpeningAngle->SetDefaultUnit("radian");
   fGeantinoOpeningAngle->SetUnitCandidates("radian");
   fGeantinoOpeningAngle->AvailableForStates(G4State_Idle);
