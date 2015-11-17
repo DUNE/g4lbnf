@@ -1,46 +1,78 @@
-cmake_minimum_required(VERSION 2.6 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.0 FATAL_ERROR)
+#----------------------------------------------------------------------------
+# Setup the project, first we make sure the compiler is the one corresponding 
+# to the ups e7 compiler.. 
+#
+SET(CMAKE_C_COMPILER "$ENV{GCC_FQ_DIR}/bin/gcc")
+SET(CMAKE_CXX_COMPILER "$ENV{GCC_FQ_DIR}/bin/g++")
 
-project(g4lbne)
+project(g4lbnf C CXX)
 
-# Hook into ROOT
+
+#----------------------------------------------------------------------------
+# Find Geant4 package, activating all available UI and Vis drivers by default
+# You can set WITH_GEANT4_UIVIS to OFF via the command line or ccmake/cmake-gui
+# to build a batch mode only executable
+#
+
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} $ENV{G4LIB} $ENV{ROOTSYS}/etc/cmake)
+set(CMAKE_PREFIX_PATH ${CMAKE_PREFIX_PATH} $ENV{G4LIB} $ENV{ROOTSYS}/etc/cmake)
+#
+find_package(Geant4 REQUIRED)
+#
+# root..
+#
 find_package(ROOT REQUIRED)
-message("found ROOT_USE_FILE=\"${ROOT_USE_FILE}\"")
-include(${ROOT_USE_FILE})
+include_directories(${ROOT_INCLUDE_DIR}) # should do the trick, but may be not..Needt root v5_34_25a or later
+include_directories({$ROOT_LIBRARY_DIR})
+include_directories($ENV{ROOTSYS}/include ) #just to make sure..	    
+#
+#----------------------------------------------------------------------------
+# Setup Geant4 include directories and compile definitions
+#
+include(${Geant4_USE_FILE})
 
-# shun FindGEANT4 and similar for now and require -D<PACKAGE>_DIR variables
+#----------------------------------------------------------------------------
+# Locate sources and headers for this project
+#
+include_directories(${PROJECT_SOURCE_DIR}/include 
+                    ${Geant4_INCLUDE_DIR} 
+		    $ENV{DK2NU_FQ_DIR}/include
+		    ${ROOT_INCLUDE_DIR})
 
-set(DK2NU_INCLUDE_DIR "${DK2NU_DIR}/include")
-set(DK2NU_LIBRARY_DIR "${DK2NU_DIR}/lib")
-set(DK2NU_LIBRARIES "dk2nuTree")
-message(STATUS "Dk2Nu at ${DK2NU_DIR}")
+file(GLOB sources  ${PROJECT_SOURCE_DIR}/src/*.cc)
+file(GLOB hheaders ${PROJECT_SOURCE_DIR}/include/*.hh)
+file(GLOB headers  ${PROJECT_SOURCE_DIR}/include/*.h)
 
-set(XERCESC_INCLUDE_DIR "${XERCESC_DIR}/include")
-set(XERCESC_LIBRARY_DIR "${XERCESC_DIR}/lib")
-set(XERCESC_LIBRARIES "xerces-c")
-message(STATUS "XERCESC at ${XERCESC_DIR}")
+SET( CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -std=c++1y -g -rdynamic " )
+#
+# At last but not least, CLHEP
+#
+SET(CLHEPLIBDIR $ENV{CLHEP_LIB_DIR})
+#
+#MESSAGE(STATUS ROOT_LIBRARIES = ${ROOT_LIBRARIES})
+#----------------------------------------------------------------------------
+# Add the executable, and link it to the Geant4 libraries
+#
+link_directories(${CLHEPLIBDIR} $ENV{DK2NU_FQ_DIR}/lib ${PROJECT_SOURCE_DIR}/build)
+#	
+#
+#add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/src/g4lbneCint.cc COMMAND rootcint -f 
+#                   ${PROJECT_SOURCE_DIR}/g4lbneCint.cc -c
+#		   ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh ${PROJECT_SOURCE_DIR}/include/LBNEDataNtp_t.hh 
+#		   ${PROJECT_SOURCE_DIR}/Linkdef.h)
+#		   
+add_library(g4lbneDict SHARED ${PROJECT_SOURCE_DIR}/g4lbneCint.cc
+            ${PROJECT_SOURCE_DIR}/src/TrackPoint_t.cc 
+	    ${PROJECT_SOURCE_DIR}/src/LBNEDataNtp_t.cc )
+#	    
+add_executable(g4lbnf  g4lbnf.cc ${sources} ${headers} ${hheaders} ${physics} )
 
-set(CLHEP_INCLUDE_DIR "${CLHEP_DIR}/include")
-set(CLHEP_LIBRARY_DIR "${CLHEP_DIR}/lib")
-set(CLHEP_LIBRARIES "CLHEP")
-message(STATUS "CLHEP at ${CLHEP_DIR}")
+target_link_libraries(g4lbnf libg4lbneDict.so ${Geant4_LIBRARIES} libdk2nuTree.so ${root_LIBRARIES} )
+#target_link_libraries(g4lbnf  ${CLHEPLIBDIR}/libCLHEP.so )
+				  
+#----------------------------------------------------------------------------
+# Install the executable to 'bin' directory under CMAKE_INSTALL_PREFIX
+#
+install(TARGETS g4lbnf  DESTINATION bin)
 
-set(GEANT4_INCLUDE_DIR "${GEANT4_DIR}/include/geant4")
-set(GEANT4_LIBRARY_DIR "${GEANT4_DIR}/lib")
-execute_process(
-    COMMAND ${GEANT4_DIR}/bin/geant4-config --libs
-    OUTPUT_VARIABLE GEANT4_LIBRARIES
-    OUTPUT_STRIP_TRAILING_WHITESPACE)
-message(STATUS "Geant4 at ${GEANT4_DIR}")
-
-
-link_directories("${XERCESC_LIBRARY_DIR}" "${CLHEP_LIBRARY_DIR}" "${GEANT4_LIBRARY_DIR}" "${DK2NU_LIBRARY_DIR}")
-include_directories("${PROJECT_SOURCE_DIR}/include" "${DK2NU_INCLUDE_DIR}" "${GEANT4_INCLUDE_DIR}" "${CLHEP_INCLUDE_DIR}" "${XERCESC_INCLUDE_DIR}")
-file(GLOB sources ${PROJECT_SOURCE_DIR}/src/*.cc)
-file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.hh)
-
-ROOT_GENERATE_DICTIONARY(g4lbnedict ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh ${PROJECT_SOURCE_DIR}/include/LBNEDataNtp_t.hh  LINKDEF Linkdef.h OPTIONS -p)
-
-add_executable(g4lbne g4lbne.cc ${sources} ${headers} g4lbnedict.cxx)
-target_link_libraries(g4lbne ${ROOT_LIBRARIES} Tree ${GEANT4_LIBRARIES} ${CLHEP_LIBRARIES} ${XERCESC_LIBRARIES} ${DK2NU_LIBRARIES})
-
-install(TARGETS g4lbne DESTINATION bin)
