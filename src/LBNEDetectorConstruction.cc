@@ -78,7 +78,7 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
 //
    fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *CLHEP::m; // There...  
    fConstructSimpAbsorber = false;
-   fConstructSculptedAbsorber = false;
+   fConstructSculptedAbsorber = true;
    
 }
 
