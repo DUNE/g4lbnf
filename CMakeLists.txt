@@ -24,7 +24,7 @@ find_package(Geant4 REQUIRED)
 #
 find_package(ROOT REQUIRED)
 include_directories(${ROOT_INCLUDE_DIR}) # should do the trick, but may be not..Needt root v5_34_25a or later
-include_directories({$ROOT_LIBRARY_DIR})
+include_directories(${ROOT_LIBRARY_DIR})
 include_directories($ENV{ROOTSYS}/include ) #just to make sure..	    
 #
 #----------------------------------------------------------------------------
@@ -55,20 +55,22 @@ SET(CLHEPLIBDIR $ENV{CLHEP_LIB_DIR})
 # Add the executable, and link it to the Geant4 libraries
 #
 link_directories(${CLHEPLIBDIR} $ENV{DK2NU_FQ_DIR}/lib ${PROJECT_SOURCE_DIR}/build)
+#
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/build) # just for libg4lbnfDict.so
 #	
 #
-#add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/src/g4lbneCint.cc COMMAND rootcint -f 
-#                   ${PROJECT_SOURCE_DIR}/g4lbneCint.cc -c
-#		   ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh ${PROJECT_SOURCE_DIR}/include/LBNEDataNtp_t.hh 
-#		   ${PROJECT_SOURCE_DIR}/Linkdef.h)
+add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/g4lbnfCint.cc ${PROJECT_SOURCE_DIR}/g4lbnfCint.h COMMAND rootcint -f 
+                   ${PROJECT_SOURCE_DIR}/g4lbnfCint.cc -c
+		   ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh ${PROJECT_SOURCE_DIR}/include/LBNEDataNtp_t.hh 
+		   ${PROJECT_SOURCE_DIR}/Linkdef.h)
 #		   
-add_library(g4lbneDict SHARED ${PROJECT_SOURCE_DIR}/g4lbneCint.cc
+add_library(g4lbnfDict SHARED ${PROJECT_SOURCE_DIR}/g4lbnfCint.cc
             ${PROJECT_SOURCE_DIR}/src/TrackPoint_t.cc 
 	    ${PROJECT_SOURCE_DIR}/src/LBNEDataNtp_t.cc )
 #	    
 add_executable(g4lbnf  g4lbnf.cc ${sources} ${headers} ${hheaders} ${physics} )
 
-target_link_libraries(g4lbnf libg4lbneDict.so ${Geant4_LIBRARIES} libdk2nuTree.so ${root_LIBRARIES} )
+target_link_libraries(g4lbnf g4lbnfDict ${Geant4_LIBRARIES} libdk2nuTree.so ${root_LIBRARIES} )
 #target_link_libraries(g4lbnf  ${CLHEPLIBDIR}/libCLHEP.so )
 				  
 #----------------------------------------------------------------------------
