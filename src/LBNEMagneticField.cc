@@ -117,7 +117,6 @@ fSkinDepthInnerRad(1.0e10*CLHEP::mm) // Unrealistic high, because that was the d
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
         }
 //       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
-      }
     } // Polycone, Parabolic style...or straight...   
   } else {
      const LBNEVolumePlacementData *plDat = aPlacementHandler->Find("Bfield", 
