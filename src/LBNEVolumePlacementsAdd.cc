@@ -11,7 +11,9 @@
 #include "G4Material.hh"
 #include "G4Box.hh"
 #include "G4Tubs.hh"
+
 #include "G4Polycone.hh"
+#include "G4GenericPolycone.hh"
 #include "G4Trap.hh"
 #include "G4Cons.hh"
 #include "G4Torus.hh"
@@ -1566,7 +1568,7 @@ void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlaceme
 
   std::ostringstream vNameInnerStr; vNameInnerStr << "Horn" << (iH+1) << "PolyInnerC";
   G4String vNameInner(vNameInnerStr.str());
-  G4Polycone* aPCon = new G4Polycone(vNameInner, 0., 360.0*CLHEP::deg, static_cast<int>(zz.size()), 
+  G4GenericPolycone* aPCon = new G4GenericPolycone(vNameInner, 0., 360.0*CLHEP::deg, static_cast<int>(zz.size()), 
 	                                    &allRads[0], &zz[0]);
   G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;   posTmp[2] = 0.;  
   G4LogicalVolume *pCurrent = new G4LogicalVolume(aPCon, 
@@ -1628,7 +1630,7 @@ void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlaceme
      }
      std::ostringstream vNameInnerWStr; vNameInnerWStr << "Horn" << (iH+1) << "PolyInnerCWaterL";
      G4String vNameInnerW(vNameInnerWStr.str());
-     G4Polycone* aPConW5 = new G4Polycone(vNameInnerW, 0.*CLHEP::deg, 360.0*CLHEP::deg, static_cast<int>(allWaterRads.size()), 
+     G4GenericPolycone* aPConW5 = new G4GenericPolycone(vNameInnerW, 0.*CLHEP::deg, 360.0*CLHEP::deg, static_cast<int>(allWaterRads.size()), 
 	                                    &allWaterRads[0], &zzWater[0]);
      posTmp[0] = 0.; posTmp[1] = 0.;   posTmp[2] = 0.;  
      G4LogicalVolume *pCurrentW5 = new G4LogicalVolume(aPConW5, 
