@@ -133,7 +133,6 @@ public:
  
   void PlaceFinalHorn1(G4PVPlacement *mother,  G4PVPlacement *motherDownstrTarget);
   void PlaceFinalNoSplitHorn1(G4PVPlacement *mother, G4PVPlacement *motherTop); //2nd argument is to place plug in Horn1. 
-  void PlaceFinalSimpleHorn1Poly(G4PVPlacement *mother); // For Horn1 Optimization studies.  
   void UpdateParamsForHorn1MotherPoly();
 // August 2015 Multiple Horns 
   void PlaceFinalSimpleHornPolyNumber( size_t iHorn, G4PVPlacement *mother); // For Horns Optimization studies. 
