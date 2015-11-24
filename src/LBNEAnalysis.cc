@@ -305,7 +305,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
          pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
          fDk2Nu  = new bsim::Dk2Nu;
          fDkMeta = new bsim::DkMeta;
-	 snprintf(nuNtupleFileName, 1023, "%s_%03d.root",
+	 snprintf(nuNtupleFileName, 1023, "%s_%05d.dk2nu.root",
 	   (pRunManager->GetOutputDk2NuFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
 	 fOutFileDk2Nu = new TFile(nuNtupleFileName,"RECREATE","root ntuple");
 	 std::cerr << "Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
