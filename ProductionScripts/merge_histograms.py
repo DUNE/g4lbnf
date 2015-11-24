@@ -135,7 +135,7 @@ parser.add_option("-i", "--input_dir", dest="input_dir",
 parser.add_option("-o", "--output_dir", dest="output_dir",
                   help="Input directory", default="/lbne/data/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-l","--location",dest="location",help="detector location",default="LBNEFD")
-parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r3p9")
+parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r3p10")
 
 (options, args) = parser.parse_args()
 
