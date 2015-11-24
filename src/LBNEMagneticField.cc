@@ -96,8 +96,7 @@ fSkinDepthInnerRad(1.0e10*CLHEP::mm) // Unrealistic high, because that was the d
        fRadsInnerC.clear();
        fRadsOuterC.clear();
 //       std::cerr << " Check coordinates of inner radius of Horn1 Polycone inner conductor... fOuterRadius " << fOuterRadius << std::endl;
-     }
-     if (aPlacementHandler->IsHornPnParabolic(1)) {
+       if (aPlacementHandler->IsHornPnParabolic(1)) {
          size_t nPts = aPlacementHandler->GetHornParabolicNumInnerPts(0);
          const double epsil = 0.050*CLHEP::mm; // from LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum
          for (size_t k=0; k !=  nPts; k++) {
@@ -117,6 +116,7 @@ fSkinDepthInnerRad(1.0e10*CLHEP::mm) // Unrealistic high, because that was the d
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
         }
 //       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
+      }
     } // Polycone, Parabolic style...or straight...   
   } else {
      const LBNEVolumePlacementData *plDat = aPlacementHandler->Find("Bfield", 
