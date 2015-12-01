@@ -77,13 +77,13 @@ class LBNETrajectory : public G4VTrajectory
       
    inline G4int GetMaterialNumber1rst() const 
    {return fMaterialNumber1rst;}
-   inline void SetMaterialNumber1rst(G4double m)
-   {fMaterialNumber1rst = m;}
+   inline void SetMaterialNumber1rst(G4double matNum)
+   {fMaterialNumber1rst = matNum;}
    
    inline G4int GetMaterialNumberLast() const 
    {return fMaterialNumberLast;}
-   inline void SetMaterialNumberLast(G4double m)
-    {fMaterialNumberLast = m;}
+   inline void SetMaterialNumberLast(G4double matNum)
+    {fMaterialNumberLast = matNum;}
    
    inline G4String GetVolName1rst() const 
    {return fVolName1rst;}
