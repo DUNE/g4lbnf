@@ -46,6 +46,7 @@
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWith3Vector.hh"
 #include "G4ThreeVector.hh"
+#include "G4SystemOfUnits.hh"
 
 class LBNESurveyedPt;
 
@@ -133,6 +134,16 @@ public:
       if (aName == it->GetName()) return it;
     }
    return fData.end();
+  }
+  inline bool IsVolumeMisaligned(const std::string &vName) const { 
+    for(std::vector<LBNESurveyedPt>::const_iterator it=fData.begin(); it!=fData.end(); ++it) {
+      if (it->GetName().find(vName) != std::string::npos) {
+        G4ThreeVector pp = it->GetPosition();
+	if (std::abs(pp[0]) > 1.0e-6*CLHEP::mm) return true;
+	if (std::abs(pp[1]) > 1.0e-6*CLHEP::mm) return true;
+      }
+    }
+    return false;
   }
   inline void setPointPosition(const std::string &aName, const G4ThreeVector &position) {
     for(std::vector<LBNESurveyedPt>::iterator it=fData.begin(); it!=fData.end(); ++it) {
