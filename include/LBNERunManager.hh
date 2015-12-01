@@ -112,7 +112,7 @@ public:
    inline G4String GetPhysicsListName() const {return fPhysicsListName; }
    inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
    inline G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
-   inline void SetDetectorLocationFileName(G4String &s) { fDetectorLocationFileName = s;}
+   inline void SetDetectorLocationFileName(G4String &sDetLocName) { fDetectorLocationFileName = sDetLocName;}
     inline bool GetCreateTargetOutput() const {return fCreateTargetOutput;}
    inline void SetCreateTargetOutput(bool t) {fCreateTargetOutput = t;}
     inline bool GetCreateTrkPlaneH1Output() const {return fCreateTrkPlaneH1Output;}
