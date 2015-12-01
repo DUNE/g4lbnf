@@ -298,6 +298,9 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
    // Now we finish the carving the downstream air buffer,  to avoid extra concrete..
    // We assume a simple alvove, 1.5 m. radius.  
    //
+   /*
+   ** This seems to cause the complete loss of muons at the back wall, over a radius of 1.5 m... 
+   ** There is an overlap.. to be fixed.. When we have a design for the muon wall.  
    {
      const double radAlcove = 1.5*CLHEP::m;
      std::cerr << " Final air buffer...  " << lengthCylBuffer << " shortLengthCylBuffer " 
@@ -317,5 +320,6 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
        new G4PVPlacement((G4RotationMatrix *) 0, shiftZby2, airBuffVol, aAirBuffTStrD+std::string("_P") , topVol, false, 1, true);    
      }
    }
+   */
   
 }
