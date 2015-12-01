@@ -1590,9 +1590,9 @@ LBNEVolumePlacementData*
 	// We shift the Z position by half the length, such the relative definition is the same as for the other volumes. 
 	std::vector<double> zz(fMotherHorn1AllLengths);
 	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;
-	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
-	for (size_t k=0; k!= zz.size(); k++) 
-	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
+//	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
+//	for (size_t k=0; k!= zz.size(); k++) 
+//	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
         G4GenericPolycone* aPCon = new G4GenericPolycone(volumeName, 0.*CLHEP::degree, 360.0*CLHEP::degree, static_cast<int>(fMotherHorn1AllLengths.size()), 
 	                                    &fMotherHorn1AllRads[0], &zz[0]);
 	if (fFillHornsWithArgon) {  				    
@@ -1604,6 +1604,12 @@ LBNEVolumePlacementData*
         info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - lastCorrOnHorn1; // Probably needs corrections.
 	// Indeed... No need for this last correction.. if Custom Horn1. November 7 2014. 
 	if (fUseHorn1Polycone || fUseHornsPolycone)  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - 0.005*CLHEP::mm;
+	// if Horn1 is tilted, leave some room downstream.. Testing here, I should find out what that misalignment is.. 
+	//	
+        LBNESurveyor* theSurvey = LBNESurveyor::Instance();
+	const std::string myHorn1SName("Horn1");
+	// Use a fixed shift for now.  To be refine when (if ever) we do the systemac analysis on misalignment. 
+        if (theSurvey->IsVolumeMisaligned(myHorn1SName)) info.fPosition[2] -= 5.0*CLHEP::mm;
 	std::cerr << " Horn1Poly Placed, long. info, length  " 
                   << info.fParams[2] << " at Z = " << info.fPosition[2] << std::endl;
       }
@@ -2059,9 +2065,9 @@ bool LBNEVolumePlacements::CheckOverlaps(const G4PVPlacement *plVol, G4int res, 
         // and finally to current volume's coordinate system
         //
         G4ThreeVector mp2 = Td.TransformPoint(dPoint);
-        G4ThreeVector ms = Tm.Inverse().TransformPoint(mp2);
+        G4ThreeVector msMp2 = Tm.Inverse().TransformPoint(mp2);
 
-        if (solid->Inside(ms)==kInside)
+        if (solid->Inside(msMp2)==kInside)
         {
           if (verbose)  G4cout << G4endl;
           if (verbose)  G4cout << "WARNING - G4PVPlacement::CheckOverlaps()" << G4endl
