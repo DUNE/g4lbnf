@@ -1384,9 +1384,9 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
           double rstep=(fHornsPolyListRinThickZVects[iH][k][0]-fHornsPolyListRinThickZVects[iH][k+1][0])/(double)np;
       //      std::cout<<"HornsPoly Param "<<a<<" "<<c<<" "<<np<<" "<<rstep<<" "<<k<<std::endl; /* for debugging */
           for(int numr=0; numr<np; numr++){
-	    double rad=fHornsPolyListRinThickZVects[iH][k][0]-numr*rstep;
-	    double zl=a*(rad*rad)+c-epsil;
-	    double rl = (rad>epsil) ? (rad-epsil) : rad;
+	    double radTmp1=fHornsPolyListRinThickZVects[iH][k][0]-numr*rstep;
+	    double zl=a*(radTmp1*radTmp1)+c-epsil;
+	    double rl = (radTmp1 > epsil) ? (radTmp1 - epsil) : radTmp1;
 	    fMotherHornsAllLengths[iH].push_back(zl);
 	    fMotherHornsAllRads[iH].push_back(rl);
 	    fMotherHornsAllThick[iH].push_back(fHornsPolyListRinThickZVects[iH][k][1]);
