@@ -809,7 +809,10 @@ void LBNESteppingAction::StudyCheckOverlap(const G4Step * theStep) {
            std::sqrt(prePtr->GetPosition()[0]*prePtr->GetPosition()[0] +
 	         prePtr->GetPosition()[1]*prePtr->GetPosition()[1]) 
 	   << ", " << volNamePre  << " to " << postPtr->GetPosition() << ", " 
-	   << volNamePost << " mat from " << matNamePre << " to " << matNamePost << std::endl;
+	   << volNamePost << " mat from " << matNamePre << " to " << matNamePost;
+	   if (std::abs(theTrack->GetParticleDefinition()->GetPDGEncoding()) == 13) {
+	     std::cout << " Ek " << theTrack->GetKineticEnergy()/CLHEP::GeV << std::endl;
+	   } else { std::cout << std::endl; }
    /* These debugging statement may cause a fatal exception, because A and/or Z not defined for mixtures.. 
 	   if (matNamePost.find("Targ") != std::string::npos) {
 	     std::cout << " Target material found, Z " << volPost->GetMaterial()->GetZ() << " A " 
