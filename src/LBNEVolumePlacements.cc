@@ -316,7 +316,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //
 // Ad the decay pipe snout info, this is not very long... 
 //
-   fDecayPipeLongPosition = 17.3*CLHEP::m; // Tentatively fixzed!!! See "Location Plans and List of Drawing, LBNE CD1 review, CDR-30" 
+// Old NuMI definition 
+//   fDecayPipeLongPosition = 17.3*CLHEP::m; // Tentatively fixzed!!! See "Location Plans and List of Drawing, LBNE CD1 review, CDR-30" 
    // However, for the purpose of Horn placement optimization, this could be overwritten in 
    // ExtendChaseLengthForHorn2 Paul Lebrun, Feb 2015
    // This will be the case for LBNF 
