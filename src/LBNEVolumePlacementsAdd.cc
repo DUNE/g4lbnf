@@ -1323,6 +1323,7 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
  //
  // Convert the array of 3-vector to the fMotherHorn1AllLengths, AllRads
  //
+ std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, index " << iH << std::endl;
  if (fMotherHornsAllLengths.size() != static_cast<size_t>(fUseNumberOfHornsPoly)) {
    G4Exception("LBNEVolumePlacements::UpdateParamsForHornsMotherPoly", 
               " ", FatalErrorInArgument, "Inconsistency in the number of simple Polycone Horns "); 
@@ -1441,20 +1442,29 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
 	               " ", FatalErrorInArgument, mStr.c_str());
    
     }
-    double zCurr = fHornsPolyZStartPos[iHH] + fMotherHornsAllLengths[iHH][fMotherHornsAllLengths[iHH].size()-1] + 1.0*CLHEP::mm;
+    double zPosPtLast = fMotherHornsAllLengths[iHH][fMotherHornsAllLengths[iHH].size()-1];
+    double zCurr = fHornsPolyZStartPos[iHH] + zPosPtLast + 1.0*CLHEP::mm;
     bool badLength= false;
+    std::ostringstream mblStrStr;     
     if (iHH == static_cast<size_t>(fUseNumberOfHornsPoly-1)) {
       badLength = (zCurr > fDecayPipeLongPosition);
+      if (badLength) 
+       mblStrStr << " Likely longitudinal overlap for Horn  " 
+                                           << (iHH+1) << " Z End of this horn " << zCurr/CLHEP::m << " meters" << std::endl  
+					   << " ZStart of this horn   "  << fHornsPolyZStartPos[iHH] << " length" 
+					   << zPosPtLast <<  " Start of decay Pipe  " << fDecayPipeLongPosition << std::endl;
     } else { 
       badLength = ((zCurr + 1.0*CLHEP::mm) > fHornsPolyZStartPos[(iHH+1)]); 
+      if (badLength) 
+       mblStrStr << " Likely longitudinal overlap for Horn  " 
+                                           << (iHH+1) << " Z End of this horn " << zCurr/CLHEP::m << " meters" << std::endl  
+					   << " ZStart of this horn   "  << fHornsPolyZStartPos[iHH] << " length  " 
+					   << zPosPtLast <<  " Start ofNext horn   " << fHornsPolyZStartPos[iHH+1] << std::endl;
     }
     if (badLength) {
-       std::ostringstream mStrStr; mStrStr << " Likely longitudinal overlap for Horn  " 
-                                           << (iHH+1) << " Z End of this horn " << zCurr/CLHEP::m << " meters" << std::endl  
-					   << " zcurr " << zCurr << " ZStart  " << fHornsPolyZStartPos[iHH] ;
-       std::string mStr(mStrStr.str()); 
+       std::string mblStr(mblStrStr.str()); 
            G4Exception("LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum",
-	               " ", FatalErrorInArgument, mStr.c_str());
+	               " ", FatalErrorInArgument, mblStr.c_str());
     }
     const bool badOutRadius = (fHornsPolyOuterRadius[iH] > (fChaseWidthForLBNF - 152.4*CLHEP::mm));
     if (badOutRadius) {
@@ -1476,7 +1486,8 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
     std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, setting Horn1 length to " << 
        fHorn1Length << std::endl;
   }
-  this->DumpAllHornsPolyconeParameters();
+  // make sure they are all defined... 
+  if (iH == fMotherHornsAllLengths.size()-1) this->DumpAllHornsPolyconeParameters();
 }
 
 void LBNEVolumePlacements::DumpAllHornsPolyconeParameters() {
