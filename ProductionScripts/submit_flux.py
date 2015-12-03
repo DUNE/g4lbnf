@@ -84,7 +84,7 @@ if options.output_dir.find("$USER")>=0:
 # Determine G4LBNE Version
 #
 ###################################################
-version="v3r3p10"
+version="v3r4"
 
 
 ###################################################
@@ -92,7 +92,7 @@ version="v3r3p10"
 # Check validity of specified options
 #
 ###################################################
-g4lbne_executable=options.g4lbne_dir+"/g4lbne";
+g4lbne_executable=options.g4lbne_dir+"/g4lbnf";
 	
 if not os.path.exists(g4lbne_executable):
     print "ERROR: I can't find a g4lbne executable at "+g4lbne_executable
@@ -237,8 +237,10 @@ for i in range(int(options.first_job),int(options.last_job)+1):
             print "ERROR: The macro "+macro_template+" does set the horn current; please add a line such as /LBNE/det/seHornCurrent 200 kA to your macro template"
             sys.exit()
 
-    # Write the script that will run on the grid
-    script_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac","_"+str(i).zfill(3)+".sh")
+# Write the script that will run on the grid
+if 1>0:
+
+    script_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac",".sh")
     wrapper = open(script_filename, 'w')
 
     wrapper.write("source "+g4lbne_setup+" \n\n")
@@ -247,34 +249,48 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     if(options.interactive):
         on_grid = "false";
 
+    offset = options.first_job
+    wrapper.write("export run_number=$(($PROCESS+"+offset+")) \n")
+    wrapper.write("export padded_run_number=`printf \"%03g\" $(($PROCESS+"+offset+"))` \n")
+    wrapper.write("export padded_run_number5=`printf \"%05g\" $(($PROCESS+"+offset+"))` \n")
+
+    new_macro_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac","_${padded_run_number}.mac")
+
     local_macro_path = "$_CONDOR_SCRATCH_DIR/"+os.path.basename(new_macro_filename)
-    wrapper.write("ifdh cp  "+ new_macro_filename+" "+local_macro_path+" \n")
-    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+local_macro_path+'\n\n')
+
+    if options.interactive:
+	    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
+    else:
+	    wrapper.write("ifdh cp  "+ new_macro_filename+" "+local_macro_path+" \n")
+	    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+local_macro_path+'\n\n')
+
+
 
     # copy the output
-    ntuple_output = file_prefix+"_"+str(i).zfill(3)+".root";
-    dk2nu_output = file_prefix+"_Dk2Nu_"+str(i).zfill(3)+".root";
-    ndhisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEND.root";
-    fdhisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD.root";
-    ndfmchisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEND_fastmc.root";
-    fdfmchisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD_fastmc.root";
-    ndglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEND_globes_flux.txt";
-    fdglobeshisto_output = "histos_"+file_prefix+"_"+str(i)+"_LBNEFD_globes_flux.txt";
+    ntuple_output = file_prefix+"_${padded_run_number}.root";
+    dk2nu_output = file_prefix+"_${padded_run_number5}.dk2nu.root";
+    ndhisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND.root";
+    fdhisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD.root";
+    ndfmchisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND_fastmc.root";
+    fdfmchisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_fastmc.root";
+    ndglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND_globes_flux.root";
+    fdglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_globes_flux.root";
     userhisto_output = []
     userfmchisto_output = []
     userglobeshisto_output = []
     for pos in range(len(options.detx)):
-        userhisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+".root")
-        userfmchisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+"_fastmc.root")
-        userglobeshisto_output.append("histos_"+file_prefix+"_"+str(i)+"_USER"+str(pos)+"_globes_flux.root")
+        userhisto_output.append("histos_"+file_prefix+"_${run_number}_USER"+str(pos)+".root")
+        userfmchisto_output.append("histos_"+file_prefix+"_${run_number}_USER"+str(pos)+"_fastmc.root")
+        userglobeshisto_output.append("histos_"+file_prefix+"_${run_number}_USER"+str(pos)+"_globes_flux.root")
     
     if not options.notuples:
         wrapper.write("ifdh cp  "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
         wrapper.write("ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
 
     # make histograms
-    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"LBNEND\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
-    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"LBNEFD\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"'+str(i)+'\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
+    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"LBNEND\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"${run_number}\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
+    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"LBNEFD\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"${run_number}\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
+    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"USER0\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"${run_number}\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
 
     wrapper.write("echo blah\n")
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
@@ -290,7 +306,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
     os.chmod(script_filename,0777);
     
     # remove old files to prevent permissions conflicts
-    logfile = log_dir + os.path.basename(ntuple_output).replace(".root",".log");
+    logfile = log_dir + ntuple_output.split("/")[-1].replace(".root",".log").replace("_${padded_run_number}","");
     if os.path.exists(logfile):
         os.remove(logfile)
     if os.path.exists(ntuple_output):
@@ -317,16 +333,18 @@ for i in range(int(options.first_job),int(options.last_job)+1):
         if os.path.exists(userglobeshisto_output[pos]):
             os.remove(userglobeshisto_output[pos])
         
+    print "logfile",logfile
+
+    os.system("export X509_USER_PROXY=/tmp/lauras_kx509")
     # Submit the job
     if options.interactive:
 	    print "type "+script_filename+" to execute"
     elif options.osg:
-#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
-	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:
-	    os.system("jobsub_submit.py --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=dune -L "+logfile+" file:///"+script_filename);
-
-	
+	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --OS=SL6 --group=dune -L "+logfile+" file:///"+script_filename);
 
     print "DONE"
     
