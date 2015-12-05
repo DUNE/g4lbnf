@@ -214,7 +214,7 @@ for i in range(int(options.first_job),int(options.last_job)+1):
             if s.find("/LBNE/output/OutputNtpFileName")>=0:
                 newmac.write("/LBNE/output/OutputNtpFileName "+temp_dir+file_prefix+"\n")
             elif s.find("/LBNE/output/OutputDk2NuFileName")>=0:
-                newmac.write("/LBNE/output/OutputDk2NuFileName "+temp_dir+file_prefix+"_Dk2Nu\n")
+                newmac.write("/LBNE/output/OutputDk2NuFileName "+temp_dir+file_prefix+"\n")
             elif s.find("/LBNE/rndm/setRndmSeed")>=0:
                 newmac.write("/LBNE/rndm/setRndmSeed "+str(i)+"\n")
             elif s.find("/LBNE/run/setRunID")>=0:

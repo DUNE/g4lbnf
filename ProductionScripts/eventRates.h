@@ -282,6 +282,8 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   
     if(isDk2nu)
       flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_Dk2Nu_"+index_string+".root";
+
+
     // check that the file exists and is a valid root file
     TFile f(flux_file.c_str());
     if (!f.IsZombie())
@@ -309,7 +311,9 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   // if someone is making files from someone else's flux files
   // he/she probably wants to write to his own directory
   // instead of someone else's
-  std::string output_flux_dir = "/lbne/data2/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  std::string output_flux_dir = input_flux_dir+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  if(on_grid)
+    output_flux_dir = input_flux_dir;
   system(("mkdir -p "+output_flux_dir).c_str());
 
   ffilename = output_flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current;
