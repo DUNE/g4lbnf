@@ -11,7 +11,7 @@
 /LBNE/det/Use1p2MW True
 
 #
-/LBNE/det/seHornCurrent 200 kA
+/LBNE/det/seHornCurrent 230 kA
 #
 /LBNE/det/construct
 #
