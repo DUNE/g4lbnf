@@ -87,10 +87,13 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
    
    if (fOutHadronAtVectex.is_open()) {
       int myPid = aTrack->GetParticleDefinition()->GetPDGEncoding();
-      if (std::abs(myPid) == 211) {     
+      if ((std::abs(myPid) == 211) || (myPid == 2212) || 
+          (std::abs(myPid) == 321) || (std::abs(myPid) == 311) ||
+	  (std::abs(myPid) == 130) || (std::abs(myPid) == 310)) {     
         double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += aTrack->GetMomentum()[k]*aTrack->GetMomentum()[k];
         double pTot = std::sqrt(pTotSq)/CLHEP::GeV;
-        if ((myPid == 2212) || ((pTot > fStackingKillingThreshold) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
+//        if ((myPid == 2212) || ((pTot > fStackingKillingThreshold) && (pTot < 15.))) { // take all the proton, to check we are on target, and the relevant pions 
+        if ((myPid == 2212) || ((pTot > 0.001) && (pTot < 50.))) { // take all the proton, to check we are on target, and the relevant pions 
 	  int evtId = G4RunManager::GetRunManager()->GetCurrentEvent()->GetEventID();
 	  fOutHadronAtVectex << " " << evtId;
           for (int k=0; k != 3; k++) fOutHadronAtVectex << " " << aTrack->GetPosition()[k];
