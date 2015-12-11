@@ -144,6 +144,7 @@ public:
   void PlaceFinalHorn2(G4PVPlacement *mother);
   
   void PlaceFinalDecayPipeSnout(G4PVPlacement *mother);
+  double GetMaxRadiusMotherHorn1();
   			       
   void PrintAll() const;
 
@@ -269,6 +270,7 @@ public:
   inline void SetHorn1RadialRescale(double r) {fHorn1RadialRescale = r;}  
   inline double GetHorn2LongRescale() const {return fHorn2LongRescale;}  
   inline void SetHorn2LongRescale(double r) {fHorn2LongRescale = r;}  
+  inline double GetHorn2RadialRescale() {return fHorn2LongRescale;}  
   inline void SetHorn2RadialRescale(double r) {fHorn2RadialRescale = r;}  
   inline void SetHorn2RadialRescaleCst(double r) {fHorn2RadialRescaleCst = r;}  
   inline double GetHorn2LongPosition() const { return fHorn2LongPosition; }
