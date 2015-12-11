@@ -986,6 +986,9 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mo
 // 
 // We simply install steel, assumed low carbon...
 //
+   const double maxR1 =  fPlacementHandler->GetMaxRadiusMotherHorn1();
+         fPlacementHandler->Find(G4String("LBNFShielding"), G4String("Horn1PolyM1"), 
+	                         G4String("LBNEDetectorConstruction::ConstructLBNEShieldingHorn2"));
    const G4String nameM = mother->GetLogicalVolume()->GetName();
    const LBNEVolumePlacementData *plTop = 
          fPlacementHandler->Find(G4String("ShieldingHorn1"), nameM, 
@@ -1017,12 +1020,13 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mo
 // Sides 
 //
    G4String sName = G4String("ShieldingHorn1Side"); 
-   const double sWidth = 72.0*in;
+   const double sWidth = 65.0*in; // Reduced from 72 inches down to 65 to give room for Norn1 Mother volume 
+                                  // for Optimized design.
    const double sHeight = 270.8*in - 72.0*in - 4.0*CLHEP::cm; // oversize a bit, but no matter.. 
    const double sLength = plTop->fParams[2] - 2.*sHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *sBox = new G4Box(sName, sWidth/2., sHeight/2., sLength/2.);
    G4LogicalVolume *sLVol = new G4LogicalVolume(sBox, G4Material::GetMaterial(std::string("Slab_Stl")), sName); 
-   posTmp[0] = (-32.0 - 36.0)*in;
+   posTmp[0] = -maxR1 - 15.0*CLHEP::cm - sWidth/2.;
    posTmp[1] = sHeight/2. - horn1HeightAtMCZERO + 2.0*CLHEP::cm; 
    // MCZERO is G4 coordinate 0.0, the center of tunnel, so the above number needs to be corrected for the 
    // shift in the center of the mother volume  
@@ -1033,7 +1037,7 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mo
 	     
    new G4PVPlacement(&fRotBeamlineAngle, posTmp, sLVol, sName + std::string("_LeftP"),
                        mother->GetLogicalVolume(), false, 1, true);
-   posTmp[0] = (+32.0 + 36.0)*in;
+   posTmp[0] = maxR1 + 15.0*CLHEP::cm + sWidth/2.;
 //   std::cerr << "ConstructLBNEShieldingHorn1 .... "<< bName << " zShift side plate, Right  " << zShift 
 //	     << " thus, y position " << posTmp[1] << " coorection " << yCorr 
 //	     << std::endl << " .......  X = " << posTmp[0] << " Y " << posTmp[1] << std::endl;
@@ -1112,6 +1116,13 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother
          fPlacementHandler->Find(G4String("ShieldingHorn2"), nameM, 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEShieldingHorn2"));
 				 
+   const LBNEVolumePlacementData *plHorn2 = 
+         fPlacementHandler->Find(G4String("LBNFShielding"), G4String("Horn2TopLevel"), 
+	                         G4String("LBNEDetectorConstruction::ConstructLBNEShieldingHorn2"));
+//   std::cerr << " Horn2TopLevel params " << plHorn2->fParams[0] << " / " 
+//             << plHorn2->fParams[1] << 	" / " << plHorn2->fParams[2] <<   std::endl;  
+//   std::cerr << " Horn2TopLevel position " << plHorn2->fPosition[0] << " / " 
+//             << plHorn2->fPosition[1] << 	" / " << plHorn2->fPosition[2] <<   std::endl;  
    const double horn2Height = (37. + 17.3)*in; // ???? Checked final position of the bottom slab 
    // from drawing of page 30 of LBNE Doc 5339-v5 Vertical distance between the top of the bottom shielding 
    // and the beam line, at the geometricla center of Horn2.  				 
@@ -1141,24 +1152,38 @@ void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother
 //
 // Sides 
 //
+//
+// December 2015: Upgrade to v4.10, for which volume overlap problem cause real trouble. 
+// So, if we rescale Horn2 radially, we may not have enough room to place shielding on the sides. 
+// Note: this is still the old Chase width..
+// If LBNF Polycones horns are used, then the chase is extended 
+
    G4String sName = G4String("ShieldingHorn2Side"); 
-   const double sWidth = 52.0*in;
-   const double sHeight = 256.8*in - 52.0*in - 4.0*CLHEP::cm; // oversize a bit, but no matter.. 
+   double sWidth = 52.0*in;
+   double sHeight = 256.8*in - 52.0*in - 4.0*CLHEP::cm; // oversize a bit, but no matter.. 
+   double transvShift = plHorn2->fParams[1] + 1.0*CLHEP::cm;
+//   const double aHorn2RadialRescale = fPlacementHandler->GetHorn2RadialRescale();
+//   if ((aHorn2RadialRescale - 1.) > 0.) {
+//     sWidth -= (aHorn2RadialRescale - 1.)*20*in ; // Approximate radius of the Horn2 
+//     std::cerr << " Reducing the width of the side shielding at Horn2 from 1.32 m inches to " 
+//               << sWidth/CLHEP::m << " m " << std::endl;					  
+//     sHeight = 256.8*in - sWidth - 4.0*CLHEP::cm; 
+//   }
    const double sLength = plTop->fParams[2] - 2.*sHeight*std::abs(std::sin(fBeamlineAngle)) - 5.0*CLHEP::cm;
    G4Box *sBox = new G4Box(sName, sWidth/2., sHeight/2., sLength/2.);
    G4LogicalVolume *sLVol = new G4LogicalVolume(sBox, G4Material::GetMaterial(std::string("Slab_Stl")), sName); 
-   posTmp[0] = (-32.0 - 26.0)*in;
+   posTmp[0] = -transvShift - sWidth/2.;
    posTmp[1] = sHeight/2. - horn2Height + 2.0*CLHEP::cm; 
    // MCZERO is G4 coordinate 0.0, the center of tunnel, so the above number needs to be corrected for the 
    // shift in the center of the mother volume  
-   posTmp[1]  -= yCorr;
+     posTmp[1]  -= yCorr;
 //   std::cerr << "ConstructLBNEShieldingHorn2 .... "<< bName << " zShift side plate, left  " << zShift 
 //	     << " thus, y position " << posTmp[1] << " coorection " << yCorr 
 //	     << std::endl << " .......  X = " << posTmp[0] << " Y " << posTmp[1] << std::endl;
 	     
    new G4PVPlacement(&fRotBeamlineAngle, posTmp, sLVol, sName + std::string("_LeftP"),
                        mother->GetLogicalVolume(), false, 1, true);
-   posTmp[0] = (+32.0 + 26.0)*in;
+    posTmp[0] = transvShift + sWidth/2.;
 //   std::cerr << "ConstructLBNEShieldingHorn2 .... "<< bName << " zShift side plate, Right  " << zShift 
 //	     << " thus, y position " << posTmp[1] << " coorection " << yCorr 
 //	     << std::endl << " .......  X = " << posTmp[0] << " Y " << posTmp[1] << std::endl;
@@ -1326,6 +1351,8 @@ void LBNEDetectorConstruction::ConstructLBNFShielding(G4VPhysicalVolume *mother)
    const double heightTopBot = 0.5*(plMother->fParams[1] - 2.0*CLHEP::cm - fPlacementHandler->GetChaseWidthForLBNF());
    const double widthTopBot = plMother->fParams[0] - 2.0*CLHEP::cm;
    const double heightSide = (plMother->fParams[1] - 1.0*CLHEP::cm - 2.0*heightTopBot);
+   std::cerr << " Shielding parameters, width  " << widthSide << " htB " << heightTopBot 
+             << " widthTopBot " << widthTopBot << " heightSide " << heightSide << std::endl;
   // Bottom, or top, since the tunnel is symmetric. But we keep names, duplicate volume, but easier to debug.  
    G4String botName = G4String("LBNFChaseShieldBottom");
    G4Box *botBox = new G4Box(botName, widthTopBot/2., heightTopBot/2., lengthAll/2.);
