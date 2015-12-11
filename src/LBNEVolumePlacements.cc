@@ -2092,4 +2092,9 @@ bool LBNEVolumePlacements::CheckOverlaps(const G4PVPlacement *plVol, G4int res, 
 
   return false;
 }
+double LBNEVolumePlacements::GetMaxRadiusMotherHorn1() {
+  double maxR=-1.0;
+  for (size_t k=0; k!= fMotherHorn1AllRads.size(); k++) maxR = std::max(fMotherHorn1AllRads[k], maxR);
+  return maxR; 
+}
 
