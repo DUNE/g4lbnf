@@ -1323,7 +1323,8 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
  //
  // Convert the array of 3-vector to the fMotherHorn1AllLengths, AllRads
  //
- std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, index " << iH << std::endl;
+ const bool debugIsOn = false;
+ if (debugIsOn) std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, index " << iH << std::endl;
  if (fMotherHornsAllLengths.size() != static_cast<size_t>(fUseNumberOfHornsPoly)) {
    G4Exception("LBNEVolumePlacements::UpdateParamsForHornsMotherPoly", 
               " ", FatalErrorInArgument, "Inconsistency in the number of simple Polycone Horns "); 
@@ -1358,21 +1359,29 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
  fMotherHornsAllRads[iH].push_back(rOut);
  fMotherHornsAllLengths[iH].push_back(0.);
  fMotherHornsAllThick[iH].push_back(0.25*25.4*CLHEP::mm);
+ if (debugIsOn) std::cerr<< " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum... for IH " 
+                         << iH <<std::endl; /* for debugging */
  for(size_t k=0; k != fHornsPolyListRinThickZVects[iH].size(); k++) {
     const double r =  fHornsPolyListRinThickZVects[iH][k][0] - epsil;
     const double z =  fHornsPolyListRinThickZVects[iH][k][2] + epsil;
     const double thick = fHornsPolyListRinThickZVects[iH][k][1];
+    if (debugIsOn) std::cerr<< "  ..... at k  "<< k << " z  " << fHornsPolyListRinThickZVects[iH][k][2] 
+                << " r "<< fHornsPolyListRinThickZVects[iH][k][0] 
+                << " thick " << thick << std::endl; /* for debugging */
     // Not the last point
     if (fPolyconeHornsAreParabolic[iH]) { 
-      if(k+1!=fHorn1PolyListRinThickZVects.size()){
-      // If the radius changes it could be a parabola
-        if(fHornsPolyListRinThickZVects[iH][k][0]!=fHornsPolyListRinThickZVects[iH][k+1][0]){
+      if(k+1!=fHornsPolyListRinThickZVects[iH].size()){
+      // If the radius changes it could, should be a parabola
+       if (debugIsOn) std::cerr<< "  ..... Delta R at k  "<< k << " to  " << k+1 << " = " <<
+           std::abs(fHornsPolyListRinThickZVects[iH][k][0] - fHornsPolyListRinThickZVects[iH][k+1][0]) << std::endl;
+       if(std::abs(fHornsPolyListRinThickZVects[iH][k][0] - fHornsPolyListRinThickZVects[iH][k+1][0]) > 1.5*mm){
           double a=(fHornsPolyListRinThickZVects[iH][k][2]-fHornsPolyListRinThickZVects[iH][k+1][2])/
 	           (fHornsPolyListRinThickZVects[iH][k][0]*fHornsPolyListRinThickZVects[iH][k][0]-
 		     fHornsPolyListRinThickZVects[iH][k+1][0]*fHornsPolyListRinThickZVects[iH][k+1][0]);
          // z=a*r^2+c  --> a=(z1-z2)/(r1^2-r2^2)
 // Check for a flange ... a flange is a very rapid change in r over small change in z
 //      if(std::abs(a)<1.e-4)continue;
+         if (debugIsOn) std::cerr<< " ....radial jump...   at k  "<< k << " a " << a << std::endl; /* for debugging */
          if(std::abs(a)<1.e-4){
           fMotherHornsAllLengths[iH].push_back(z);
           fMotherHornsAllRads[iH].push_back(r);
@@ -1383,7 +1392,8 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
       // 1 mm radial spacing?  Number of points
           int np=((int)std::abs(fHornsPolyListRinThickZVects[iH][k][0]-fHornsPolyListRinThickZVects[iH][k+1][0]))+1;
           double rstep=(fHornsPolyListRinThickZVects[iH][k][0]-fHornsPolyListRinThickZVects[iH][k+1][0])/(double)np;
-      //      std::cout<<"HornsPoly Param "<<a<<" "<<c<<" "<<np<<" "<<rstep<<" "<<k<<std::endl; /* for debugging */
+          if (debugIsOn) std::cerr<< "  ..... ..... Parabolic section intiated at k... "<< k << " a " << a << " c " << c << 
+	        " np " << np << " z "<< z << std::endl; /* for debugging */
           for(int numr=0; numr<np; numr++){
 	    double radTmp1=fHornsPolyListRinThickZVects[iH][k][0]-numr*rstep;
 	    double zl=a*(radTmp1*radTmp1)+c-epsil;
@@ -1398,6 +1408,7 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
           fMotherHornsAllLengths[iH].push_back(z);
           fMotherHornsAllRads[iH].push_back(r);
           fMotherHornsAllThick[iH].push_back(fHornsPolyListRinThickZVects[iH][k][1]);
+	  if (fPolyconeHornsAreParabolic[iH]) std::cerr << " ..... Keep linear profile at k " << k << std::endl;
         }
       }  else { // the last point
         fMotherHornsAllLengths[iH].push_back(z);
@@ -1423,7 +1434,7 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
   fMotherHornsAllRads[iH].push_back(rOut);
   fHornsLength[iH] = zLast + 2.0*epsil;
   fMotherHornsAllThick[iH].push_back(0.25*25.4*CLHEP::mm);
-  std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPoly, total length of Horn " << (iH + 1) << 
+  if (debugIsOn) std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPoly, total length of Horn " << (iH + 1) << 
             " = " <<  zLast <<  " Length of thickneses " << fMotherHornsAllThick[iH].size() << std::endl;
   //
   // Check the consistency 
@@ -1483,7 +1494,7 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
     fMotherHorn1AllRads = fMotherHornsAllRads[iH];
     fMotherHorn1AllThick = fMotherHornsAllThick[iH];
     fHorn1Length = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size()-1] + 1.0*CLHEP::mm;
-    std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, setting Horn1 length to " << 
+    if (debugIsOn) std::cerr << " LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum, setting Horn1 length to " << 
        fHorn1Length << std::endl;
   }
   // make sure they are all defined... 
@@ -1514,7 +1525,7 @@ void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlaceme
 // since we skip the outer conductor, but we install the nearly vertical flange.
 // Correction: we do not put a water layer on the vertical flange..   
 //
-  const bool debugIsOn = true;
+  const bool debugIsOn = false;
   if (debugIsOn) std::cerr << " LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber " << iH  << " num segments " 
                            << fMotherHornsAllRads[iH].size() << std::endl;
   std::vector<double> innerRads(fMotherHornsAllRads[iH].size()-2);
