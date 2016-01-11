@@ -113,6 +113,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
  // However, the tests are "weak", i.e., do not explore all corners. 
  // Let us protect our-self here again infinite loop 
  //
+
  if (theStep->GetStepLength() < 1.0e-15) {   
    fNConsecutivSmallSteps++;
    if (fNConsecutivSmallSteps > 5000) {
@@ -1311,15 +1312,17 @@ void LBNESteppingAction::InitiateHadronFluxFromTargetASCII() const {
    }
    if (fStrHadronFluxFromTargetASCII.is_open()) fStrHadronFluxFromTargetASCII.close();
    fStrHadronFluxFromTargetASCII.open(fName.c_str());
-   fStrHadronFluxFromTargetASCII << " X Y Z Px Py Pz Id " << std::endl;
-   std::cout << " LBNESteppingAction::InitiateHadronFluxFromTargetASCII, Opening file " << 
+   fStrHadronFluxFromTargetASCII << " evt tr id x y z px py pz w " << std::endl;
+   std::cerr << " LBNESteppingAction::InitiateHadronFluxFromTargetASCII, Opening file " << 
         fName << std::endl;
-   
+   if (doGenerateHadronFluxFromTargetASCII) 
+     std::cerr << " O.K., ready for HadronFluxFromTargetASCII.... in... " << this << std::endl;
 }
 void LBNESteppingAction::FillHadronFluxFromTargetASCII(const G4Step *theStep) const {
 
    G4Track * theTrack = theStep->GetTrack();
    if (theTrack->GetPosition()[2] > 3500.) return; // Hopefully, the target is not longer.. 
+//   std::cerr << " LBNESteppingAction::FillHadronFluxFromTargetASCII At z  " << theTrack->GetPosition()[2] << std::endl;
    G4StepPoint* prePtr = theStep->GetPreStepPoint();
    if (prePtr == 0) return;
    G4StepPoint* postPtr = theStep->GetPostStepPoint();
@@ -1330,14 +1333,23 @@ void LBNESteppingAction::FillHadronFluxFromTargetASCII(const G4Step *theStep) co
    G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();
    std::string volNamePost(volPost->GetName());
    std::string volNamePre(volPre->GetName());
-   if (((volNamePost.find("TargetNoSplitHelium") != std::string::npos) || 
-        (volNamePost.find("TargetNoSplitHeCont") != std::string::npos)) && 
-       (volNamePre.find("TargetUsptreamSimpleCyl") != std::string::npos)) {
+//   std::cerr << " LBNESteppingAction::FillHadronFluxFromTargetASCII volNamePre " 
+//      << volNamePre << " Post " << volNamePost << std::endl;
+//   if (((volNamePost.find("TargetNoSplitHelium") != std::string::npos) || 
+//        (volNamePost.find("TargetNoSplitHeCont") != std::string::npos)) && 
+//       (volNamePre.find("TargetUsptreamSimpleCyl") != std::string::npos)) {
+     if ((volNamePre.find("TargetNoSplitHelium") != std::string::npos) && 
+         (volNamePost.find("TargetNoSplitHeContainer") != std::string::npos)) {
      double pTotSq = 0; for (int k=0; k != 3; k++) pTotSq += theTrack->GetMomentum()[k]*theTrack->GetMomentum()[k];
      if (pTotSq < 2500) return;
+     G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
+     fStrHadronFluxFromTargetASCII << " " << evtno << " " << theTrack->GetTrackID() << " " 
+                                   <<  theTrack->GetParticleDefinition()->GetPDGEncoding();
+    
      for (int k=0; k != 3; k++) fStrHadronFluxFromTargetASCII << " " << postPtr->GetPosition()[k];
      for (int k=0; k != 3; k++) fStrHadronFluxFromTargetASCII << " " << (theTrack->GetMomentum()[k])/CLHEP::GeV;
-     fStrHadronFluxFromTargetASCII << " " << theTrack->GetParticleDefinition()->GetPDGEncoding(); 
+     LBNETrackInformation* info = (LBNETrackInformation*)(theTrack->GetUserInformation());
+     fStrHadronFluxFromTargetASCII << " " << info->GetNImpWt(); 
      fStrHadronFluxFromTargetASCII << std::endl;
      //
      // To speed up the detection of missing pion (with respect to FLUKA)
