@@ -273,15 +273,15 @@ if 1>0:
     fdhisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD.root";
     ndfmchisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND_fastmc.root";
     fdfmchisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_fastmc.root";
-    ndglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND_globes_flux.root";
-    fdglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_globes_flux.root";
+    ndglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND_globes_flux.txt";
+    fdglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_globes_flux.txt";
     userhisto_output = []
     userfmchisto_output = []
     userglobeshisto_output = []
     for pos in range(len(options.detx)):
         userhisto_output.append("histos_"+file_prefix+"_${run_number}_USER"+str(pos)+".root")
         userfmchisto_output.append("histos_"+file_prefix+"_${run_number}_USER"+str(pos)+"_fastmc.root")
-        userglobeshisto_output.append("histos_"+file_prefix+"_${run_number}_USER"+str(pos)+"_globes_flux.root")
+        userglobeshisto_output.append("histos_"+file_prefix+"_${run_number}_USER"+str(pos)+"_globes_flux.txt")
     
     if not options.notuples:
         wrapper.write("ifdh cp  "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
