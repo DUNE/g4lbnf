@@ -369,6 +369,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fRadiusMilindWire = 0.;
    fCurrentMilindWire = 0.;
 
+   fWriteGDMLFile = false;
+
 //
 // Octobre 2015, John LoSecco, P.L.  
 //   

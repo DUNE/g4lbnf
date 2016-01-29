@@ -555,6 +555,11 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   
    fHasBeenConstructed = true;
    
+   if(fPlacementHandler->GetWriteGDMLFile()) {
+     G4GDMLParser Parser;
+     Parser.Write("g4lbnf.gdml",tunnel);
+   }
+
   return fRock;
 }
 void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mother)

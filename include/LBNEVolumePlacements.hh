@@ -904,6 +904,9 @@ private:
  
    G4double fRadiusMilindWire;
    G4double fCurrentMilindWire;
+
+  G4double fWriteGDMLFile;
+
 //
 // August Sept 2015:, post CD1-Refresh, LBNF era:
 //
@@ -976,6 +979,7 @@ private:
  // October 2014: logical flag to build (or not) the decay Pipe snout, such that we have more room to place 
  // the Horns 
  bool fRemoveDecayPipeSnout;
+  bool fUseGDMLFile;
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
   // the error messages.   
@@ -1045,6 +1049,10 @@ private:
   inline void SetRadiusMilindWire(double r) { fRadiusMilindWire = r;}
   inline double GetCurrentMilindWire() const {return fCurrentMilindWire;}
   inline void SetCurrentMilindWire(double r) { fCurrentMilindWire = r;}
+
+  inline bool GetWriteGDMLFile() const {return fWriteGDMLFile;}
+  inline void SetWriteGDMLFile(bool t) { fWriteGDMLFile = t;}
+
   // August 2015.. 
   inline double GetChaseWidthForLBNF() const { return fChaseWidthForLBNF;}
 };

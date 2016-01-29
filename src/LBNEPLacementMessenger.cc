@@ -814,6 +814,14 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fCurrentMilindWire->SetDefaultUnit ("A");
      fCurrentMilindWire->SetUnitCandidates ("A");
    }
+   // January 2016: Make writing out a gdml file easier:
+   {
+     fWriteGDMLFile = new G4UIcmdWithABool("/LBNE/det/WriteGDMLFile", this);
+     G4String guidance("Write a GDML file containing the entire tunnel geometry    \n  ");
+     fWriteGDMLFile->SetGuidance(guidance);
+     fWriteGDMLFile->SetParameterName("WriteGDMLFile",true);
+     fWriteGDMLFile->SetDefaultValue(false);
+   }
 
   
 }
@@ -1293,4 +1301,9 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetCurrentMilindWire(cmdWD->GetNewDoubleValue(newValue));
    }
  
+   if (command == fWriteGDMLFile) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetWriteGDMLFile(cmdWD->GetNewBoolValue(newValue));
+   }
+
 }

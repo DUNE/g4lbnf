@@ -102,6 +102,8 @@ private:
 
    G4UIcmdWithAString* fAbsorberGDMLFilename;
  
+  G4UIcmdWithABool* fWriteGDMLFile; 
+
   G4UIcmdWithABool* fInstallShield; // if true (default), we place roated chunk of steel surround Horns
 //
 // February 2014: 1.2 MW option. 

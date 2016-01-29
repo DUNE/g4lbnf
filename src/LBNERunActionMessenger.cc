@@ -229,7 +229,6 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   CreateTrkPlaneOutput->SetDefaultValue(false);
   CreateTrkPlaneOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
 
-
   DoComputeEDepInGraphite = new G4UIcmdWithABool("/LBNE/output/DoComputeEDepInGraphite",this);
   DoComputeEDepInGraphite->SetGuidance("All tracks kept in graphite, compute total energy deposition ");
   DoComputeEDepInGraphite->SetParameterName("DoComputeEDepInGraphite",true);
