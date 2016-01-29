@@ -12,6 +12,16 @@
 from optparse import OptionParser
 import sys, os, subprocess, shutil, ROOT
 
+def is_good_histo_file(myfile):
+    # Check that file is not a zombie
+    if myfile.IsZombie():
+        return False
+    # Check that histograms are not all empty
+    for key in myfile.GetListOfKeys():
+        if key.ReadObj().IsA().InheritsFrom("TH1") and key.ReadObj().Integral()>0:  
+            return True
+    return False
+
 def merge_histos(filevec,outfile):
 
     if len(filevec)==0:
@@ -22,14 +32,15 @@ def merge_histos(filevec,outfile):
     first_file_index = -1
     
     for i in range(0,len(filevec)):
-        file = filevec[i]
-        in_tfile = ROOT.TFile(file);
-        if not in_tfile.IsZombie():
+        in_tfile = ROOT.TFile(filevec[i]);
+        if is_good_histo_file(in_tfile):
             first_file_index = i
             break
 
     n_files = 1
     print "First file: "+str(first_file_index)
+
+    # Look through first file to find list of histograms that we should merge
     output_histos = []
     for key in in_tfile.GetListOfKeys():
         if key.ReadObj().IsA().InheritsFrom("TH1"):
@@ -37,15 +48,14 @@ def merge_histos(filevec,outfile):
             
     for i in range(first_file_index+1,len(filevec)):
         next_tfile = ROOT.TFile(filevec[i])
-        if not next_tfile.IsZombie():
+        if is_good_histo_file(next_tfile):
             n_files = n_files + 1
             for hist in output_histos:
                 temphist = next_tfile.Get(hist.GetName())
-                
                 hist.Add(temphist)
 
     out_tfile = ROOT.TFile(outfile,"RECREATE");
-    print "writign to "+outfile
+    print "writing to "+outfile
     scale_factor = 1.0/n_files;
     for hist in output_histos:
         hist.Scale(scale_factor)
