@@ -1561,15 +1561,23 @@ void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlaceme
   // we are safe... 
   //
   size_t nPtsHalf = innerZs.size();
+  const double thickUsptream = fMotherHornsAllThick[iH][1]; // Index 1 : the first thicknes is the outer conductor... 
+  const double thickDownstream = (fMotherHornsAllThick[iH].size() < 2) ? 
+        thickUsptream  : fMotherHornsAllThick[iH][fMotherHornsAllThick[iH].size()-2];
+  if (debugIsOn) std::cerr << " Vertical Flange thicknesses, upstream " 
+                 << thickUsptream << " downstream " << 	thickDownstream << std::endl;
   for (size_t k=0; k != nPtsHalf; k++) {
     size_t kk = nPtsHalf -1 - k;
-    allRads.push_back(outerRads[kk]);
     double zzLocal = innerZs[kk];
-    if (k == 0)  zzLocal -= fMotherHornsAllThick[iH][1]; // Index 1 : the first thicknes is the outer conductor... 
-    if (kk == 0)  zzLocal += fMotherHornsAllThick[iH][1]; // to avoid R-Z crossing for the vertical flange
+    if (k == 0)  zzLocal -= thickDownstream; 
+    if (kk == 0)  zzLocal += thickUsptream; // to avoid R-Z crossing for the vertical flange
     // only valid if the flange is vertical.. Hopefully, this is the case for all the Horns Laura F. is considering. 
-    if (k == 1)  zzLocal -= fMotherHornsAllThick[iH][1];
-    if (kk == 1)  zzLocal += fMotherHornsAllThick[iH][1]; // to avoid R-Z crossing for the vertical flange
+    if (k == 1)  zzLocal -= thickDownstream;
+    if (kk == 1)  zzLocal += thickUsptream; // to avoid R-Z crossing for the vertical flange
+    double radius = outerRads[kk];
+    if (k == 0) radius =  outerRads[kk] - thickDownstream; // Again, valid only if flange is nearly vertical. 
+    if (kk == 0) radius = outerRads[kk] - thickUsptream; // Again, valid only if flange is nearly vertical. 
+    allRads.push_back(radius);
     allZs.push_back(zzLocal);
     zMax = std::max(zMax, zzLocal);
     zMin = std::min(zMin, zzLocal);
@@ -1578,7 +1586,8 @@ void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlaceme
   // We shift the Z position by half the length, such the relative definition is the same as for the other volumes. 
   std::vector<double> zz(allZs);
   const double zMiddle = (zMax + zMin)/2.;
-  if (debugIsOn) std::cerr << " .................. Zmin " << zMin << " max " << " zMax " << zMax  << " zMiddle " << std::endl 
+  if (debugIsOn) std::cerr << " .................. Zmin " << zMin << " max " << " zMax " 
+                           << zMax  << " zMiddle " << zMiddle << std::endl 
                            << " .................. InnerRads size " << innerRads.size() << std::endl;
   for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= zMiddle;
   if (debugIsOn) {
@@ -1622,8 +1631,8 @@ void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlaceme
       for (size_t k=1; k != innerRads.size()-1; k++) {
         innerWaterRads[k-1] = outerRads[k] + 2.0*epsil; // to take possible edge effect away, for sharped angle sections (unphysical, anyways..) 
         innerWaterZs[k-1] = zz[k]; // we take the shifted array, to ease debugging, and avoid volume overlap. 
-        if (k  == 1) innerWaterZs[k-1] += 2.0*fMotherHornsAllThick[iH][1]; // Chop the most upstream section, it clashes with vertical flange.  
-        else if (k  ==  (innerRads.size()-2)) innerWaterZs[k-1] -= 2.0*fMotherHornsAllThick[iH][1]; // same, assume symmetrical thickness. 
+        if (k  == 1) innerWaterZs[k-1] += 2.0*thickUsptream; // Chop the most upstream section, it clashes with vertical flange.  
+        else if (k  ==  (innerRads.size()-2)) innerWaterZs[k-1] -= 2.0*thickDownstream; // same, assume symmetrical thickness. 
 	// assume it will fit, otherwise...  
       }
       //
@@ -1631,18 +1640,23 @@ void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlaceme
      size_t nPtsWHalf = innerWaterZs.size();
      std::vector<double> allWaterRads(innerWaterRads);
      std::vector<double> allWaterZs(innerWaterZs);
-     double zWMin = 1.0e23; double zWMax = -1.0e23;
+//     double zWMin = 1.0e23; double zWMax = -1.0e23;
      for (size_t k=0; k != nPtsWHalf; k++) {
        size_t kk = nPtsWHalf -1 - k;
        allWaterRads.push_back(allWaterRads[kk] + fWaterLayerThickInHorns);
        allWaterZs.push_back(innerWaterZs[kk]);
-       zWMin = std::min(innerWaterZs[kk], zWMin);
-       zWMax = std::max(innerWaterZs[kk], zWMax);
+//       zWMin = std::min(innerWaterZs[kk], zWMin);
+//       zWMax = std::max(innerWaterZs[kk], zWMax);
      }
+     // 
+    // We do not shift, we are already in the correct frame with respect to the mother volume. 
+    // important if the thicknesses of the flange are asymmetric. 
+    //
      std::vector<double> zzWater(allWaterZs);
-     const double zWMiddle = (zWMax + zWMin)/2.;
-     if (debugIsOn) std::cerr << " .................. ZWmin " << zWMin << " max " << " zWMax " << zWMax  << " zWMiddle " << std::endl;
-     for (std::vector<double>::iterator il = zzWater.begin(); il != zzWater.end(); il++) *il -= zWMiddle;
+//     const double zWMiddle = (zWMax + zWMin)/2.;
+//     if (debugIsOn) std::cerr << " .................. ZWmin " << zWMin << " max " << " zWMax " 
+//                              << zWMax  << " zWMiddle " << zWMiddle << std::endl;
+//     for (std::vector<double>::iterator il = zzWater.begin(); il != zzWater.end(); il++) *il -= zWMiddle;
      if (debugIsOn) {
           std::cerr << ".......... ... Water layer placed, nPtsWHalf "  << nPtsWHalf << std::endl;
          std::ostringstream aNStrStr; aNStrStr << "./AllHornsPolyconeParametersHornInnerWater_" << (iH+1) << ".txt"; 
