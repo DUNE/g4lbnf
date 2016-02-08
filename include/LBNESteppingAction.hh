@@ -80,6 +80,7 @@ private:
    mutable bool GenerateMuonSculptedAbsorberFlux;
    mutable bool GenerateMuonLBNEAbsorberFlux;
    mutable std::ofstream fOutMuonSculptedAbsorber;
+   mutable G4String fOutMuonSculptedAbsorberFilename;
    G4String fStudyGeantinoMode;
    G4String fKeyVolumeForOutput;
    G4String fKeyVolumeForOutputTo;
@@ -136,7 +137,9 @@ public:
    inline double GetEnergyDepInGraphite() const { return fEnergyDepInGraphite; }
    inline double GetEnergyDepInArgonGasH1() const { return fEnergyDepInArgonGasHorn1; }
    inline double GetEnergyDepInArgonGasH2() const { return fEnergyDepInArgonGasHorn2; }
-   void SetGenerateMuonSculptedAbsorberFlux(bool t);
+   void SetGenerateMuonSculptedAbsorberFlux(bool t){GenerateMuonSculptedAbsorberFlux = t;}
+   void SetMuonSculptedAbsorberFluxFilename(G4String str = "./MuonFluxAtSculptedAbsorber.txt")
+     {fOutMuonSculptedAbsorberFilename = str;  }
    void StudyMuonSculptedAbsorberFlux(const G4Step *theStep); // Also for LBNE Absorber, saving a method. 
    inline void ResetFlagParticleGotToHAFront () const {fThisParticleGotToHAFront=false; } // pseudo const, for HA muon 
    // contamination studies.

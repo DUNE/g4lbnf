@@ -61,7 +61,10 @@ public:
   void SetConstructSimpAbsorber(G4bool aBool) { fConstructSimpAbsorber = aBool; }
   //Set boolean for simple geometry of Absorber
   void SetConstructSculptedAbsorber(G4bool aBool) { fConstructSculptedAbsorber = aBool; }
-
+  //Disable construction of the spoiler
+  void SetDisableSpoiler(G4bool aBool){ fDisableSpoiler = aBool;}
+  //Disable scalloping on aluminum layers
+  void SetDisableSculptedLayers(G4bool aBool){ fDisableSculptedLayers = aBool;}
 
 private:
 
@@ -97,6 +100,8 @@ private:
   G4String fSimulationType;
   bool fConstructSimpAbsorber;
   bool fConstructSculptedAbsorber;
+  bool fDisableSculptedLayers;
+  bool fDisableSpoiler;
   // Define steel, concrete downstream width of absorber and simple geometry variables
   G4double fDwStrAbsSteelWidth; 
   G4double fDwStrAbsConcreteWidth;
