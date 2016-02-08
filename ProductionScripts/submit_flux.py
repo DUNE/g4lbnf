@@ -59,7 +59,7 @@ parser.add_option("-f", "--first_job", dest="first_job",
 parser.add_option("-l", "--last_job", dest="last_job",
                   help="Last job number", default="1")
 parser.add_option("-o", "--output_dir", dest="output_dir",
-                  help="Output directory", default="/pnfs/lbne/scratch/users/$USER/fluxfiles/g4lbne")
+                  help="Output directory", default="/pnfs/dune/scratch/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-a", "--macro_dir", dest="macro_dir",
                   help="Macro directory", default="macros")
 parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
@@ -159,7 +159,7 @@ if options.notuples:
 # Create Directories
 #
 ###################################################
-output_macro_dir = "/lbne/app/users/"+os.getenv("USER")+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/macros/"
+output_macro_dir = "/dune/app/users/"+os.getenv("USER")+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/macros/"
 flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/flux/"
 log_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/logfiles/"
 
@@ -298,9 +298,10 @@ if 1>0:
 
     outfiles = temp_dir+ndhisto_output+" "+temp_dir+fdhisto_output+" "+temp_dir+ndfmchisto_output+" "+temp_dir+fdfmchisto_output+" "+temp_dir+ndglobeshisto_output+" "+temp_dir+fdglobeshisto_output+" "
     for pos in range(len(options.detx)):
-            outfiles = outfiles+temp_dir+userhisto_output[pos]+" "+temp_dir+userfmchisto_output[pos]+" "+temp_dir+ndglobeshisto_output[pos]+" "+temp_dir+fdglobeshisto_output[pos]+" "
-    wrapper.write("ifdh cp -D "+outfiles+" "+flux_dir+"/histos/"+"\n")
+            outfiles = outfiles+temp_dir+userhisto_output[pos]+" "+temp_dir+userfmchisto_output[pos]+" "+temp_dir+userglobeshisto_output[pos]
 
+    wrapper.write("ifdh cp -D "+outfiles+" "+flux_dir+"/histos/"+"\n")
+    wrapper.write("echo 'ALL DONE'\n")
     wrapper.close();
     
     os.chmod(script_filename,0777);
@@ -340,7 +341,8 @@ if 1>0:
     if options.interactive:
 	    print "type "+script_filename+" to execute"
     elif options.osg:
-	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:

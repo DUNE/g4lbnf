@@ -260,9 +260,9 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
 
   detectorname = location;
 
-  std::string input_flux_dir =  "/pnfs/lbne/scratch/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  std::string input_flux_dir =  "/pnfs/dune/scratch/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
   if(input_user=="beam")
-    input_flux_dir = "/lbne/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+    input_flux_dir = "/dune/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
   if(on_grid) {
     input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
     input_flux_dir = input_flux_dir + "/";
