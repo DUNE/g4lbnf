@@ -124,21 +124,28 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
      switch (kSlice) {
        case 0 : // The spoiler
          { 
-           G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Iron"), topVStr);
-           new G4PVPlacement(&fRotBeamlineAngle, locSliceV, 
+           if (!fDisableSpoiler){
+             G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Iron"), topVStr);
+             new G4PVPlacement(&fRotBeamlineAngle, locSliceV, 
                                                 slVol, aSlVStr + std::string("_P"), topVol, false, 1, true);
-	   std::string spoilVAStr("HadronAbsorberSculpSpoilerAir");					
-	   const double halfWidthSpoil = 40.0*in/2.; const double halfHeightSpoil = 40.0*in/2.;				
-	   G4Box* spoilerBoxAir = new G4Box(spoilVAStr, halfWidthSpoil+tranSpacing/2., halfHeightSpoil+tranSpacing/2.,
+    	     std::string spoilVAStr("HadronAbsorberSculpSpoilerAir");					
+  	     const double halfWidthSpoil = 40.0*in/2.; const double halfHeightSpoil = 40.0*in/2.;				
+             G4Box* spoilerBoxAir = new G4Box(spoilVAStr, halfWidthSpoil+tranSpacing/2., halfHeightSpoil+tranSpacing/2.,
 	                                           aFoot/2. + longSpacing/2. - 0.1*CLHEP::mm);
-           G4LogicalVolume* slSpoilAir = new G4LogicalVolume(spoilerBoxAir, G4Material::GetMaterial("Air"), spoilVAStr);
-	   const G4ThreeVector spV(0., 0., 0.);	 
-	   new G4PVPlacement((G4RotationMatrix*) 0, spV, slSpoilAir, spoilVAStr + std::string("_P"), slVol , false, 1, true);					
+             G4LogicalVolume* slSpoilAir = new G4LogicalVolume(spoilerBoxAir, G4Material::GetMaterial("Air"), spoilVAStr);
+  	     const G4ThreeVector spV(0., 0., 0.);	 
+	     new G4PVPlacement((G4RotationMatrix*) 0, spV, slSpoilAir, spoilVAStr + std::string("_P"), slVol , false, 1, true);					
 
-	   std::string spoilVStr("HadronAbsorberSculpSpoilerAl");					
-	   G4Box* spoilerBoxAlum = new G4Box(spoilVStr, halfWidthSpoil, halfHeightSpoil, aFoot/2. - 0.2*CLHEP::mm);
-           G4LogicalVolume* slSpoilAl = new G4LogicalVolume(spoilerBoxAlum, G4Material::GetMaterial("Aluminum"), spoilVAStr);
-	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slSpoilAl, spoilVStr + std::string("_P"), slSpoilAir, false, 1, true);
+	     std::string spoilVStr("HadronAbsorberSculpSpoilerAl");					
+	     G4Box* spoilerBoxAlum = new G4Box(spoilVStr, halfWidthSpoil, halfHeightSpoil, aFoot/2. - 0.2*CLHEP::mm);
+             G4LogicalVolume* slSpoilAl = new G4LogicalVolume(spoilerBoxAlum, G4Material::GetMaterial("Aluminum"), spoilVAStr);
+	     new G4PVPlacement((G4RotationMatrix *) 0, spV, slSpoilAl, spoilVStr + std::string("_P"), slSpoilAir, false, 1, true);
+           }else{
+             G4cout << "Skipping construction of the spoiler!" <<G4endl;
+             G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Air"), topVStr);
+             new G4PVPlacement(&fRotBeamlineAngle, locSliceV, 
+                                                slVol, aSlVStr + std::string("_P"), topVol, false, 1, true);
+           }
 	   break;					                                               
 	 }					
        case 1 :
@@ -197,21 +204,31 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
 
 	   std::string maskVBStr("HadronAbsorberSculpBoxAl-");	maskVBStr += 	akSlVStrStr.str();			
 	   std::string maskVSStr("HadronAbsorberSculpSphAl-");	maskVSStr += 	akSlVStrStr.str();			
-	   G4Box* maskerBoxAlum = new G4Box(maskVBStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*CLHEP::mm);
-	   const double radSphere = 6.89286*in; // Solving (d+6)^2 = R^2, d + 3.5 = R Docdb 10095, page 7 
-           G4Sphere *aSphere= new G4Sphere (maskVSStr, 0., radSphere, 0., 360.*CLHEP::degree, 0., 360.*CLHEP::degree);
-
 	   std::string maskVTmpStr("HadronAbsorberSculpSculpAlTmp-");	maskVTmpStr += akSlVStrStr.str();
 	   std::string maskVFinalStr("HadronAbsorberSculpSculpAl-");	maskVFinalStr += akSlVStrStr.str();
-	   G4ThreeVector transLeft(0., 0., (-6.0*in - radSphere + 3.5*in)); // Docdb 10095, page 7 			
-	   G4ThreeVector transRight(0., 0., (+6.0*in + radSphere - 3.5*in));			
-	   G4SubtractionSolid* maskerTmpAlum = 
-	     new G4SubtractionSolid(maskVTmpStr, maskerBoxAlum, aSphere,  (G4RotationMatrix *) 0, transLeft);
-	   G4SubtractionSolid* maskerScupltedBoxAlum = 
-	     new G4SubtractionSolid(maskVFinalStr, maskerTmpAlum, aSphere,  (G4RotationMatrix *) 0, transRight);
+           if (!fDisableSculptedLayers){
+
+	     G4Box* maskerBoxAlum = new G4Box(maskVBStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*CLHEP::mm);
+	     const double radSphere = 6.89286*in; // Solving (d+6)^2 = R^2, d + 3.5 = R Docdb 10095, page 7 
+             G4Sphere *aSphere= new G4Sphere (maskVSStr, 0., radSphere, 0., 360.*CLHEP::degree, 0., 360.*CLHEP::degree);
+
+	     G4ThreeVector transLeft(0., 0., (-6.0*in - radSphere + 3.5*in)); // Docdb 10095, page 7 			
+	     G4ThreeVector transRight(0., 0., (+6.0*in + radSphere - 3.5*in));			
+	     G4SubtractionSolid* maskerTmpAlum = 
+	       new G4SubtractionSolid(maskVTmpStr, maskerBoxAlum, aSphere,  (G4RotationMatrix *) 0, transLeft);
+	     G4SubtractionSolid* maskerScupltedBoxAlum = 
+	       new G4SubtractionSolid(maskVFinalStr, maskerTmpAlum, aSphere,  (G4RotationMatrix *) 0, transRight);
 	     
-           G4LogicalVolume* slMaskAl = new G4LogicalVolume(maskerScupltedBoxAlum, G4Material::GetMaterial("Aluminum"), maskVFinalStr);
-	   new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAl  , maskVFinalStr + std::string("_P"), slMaskAir, false, 1, true);					
+             G4LogicalVolume* slMaskAl = new G4LogicalVolume(maskerScupltedBoxAlum, G4Material::GetMaterial("Aluminum"), maskVFinalStr);
+	     new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAl  , maskVFinalStr + std::string("_P"), slMaskAir, false, 1, true);					
+           }else{
+             G4cout << "Only using simple aluminum panels with no scallops"<<G4endl;
+	     G4Box* maskerBoxAlum = new G4Box(maskVFinalStr, halfWidthMask, halfHeightMask, aFoot/2. - 0.2*CLHEP::mm);
+             G4LogicalVolume* slMaskAl = new G4LogicalVolume(maskerBoxAlum, G4Material::GetMaterial("Aluminum"), maskVFinalStr);
+	     new G4PVPlacement((G4RotationMatrix *) 0, spV, slMaskAl  , maskVFinalStr + std::string("_P"), slMaskAir, false, 1, true);					
+
+
+           }
 	   break;					                                               
          }
        case 15 :

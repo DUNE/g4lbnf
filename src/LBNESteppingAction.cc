@@ -196,7 +196,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) GenerateVolumeCrossingsRZMap(theStep);
     }
    }
-   if (fOutMuonSculptedAbsorber.is_open()) this->StudyMuonSculptedAbsorberFlux(theStep);
+   if (GenerateMuonSculptedAbsorberFlux) this->StudyMuonSculptedAbsorberFlux(theStep);
    // Add energy loss if requested.. 
    const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
    if (runUserAction->GetDoComputeEDepInGraphite()) {
@@ -1357,21 +1357,15 @@ void LBNESteppingAction::FillHadronFluxFromTargetASCII(const G4Step *theStep) co
 //     theTrack->SetTrackStatus(fStopAndKill);
    }
 }
-void LBNESteppingAction::SetGenerateMuonSculptedAbsorberFlux(bool v) {
-
-  GenerateMuonSculptedAbsorberFlux = v;
-  if (!v) return;
-  if (fOutMuonSculptedAbsorber.is_open()) {
-    G4Exception("LBNESteppingAction::SetGenerateMuonSculptedAbsorberFlux", " ", JustWarning, " OutMuonSculptedAbsorber already opened ??? ");
-    return; 
-  }
-  fOutMuonSculptedAbsorber.open("./MuonFluxAtSculptedAbsorber.txt");
-  fOutMuonSculptedAbsorber << " evt tr id slice x y z px py pz ek w g2 " << std::endl; 
-
-}
 
 void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
 // June 16 2015:  add the capability to generate 
+  if (!fOutMuonSculptedAbsorber.is_open()){
+    //fOutMuonSculptedAbsorber.open("./MuonFluxAtSculptedAbsorber.txt");
+    G4cout <<"Opening muon file!!!!! "<< fOutMuonSculptedAbsorberFilename<<G4endl;
+    fOutMuonSculptedAbsorber.open(fOutMuonSculptedAbsorberFilename);
+    fOutMuonSculptedAbsorber << " evt tr id slice x y z px py pz ek w g2 " << std::endl;     
+  }
   const G4Track* aTrack = aStep->GetTrack();
   int pdg = aTrack->GetDynamicParticle()->GetDefinition()->GetPDGEncoding();
   if (std::abs(pdg) != 13) return;

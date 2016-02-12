@@ -79,7 +79,8 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
    fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *CLHEP::m; // There...  
    fConstructSimpAbsorber = false;
    fConstructSculptedAbsorber = true;
-   
+   fDisableSpoiler = false;
+   fDisableSculptedLayers = false;  
 }
 
 
@@ -1765,6 +1766,19 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
     ConstructSculptedAbsorber->SetDefaultValue(false);
     ConstructSculptedAbsorber->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+    DisableSpoiler = new G4UIcmdWithABool("/LBNE/det/DisableSpoiler",this);
+    DisableSpoiler->SetParameterName("Remove spoiler",true);
+    DisableSpoiler->SetGuidance("If true simulate the 2015 Sculpted absorber without the spoiler");
+    DisableSpoiler->SetDefaultValue(false);
+    DisableSpoiler->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+    DisableSculptedLayers = new G4UIcmdWithABool("/LBNE/det/DisableSculptedLayers",this);
+    DisableSculptedLayers->SetParameterName("Remove sculpting",true);
+    DisableSculptedLayers->SetGuidance("If true simulate the 2015 Sculpted absorber without the sculpting on the aluminum layers");
+    DisableSculptedLayers->SetDefaultValue(false);
+    DisableSculptedLayers->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+
     DwStrAbsSteelWidth = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DwStrAbsSteelWidth",this);
     DwStrAbsSteelWidth->SetParameterName("Steel Downstr Width",true);
     DwStrAbsSteelWidth->SetGuidance("Define the downstream width (m) of the steel volume in the simple geometry of absorber. Default value is ...");
@@ -1830,6 +1844,9 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
    delete SetHornCurrent;
    delete SetSkinDepthInnerRad;
    delete ZCoordForPerfectFocusing;
+   delete DisableSpoiler;
+   delete DisableSculptedLayers;
+
 }
 
 
@@ -1848,6 +1865,17 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
      {
        LBNEDetector->SetConstructSculptedAbsorber(ConstructSculptedAbsorber->GetNewBoolValue(newValue));
      }
+
+   if ( command == DisableSpoiler ) 
+     {
+       LBNEDetector->SetDisableSpoiler(DisableSpoiler->GetNewBoolValue(newValue));
+     }
+  
+   if ( command == DisableSculptedLayers ) 
+     {
+       LBNEDetector->SetDisableSculptedLayers(DisableSculptedLayers->GetNewBoolValue(newValue));
+     }
+
    
    if ( command == DwStrAbsSteelWidth )
      {

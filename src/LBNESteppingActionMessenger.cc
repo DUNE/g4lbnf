@@ -61,6 +61,13 @@ LBNESteppingActionMessenger::LBNESteppingActionMessenger(LBNESteppingAction* RA)
  GenerateMuonSculptedAbsorberFlux->SetDefaultValue (false);
  GenerateMuonSculptedAbsorberFlux->AvailableForStates(G4State_Idle);
     
+ MuonSculptedAbsorberFluxFilename  = new G4UIcmdWithAString("/LBNE/stepping/MuonSculptedAbsorberFluxFilename",this);
+ MuonSculptedAbsorberFluxFilename->SetGuidance(
+  "Set filename for the muon absorber flux ASCII file ");
+ MuonSculptedAbsorberFluxFilename->SetParameterName("Filename",true);
+ MuonSculptedAbsorberFluxFilename->SetDefaultValue ("./MuonFluxAtSculptedAbsorber.txt");
+ MuonSculptedAbsorberFluxFilename->AvailableForStates(G4State_Idle);
+    
   
 }
 LBNESteppingActionMessenger::~LBNESteppingActionMessenger() {
@@ -69,6 +76,7 @@ LBNESteppingActionMessenger::~LBNESteppingActionMessenger() {
   delete OutputASCIIFileNameCmd;
   delete KeyVolumeForOutput;
   delete GenerateMuonSculptedAbsorberFlux;
+  delete MuonSculptedAbsorberFluxFilename;
   delete StepDir;
 }
 
@@ -91,6 +99,8 @@ void LBNESteppingActionMessenger::SetNewValue(G4UIcommand* command,G4String newV
    } else if(command == GenerateMuonSculptedAbsorberFlux) {
      G4UIcmdWithABool* cmd= reinterpret_cast<G4UIcmdWithABool*>(command); 
      SteppingAction->SetGenerateMuonSculptedAbsorberFlux(cmd->GetNewBoolValue(newValues));
+   }else if (command == MuonSculptedAbsorberFluxFilename){
+     SteppingAction->SetMuonSculptedAbsorberFluxFilename(newValues);
    }
 }
 

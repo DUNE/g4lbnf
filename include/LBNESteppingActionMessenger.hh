@@ -42,6 +42,7 @@ private:
    G4UIcmdWithABool*            GenerateParticleOuputHorns;
    G4UIcmdWithABool*            GenerateMuonSculptedAbsorberFlux; // Also used for the old LBNE absorber, 
                                                                   // for sake of comparison... 
+   G4UIcmdWithAString*         MuonSculptedAbsorberFluxFilename;
    //
 
    
