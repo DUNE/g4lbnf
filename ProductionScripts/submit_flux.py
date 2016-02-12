@@ -307,7 +307,7 @@ if 1>0:
     os.chmod(script_filename,0777);
     
     # remove old files to prevent permissions conflicts
-    logfile = log_dir + ntuple_output.split("/")[-1].replace(".root",".log").replace("_${padded_run_number}","");
+    logfile = log_dir + ntuple_output.split("/")[-1].replace(".root",".log").replace("_${padded_run_number}","_\$PROCESS");
     if os.path.exists(logfile):
         os.remove(logfile)
     if os.path.exists(ntuple_output):
