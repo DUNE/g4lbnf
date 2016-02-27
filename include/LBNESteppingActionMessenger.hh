@@ -36,6 +36,7 @@ private:
    G4UIcmdWithAString*         SimulationNameCmd;
    //
    G4UIcmdWithAString*         OutputASCIIFileNameCmd;
+   G4UIcmdWithAString*         OutputNtupleFileNameCmd;
 
    G4UIcmdWithAString*         KeyVolumeForOutput;
    G4UIcmdWithAString*         KeyVolumeForOutputTo;

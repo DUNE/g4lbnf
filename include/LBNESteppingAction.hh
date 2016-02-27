@@ -10,10 +10,13 @@
 #include "G4UserSteppingAction.hh"
 #include "G4LogicalVolume.hh"
 #include "LBNESteppingActionMessenger.hh"
+#include "TFile.h"
+#include "TTree.h"
 
 class G4EventManager;
 class LBNEEventAction;
 class LBNERunManager;
+
 //
 // Investigating why fixing the Ring Hanger diameter gave no change at 3GeV. 
 // We will try to correlate the pion that crosses the 
@@ -35,6 +38,7 @@ class LBNESteppingAction : public G4UserSteppingAction
    void CheckInTgtEndPlane(const G4Step * theStep);
    
    void OpenAscii(const char *fname); // for Geantino studies. (Absorption studies..) 
+   void OpenNtuple(const char *fname); // for Geantino studies. (Absorption studies..) 
                                       // Extended to Particle flux with PoT at exit of Horn1, entrance of Horn2, exit of Horn2 
 
 private:
@@ -54,7 +58,14 @@ private:
    LBNESteppingActionMessenger *pMessenger;
    std::ofstream fOutStudy;
    std::ofstream fOutStepStudy;
-   
+  bool makeSteppingTuple = false;
+  TFile *steppingTupleFile;
+  TTree *steppingTuple;
+  double steppingTuple_x;
+  double steppingTuple_y;
+  double steppingTuple_z;
+  double steppingTuple_density;
+
    double fKillTrackingThreshold;
    
 

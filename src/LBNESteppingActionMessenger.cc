@@ -28,6 +28,13 @@ LBNESteppingActionMessenger::LBNESteppingActionMessenger(LBNESteppingAction* RA)
   SimulationNameCmd->SetDefaultValue ("GeomPos101");
   SimulationNameCmd->AvailableForStates(G4State_Idle);
     
+
+  OutputNtupleFileNameCmd  = new G4UIcmdWithAString("/LBNE/stepping/ntuplefilename",this);
+  OutputNtupleFileNameCmd->SetGuidance("Root ntuple with positions of volume transitions ");
+  OutputNtupleFileNameCmd->SetParameterName("NtupleFileName",true);
+  OutputNtupleFileNameCmd->SetDefaultValue ("./steppingTuple.root");
+  OutputNtupleFileNameCmd->AvailableForStates(G4State_Idle);
+
   OutputASCIIFileNameCmd  = new G4UIcmdWithAString("/LBNE/stepping/filename",this);
   OutputASCIIFileNameCmd->SetGuidance("Ascii file Name for a plain ASCII file with positions of the geantino  ");
   OutputASCIIFileNameCmd->SetParameterName("FileName",true);
@@ -74,6 +81,7 @@ LBNESteppingActionMessenger::~LBNESteppingActionMessenger() {
 
   delete SimulationNameCmd; 
   delete OutputASCIIFileNameCmd;
+  delete OutputNtupleFileNameCmd;
   delete KeyVolumeForOutput;
   delete GenerateMuonSculptedAbsorberFlux;
   delete MuonSculptedAbsorberFluxFilename;
@@ -89,6 +97,8 @@ void LBNESteppingActionMessenger::SetNewValue(G4UIcommand* command,G4String newV
       
    } else if(command == OutputASCIIFileNameCmd) {
      SteppingAction->OpenAscii(newValues.c_str());
+   } else if(command == OutputNtupleFileNameCmd) {
+     SteppingAction->OpenNtuple(newValues.c_str());
    } else if(command == KeyVolumeForOutput) {
      SteppingAction->SetKeyVolumeForOutput(newValues);
    } else if(command == KeyVolumeForOutputTo) {

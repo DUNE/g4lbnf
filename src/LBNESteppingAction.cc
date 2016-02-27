@@ -35,6 +35,7 @@
 #include "LBNEQuickPiToNu.hh"
 #include "LBNEDetectorConstruction.hh"
 
+
 //----------------------------------------------------------------------
 LBNESteppingAction::LBNESteppingAction()
 {
@@ -85,6 +86,12 @@ LBNESteppingAction::~LBNESteppingAction()
    fOutStudy.close();
  }
  if (fOutStepStudy.is_open()) fOutStepStudy.close();
+ if(makeSteppingTuple)  {
+   steppingTupleFile->cd();
+   steppingTuple->Write();
+   steppingTupleFile->Close();
+ } 
+ 
  delete pMessenger;
  // delete 
 }
@@ -189,6 +196,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       StudyParticleThroughHorns(theStep);
     }
     else {
+
       if (fStudyGeantinoMode.find("Absorb") != std::string::npos) StudyAbsorption(theStep);
       if (fStudyGeantinoMode.find("Propa") != std::string::npos) StudyPropagation(theStep);
       if (fStudyGeantinoMode.find("PropCO") != std::string::npos) StudyCheckOverlap(theStep);
@@ -196,6 +204,8 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) GenerateVolumeCrossingsRZMap(theStep);
     }
    }
+   if (makeSteppingTuple) 
+     StudyAbsorption(theStep);
    if (GenerateMuonSculptedAbsorberFlux) this->StudyMuonSculptedAbsorberFlux(theStep);
    // Add energy loss if requested.. 
    const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
@@ -395,10 +405,6 @@ void LBNESteppingAction::CheckDecay(const G4Step * theStep)
   // 12 mu- -> nu_mu anti_nu_e e-
   // 13 pi+ -> nu_mu mu+
   // 14 pi- -> anti_nu_mu mu-
-
-
-
-  
 
   if (theStep->GetPostStepPoint()->GetProcessDefinedStep() != NULL)
   {
@@ -605,6 +611,26 @@ void LBNESteppingAction::OpenAscii(const char *fname) {
    std::cerr << " LBNESteppingAction::OpenAscii " << std::string(fname) << std::endl;
 }
 
+void LBNESteppingAction::OpenNtuple(const char *fname) {
+
+   std::cout << " LBNESteppingAction::OpenNtuple Start with filename " << std::string(fname) << std::endl;
+   steppingTupleFile = new TFile(fname,"RECREATE");
+
+   if (steppingTupleFile->IsZombie()) {
+     std::string descr("Can not open output file "); 
+     descr += std::string(fname);
+     G4Exception("LBNESteppingAction::OpenNtuple", "I/O Problem ", FatalException, descr.c_str());
+   }
+   makeSteppingTuple = true;
+   steppingTuple = new TTree("steppingTuple","steppingTuple");
+   steppingTuple->Branch("x",&steppingTuple_x,"x/D");
+   steppingTuple->Branch("y",&steppingTuple_y,"y/D");
+   steppingTuple->Branch("z",&steppingTuple_z,"z/D");
+   steppingTuple->Branch("density",&steppingTuple_density,"density/D");
+
+   std::cout << " LBNESteppingAction::OpenNtuple " << std::string(fname) << std::endl;
+}
+
 void LBNESteppingAction::StudyAbsorption(const G4Step * theStep) {
 //
 //make sure we are dealing with a geantino, or a mu, to include lengthening of step due to curling in 
@@ -670,6 +696,14 @@ void LBNESteppingAction::StudyAbsorption(const G4Step * theStep) {
    std::string vName(physVol->GetName());
    G4Material *material = theTrack->GetMaterial();
     
+      if(makeSteppingTuple) {
+      steppingTuple_x = postPtr->GetPosition()[0];
+     steppingTuple_y = postPtr->GetPosition()[1];
+     steppingTuple_z = postPtr->GetPosition()[2];
+     steppingTuple_density = material->GetDensity();
+     steppingTuple->Fill();
+      }
+
    if (pRunManager->GetCurrentEvent()->GetEventID() < -3) {
       const double r = std::sqrt(postPtr->GetPosition()[0]*postPtr->GetPosition()[0] + 
                                  postPtr->GetPosition()[1]*postPtr->GetPosition()[1]); 
@@ -729,6 +763,7 @@ void LBNESteppingAction::StudyPropagation(const G4Step * theStep) {
    G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();
    std::string volNamePost(volPost->GetName());
    std::string volNamePre(volPre->GetName());
+
    if ((volNamePost.find(fKeyVolumeForOutput.c_str()) != std::string::npos) || 
       (volNamePre.find(fKeyVolumeForOutput.c_str()) != std::string::npos)) {
        std::cout << " LBNESteppingAction::StudyPropagation, critical volume " << std::endl 

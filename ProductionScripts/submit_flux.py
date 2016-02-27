@@ -261,7 +261,10 @@ if 1>0:
     if options.interactive:
 	    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
     else:
-	    wrapper.write("ifdh cp  "+ new_macro_filename+" "+local_macro_path+" \n")
+	    if options.osg:
+		    wrapper.write("ifdh cp --force=gridftp "+ new_macro_filename+" "+local_macro_path+" \n")
+	    else:
+		    wrapper.write("ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n")
 	    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+local_macro_path+'\n\n')
 
 
@@ -342,7 +345,7 @@ if 1>0:
 	    print "type "+script_filename+" to execute"
     elif options.osg:
 #	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
-	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --expected-lifetime 4h --group=dune -L "+logfile+" file:///"+script_filename);
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:
