@@ -35,6 +35,8 @@
 #include "LBNEQuickPiToNu.hh"
 #include "LBNEDetectorConstruction.hh"
 
+#include "TFile.h"
+#include "TTree.h"
 
 //----------------------------------------------------------------------
 LBNESteppingAction::LBNESteppingAction()
@@ -623,6 +625,7 @@ void LBNESteppingAction::OpenNtuple(const char *fname) {
    }
    makeSteppingTuple = true;
    steppingTuple = new TTree("steppingTuple","steppingTuple");
+   steppingTuple->SetDirectory(steppingTupleFile);
    steppingTuple->Branch("x",&steppingTuple_x,"x/D");
    steppingTuple->Branch("y",&steppingTuple_y,"y/D");
    steppingTuple->Branch("z",&steppingTuple_z,"z/D");
