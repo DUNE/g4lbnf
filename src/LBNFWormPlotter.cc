@@ -99,7 +99,7 @@ void LBNFWormPlotter::CreatePlot(const G4String& fileName) {
 	
 	gotBounds = true;
 	
-	G4cout<<"*** ABSq = "<<ABSq<<", ADSq = "<<ADSq<<", PointA = "<<PointA<<G4endl;
+	//G4cout<<"*** ABSq = "<<ABSq<<", ADSq = "<<ADSq<<", PointA = "<<PointA<<G4endl;
 	
     }
 

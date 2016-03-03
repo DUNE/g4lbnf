@@ -128,6 +128,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fTargetLengthOutsideHorn = 450.0*CLHEP::mm; // Default with 1.2 mW (to avoid overlap.. ) 
   fTargetMaterialName = G4String("Graphite");
   fTargetDensity =  1.78*CLHEP::g/CLHEP::cm3; // Assume density of POCO ZXF-5Q  graphite
+  fTargetSpecificLambda = 85.8*CLHEP::g/CLHEP::cm2; // Specific nuclear interaction length (g/cm2) for graphite
+
   fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
   // No fTargetX0, Y0:  These would be surveyed point, part of the alignement 
   // realm, i.e. handled in the Surveyor class.
@@ -375,6 +377,18 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 // Octobre 2015, John LoSecco, P.L.  
 //   
    fPolyconeHorn1IsParabolic = false; // default, overwrite with /LBNE/det/SetPolyconeHornParabolic
+
+   // John Back, March 2016
+   fUseTargetModule = false; // default, overwrite with /LBNE/det/UseTargetModule
+   fTargetRadius = 8.5*CLHEP::mm;
+   fTargetLength = 953.8*CLHEP::mm;
+   // Specify the target module type: SAT, Cylinder (also TwoCylinder?)
+   fTargetModuleType = LBNEVolumePlacements::SAT; // overwrite with /LBNE/det/TargetModuleType
+   // The fractional length of the full target outside the horn
+   fTargetFracOutHornL = -1.0; // overwrite with /LBNE/det/TargetFracOutHornL
+   // The number of interaction lengths for the target object. If =-1, use fTargetLength instead
+   fTargetNLambda = -1.0; // overwrite with /LBNE/det/TargetNLambda
+
 }
 //
 // Compute the number of segments and adjust the overall length, and the spacing such that 
@@ -492,6 +506,7 @@ void LBNEVolumePlacements::setEntireTargetDims() {
 //  }
 // Nominal does not defines fTargetLengthOutsideHorn..Must do it here... 
   fTargetLengthOutsideExtra = 95.53*CLHEP::mm; // due to various offsets in the upstream target...
+
   fTargetFinSpacingLength = 0.3*CLHEP::mm; // Nominal value.. 
   double  targetNumFinsNominal = fTargetSLengthGraphite/(fTargetFinLength + fTargetFinSpacingLength); 
   fTargetNumFins = (int) (targetNumFinsNominal + 0.5);
@@ -572,6 +587,14 @@ LBNEVolumePlacementData*
     info.fTypeName = G4String("Box");
   }
   if (name == G4String("TargetHallAndHorn1")) {
+
+    // Initialise the target module (e.g. SAT) geometry parameters if required. 
+    // This can affect the placement of the upstream section
+    if (fUseTargetModule) {
+	std::cout << "We are going to use the Target Module set-up" << std::endl;
+	this->InitTargetModule();
+    }
+
     const LBNEVolumePlacementData *plInfo = Find(name, "Tunnel", "Create");
     for (size_t k=0; k != 2; ++k) 
       info.fParams[k] = plInfo->fParams[k] - 2.0*CLHEP::cm; 
@@ -629,7 +652,12 @@ LBNEVolumePlacementData*
     } 
     info.fParams[2] = fTotalLengthUpstreamAssembly;
     info.fPosition[2] =-plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.5*CLHEP::mm;
-    if ((!fUseHorn1Polycone) && (!fUseHornsPolycone)) info.fPosition[2] += fTargetLengthOutsideExtra;
+
+    bool check1 = (!fUseHorn1Polycone) && (!fUseHornsPolycone);
+    bool check2 = fUseTargetModule && fUseHorn1Polycone;
+
+    if (check1 || check2) {info.fPosition[2] += fTargetLengthOutsideExtra;}
+
     std::cerr << " Correcting..  UpstreamTargetAssembly with transv. size " 
     	      << info.fParams[0] << " fTotalLengthUpstreamAssembly "  
     	      << fTotalLengthUpstreamAssembly << " Position " << info.fPosition[2] << std::endl; 
