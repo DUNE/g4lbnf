@@ -72,7 +72,7 @@
 # Specify how much of the target is outside Horn1, either directly or via a fraction. 
 # This length includes the outer casing!
 # Direct length of whole target module outside Horn1
-#/LBNE/det/TargetLengthOutsideHorn 0.0 cm
+/LBNE/det/TargetLengthOutsideHorn 0.0 cm
 # Fractional length (0 to 1) of target outside Horn1
 #/LBNE/det/TargetFracOutHornL 0.0
 
@@ -101,7 +101,7 @@
 #/vis/wormPlot/yAxis 0.0 1.0 0.0
 # Plot "x" axis unit direction vector, min,max limits and units
 #/vis/wormPlot/xMin -40.0 cm
-#/vis/wormPlot/xMax 20.0 cm
+#/vis/wormPlot/xMax 100.0 cm
 # Plot "y" axis min,max limits and units
 #/vis/wormPlot/yMin -4.5 cm
 #/vis/wormPlot/yMax 4.5 cm
@@ -115,7 +115,7 @@
 # Specify the beam parameters: sigma (usually = target radius/3) and mtm
 /LBNE/generator/beamSigmaX 2.167 mm 
 /LBNE/generator/beamSigmaY 2.167 mm 
-/LBNE/primary/protonMomentum 120 GeV
+/LBNE/primary/protonMomentum 80 GeV
 
 #
 # We are at Geant4 stage "idle" 
