@@ -339,7 +339,6 @@ if 1>0:
         
     print "logfile",logfile
 
-    os.system("export X509_USER_PROXY=/tmp/lauras_kx509")
     # Submit the job
     if options.interactive:
 	    print "type "+script_filename+" to execute"
