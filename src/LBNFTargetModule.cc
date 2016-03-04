@@ -66,7 +66,8 @@ void LBNEVolumePlacements::InitTargetModule() {
 
     }
 
-    // The diameter thickness of the supporting rods
+    // The diameter thickness of the supporting rods, which also leaves a gap for He gas flow
+    // in the remaining azimuthal areas. For the cylinder target, we have just the gap, no rods
     fTargetSupportD = 2.5*CLHEP::mm;
     std::cout << "Target module support radial thickness = " << fTargetSupportD << std::endl;
 
@@ -287,6 +288,10 @@ void LBNEVolumePlacements::PlaceTargetInnerCan() {
 }
 
 void LBNEVolumePlacements::PlaceTargetSupport() {
+
+    // We do not need the internal support rods for the cylinder, but we still keep
+    // the fTargetSupportD gap to allow for the He gas flow
+    if (fTargetModuleType == LBNEVolumePlacements::Cylinder) {return;}
 
     // The target support rods are placed inside the inner He gas region
     const LBNEVolumePlacementData* mother = Find("TargetSupport", "TargetInnerHeGas", "");
