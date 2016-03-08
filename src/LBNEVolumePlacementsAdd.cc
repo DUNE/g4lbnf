@@ -99,6 +99,7 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
        G4Exception("LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW", "No target! ", JustWarning, "Target has been removed");
        return;
     }
+
     if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
       Create("TargetNoSplitM1");
       G4PVPlacement *vMt1 = PlaceFinal(std::string("TargetNoSplitM1"),  fTargetHorn1HallPhysPtr);
@@ -118,6 +119,14 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
 //    std::cerr << " TargetUpstrM1  created ... " << std::endl;
     G4PVPlacement *vM0 = PlaceFinal(std::string("TargetUpstrM0"), vMTop);
     std::cerr << " TargetUpstrM0  placed ... " << std::endl;
+
+    // Place the target module, e.g. the spherical array target (SAT) setup
+    std::cout<<"fUseTargetModule = "<<(int)fUseTargetModule<<std::endl;
+    if (fUseTargetModule) {
+	PlaceTargetModule();
+	return;
+    }
+
     G4String targetTopStr; LBNEVolumePlacementData *plM1; G4PVPlacement *vM1=0;
     targetTopStr = std::string("TargetNoSplitM1");
     plM1 = Create(targetTopStr);

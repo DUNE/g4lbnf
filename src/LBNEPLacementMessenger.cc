@@ -7,6 +7,7 @@
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWithAnInteger.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
+#include "G4UIcmdWithADouble.hh"
 #include "G4UIcmdWithoutParameter.hh"
 #include "G4UnitsTable.hh"
 #include "LBNEPlacementMessenger.hh"
@@ -823,6 +824,76 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fWriteGDMLFile->SetDefaultValue(false);
    }
 
+
+   // John Back, March 2016: target module (e.g. SAT) options
+   {
+       fUseTargetModule = new G4UIcmdWithABool("/LBNE/det/UseTargetModule", this);
+       G4String guidance("If true, the NuMI target is replaced by the Target Module\n");
+       fUseTargetModule->SetGuidance(guidance);
+       fUseTargetModule->SetParameterName("UseTargetModule", true);
+       bool value = volP->GetUseTargetModule(); //defined in LBNEVolumePlacements.hh
+       fUseTargetModule->SetDefaultValue(value);
+   }
+   {
+       fTargetModuleType = new G4UIcmdWithAnInteger("/LBNE/det/TargetModuleType", this);
+       G4String guidance("Set the type for the target module: SAT = 0, Cylinder = 1, TwoCylinder = 2\n");
+       fTargetModuleType->SetGuidance(guidance);
+       fTargetModuleType->SetParameterName("TargetModuleType", true);
+       fTargetModuleType->SetDefaultValue(0);
+   }
+   {
+       fTargetRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/TargetRadius", this);
+       G4String guidance("Target object radius\n  ");
+       guidance += std::string(" Should the option TargetRadius be selected (UseTargetModule=true), \n ");
+       guidance += std::string(" this command sets the radius of each target object. \n");
+       guidance += std::string(" No FNAL Drawing number referenced  " ); 
+       fTargetRadius->SetGuidance(guidance);
+       fTargetRadius->SetParameterName("TargetRadius",true);
+       double value = volP->GetTargetRadius(); //  
+       SetMyUnitsAndConditions(fTargetRadius, value);
+   }
+   {
+       fTargetLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/TargetLength", this);
+       G4String guidance("The length of the target object\n  ");
+       guidance += std::string(" Should the option TargetLength be selected (UseTargetModule=true), \n ");
+       guidance += std::string(" this command sets the length of the target object.\n");
+       guidance += std::string(" No FNAL Drawing number referenced  " ); 
+       fTargetLength->SetGuidance(guidance);
+       fTargetLength->SetParameterName("TargetLength",true);
+       double value = volP->GetTargetLength(); //  
+       SetMyUnitsAndConditions(fTargetLength, value);
+   }
+   {
+       fTargetNLambda = new G4UIcmdWithADouble("/LBNE/det/TargetNLambda", this);
+       G4String guidance("Specify the target object length using nuclear interaction length lambda\n  ");
+       guidance += std::string(" Should the option TargetNLambda be selected (UseTargetModule=true), \n ");
+       guidance += std::string(" this command sets the length of the target object.\n");
+       guidance += std::string(" No FNAL Drawing number referenced  " ); 
+       fTargetNLambda->SetGuidance(guidance);
+       fTargetNLambda->SetParameterName("TargetNLambda",true);
+       double value = volP->GetTargetNLambda();
+       fTargetNLambda->SetDefaultValue(value);
+   }
+   {
+       fTargetFracOutHornL = new G4UIcmdWithADouble("/LBNE/det/TargetFracOutHornL", this);
+       G4String guidance("The fractional length of the target outside Horn1 \n  ");
+       guidance += std::string(" Should the option TargetFracOutHornL be selected (UseTargetModule=true) , \n ");
+       guidance += std::string(" this command will update the length of the target outside Horn1.\n");
+       guidance += std::string(" No FNAL Drawing number referenced  " ); 
+       fTargetFracOutHornL->SetGuidance(guidance);
+       fTargetFracOutHornL->SetParameterName("TargetFracOutHornL",true);
+       double value = volP->GetTargetFracOutHornL();
+       fTargetFracOutHornL->SetDefaultValue(value);
+   }
+   {
+       fTargetLengthOutsideExtra = new G4UIcmdWithADoubleAndUnit("/LBNE/det/TargetLengthOutsideExtra", this);
+       G4String guidance("Set TargetLengthOutsideExtra to align the target if required\n  ");
+       fTargetLengthOutsideExtra->SetGuidance(guidance);
+       fTargetLengthOutsideExtra->SetParameterName("TargetLengthOutsideExtra",true);
+       double value = volP->GetTargetLengthOutsideExtra(); //  
+       SetMyUnitsAndConditions(fTargetLengthOutsideExtra, value);
+   }
+
   
 }
 // Just to avoid code bloat.. 
@@ -1305,5 +1376,76 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetWriteGDMLFile(cmdWD->GetNewBoolValue(newValue));
    }
+
+   // John Back, March 2016: target module (e.g. SAT) options
+   if (command == fUseTargetModule) {
+       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+       volP->SetUseTargetModule(cmdB->GetNewBoolValue(newValue.c_str()));
+       // Also initialise the fTargetLengthOutsideExtra to zero for now to ensure
+       // no overlapping volumes for any Horn arrangement
+       volP->SetTargetLengthOutsideExtra(0.0);
+   }
+
+   if (command == fTargetModuleType) {
+       G4UIcmdWithAnInteger* cmdB = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+       volP->SetTargetModuleType(cmdB->GetNewIntValue(newValue.c_str()));
+   }
+
+   if (command == fTargetRadius) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       if (!volP->GetUseTargetModule()) {
+	   std::cerr << " !!! You are changing target object radius for the target module, \n, but the " <<  
+	       " NUMI-style target is still installed. Consider using first the GUI command UseTargetModule. \n";
+       } else {
+	   std::cout << " Setting new target module object radius to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+       } 
+       volP->SetTargetRadius(cmdWD->GetNewDoubleValue(newValue)); 
+
+   }
+
+   if (command == fTargetLength) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       if (!volP->GetUseTargetModule()) {
+	   std::cerr << " !!! You are changing the total length of the target module (object), \n, but the " <<  
+	       " NUMI-style target is still installed. Consider using first the GUI command UseTargetModule. \n";
+       } else {
+	   std::cout << " Setting new target module object length to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+       } 
+       volP->SetTargetLength(cmdWD->GetNewDoubleValue(newValue));
+
+   }
+
+   if (command == fTargetNLambda) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+       if (!volP->GetUseTargetModule()) {
+	   std::cerr << " !!! You are specifying the number of interaction lengths for the target module (object), \n, but the " <<  
+	       " NUMI-style target is still installed. Consider using first the GUI command UseTargetModule. \n";
+       } else {
+	   std::cout << " Setting number of interaction lengths to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+       } 
+       volP->SetTargetNLambda(cmdWD->GetNewDoubleValue(newValue));
+
+   }
+
+   if (command == fTargetFracOutHornL) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+       if (!volP->GetUseTargetModule()) {
+	   std::cerr << " !!! You are specifying the length fraction of the target module outside Horn1, \n, but the " <<  
+	       " NUMI-style target is still installed. Consider using first the GUI command UseTargetModule. \n";
+       } else {
+	   std::cout << " Setting new length fraction of target module outside Horn1 to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+       } 
+       volP->SetTargetFracOutHornL(cmdWD->GetNewDoubleValue(newValue));
+
+   }
+
+   if (command == fTargetLengthOutsideExtra) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       std::cout << " Setting new TargetLengthOutsideExtra shift to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+       volP->SetTargetLengthOutsideExtra(cmdWD->GetNewDoubleValue(newValue));
+
+   }
+
+
 
 }

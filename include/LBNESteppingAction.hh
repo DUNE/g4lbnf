@@ -10,12 +10,12 @@
 #include "G4UserSteppingAction.hh"
 #include "G4LogicalVolume.hh"
 #include "LBNESteppingActionMessenger.hh"
-#include "TFile.h"
-#include "TTree.h"
 
 class G4EventManager;
 class LBNEEventAction;
 class LBNERunManager;
+class TFile;
+class TTree;
 
 //
 // Investigating why fixing the Ring Hanger diameter gave no change at 3GeV. 

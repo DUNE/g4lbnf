@@ -157,6 +157,15 @@ private:
   G4UIcmdWithAnInteger* fSetPolyconeHornParabolic; // from 1 to 5.  Set the corresponding horn to parabolic shape, ala LoSecco.  
   
   void SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *cmd, double value);
-  
+
+  // John Back, March 2016, target module (e.g. SAT) options
+  G4UIcmdWithABool* fUseTargetModule;
+  G4UIcmdWithAnInteger* fTargetModuleType; // The target module type
+  G4UIcmdWithADoubleAndUnit* fTargetRadius; // Target object radius
+  G4UIcmdWithADoubleAndUnit* fTargetLength; // Target object length
+  G4UIcmdWithADouble* fTargetNLambda; // Target object length via nucl int length
+  G4UIcmdWithADouble* fTargetFracOutHornL; // Target module length fraction outside Horn1
+  G4UIcmdWithADoubleAndUnit* fTargetLengthOutsideExtra; // Target module z shift
+
 };
 #endif

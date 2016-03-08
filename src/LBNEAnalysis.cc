@@ -847,7 +847,7 @@ void LBNEAnalysis::FillNeutrinoNtuple(const G4Track& track)
       std::vector<double> r_det;
       r_det.push_back(fXdet_near[idet]/CLHEP::cm);
       r_det.push_back(fYdet_near[idet]/CLHEP::cm);
-      r_det.push_back(fYdet_near[idet]/CLHEP::cm);
+      r_det.push_back(fZdet_near[idet]/CLHEP::cm);
       nuwgh.GetWeight(fLBNEOutNtpData, r_det,nu_wght,nu_energy);
       fLBNEOutNtpData->NenergyN[idet] = nu_energy; //in CLHEP::GeV
       fLBNEOutNtpData->NWtNear[idet]  = nu_wght;
