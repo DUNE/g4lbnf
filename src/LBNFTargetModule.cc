@@ -229,10 +229,6 @@ void LBNEVolumePlacements::PlaceTargetOuterCan() {
     if (!mother) {return;}
     double hallLength = mother->fParams[2];
 
-    // The upstream target assembly region
-    const LBNEVolumePlacementData *upstream = Find("TargetOuterCan", "UpstreamTargetAssembly", "");
-    if (!upstream) {return;}
-
     // The horn1 volume
     const LBNEVolumePlacementData* horn1 = Find("TargetOuterCan", "Horn1PolyM1", "");
     if (!horn1) {return;}
