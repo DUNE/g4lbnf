@@ -1668,7 +1668,7 @@ LBNEVolumePlacementData*
         size_t ii = name.find("Horn"); ii+=4;
 	char hornNumChr = name[ii];
 	const char *hornNumChrPtr = &hornNumChr;
-	size_t iH = atoi(hornNumChrPtr) - 1;
+	size_t iH = hornNumChr - '0' - 1;
         const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Tunnel"), G4String("Create"));
         for (size_t k=0; k != 2; ++k)  info.fParams[k] = plInfoM->fParams[k] - 0.2*CLHEP::mm;
         info.fParams[2] = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size() -1] + 2.*CLHEP::mm; //Simply.. They are ordered in Z.  
