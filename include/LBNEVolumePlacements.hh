@@ -72,6 +72,18 @@ struct LBNEVolumePlacementData {
   G4String fTypeName; // Box, tube, etc...
   G4VPhysicalVolume *fMother; // Not Owned. G4 maintain this pointer.  Do not delete in the destructor of this class. 
   G4LogicalVolume* fCurrent; // Same 
+
+  void initialize() {
+      fAlignmentModel = eNominal;
+      fIsPlaced = false;
+      fRotation = G4RotationMatrix();
+      fRotationIsUnitMatrix = true;
+      fPosition = G4ThreeVector(0.0, 0.0, 0.0);
+      fParams.resize(3, 0.0);
+      fMother = 0;
+      fTypeName = G4String("Tubs"); // most common type of volume..
+  }
+ 
 };
 
 class LBNEHornRadialEquation  {
@@ -250,6 +262,10 @@ public:
   }
   inline double GetTargetDensity() const { return fTargetDensity; }
   inline void SetTargetDensity(double l) { fTargetDensity = l; }
+
+  inline double GetTargetSpecificLambda() const {return fTargetSpecificLambda;}
+  inline void SetTargetSpecificLambda(double l) {fTargetSpecificLambda = l;}
+
   inline G4String GetTargetMaterialName() const { return fTargetMaterialName; }
   inline void SetTargetMaterialName(G4String &aName) { fTargetMaterialName = aName; }
   inline double GetTargetLengthIntoHorn() const { return fTargetLengthIntoHorn; }
@@ -643,6 +659,7 @@ private:
   G4double fTargetSLength; // total length from first fin Beryllium window end cap. 
   G4double fTargetSLengthGraphite;// total length for the graphite target per-se. **Settable via Messenger. 
   G4double fTargetDensity; // Density of the target
+  G4double fTargetSpecificLambda; // Specific nuclear interaction length of the target material
   G4String fTargetMaterialName;
   G4double fTargetLengthIntoHorn;
                        // offset with respecto MCZERO, and/or the transition between UpstreamTarget Hall and Horn1 Hall
@@ -1055,6 +1072,104 @@ private:
 
   // August 2015.. 
   inline double GetChaseWidthForLBNF() const { return fChaseWidthForLBNF;}
+
+  // John Back, March 2016, target module options, which includes the SAT
+  bool fUseTargetModule;
+  inline void SetUseTargetModule(bool t) {fUseTargetModule = t;}
+  inline bool GetUseTargetModule() const { return fUseTargetModule;}
+
+  // The target module type
+  enum TargetType {SAT = 0, Cylinder = 1, TwoCylinder = 2};
+  int fTargetModuleType;
+  void SetTargetModuleType(int i) {fTargetModuleType = i;}
+  inline int GetTargetModuleType() const {return fTargetModuleType;}
+
+  // Initialise the geometrical parameters for the target module
+  void InitTargetModule();
+
+  // Create and place the target module
+  void PlaceTargetModule();
+
+  // Create the individual target module volumes
+  LBNEVolumePlacementData* CreateTargetVol(const G4String &volName);
+
+  // Place the outer canister of the target module
+  void PlaceTargetOuterCan();
+
+  // Place the inner canister of the target module
+  void PlaceTargetInnerCan();
+
+  // Place the inner support rods of the target module
+  void PlaceTargetSupport();
+
+  // Place the actual target, e.g. cylinder or spheres
+  void PlaceTargetObject();
+
+  // The radius of the target object
+  G4double fTargetRadius;
+  inline void SetTargetRadius (double r) {fTargetRadius = r;}
+  inline double GetTargetRadius() const {return fTargetRadius;}
+
+  // The length of the target object
+  G4double fTargetLength;
+  inline void SetTargetLength (double l) {fTargetLength = l;}
+  inline double GetTargetLength() const {return fTargetLength;}    
+
+  // The diameter thickness of the supporting rods holding the target object
+  G4double fTargetSupportD;
+
+  // The total length of the supporting rods
+  G4double fTargetSupportL;
+
+  // The thickness of the Ti casings
+  G4double fTargetCaseT;
+  // The He gas gap between the two Ti casing cylinders
+  G4double fTargetHeGap;
+  // The inner radius of the outer casing
+  G4double fTargetOutCaseInnerR;
+
+  // The integer number of target objects (cylinder = 1, spheres = N)
+  int fNumTargetObjects;
+
+  // The length of the inner canister holding the spheres
+  G4double fTargetInCaseL;
+
+  // The length of the upstream start of the inner target canister
+  G4double fTargetInCaseUpL;
+
+  // The length of the downstream end of the inner target canister
+  G4double fTargetInCaseDnL;
+
+  // The length separation between the downstream end of the inner target canister
+  // and the downstream end of the cylindrical section of the outer target canister
+  G4double fTargetCaseDiffL;
+
+  // The length of the outer target canister
+  G4double fTargetOutCaseL;
+
+  // The total length of the target module, including the end bulb of the outer canister
+  G4double fTargetModuleTotL;
+
+  // The fractional length of the target module outside Horn
+  G4double fTargetFracOutHornL;
+  inline void SetTargetFracOutHornL(double l) {fTargetFracOutHornL = l;}
+  inline G4double GetTargetFracOutHornL() const {return fTargetFracOutHornL;}
+
+  // The number of interaction lengths required for the target object
+  G4double fTargetNLambda;
+  inline void SetTargetNLambda(double N) {fTargetNLambda = N;}
+  inline G4double GetTargetNLambda() const {return fTargetNLambda;}
+
+  // May need to set the extra outside length depending on Horn1 set-up, for example
+  // if UseHorn1Polycone = false (default)
+  inline void SetTargetLengthOutsideExtra(double l) {fTargetLengthOutsideExtra = l;}
+  inline G4double GetTargetLengthOutsideExtra() const {return fTargetLengthOutsideExtra;}
+
+  // Helper function to find the number of spheres in the SAT given 
+  // the required number of interaction lengths, taking into account
+  // the finite size of the Gaussian beam
+  G4double FindNTargetSpheres() const;
+
 };
 
 #endif

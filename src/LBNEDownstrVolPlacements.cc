@@ -576,7 +576,7 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateHorn1TopLevelUpstr() {
 
 void LBNEVolumePlacements::CheckHorn1InnerConductAndTargetRadii() {
 
-  if (fRemoveTargetAlltogether) return;
+  if (fRemoveTargetAlltogether || fUseTargetModule) return;
   const double in = 2.54*CLHEP::cm;   
   const LBNEVolumePlacementData *plSmallRing;
   const LBNEVolumePlacementData *plLargeRing;

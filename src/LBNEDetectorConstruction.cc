@@ -265,9 +265,19 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
   } else if ((aNameT == G4String("Beryllium")) 
                || (aNameT == G4String("beryllium"))) {
      new G4Material("Target", 4, 9.0122*CLHEP::g/CLHEP::mole, 1.85*CLHEP::g/CLHEP::cm3); 
+     // Set new specific nuclear interaction length
+     fPlacementHandler->SetTargetSpecificLambda(77.8*CLHEP::g/CLHEP::cm2);
+     // Let the placement handler know about the new target density
+     fPlacementHandler->SetTargetDensity(1.85*CLHEP::g/CLHEP::cm3);
+
   } else if ((aNameT == G4String("Aluminium")) 
             || (aNameT == G4String("aluminium"))) {   
      new G4Material("Target", 13, 26.98*CLHEP::g/CLHEP::mole, 2.7*CLHEP::g/CLHEP::cm3);
+     // Set new specific nuclear interaction length
+     fPlacementHandler->SetTargetSpecificLambda(107.2*CLHEP::g/CLHEP::cm2);
+     // Let the placement handler know about the new target density
+     fPlacementHandler->SetTargetDensity(2.7*CLHEP::g/CLHEP::cm3);
+
   } else if (aNameT == G4String("lightCarbon")) { 
       Target = new G4Material( "Target", 
              fPlacementHandler->GetTargetDensity()/100., 3 );

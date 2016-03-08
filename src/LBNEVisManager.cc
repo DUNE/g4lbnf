@@ -16,6 +16,8 @@
 #include "G4VRML1File.hh"
 #include "G4VRML2File.hh"
 
+#include "LBNFWormPlot.hh"
+
 #include "G4HitFilterFactories.hh"
 #include "G4TrajectoryFilterFactories.hh"
 #include "G4TrajectoryModelFactories.hh"
@@ -80,6 +82,7 @@ void LBNEVisManager::RegisterGraphicsSystems () {
   RegisterGraphicsSystem (new G4RayTracer);
   RegisterGraphicsSystem (new G4VRML1File);
   RegisterGraphicsSystem (new G4VRML2File);
+  RegisterGraphicsSystem (new LBNFWormPlot);
 
   // Graphics systems needing external packages or libraries...
 
