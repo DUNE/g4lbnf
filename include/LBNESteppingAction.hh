@@ -11,9 +11,6 @@
 #include "G4LogicalVolume.hh"
 #include "LBNESteppingActionMessenger.hh"
 
-#include "TFile.h"
-#include "TTree.h"
-
 class G4EventManager;
 class LBNEEventAction;
 class LBNERunManager;

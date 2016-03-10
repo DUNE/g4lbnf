@@ -1641,9 +1641,9 @@ void LBNEAnalysis::FillTargetOutputData(const G4Step& step){
 
 }
 
-void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep,LBNETrajectory* currTrajectory)
+void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
 {
-  (*currTrajectory);
+
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
   if (pRunManager->GetCreateAlcoveTrackingOutput())

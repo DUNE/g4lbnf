@@ -578,7 +578,7 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
       if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
 
       LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->FillAlcoveTrackingPlaneData(*theStep,currLBNETrajectory);
+      analysis->FillAlcoveTrackingPlaneData(*theStep);
       
    }
 
