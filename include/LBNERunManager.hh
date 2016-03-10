@@ -60,6 +60,7 @@ protected:
    bool fCreateTrackingOutput;
    bool fCreateTrackingTargetOutASCII;
    bool fCreateTargetOutput;  //Amit Bashyal
+   bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
    int fVerboseLevel;   
   
 public:
@@ -121,6 +122,8 @@ public:
    inline void SetCreateTrkPlaneH1Output (bool t) {fCreateTrkPlaneH1Output = t;}     
    inline void SetCreateTrkPlaneH2Output (bool t) {fCreateTrkPlaneH2Output = t;}
    inline void SetCreateTrkPlaneDPOutput (bool t) {fCreateTrkPlaneDPOutput = t;}
+   inline bool GetCreateAlcoveTrackingOutput() const {return fCreateAlcoveTrackingOutput;}
+   inline void SetCreateAlcoveTrackingOutput (bool t) {fCreateAlcoveTrackingOutput = t;}     
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  
 //  Note available in v4.9.3...   
    inline void SetNumberOfEventsLBNE( int n ) {nEvents = n;}

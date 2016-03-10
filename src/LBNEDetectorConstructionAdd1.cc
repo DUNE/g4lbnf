@@ -124,7 +124,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
      switch (kSlice) {
        case 0 : // The spoiler
          { 
-           if (!fDisableSpoiler){
+
              G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Iron"), topVStr);
              new G4PVPlacement(&fRotBeamlineAngle, locSliceV, 
                                                 slVol, aSlVStr + std::string("_P"), topVol, false, 1, true);
@@ -135,16 +135,13 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
              G4LogicalVolume* slSpoilAir = new G4LogicalVolume(spoilerBoxAir, G4Material::GetMaterial("Air"), spoilVAStr);
   	     const G4ThreeVector spV(0., 0., 0.);	 
 	     new G4PVPlacement((G4RotationMatrix*) 0, spV, slSpoilAir, spoilVAStr + std::string("_P"), slVol , false, 1, true);					
-
+           if (!fDisableSpoiler){
 	     std::string spoilVStr("HadronAbsorberSculpSpoilerAl");					
 	     G4Box* spoilerBoxAlum = new G4Box(spoilVStr, halfWidthSpoil, halfHeightSpoil, aFoot/2. - 0.2*CLHEP::mm);
              G4LogicalVolume* slSpoilAl = new G4LogicalVolume(spoilerBoxAlum, G4Material::GetMaterial("Aluminum"), spoilVAStr);
 	     new G4PVPlacement((G4RotationMatrix *) 0, spV, slSpoilAl, spoilVStr + std::string("_P"), slSpoilAir, false, 1, true);
            }else{
              G4cout << "Skipping construction of the spoiler!" <<G4endl;
-             G4LogicalVolume* slVol = new G4LogicalVolume(aBoxSlice, G4Material::GetMaterial("Air"), topVStr);
-             new G4PVPlacement(&fRotBeamlineAngle, locSliceV, 
-                                                slVol, aSlVStr + std::string("_P"), topVol, false, 1, true);
            }
 	   break;					                                               
 	 }					
@@ -338,5 +335,33 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
      }
    }
    */
+   {
+     const double heightAlcove = 6*CLHEP::m;
+     const double lengthAlcove = 1.5 * CLHEP::m;
+     std::cerr << " Final air buffer...  " << lengthAlcove << " height/width " 
+            << heightAlcove << "  .. zCurrentSl " << zCurrentSl << "Total volume length: "<<totalLength<<" Half width: "<<halfWidth<<" Half Height: "<<halfHeight<<std::endl;
+     {
+       const G4String aAirBuffTStrT("HadronAbsorberSculpAirBuffer");     
+//       const G4String aAirBuffTStrS("HadronAbsorberSculpAibufferLastSub");     
+       const G4String aAirBuffTStrD("HadronAbsorberSculpAibufferLastEff");     
+       G4Box* aBoxAirBufferA = new G4Box(aAirBuffTStrT, heightAlcove/2, heightAlcove/2, lengthAlcove/2);
+	     
+       G4LogicalVolume* airBuffVol = new G4LogicalVolume(aBoxAirBufferA, G4Material::GetMaterial("Air"), aAirBuffTStrD);
+       zCurrentSl += (lengthAlcove/2 + 2*CLHEP::mm)/fabs(cos(fBeamlineAngle));
+       G4ThreeVector shiftZby2(0., 0., zCurrentSl );
+       new G4PVPlacement(&fRotBeamlineAngle, shiftZby2, airBuffVol, aAirBuffTStrD+std::string("_P") , topVol, false, 1, true);    
+
+       //Add muon tracking plane
+       G4Box* muonTrackingBox = new G4Box("MuonTrackingBox",heightAlcove*0.45,heightAlcove*0.45,1*CLHEP::cm);
+       G4LogicalVolume* muonTrackingVol = new G4LogicalVolume(muonTrackingBox,G4Material::GetMaterial("Argon"),"MuonTrackingVol");
+       G4ThreeVector shiftZ(0,0,-lengthAlcove/2 + 30*CLHEP::cm);//5 cm from the upstream face of the alcove volume
+       G4RotationMatrix* rot = new G4RotationMatrix(fRotBeamlineAngle.inverse());
+       G4cout <<"Upstream face: "<<-lengthAlcove/2<<G4endl;
+       G4cout <<"Z Shift: "<<shiftZ.z()<<G4endl;
+       G4cout <<"Distance: "<<heightAlcove*0.4<<G4endl;
+       new G4PVPlacement(rot,shiftZ,muonTrackingVol,"MuonTrackingVol_P",airBuffVol,false,1,true);
+
+     }
+   }
   
 }

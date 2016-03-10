@@ -241,6 +241,12 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   DoComputeEDepInArgonGasHorns->SetDefaultValue(false);
   DoComputeEDepInArgonGasHorns->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+  //----sculpted absorber alcove tracking plane
+  CreateAlcoveTrackingOutput = new G4UIcmdWithABool("/LBNE/output/CreateAlcoveTrackingOutput",this);
+  CreateAlcoveTrackingOutput->SetGuidance("Create Tracking Plane Output, stores particles passing through sculpted absorber alcove test plane (true/false)");
+  CreateAlcoveTrackingOutput->SetParameterName("CreateAlcoveTrackingOutput",true);
+  CreateAlcoveTrackingOutput->SetDefaultValue(false);
+  CreateAlcoveTrackingOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
  
   //
 
@@ -290,6 +296,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         CreateTrkPlaneOutput;
    delete         DoComputeEDepInGraphite;
    delete         DoComputeEDepInArgonGasHorns;
+   delete         CreateAlcoveTrackingOutput;
 
 }
 
@@ -488,7 +495,11 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
       ra->SetDoComputeEDepInArgonGas(DoComputeEDepInArgonGasHorns->GetNewBoolValue(newValues));
    }
   
-  
+   if (command == CreateAlcoveTrackingOutput)
+   {
+     runManager->SetCreateAlcoveTrackingOutput(CreateAlcoveTrackingOutput->GetNewBoolValue(newValues));
+
+   }
   
 }
 

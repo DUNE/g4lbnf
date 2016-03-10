@@ -207,6 +207,8 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
    std::cout << " End of Run.  Number of tracks killed because stuck " 
            <<  pStep->GetNumTracksKilledAsStuck() << std::endl;
 
+   
+
    G4String spaces = "   ";
    std::cout << std::endl;
    std::cout << "LBNERunAction::EndOfRunAction() - Terminating Run " 
@@ -224,8 +226,6 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
    std::cout << spaces << "Closing Random Number generator... " << std::endl
 	     << spaces << "   Seed = " << CLHEP::HepRandom::getTheSeed() << std::endl
 	     << spaces << "   Random engine status saved in "<< randomFile << std::endl;
-   	     
-   //
    
    //
    //Close Input and Output Ntuple
@@ -273,6 +273,7 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
      std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in Argon Gas Horn2 [MeV]  " 
               << fMeanEDepInArgonGasHorn2/CLHEP::MeV << " +- " << fRMSEDepInArgonGasHorn2/CLHEP::MeV << std::endl;
    }
+
    std::cout << "LBNERunAction::EndOfRunAction() - ...completed run termination. " << std::endl;
    std::cout << std::endl;
 

@@ -67,6 +67,8 @@ private:
    G4UIcmdWithABool*           TrackingPlaneDecayPipeOutput;
    G4UIcmdWithABool*           ParticlefromTargetOutput;
    G4UIcmdWithABool*           ParticlefromTargetOutputASCII;
+
+
    // 
    // To compare unweighted fluxes of pions off the target.. 
    // And more precision on Neutrino fluxes. 
@@ -90,7 +92,7 @@ private:
    G4UIcmdWithABool*           CreateDk2NuOutput;
    G4UIcmdWithABool*           outputASCIIFile;
    G4UIcmdWithABool*           CreateTrkPlaneOutput;
-
+   G4UIcmdWithABool*           CreateAlcoveTrackingOutput;
    //
 
    

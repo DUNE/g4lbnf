@@ -272,6 +272,36 @@ G4bool LBNEAnalysis::CreateOutput()
 
 	 }
 
+         if (pRunManager->GetCreateAlcoveTrackingOutput()){
+	   std::cout << spaces << "Creating Sculpted Absorber Alcove Tracking Plane Ntuple..." << std::endl;
+           fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");
+            
+           fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I");
+           fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I");
+           fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I");
+           fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np]/I");
+           fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np]/I");
+           fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np]/I");
+           fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np]/D");
+           fAlcoveTrackingTree->Branch("x",&fMuX,"x[np]/D");
+           fAlcoveTrackingTree->Branch("y",&fMuY,"y[np]/D");
+           fAlcoveTrackingTree->Branch("z",&fMuZ,"z[np]/D");
+           fAlcoveTrackingTree->Branch("startx",&fMuStartX,"startx[np]/D");
+           fAlcoveTrackingTree->Branch("starty",&fMuStartY,"starty[np]/D");
+           fAlcoveTrackingTree->Branch("startz",&fMuStartZ,"startz[np]/D");
+           fAlcoveTrackingTree->Branch("px",&fMuPX,"px[np]/D");
+           fAlcoveTrackingTree->Branch("py",&fMuPY,"py[np]/D");
+           fAlcoveTrackingTree->Branch("pz",&fMuPZ,"pz[np]/D");
+           fAlcoveTrackingTree->Branch("m",&fMuMass,"m[np]/D");
+           fAlcoveTrackingTree->Branch("E",&fMuEnergy,"E[np]/D");
+           fAlcoveTrackingTree->Branch("dEdx",&fMudEdx,"dEdx[np]/D");
+           fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np]/D");
+           fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np]/D");
+           fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np]/I");
+
+           fMuNParticles = 0;//ensure that we start with no particles
+         }//Sculpted absorber tracking plane
+
 	 return true;
 	 
       }
@@ -433,39 +463,44 @@ void LBNEAnalysis::CloseOutput()
 	if (pRunManager->GetCreateTrkPlaneOutput()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	fTrackingTree->Write();
+	   fTrackingTree->Write();
 	}
 
 
 	  
-if(pRunManager->GetCreateTrkPlaneH1Output()){
+        if(pRunManager->GetCreateTrkPlaneH1Output()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	if (fHorn1TrackingTree != 0) fHorn1TrackingTree->Write();
+	   if (fHorn1TrackingTree != 0) fHorn1TrackingTree->Write();
 	}
 
-if (pRunManager->GetCreateTrkPlaneH2Output()){
+        if (pRunManager->GetCreateTrkPlaneH2Output()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	if (fHorn2TrackingTree != 0) fHorn2TrackingTree->Write();
+	  if (fHorn2TrackingTree != 0) fHorn2TrackingTree->Write();
 	}
-if
-(pRunManager->GetCreateTrkPlaneDPOutput()){
+        if
+          (pRunManager->GetCreateTrkPlaneDPOutput()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	if (fDPTrackingTree != 0) fDPTrackingTree->Write();
+	   if (fDPTrackingTree != 0) fDPTrackingTree->Write();
 	}
 
-if (pRunManager->GetCreateTargetOutput()){
+        if (pRunManager->GetCreateTargetOutput()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
-	if (fTargetOutputTree != 0) fTargetOutputTree->Write();
+	   if (fTargetOutputTree != 0) fTargetOutputTree->Write();
 	}
 
+        if (pRunManager->GetCreateAlcoveTrackingOutput())
+        {
+           std::cout << "  Writeing out sculpted absorber tracking plane to "<<fOutFile->GetName()<<std::endl;
+           if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
+
+        }
 
 
-fOutFile->Close();
-
+        fOutFile->Close();
 
 
 /*
@@ -1606,6 +1641,87 @@ void LBNEAnalysis::FillTargetOutputData(const G4Step& step){
 
 }
 
+void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep,LBNETrajectory* currTrajectory)
+{
+  (*currTrajectory);
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+  if (pRunManager->GetCreateAlcoveTrackingOutput())
+  {
+    G4Track *track = aStep.GetTrack();
+    LBNETrackInformation *info =
+            (LBNETrackInformation*)(track->GetUserInformation());
+    G4StepPoint *point = aStep.GetPostStepPoint();
+    G4ThreeVector mom = point->GetMomentum();
+    G4ThreeVector pos = point->GetPosition();
+
+    int theTrackID = aStep.GetTrack()->GetTrackID();
+    int index = -1;
+
+
+  //First look for this track
+    for (int i = 0 ; i < fMuNParticles; i++)
+    {
+      if (fMuTrackID[i] == theTrackID){
+        index = i;
+      }
+    }
+
+    if (index > -1){//Found track
+
+      fMuNSteps[index]++;
+      fMuDE[index] += aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
+      fMuDEion[index] += (aStep.GetTotalEnergyDeposit()- aStep.GetNonIonizingEnergyDeposit())/CLHEP::MeV;
+      fMudEdx[index] += aStep.GetStepLength()/CLHEP::cm;
+    }else{//Track not already saved
+
+      index = fMuNParticles;
+      if (index >= kMaxP)
+      {
+        G4cout << "Alcove Tracking: Max Number of Particles Reached. Not saving ... " <<G4endl;
+        return;
+      }
+      fMuNParticles++;
+      fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();
+      fMuRunNo = pRunManager->GetCurrentRun()->GetRunID();
+
+      G4ThreeVector vpos = track->GetVertexPosition();
+      if(info != 0){
+        fMuNimpWt[index] = info->GetNImpWt();
+      } 
+      
+      G4ParticleDefinition* theParticle = track->GetDefinition();
+
+      fMuTrackID[index] = theTrackID;
+      fMuParentID[index] = track->GetParentID();
+      
+      fMuPDG[index] = theParticle->GetPDGEncoding();
+      fMuMass[index] = theParticle->GetPDGMass()/CLHEP::GeV;
+
+      fMuT[index] = point->GetGlobalTime()/CLHEP::ns;
+      fMuPX[index] = mom.x()/CLHEP::GeV;
+      fMuPY[index] = mom.y()/CLHEP::GeV;
+      fMuPZ[index] = mom.z()/CLHEP::GeV;
+      fMuX[index] = pos.x()/CLHEP::cm;
+      fMuY[index] = pos.y()/CLHEP::cm;
+      fMuZ[index] = pos.z()/CLHEP::cm;
+
+      fMuEnergy[index] = point->GetKineticEnergy()/CLHEP::GeV;
+      fMuStartX[index] = vpos.x()/CLHEP::cm;
+      fMuStartY[index] = vpos.y()/CLHEP::cm;
+      fMuStartZ[index] = vpos.z()/CLHEP::cm;
+      fMuStartE[index] = track->GetVertexKineticEnergy()/CLHEP::GeV;
+
+      fMuDE[index] = aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
+      fMuDEion[index] = fMuDE[index] - aStep.GetNonIonizingEnergyDeposit()/CLHEP::MeV;
+      fMudEdx[index] = aStep.GetStepLength()/CLHEP::cm;
+      fMuNSteps[index] = 1;     
+
+    }
+  }//end if sculpted muon alcove plane is on
+
+}
+
 void LBNEAnalysis::ResetEvent()
 {
   fH1NParticles = 0;
@@ -1613,6 +1729,7 @@ void LBNEAnalysis::ResetEvent()
   fNParticles = 0;
   fDPNParticles = 0;
   fTNParticles = 0;
+  fMuNParticles = 0;
   //  std::cout << "Resetting event" << std::endl;
 }
 
@@ -1626,5 +1743,11 @@ void LBNEAnalysis::FillEvent()
  if(fTNParticles>0){
     fTargetOutputTree->Fill();
 }
+
+
+  for (int i = 0 ; i < fMuNParticles; i++)
+    fMudEdx[i] = fMuDE[i]/fMudEdx[i]; 
+  fAlcoveTrackingTree->Fill();
+
 
 }

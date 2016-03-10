@@ -83,7 +83,7 @@ void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
 //     std::cerr << " The seed is now " << CLHEP::HepRandom::getTheSeed() << std::endl;
 //   }
 
-  if (pRunManager->GetCreateTrkPlaneOutput()){
+  if (pRunManager->GetCreateTrkPlaneOutput()||pRunManager->GetCreateAlcoveTrackingOutput()){
     //--for tracking planes
     LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
     analysis->ResetEvent();
@@ -118,7 +118,7 @@ void LBNEEventAction::EndOfEventAction(const G4Event* evt)
    }
 
    //--for tracking planes
-   if (pRunManager->GetCreateTrkPlaneOutput()){
+   if (pRunManager->GetCreateTrkPlaneOutput()||pRunManager->GetCreateAlcoveTrackingOutput()){
     LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
     analysis->FillEvent();
    }

@@ -72,7 +72,7 @@ LBNESteppingActionMessenger::LBNESteppingActionMessenger(LBNESteppingAction* RA)
  MuonSculptedAbsorberFluxFilename->SetGuidance(
   "Set filename for the muon absorber flux ASCII file ");
  MuonSculptedAbsorberFluxFilename->SetParameterName("Filename",true);
- MuonSculptedAbsorberFluxFilename->SetDefaultValue ("./MuonFluxAtSculptedAbsorber.txt");
+ MuonSculptedAbsorberFluxFilename->SetDefaultValue ("MuonFluxAtSculptedAbsorber.txt");
  MuonSculptedAbsorberFluxFilename->AvailableForStates(G4State_Idle);
     
   

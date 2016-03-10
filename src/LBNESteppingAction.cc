@@ -66,7 +66,7 @@ LBNESteppingAction::LBNESteppingAction()
  fGenerateVoxelsRScale = 5.0;
  fGenerateVoxelsRMax = 2000.0;
  fGenerateVoxelsIRKMax = fGenerateVoxelsRScale*std::log(fGenerateVoxelsRMax);
- 
+ fOutMuonSculptedAbsorberFilename="MuonFluxAtSculptedAbsorber";
  
 }
 //----------------------------------------------------------------------
@@ -209,6 +209,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
    if (makeSteppingTuple) 
      StudyAbsorption(theStep);
    if (GenerateMuonSculptedAbsorberFlux) this->StudyMuonSculptedAbsorberFlux(theStep);
+
    // Add energy loss if requested.. 
    const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
    if (runUserAction->GetDoComputeEDepInGraphite()) {
@@ -339,6 +340,10 @@ if (pRunManager->GetCreateTrkPlaneDPOutput()){
    }
 }
 
+//Sculpted absorber alcove tracking plane
+  if (pRunManager->GetCreateAlcoveTrackingOutput()){
+    CheckInAlcoveTrackingPlane(theStep);
+  }
 
 }
 
@@ -541,6 +546,40 @@ void LBNESteppingAction::CheckInHornEndPlane(const G4Step * theStep)
       analysis->FillTrackingNtuple(*theTrack, newtrajectory);
       
       delete newtrajectory;
+   }
+
+
+}
+
+//----------------------------------------------------------------------
+void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
+{
+
+   //G4Track * theTrack = theStep->GetTrack();
+   
+   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL || theStep->GetPostStepPoint()->GetPhysicalVolume()==NULL) return;
+
+   std::string preStepPointName  = 
+     theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+   std::string postStepPointName  = 
+     theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+
+   if ((preStepPointName == G4String("MuonTrackingVol")) || (postStepPointName == G4String("MuonTrackingVol")))      
+   {
+
+      G4VTrajectory* currTrajectory = 0;
+      currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
+
+      if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
+
+      LBNETrajectory* currLBNETrajectory = 0;
+      currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
+
+      if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
+
+      LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+      analysis->FillAlcoveTrackingPlaneData(*theStep,currLBNETrajectory);
+      
    }
 
 
@@ -1395,6 +1434,7 @@ void LBNESteppingAction::FillHadronFluxFromTargetASCII(const G4Step *theStep) co
 //     theTrack->SetTrackStatus(fStopAndKill);
    }
 }
+
 
 void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
 // June 16 2015:  add the capability to generate 

@@ -49,6 +49,9 @@ public:
    void TrackThroughGeometry(const LBNETrajectory* TrackTrajectory);      
    void fillDkMeta(); // From runAction, with input from PrimaryGenerator Action
 
+
+   void FillAlcoveTrackingPlaneData(const G4Step& aStep,LBNETrajectory* currTrajectory);
+
    void FillTrackingPlaneData(const G4Step& aStep);  //---- for tracking planes
    void FillTrackingPlaneH1Data(const G4Step& aStep);
    void FillTrackingPlaneH2Data(const G4Step& aStep);
@@ -192,11 +195,44 @@ private:
   
   G4double noProtons;
 
+
+   //Variables to study particles in the sculpted absorber tracking plane
+   int fMuRunNo;
+   int fMuEvtNo;
+   int fMuNParticles;
+   int fMuTrackID[kMaxP];
+   int fMuParentID[kMaxP];
+   int fMuPDG[kMaxP];
+   double fMuNimpWt[kMaxP];
+   double fMuX[kMaxP];
+   double fMuY[kMaxP];
+   double fMuZ[kMaxP];
+   double fMuT[kMaxP];
+   double fMuStartX[kMaxP];
+   double fMuStartY[kMaxP];
+   double fMuStartZ[kMaxP];
+   double fMuStartE[kMaxP];
+   double fMuMass[kMaxP];
+   double fMuEnergy[kMaxP];
+   double fMuPX[kMaxP];
+   double fMuPY[kMaxP];
+   double fMuPZ[kMaxP];
+   double fMudEdx[kMaxP];
+   double fMuDE[kMaxP];
+   double fMuDEion[kMaxP];
+   double fMuDEnonion[kMaxP];
+   int fMuNSteps[kMaxP];
+
+
+
+
+
  TTree* fHorn1TrackingTree; //Tree for Horn1 Tracking Plane Data
   TTree* fHorn2TrackingTree;
   TTree* fDPTrackingTree;
   TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
- 
+  TTree* fAlcoveTrackingTree; 
+
 // What it should be..    
  //  std::string nuNtupleFileName;
    char nuNtupleFileName[1024];

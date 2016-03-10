@@ -11,6 +11,9 @@
 #include "G4LogicalVolume.hh"
 #include "LBNESteppingActionMessenger.hh"
 
+#include "TFile.h"
+#include "TTree.h"
+
 class G4EventManager;
 class LBNEEventAction;
 class LBNERunManager;
@@ -41,6 +44,8 @@ class LBNESteppingAction : public G4UserSteppingAction
    void OpenNtuple(const char *fname); // for Geantino studies. (Absorption studies..) 
                                       // Extended to Particle flux with PoT at exit of Horn1, entrance of Horn2, exit of Horn2 
 
+  
+ 
 private:
    
    LBNERunManager *pRunManager;
@@ -89,6 +94,7 @@ private:
    mutable bool doGenerateHadronFluxFromTargetASCII;
    mutable std::ofstream fStrHadronFluxFromTargetASCII;
    mutable bool GenerateMuonSculptedAbsorberFlux;
+
    mutable bool GenerateMuonLBNEAbsorberFlux;
    mutable std::ofstream fOutMuonSculptedAbsorber;
    mutable G4String fOutMuonSculptedAbsorberFilename;
@@ -131,6 +137,7 @@ public:
   void CheckInTrackingDetectorDPPlane(const G4Step *theStep);
   void CheckInTargetOutput(const G4Step *theStep);
   void CheckInTrackingDetectorPlane(const G4Step *theStep);
+  void CheckInAlcoveTrackingPlane(const G4Step *theStep);
    void  SetKillTrackingThreshold(double t) {fKillTrackingThreshold = t;} 
    double GetKillTrackingThreshold() const {return fKillTrackingThreshold;} 
    G4String GetStudyGeantinoMode() const { return fStudyGeantinoMode; } 
@@ -152,6 +159,8 @@ public:
    void SetMuonSculptedAbsorberFluxFilename(G4String str = "./MuonFluxAtSculptedAbsorber.txt")
      {fOutMuonSculptedAbsorberFilename = str;  }
    void StudyMuonSculptedAbsorberFlux(const G4Step *theStep); // Also for LBNE Absorber, saving a method. 
+   void StudySculptedAbsorberTrackingFlux(const G4Step *theStep); // Also for LBNE Absorber, saving a method. 
+   void CloseSculptedAbsorberTrackingFlux();
    inline void ResetFlagParticleGotToHAFront () const {fThisParticleGotToHAFront=false; } // pseudo const, for HA muon 
    // contamination studies.
 };
