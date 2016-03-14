@@ -72,6 +72,10 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
 //  Construct(); Not yet!  Need to read the data card first... 
   fHornCurrent = 200.*CLHEP::ampere*1000; // in kA, defined via Detector GUImessenger if need be
   fSkinDepthInnerRad = 1.0e10*CLHEP::mm; // infinitly long skin depth. (assume in default ) 
+  fDeltaEccentricityIO.resize(5); // max number of horns 
+  fDeltaEllipticityI.resize(5); // max number of horns 
+  for (size_t k=0; k!= fDeltaEccentricityIO.size(); k++) fDeltaEccentricityIO[k] = 0.;
+  for (size_t k=0; k!= fDeltaEllipticityI.size(); k++) fDeltaEllipticityI[k] = 0.;
 // 
 // for Perfect Focusing setting.. All Pions tracks withh be destroyed and recereated with px = py =pz 
 // in Stepping Action, should the Post Step Z coord. be greater than.. 
@@ -457,6 +461,9 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     LBNEMagneticFieldHorn *fieldHorn1 = new LBNEMagneticFieldHorn(true);
     fieldHorn1->SetHornCurrent(fHornCurrent);
     fieldHorn1->SetSkinDepthInnerRad(fSkinDepthInnerRad);
+    // Not yet implemented via the old (non-Polycone ) geometry.  
+//    if (std::abs(fDeltaEccentricityIO[0]) > 1.0e-6) fieldHorn1->SetDeltaEccentricityIO(fDeltaEccentricityIO[0]);
+//    if (std::abs(fDeltaEllipticityI[0]) > 1.0e-6) fieldHorn1->SetDeltaEllipticityI(fDeltaEllipticityI[0]);
     G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn1); //create a local field		 
     aFieldMgr->SetDetectorField(fieldHorn1); //set the field 
     aFieldMgr->CreateChordFinder(fieldHorn1); //create the objects which calculate the trajectory
@@ -478,12 +485,22 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     } else {
       for (size_t iH=1; iH != usedNumberOfHornsPoly; iH++) {
         LBNFMagneticFieldPolyconeHorn *fieldHorn = new LBNFMagneticFieldPolyconeHorn(iH);
+	std::ostringstream vStrStr; vStrStr << "LBNFSimpleHorn" << (iH+1)<< "Container";
+	std::string vStr(vStrStr.str());
+        const LBNEVolumePlacementData *plHxPolyDat = 
+	   fPlacementHandler->Find(G4String("FieldSetting") , vStr.c_str(), "FieldSetting" );
+	const double zStart = plHxPolyDat->fPosition[2] - plHxPolyDat->fParams[2]/2.; 
+	fieldHorn->SetZShiftDrawingCoordinate(zStart); // only used to produce the field map.
+	fieldHorn->SetEffectiveLength(plHxPolyDat->fParams[2]); // only used to produce the field map.
         fieldHorn->SetHornCurrent(fHornCurrent);
         fieldHorn->SetSkinDepthInnerRad(fSkinDepthInnerRad);
+	if (std::abs(fDeltaEccentricityIO[iH]) > 1.0e-6) fieldHorn->SetDeltaEccentricityIO(fDeltaEccentricityIO[iH]);
+	if (std::abs(fDeltaEllipticityI[iH]) > 1.0e-6) fieldHorn->SetDeltaEllipticityI(fDeltaEllipticityI[iH]);
         aFieldMgr = new G4FieldManager(fieldHorn); //create a local field		 
         aFieldMgr->SetDetectorField(fieldHorn); //set the field 
         aFieldMgr->CreateChordFinder(fieldHorn); //create the objects which calculate the trajectory
         vHornsAfterHorn1[iH]->GetLogicalVolume()->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+//	fieldHorn->dumpField();
       }
     }
    // we forgot the baffle. 
@@ -1823,6 +1840,38 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
    SetSkinDepthInnerRad->AvailableForStates(G4State_PreInit);
    }
    {
+     for (size_t kH=0; kH != 3; kH++) { // We will work with only 3 horns. Per executive decision of Laura F.
+       std::ostringstream aNStrStr; aNStrStr << "/LBNE/det/SetHorn" << (kH+1) << "DeltaEccentricityIO"; 
+       std::string aNStr(aNStrStr.str());
+       G4UIcmdWithADoubleAndUnit* aGUICmd  = new G4UIcmdWithADoubleAndUnit(aNStr.c_str(),this);
+       std::ostringstream aNGStrStr; aNGStrStr 
+         << "The Eccentricity between Inner/Outer conductors for Horn number " << (kH+1) << "\n."; 
+       std::string aNGStr(aNGStrStr.str()); 
+       aGUICmd->SetGuidance(aNGStr.c_str());
+       aGUICmd->SetParameterName("SetHornxDeltaEccentricityIO",true);
+       aGUICmd->SetDefaultValue (0.);
+       aGUICmd->AvailableForStates(G4State_PreInit);
+       SetHornsDeltaEccentricityIO.push_back(aGUICmd);
+     }
+    }
+    {
+     //
+     
+     for (size_t kH=0; kH != 3; kH++) { // We will work with only 3 horns. Per executive decision of Laura F.
+       std::ostringstream aNStrStr; aNStrStr << "/LBNE/det/SetHorn" << (kH+1) << "DeltaEllipticityI"; 
+       std::string aNStr(aNStrStr.str());
+       G4UIcmdWithADoubleAndUnit* aGUICmd  = new G4UIcmdWithADoubleAndUnit(aNStr.c_str(),this);
+       std::ostringstream aNGStrStr; aNGStrStr 
+         << "The Ellipticity of the  Inner conductor for Horn number " << (kH+1) << "\n."; 
+       std::string aNGStr(aNGStrStr.str()); 
+       aGUICmd->SetGuidance(aNGStr.c_str());
+       aGUICmd->SetParameterName("SetHornxDeltaEllipticityI",true);
+       aGUICmd->SetDefaultValue (0.);
+       aGUICmd->AvailableForStates(G4State_PreInit);
+       SetHornsDeltaEllipticityI.push_back(aGUICmd);
+     }
+   }
+   {
    ZCoordForPerfectFocusing  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/ZCoordForPerfectFocusing",this);
    std::string aGuidance("The Z-location at which the perfect focusing process set the track polar angle to zero \n ");
    aGuidance += std::string(" If this Z  is > 0. , we trigger the instantaneous foucing at this Z  \n");
@@ -1853,6 +1902,10 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
    delete ConstructCmd;
    delete SetHornCurrent;
    delete SetSkinDepthInnerRad;
+   for (size_t kH=0; kH != 3; kH++) {
+     delete SetHornsDeltaEccentricityIO[kH];
+     delete SetHornsDeltaEllipticityI[kH];
+   }
    delete ZCoordForPerfectFocusing;
    delete DisableSpoiler;
    delete DisableSculptedLayers;
@@ -1919,6 +1972,16 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
    if (command == SetSkinDepthInnerRad) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      LBNEDetector->SetSkinDepthInnerRad(cmdWD->GetNewDoubleValue(newValue));
+   }
+   for (size_t kH=0; kH != 3; kH++) {
+     if (command == SetHornsDeltaEccentricityIO[kH]) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       LBNEDetector->SetDeltaEccentricityIO(kH, cmdWD->GetNewDoubleValue(newValue));
+     }
+     if (command == SetHornsDeltaEllipticityI[kH]) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       LBNEDetector->SetDeltaEllipticityI(kH, cmdWD->GetNewDoubleValue(newValue));
+     }
    }
    if (command == ZCoordForPerfectFocusing) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
