@@ -40,6 +40,8 @@ private:
    G4UIcmdWithADoubleAndUnit*    SetBeamlineAngle;
    G4UIcmdWithADoubleAndUnit*    SetHornCurrent;
    G4UIcmdWithADoubleAndUnit*    SetSkinDepthInnerRad;
+   std::vector<G4UIcmdWithADoubleAndUnit*>  SetHornsDeltaEccentricityIO;
+   std::vector<G4UIcmdWithADoubleAndUnit*>  SetHornsDeltaEllipticityI;
 
    G4UIcmdWithABool*           ConstructSimpAbsorber;  // simplified absorber  
    G4UIcmdWithABool*           ConstructSculptedAbsorber;  // Absorber for the 2.3 MW beam, Aluminium, scuplted.  
