@@ -76,6 +76,8 @@ private:
   // Horn current value
   G4double fHornCurrent;
   G4double fSkinDepthInnerRad; // For systematic uncertainties on the Horn1 current 
+  std::vector<double> fDeltaEccentricityIO; // For systematic transverse shift of the Inner vs Outer Conductor. 
+  std::vector<double> fDeltaEllipticityI; // For systematic due to deformation of Inner conductor.
 
   // Dimensions of (world-volume) pertinent features
   G4double fRockRadius;
@@ -282,6 +284,8 @@ private:
   inline void SetHornCurrent(G4double val) { fHornCurrent = val; }
   inline double GetHornCurrent() const {return fHornCurrent; }
   inline void SetSkinDepthInnerRad(G4double val) { fSkinDepthInnerRad = val; }
+  inline void SetDeltaEccentricityIO(size_t kH, G4double val) { if (kH < 3) fDeltaEccentricityIO[kH] = val;}
+  inline void SetDeltaEllipticityI(size_t kH, G4double val) { if (kH < 3) fDeltaEllipticityI[kH] = val;}
   inline void SetZCoordForPerfectFocusing(double z) {fZCoordForPerfectFocusing = z;}
   inline double GetZCoordForPerfectFocusing() const {return fZCoordForPerfectFocusing;}
   inline void SetRCoordOutOfTarget(double r) const {fRCoordOutOfTarget = r;} // Pseudo Const, G4User inheritance too strict.. 
