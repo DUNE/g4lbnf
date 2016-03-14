@@ -23,6 +23,9 @@ fOuterRadius(1.0e9),
 fOuterRadiusEff(1.0e9),
 fSkinDepth(4.1*CLHEP::mm),
 fSkinDepthInnerRad(1.0e10*CLHEP::mm), // Unrealistic high, because that was the default sometime ago. 
+fSkinDepthIIRInv(std::sqrt(2)/fSkinDepthInnerRad),
+fDeltaEccentricityIO(0.),
+fDeltaEllipticityI(0.),
 fShift(2, 0.),
 fShiftSlope(2,0.)
 {
@@ -124,14 +127,32 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
    double radIC=0.;
    double radOC=0.;   
    this->fillHornPolygonRadii(zLocal, &radIC, &radOC);
-       if (std::abs(radIC) > 1.0e6) return;
-     fEffectiveInnerRad = radIC;
-     fEffectiveOuterRad = radOC;
-     fEffectiveSkinDepthFact = 1.0;
+   if (std::abs(radIC) > 1.0e6) return;
+   fEffectiveInnerRad = radIC;
+   fEffectiveOuterRad = radOC;
+   fEffectiveSkinDepthFact = 1.0;
      // Study of systematic effects. Define an effective radIC wich is large than the physics radIC.
      // We assume here that the finite skin depth matter, and the current density is not 
      // uniform. Simply increase the radIC
-     if (r < radIC) return; // zero field region (Amps law). 
+   if (r < radIC && (fDeltaEccentricityIO < 1.0e-20)) return; // zero field region (Amps law). 
+       // Unless the Inner conductor is displaced, off center.. 
+   if (r < radIC && ((std::abs(fDeltaEccentricityIO) > 1.0e-20) || (std::abs(fDeltaEllipticityI) < 1.0e-20))) {
+       const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
+                              ptTrans[1]*ptTrans[1]);
+       const double phi = std::atan2(ptTrans[1], ptTrans[0]);
+       const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
+           (fOuterRadius*fOuterRadius - fEffectiveInnerRad*fEffectiveInnerRad);
+       double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
+       double magFieldREc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::sin(phi);
+       const double deltaMagFieldPhiEl = magBField * r12Fact * fEffectiveInnerRad * 
+                                          (fDeltaEllipticityI /(r*r)) * std::cos(2.0*phi);
+       const double magFieldREl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r * r)) * std::sin(2.0*phi);
+       const double magFieldPhi = magBField - deltaMagFieldPhiEc - deltaMagFieldPhiEl;
+       const double magFieldR = magFieldREl + magFieldREc;
+       Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
+       Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
+       return; 
+     }
 //     const double deltaRIC = radOC - radIC;
 // Version from Dec 18-19 2013.      
 //     radIC += deltaRIC*std::min(0.99, fSkinDepthCorrInnerRad); 
@@ -157,8 +178,25 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
        }
      }
 // Sin and cos factor bphi -> bx, by 
-     Bfield[0] = -magBField*ptTrans[1]/r;
-     Bfield[1] = magBField*ptTrans[0]/r;
+     if (std::abs(fDeltaEllipticityI) < 1.0e-20) { 
+       Bfield[0] = -magBField*ptTrans[1]/r;
+       Bfield[1] = magBField*ptTrans[0]/r;
+     } else {
+       // We assume here the conductor which is elliptical is inner one.. 
+       const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
+                              ptTrans[1]*ptTrans[1]);
+       const double phi = std::atan2(ptTrans[1], ptTrans[0]);
+       const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
+           (fOuterRadius*fOuterRadius - fEffectiveInnerRad*fEffectiveInnerRad);
+       double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
+       double magFieldREc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::sin(phi);
+       double deltaMagFieldPhiEl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r*r)) * std::cos(2.0*phi);
+       double magFieldREl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r * r)) * std::sin(2.0*phi);
+       double magFieldPhi = magBField - deltaMagFieldPhiEl - deltaMagFieldPhiEc;
+       const double magFieldR = magFieldREl + magFieldREc;
+       Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
+       Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
+     }
      // 
 //     this->fillTrajectories(Point, Bfield[0],  Bfield[1]);
 //     std::cerr << " Field region at Z " << Point[2] << " r = " << r 
@@ -171,37 +209,79 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
   std::ostringstream fNameStr;  fNameStr << "./FieldMapHorn" << (hornNumber +1) << ".txt";
   std::string fName(fNameStr.str());
   std::ofstream fOut(fName.c_str());
-  fOut << " z zd r bphi " << std::endl;
-  double zStart = -500. + fZShiftDrawingCoordinate;
-  double zEnd = zStart + fEffectiveLength;
-  double rMax = fOuterRadius + 5.0*CLHEP::mm;
+  const double zStart = fZShiftDrawingCoordinate;
+  const double zEnd = zStart + fEffectiveLength;
+  std::cerr << "LBNFMagneticFieldPolyconeHorn::dumpField .. fZShiftDrawingCoordinate " 
+            << fZShiftDrawingCoordinate << " length " << fEffectiveLength << std::endl;
+  if ((std::abs(fDeltaEllipticityI) < 1.0e-20) && (std::abs(fDeltaEccentricityIO) < 1.0e-20) ) {
+    fOut << " z zd r bphi br  " << std::endl;
+    double rMax = fOuterRadius + 5.0*CLHEP::mm;
 //  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
 //  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
-  const int numZStep = 1000;
-  const int numRStep= 200;
-  const double zStep = (zEnd-zStart)/numZStep;
-  const double rStep = rMax/numRStep;
-  double point[3];
-  for (int iZ=0; iZ !=numZStep; iZ++) { 
-    double z = zStart +  iZ*zStep;
-    point[2] = z;
-    const double zLocD = point[2] - fZShiftDrawingCoordinate;
-    double radIC = 0.; double radOC = 0.;
-    this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
-    double r = radIC - 0.25*CLHEP::mm;
+    const int numZStep = 100;
+    const int numRStep= 200;
+    const double zStep = (zEnd-zStart)/numZStep;
+    const double rStep = rMax/numRStep;
+    double point[3];
+    for (int iZ=0; iZ !=numZStep; iZ++) { 
+      double z = zStart +  iZ*zStep;
+      point[2] = z;
+      const double zLocD = point[2];
+      double radIC = 0.; double radOC = 0.;
+      this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
+      double r = radIC - 0.25*CLHEP::mm;
     // inside the conductor... 
-    while (r < rMax)  {
-      const double phi = 2.0*M_PI*G4RandFlat::shoot();
-      point[0] = r*std::cos(phi);
-      point[1] = r*std::sin(phi);
-      double bf[3];
-      this->GetFieldValue(point, &bf[0]);
-      fOut << " " << z << "  " << zLocD << " " << r << " " 
-           << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/CLHEP::tesla << std::endl;
-      if (r < (radIC + 5.0*CLHEP::mm)) r += 0.1*CLHEP::mm;
-      else  r += rStep;
+      while (r < rMax)  {
+        const double phi = 2.0*M_PI*G4RandFlat::shoot();
+        point[0] = r*std::cos(phi);
+        point[1] = r*std::sin(phi);
+        double bf[3];
+        this->GetFieldValue(point, &bf[0]);
+        const double bphi = bf[0]*std::sin(phi) - bf[1]*std::cos(phi);
+        const double br = bf[0]*std::cos(phi) + bf[1]*std::sin(phi);
+        fOut << " " << z << "  " << zLocD << " " << r << " " 
+           << bphi/CLHEP::tesla << " " << br/CLHEP::tesla << std::endl;
+        if (r < (radIC + 5.0*CLHEP::mm)) r += 0.1*CLHEP::mm;
+        else  r += rStep;
+     }
     }
-  } 
+  } else { 
+    fOut << " z zd x y r bphi br bx by " << std::endl;
+//  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
+//  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
+    const int numZStep = 100;
+    const int numRStep= 20;
+    const int numPhiStep= 20;
+    const double zStep = (zEnd-zStart)/numZStep;
+    double point[3];
+    for (int iZ=0; iZ !=numZStep; iZ++) { 
+      double z = zStart +  iZ*zStep;
+      point[2] = z;
+      const double zLocD = point[2];
+      double radIC = 0.; double radOC = 0.;
+      this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
+      double r = 0.001;
+      const double rMax = radIC + 10.0*CLHEP::mm;
+      const double rStep = rMax/numRStep;
+    // inside the conductor... 
+      while (r < rMax)  {
+        for (size_t kPhi=0; kPhi!= (numPhiStep+1); kPhi++) { 
+          const double phi = (2.0*M_PI*kPhi)/numPhiStep;
+          point[0] = r*std::cos(phi);
+          point[1] = r*std::sin(phi);
+          double bf[3];
+          this->GetFieldValue(point, &bf[0]);
+          const double bphi = bf[0]*std::sin(phi) - bf[1]*std::cos(phi);
+          const double br = bf[0]*std::cos(phi) +  bf[1]*std::sin(phi);
+          fOut << " " << z << "  " << zLocD << " " << point[0] << " " << point[1] << " " << r << " " 
+           << bphi/CLHEP::tesla << " " << br/CLHEP::tesla 
+	   << " " << bf[0]/CLHEP::tesla << " " << bf[1]/CLHEP::tesla << std::endl;
+	 }
+         r += rStep;
+      }
+    }
+  }  
+   
   fOut.close();
 }  
 
