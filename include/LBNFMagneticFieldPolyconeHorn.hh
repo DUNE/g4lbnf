@@ -34,6 +34,10 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    G4double fSkinDepth;
    G4double fSkinDepthInnerRad;
    G4double  fSkinDepthIIRInv;
+   double fDeltaEccentricityIO; // March 2016: the delta parameter that set the eccentricity between the inner and Outer conductors
+                                // See Note NuMI-B-471, Feb. 15 1999, page 31
+   double fDeltaEllipticityI; // March 2016: the delta parameter that set the ellipticity of the inner conductor
+                                // See Note NuMI-B-471, Feb. 15 1999, page 33
    mutable std::ofstream fOutTraj;
    //
    // More variable for debugging and checking field values from the stepping Action 
@@ -93,6 +97,10 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    inline void SetHornCurrent(G4double ihorn) {fHornCurrent = ihorn;}
    inline G4double GetHornCurrent() const { return fHornCurrent;}
    inline void SetSkinDepthInnerRad(G4double f) {fSkinDepthInnerRad = f; fSkinDepthIIRInv= std::sqrt(2.0)/f;}
+   inline void SetZShiftDrawingCoordinate(double z) { fZShiftDrawingCoordinate = z;}
+   inline void SetEffectiveLength(double z) { fEffectiveLength = z;}
+   inline void SetDeltaEccentricityIO(G4double f) {fDeltaEccentricityIO = f;}
+   inline void SetDeltaEllipticityI(G4double f) {fDeltaEllipticityI = f;}
    double GetEffectiveInnerRad() const { return fEffectiveInnerRad;} 
    double GetEffectiveOuterRad() const { return fEffectiveOuterRad;}
    double GetEffectiveSkinDepthFact() const { return  fEffectiveSkinDepthFact;}
