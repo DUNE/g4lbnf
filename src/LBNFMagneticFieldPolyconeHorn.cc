@@ -141,7 +141,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
                               ptTrans[1]*ptTrans[1]);
        const double phi = std::atan2(ptTrans[1], ptTrans[0]);
        const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
-           (fOuterRadius*fOuterRadius - fEffectiveInnerRad*fEffectiveInnerRad);
+           (fEffectiveOuterRad*fEffectiveOuterRad - fEffectiveInnerRad*fEffectiveInnerRad);
        double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
        double magFieldREc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::sin(phi);
        const double deltaMagFieldPhiEl = magBField * r12Fact * fEffectiveInnerRad * 
@@ -187,7 +187,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
                               ptTrans[1]*ptTrans[1]);
        const double phi = std::atan2(ptTrans[1], ptTrans[0]);
        const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
-           (fOuterRadius*fOuterRadius - fEffectiveInnerRad*fEffectiveInnerRad);
+           (fEffectiveOuterRad*fEffectiveOuterRad - fEffectiveInnerRad*fEffectiveInnerRad);
        double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
        double magFieldREc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::sin(phi);
        double deltaMagFieldPhiEl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r*r)) * std::cos(2.0*phi);
