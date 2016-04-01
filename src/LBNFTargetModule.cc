@@ -84,7 +84,7 @@ void LBNEVolumePlacements::InitTargetModule() {
     std::cout << "Target module inner radius of outer Ti casing = " << fTargetOutCaseInnerR << std::endl;
 	                
     // The length of the inner canister holding the spheres
-    fTargetInCaseUpL = 5.0*CLHEP::mm; // Could also use fTargetRadius if we want to scale the size to rSphere?
+    fTargetInCaseUpL = 50.0*CLHEP::mm; // Could also use fTargetRadius if we want to scale the size to rSphere?
     fTargetInCaseDnL = 5.0*CLHEP::mm;
     fTargetInCaseL   = fTargetLength + fTargetInCaseUpL + fTargetInCaseDnL;
 
