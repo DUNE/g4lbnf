@@ -287,8 +287,37 @@ void LBNETrackingAction::AnalyzeIfNeutrino(const G4Track* aTrack)
       (particleDefinition == G4AntiNeutrinoMu::AntiNeutrinoMuDefinition()) ||
       (particleDefinition == G4AntiNeutrinoTau::AntiNeutrinoTauDefinition()))
     {
+      
+      //Following part might be temporary....implemented to better understand..
+      //..the particles through volume. A. Bashyal
+          	const G4Event* event = pRunManager->GetCurrentEvent();
+        G4TrajectoryContainer* trajectories = event->GetTrajectoryContainer();
+            // Make a temporary map to make it easier to go up the trajectory stack
+        std::map<int,G4VTrajectory*> trajectoryMap;
+        for (std::size_t i = 0; i < trajectories->size(); ++i) {
+            G4VTrajectory* traj = (*trajectories)[i];
+            trajectoryMap[traj->GetTrackID()] = traj;
+        }
+
+        std::vector<G4VTrajectory*> nuHistory;
+        G4VTrajectory* neutrino = fpTrackingManager->GimmeTrajectory();
+        nuHistory.push_back(neutrino);
+        int parentId = aTrack->GetParentID();
+        while (parentId  != 0) {
+            G4VTrajectory* parentTraj = trajectoryMap[parentId];
+            if (!parentTraj) {
+                G4cerr << "Invalid trajectory object" << G4endl;
+                continue;
+            }
+            nuHistory.push_back(parentTraj);
+            LBNETrajectory* lbneTrajectory = dynamic_cast<LBNETrajectory*>(parentTraj);
+            if (!lbneTrajectory) continue;
+            G4String startVol = lbneTrajectory->GetPreStepVolumeName(0);
+            G4String stopVol = lbneTrajectory->GetPreStepVolumeName(lbneTrajectory->GetPointEntries()-1);
+            parentId = parentTraj->GetParentID();
+        }
       LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->FillNeutrinoNtuple(*aTrack);
+      analysis->FillNeutrinoNtuple(*aTrack,nuHistory);
      } 
 }
 
