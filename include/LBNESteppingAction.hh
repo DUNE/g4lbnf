@@ -32,6 +32,7 @@ class LBNESteppingAction : public G4UserSteppingAction
 
    void KillNonNuThresholdParticles(const G4Step * theStep);
    void CheckDecay(const G4Step * theStep);
+   void SetMomentumInfoForParticle(const G4Step * theStep);//A. Bashyal ...ppfx
 
    void CheckInHornEndPlane(const G4Step * theStep);
 
