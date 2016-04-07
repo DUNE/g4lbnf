@@ -27,6 +27,7 @@ class TTree;
 class G4Track;
 class LBNEDataNtp_t;
 class LBNEPrimaryGeneratorAction;
+typedef std::vector<G4String>vstring_t; //A. Bashyal for ppfx...
 
 const int kMaxP = 10000;
 const int HkMaxP = 100000000;
@@ -44,7 +45,7 @@ public:
    G4bool CreateDk2NuOutput();
    void CloseOutput();
    void CloseDk2NuOutput();
-   void FillNeutrinoNtuple(const G4Track& track);
+   void FillNeutrinoNtuple(const G4Track& track,const std::vector<G4VTrajectory*>& nuHistory);
    void FillTrackingNtuple(const G4Track& track, LBNETrajectory* currTrajectory);
    void TrackThroughGeometry(const LBNETrajectory* TrackTrajectory);      
    void fillDkMeta(); // From runAction, with input from PrimaryGenerator Action
@@ -68,6 +69,7 @@ public:
    G4int GetCount();
    void SetEntry(G4int entry);
    G4int GetEntry();
+   G4double GetDistanceInVolume(LBNETrajectory* wanted_traj,G4String wanted_vol); //For ppfx ...A. Bashyal
    
 private:
 
@@ -265,6 +267,8 @@ private:
    
    G4int fcount;
    G4int fentry;
+   G4int nGenAbs = 3;
+   G4int nVolAbs = 4;
    
    std::vector<G4double> fXdet_near;
    std::vector<G4double> fYdet_near;
@@ -274,6 +278,20 @@ private:
    std::vector<G4double> fZdet_far;
    std::vector<G4String> fDetNameNear;
    std::vector<G4String> fDetNameFar;
+   
+     std::vector<bsim::Traj>vec_traj; //A. Bashyal
+   int tar_trackID=-1;
+   int dk_trackID;
+   int nVintTot;
+   int nVdblTot;
+   G4double dist_IC1[3];
+   G4double dist_IC2[3];
+   G4double dist_DPIP[3];
+   G4double dist_DVOL[3];
+   vstring_t VolVdblName;
+   vstring_t VolAbsName;
+   vstring_t VolVintName;
+   vstring_t GenAbsName;
    
    void setDetectorPositions(); // Obsollete if read from Dk2Nu file, as per Robert (Robert, not Rob), Hatcher, Sept 2014. 
 
