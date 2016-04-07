@@ -85,18 +85,23 @@ def merge_globes(filevec,outfile):
         flux = []
         problem_found = (len(lines)!=501)
         for line in lines:
+
             if len(line.split())!=7: 
                 problem_found = True
+            elif float(line.split()[0])>1 and float(line.split()[0])<5 and (float(line.split()[1])+float(line.split()[2])+float(line.split()[3])+float(line.split()[4])+float(line.split()[5])+float(line.split()[6]))==0.0:
+                # make sure fluxes aren't all zero (by looking in peak)
+                    problem_found = True
             else:
                 flux.append([float(line.split()[0]),float(line.split()[1]),float(line.split()[2]),float(line.split()[3]),float(line.split()[4]),float(line.split()[5]),float(line.split()[6])])
-                               
+    
         if not problem_found:
-                n_files = n_files+1       
-                for i in range(501):
-                    total_flux[i][0] = flux[i][0]
-                    for j in range(1,7):
-                        total_flux[i][j] += flux[i][j]
+            n_files = n_files+1       
+            for j in range(501):
+                total_flux[j][0] = flux[j][0]
+                for k in range(1,7):
+                    total_flux[j][k] += flux[j][k]
             
+    print "Number of good globes files found:",n_files
     for i in range(501):
         for j in range(1,7):
             total_flux[i][j] = total_flux[i][j]/n_files
