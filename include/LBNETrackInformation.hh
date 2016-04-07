@@ -44,12 +44,19 @@ class LBNETrackInformation : public G4VUserTrackInformation
     void Print() const;
 
   void Print(const G4Track *aTrack) const;
-
+  inline G4ThreeVector GetParentMomentumAtThisProduction() const {
+        return fParentMomentumAtThisProduction;
+    }
+   
+    inline void SetParentMomentumAtThisProduction( G4ThreeVector mom) {
+        fParentMomentumAtThisProduction = mom;
+    }
   private:
     G4int              decay_code;
     G4int              tgen;
     G4double           Nimpwt;
     G4int              fPerfectFocusingFlag;
+    G4ThreeVector      fParentMomentumAtThisProduction;
     
   public:
   
