@@ -348,7 +348,64 @@ if (pRunManager->GetCreateTrkPlaneDPOutput()){
 }
 
 
-
+//More PPFX stuff...yea!!! A. Bashyal
+//----------------------------------------------------------------------------------------------------------------
+void LBNESteppingAction::SetMomentumInfoForParticle(const G4Step * theStep)
+{
+G4Track * aTrack = theStep->GetTrack();
+if(theStep->GetPreStepPoint()->GetProcessDefinedStep()==NULL)return;
+    G4ThreeVector mom = G4ThreeVector(0.,0.,0.);
+ //Basically imported ditto from NumiSteppingAction for the sake of dk2nu ntuples..A Bashyal
+        G4int nSecAtRest = fpSteppingManager->GetfN2ndariesAtRestDoIt();
+	G4int nSecAlong  = fpSteppingManager->GetfN2ndariesAlongStepDoIt();
+	G4int nSecPost   = fpSteppingManager->GetfN2ndariesPostStepDoIt();
+	G4int nSecTotal  = nSecAtRest+nSecAlong+nSecPost;
+	G4TrackVector* secVec = fpSteppingManager->GetfSecondary();
+	//std::cout<<(*secVec).size()<<" "<<nSecTotal<<std::endl;
+	//G4bool isShower = false;
+	 LBNETrackInformation* trackInformation = (LBNETrackInformation*)(aTrack->GetUserInformation());
+	 if(nSecTotal==0)return;
+  //if(nSecTotal>0) {
+     
+      for(size_t lp1=(*secVec).size()-nSecTotal; lp1<(*secVec).size(); ++lp1) {
+          G4Track* secTrack = (*secVec)[lp1];
+	//  std::cout<<"trackid for secondary tracks "<<(*secVec)[lp1]->GetTrackID()<<std::endl;
+          G4ParticleDefinition* def = secTrack->GetDefinition();
+	  //std::cout<<"LBNESteppingAction... "<<def<<std::endl;
+              // Showering particles (e+/-,gamma) are not interesting for neutrino production,
+              // skip them
+          if (def == G4Electron::Electron() || def == G4Positron::Positron() ||
+              def == G4Gamma::Gamma())continue;
+	     mom = theStep->GetPreStepPoint()->GetMomentum();
+	      
+	  }    
+	 // if(!isShower) mom = theStep->GetPostStepPoint()->GetMomentum();
+	  
+	 // std::cout<<"LBNESteppingAction:: "<<mom<<std::endl;
+	  
+	//  LBNETrackInformation* trackInformation = (LBNETrackInformation*)(aTrack->GetUserInformation());
+	 // std::cout<<"I am here SteppingAction"<<std::endl;
+          if (trackInformation != 0) {
+	 // std::cout<<" Now inside the if statement LBNESteppingaction"<<std::endl;
+	 //std::cout<<"LBNESteppingAction:: "<<mom<<std::endl;
+             // LBNETrackInformation* trackInformation = new LBNETrackInformation;
+	   //  assert(trackInformation != NULL);
+              trackInformation->SetParentMomentumAtThisProduction(mom);
+	    //if(mom != G4ThreeVector(0.,0.,0.))  std::cout<<"checking the function "<<mom<<std::endl;
+              aTrack->SetUserInformation(trackInformation);
+         } else {
+	// std::cout<<"And the else statement.."<<std::endl;
+              LBNETrackInformation* newtrackInformation = new LBNETrackInformation();
+                  //= dynamic_cast<LBNETrackInformation*>(trackInformation->GetUserInformation());
+              newtrackInformation->SetParentMomentumAtThisProduction(mom);
+	      aTrack->SetUserInformation(newtrackInformation);
+	      
+          }
+	
+	//}
+    // }
+  
+}
 
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------

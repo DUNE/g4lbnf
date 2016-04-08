@@ -50,6 +50,7 @@ LBNETrajectory::LBNETrajectory()
    fMaterialNumberLast = 0;
    fTimeStart = 0.;
    fPolarization       = G4ThreeVector(0.,0.,0.);
+   fParentMomentumAtThisProduction = G4ThreeVector(0.,0.,0.); //for ppfx....A. Bashyal
    fPDGNucleus         = 0;
    fProcessName        = std::string("");
    fMaterialName1rst   = std::string("");
@@ -70,6 +71,8 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
    fMomentumRecord -> push_back(aTrack->GetMomentum());
    fPreStepVolume      = new LBNETrajectoryVolumeName();  
    fPreStepVolume  -> push_back(aTrack->GetVolume()->GetName());
+   fMaterialName       = new LBNETrajectoryMaterialName();
+   fMaterialName   -> push_back(aTrack->GetVolume()->GetLogicalVolume()->GetMaterial()->GetName());
    fStepLength         = new DVec();  
    fStepLength     -> push_back(aTrack->GetStepLength());
    fMomentum           = aTrack->GetMomentum();
@@ -94,6 +97,7 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
      fDecayCode = info->GetDecayCode();
      fTgen      = info->GetTgen();
      fNImpWt    = info->GetNImpWt();
+     fParentMomentumAtThisProduction = info->GetParentMomentumAtThisProduction();     
 //     std::cerr << " Transfering ImpWeight = " <<  fNImpWt << " from trInfo, track id  " <<  aTrack->GetTrackID() << std::endl;
    }
    else 
@@ -101,6 +105,7 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
    fDecayCode = 0;
      fTgen      = 0; 
      fNImpWt    = 1.;
+     fParentMomentumAtThisProduction = G4ThreeVector(0.,0.,0.);     
    }
    // Now the tricky bit: Dk2Nu package wants the process name and the nucleus 
    if (aTrack->GetCreatorProcess() != 0)
@@ -147,7 +152,9 @@ LBNETrajectory::LBNETrajectory(LBNETrajectory & right)
   fPositionRecord     = new LBNETrajectoryPointContainer();
   fMomentumRecord     = new LBNETrajectoryMomentumContainer();
   fPreStepVolume      = new LBNETrajectoryVolumeName();  
-  fStepLength         = new DVec();  
+  fStepLength         = new DVec();
+  fParentMomentumAtThisProduction = right.fParentMomentumAtThisProduction;
+  fMaterialName       = new LBNETrajectoryMaterialName();  
 
   for(size_t i=0;i<right.fPositionRecord->size();i++)
   {
@@ -169,6 +176,11 @@ LBNETrajectory::LBNETrajectory(LBNETrajectory & right)
      G4double rightsteplength =(G4double)((*(right.fStepLength))[i]);
      fStepLength->push_back(rightsteplength);
   }
+    for(size_t i=0;i<right.fMaterialName->size();i++)
+  {
+    G4String rightMaterialName = (G4String)((*(right.fMaterialName))[i]);
+      fMaterialName->push_back(rightMaterialName);
+  }
   fMaterialNumber1rst = right.fMaterialNumber1rst;
   fVolName1rst        = right.fVolName1rst;
   fMaterialNumberLast = right.fMaterialNumberLast;
@@ -177,6 +189,7 @@ LBNETrajectory::LBNETrajectory(LBNETrajectory & right)
   fPDGNucleus = right.fPDGNucleus;
   fProcessName = right.fProcessName;
   fMaterialName1rst = right.fMaterialName1rst;
+  fMaterialName     = right.fMaterialName;
   
 
 }
@@ -197,6 +210,8 @@ LBNETrajectory::LBNETrajectory(const LBNETrajectory* right)
   fDecayCode          = right -> fDecayCode;
   fTgen               = right -> fTgen;
   fNImpWt             = right -> fNImpWt;
+  fParentMomentumAtThisProduction = right->fParentMomentumAtThisProduction;
+  fMaterialName       = new LBNETrajectoryMaterialName();
   
 
   fPositionRecord     = new LBNETrajectoryPointContainer();
@@ -226,6 +241,12 @@ LBNETrajectory::LBNETrajectory(const LBNETrajectory* right)
      G4double rightsteplength =(G4double)((*(right->fStepLength))[i]);
      fStepLength->push_back(rightsteplength);
   }
+  for(size_t i=0;i<right->fMaterialName->size();i++)
+  {
+      G4String rightMaterialName = (G4String)((*(right->fMaterialName))[i]);
+      fMaterialName->push_back(rightMaterialName);
+  }
+  
   fMaterialNumber1rst = right->fMaterialNumber1rst;
   fVolName1rst        = right->fVolName1rst;
   fMaterialNumberLast = right->fMaterialNumberLast;
@@ -234,6 +255,7 @@ LBNETrajectory::LBNETrajectory(const LBNETrajectory* right)
   fPDGNucleus = right->fPDGNucleus;
   fProcessName = right->fProcessName;
   fMaterialName1rst = right->fMaterialName1rst;
+  fMaterialName  = right->fMaterialName;
   
   
 }
@@ -258,6 +280,9 @@ LBNETrajectory::~LBNETrajectory()
 
   fStepLength->clear();
   delete fStepLength;
+  
+  fMaterialName->clear();
+  delete fMaterialName;
  
 }
 
@@ -467,14 +492,18 @@ void LBNETrajectory::AppendStep(const G4Step* aStep)
    LBNETrackInformation* info=(LBNETrackInformation*)(aTrack->GetUserInformation());
    if (info!=0) {
      fDecayCode=info->GetDecayCode();
+     fParentMomentumAtThisProduction = info->GetParentMomentumAtThisProduction();     
      fTgen=info->GetTgen();
    }
-   else fDecayCode=-1;
-   
+   else {fDecayCode=-1;
+        fParentMomentumAtThisProduction = G4ThreeVector(0.,0.,0.);}  
    G4StepPoint * steppoint=aStep->GetPreStepPoint(); 
    G4String PreVolumeName=steppoint->GetPhysicalVolume()->GetName(); 
+   G4String MaterialName =
+   steppoint->GetPhysicalVolume()->GetLogicalVolume()->GetMaterial()->GetName();
    fPreStepVolume->push_back(PreVolumeName); 
    fStepLength->push_back(aStep->GetStepLength());
+   fMaterialName->push_back(MaterialName);
 }
 //-------------------------------------------------------------------------  
 G4ParticleDefinition* LBNETrajectory::GetParticleDefinition()

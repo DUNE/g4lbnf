@@ -26,6 +26,7 @@ class G4Polyline;
 typedef std::vector<G4VTrajectoryPoint*> LBNETrajectoryPointContainer;
 typedef std::vector<G4ThreeVector> LBNETrajectoryMomentumContainer;
 typedef std::vector<G4String> LBNETrajectoryVolumeName;
+typedef std::vector<G4String> LBNETrajectoryMaterialName;
 typedef std::vector<G4double> DVec;
 
 class LBNETrajectory : public G4VTrajectory
@@ -102,7 +103,11 @@ class LBNETrajectory : public G4VTrajectory
    
    inline G4String GetMaterialName1rst() const 
    { return fMaterialName1rst; }
-  
+   virtual G4String GetMaterialName(G4int i)const
+   {return (*fMaterialName)[i];}
+   inline const G4ThreeVector GetParentMomentumAtThisProduction() const {
+        return fParentMomentumAtThisProduction;
+    }  
    virtual void ShowTrajectory() const;
    virtual void ShowTrajectory(std::ostream& o) const;
    virtual void DrawTrajectory() const;
@@ -142,6 +147,8 @@ class LBNETrajectory : public G4VTrajectory
    G4int                            fPDGNucleus; // The nucleus that caused the scatter.. 
                                                  // if I can find it.. 
    G4String 			    fProcessName;  // Process name at creation time.
+   G4ThreeVector      fParentMomentumAtThisProduction; //for ppfx...A.Bashyal
+   LBNETrajectoryMaterialName*      fMaterialName;  //for ppf....A.Bashyal
    G4String 		            fMaterialName1rst; // First material name where the corresponding track 
                                                        // has been created. 		            
 
