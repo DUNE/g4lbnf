@@ -431,6 +431,8 @@ void LBNEPrimaryGeneratorAction::GenerateG4ProtonBeam(G4Event* anEvent)
         phaseY = 2.0*M_PI*G4RandFlat::shoot();
 	const double amplY = yFromEmitt/std::cos(phaseY);
 	dy += (std::sin(phaseY)*amplY - fBeamAlphaFunctionY*yFromEmitt)/(fBeamBetaFuncGenY*CLHEP::m);
+        dz = std::sqrt(1.0 - (dx*dx + dy*dy));
+        direction = G4ThreeVector(dx, dy, dz);
     }
 
 //    if (std::abs(y0) > 5.0) {
