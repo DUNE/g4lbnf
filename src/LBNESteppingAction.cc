@@ -191,6 +191,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
    if (doGenerateHadronFluxFromTargetASCII) this->FillHadronFluxFromTargetASCII(theStep);
    
    LBNESteppingAction::CheckDecay(theStep);
+   LBNESteppingAction::SetMomentumInfoForParticle(theStep);
    if (LBNEQuickPiToNuVect::Instance()->doIt()) StudyPionsThroughHorn2(theStep);
    if (fOutStudy.is_open()) {
     if(doStudyParticleThroughHorns) {
