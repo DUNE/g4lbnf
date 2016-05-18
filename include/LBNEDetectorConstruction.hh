@@ -78,6 +78,10 @@ private:
   G4double fSkinDepthInnerRad; // For systematic uncertainties on the Horn1 current 
   std::vector<double> fDeltaEccentricityIO; // For systematic transverse shift of the Inner vs Outer Conductor. 
   std::vector<double> fDeltaEllipticityI; // For systematic due to deformation of Inner conductor.
+  std::vector<double> fCurrentEqualizerLongAbsLength; // For systematic studies of imperfect current equaliztion sections.  
+  std::vector<double> fCurrentEqualizerQuadAmpl; // 
+  std::vector<double> fCurrentEqualizerOctAmpl; // 
+  std::vector<double> fCurrentMultiplier; // 
 
   // Dimensions of (world-volume) pertinent features
   G4double fRockRadius;
@@ -286,6 +290,7 @@ private:
   inline void SetSkinDepthInnerRad(G4double val) { fSkinDepthInnerRad = val; }
   inline void SetDeltaEccentricityIO(size_t kH, G4double val) { if (kH < 3) fDeltaEccentricityIO[kH] = val;}
   inline void SetDeltaEllipticityI(size_t kH, G4double val) { if (kH < 3) fDeltaEllipticityI[kH] = val;}
+  
   inline void SetZCoordForPerfectFocusing(double z) {fZCoordForPerfectFocusing = z;}
   inline double GetZCoordForPerfectFocusing() const {return fZCoordForPerfectFocusing;}
   inline void SetRCoordOutOfTarget(double r) const {fRCoordOutOfTarget = r;} // Pseudo Const, G4User inheritance too strict.. 
@@ -298,6 +303,10 @@ private:
   inline double GetDwStrAbsConcreteWidth() const { return fDwStrAbsConcreteWidth;}
   inline double GetDwStrAbsSteelWidth() const { return fDwStrAbsSteelWidth;}
 
+   inline void SetCurrentEqualizerLongAbsLength(size_t kH, double v) {if (kH < 3) fCurrentEqualizerLongAbsLength[kH] = v;}
+   inline void SetCurrentEqualizerQuadAmpl(size_t kH, double v) {if (kH < 3) fCurrentEqualizerQuadAmpl[kH] = v;}
+   inline void SetCurrentEqualizerOctAmpl(size_t kH, double v) {if (kH < 3) fCurrentEqualizerOctAmpl[kH] = v;}
+   inline void SetCurrentMultipiler(size_t kH, double v) {if (kH < 3) fCurrentMultiplier[kH] = v;}
   
  private:
    void checkMaterialInHAGDML(const G4LogicalVolume *lVol) const;
