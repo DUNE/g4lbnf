@@ -74,8 +74,16 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
   fSkinDepthInnerRad = 1.0e10*CLHEP::mm; // infinitly long skin depth. (assume in default ) 
   fDeltaEccentricityIO.resize(5); // max number of horns 
   fDeltaEllipticityI.resize(5); // max number of horns 
+  fCurrentEqualizerLongAbsLength.resize(5);
+  fCurrentEqualizerQuadAmpl.resize(5);
+  fCurrentEqualizerOctAmpl.resize(5);
+  fCurrentMultiplier.resize(5);
   for (size_t k=0; k!= fDeltaEccentricityIO.size(); k++) fDeltaEccentricityIO[k] = 0.;
   for (size_t k=0; k!= fDeltaEllipticityI.size(); k++) fDeltaEllipticityI[k] = 0.;
+  for (size_t k=0; k!= fCurrentEqualizerLongAbsLength.size(); k++) fCurrentEqualizerLongAbsLength[k] = 0.;
+  for (size_t k=0; k!= fCurrentEqualizerQuadAmpl.size(); k++) fCurrentEqualizerQuadAmpl[k] = 0.;
+  for (size_t k=0; k!= fCurrentEqualizerOctAmpl.size(); k++) fCurrentEqualizerOctAmpl[k] = 0.;
+  for (size_t k=0; k!= fCurrentMultiplier.size(); k++) fCurrentMultiplier[k] = 1.;
 // 
 // for Perfect Focusing setting.. All Pions tracks withh be destroyed and recereated with px = py =pz 
 // in Stepping Action, should the Post Step Z coord. be greater than.. 
@@ -383,6 +391,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     //
   const size_t usedNumberOfHornsPoly = static_cast<size_t>(fPlacementHandler->GetNumberOfHornsPolycone());
   const bool useHornsPolycone = usedNumberOfHornsPoly > 0;
+  bool implementHorn1AsLBNEHorn = !useHornsPolycone;// New, April 12 2016.
+    // The field map are expected to be the same for Horn1 except that the LBNF field map 
+    // are more realistic.. Ellicpticity, eccentricity and imprefect current equalizer are in, 
+    // optionally 
   if (useHornsPolycone) {  
          for (size_t iH=0; iH != usedNumberOfHornsPoly; iH++) {
 	    fPlacementHandler->UpdateParamsForHornMotherPolyNum(iH);
@@ -418,7 +430,8 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     // Horn code. Include multiple Polycone horns..
     //
     
-    std::vector<G4PVPlacement*> vHornsAfterHorn1;
+    std::vector<G4PVPlacement*> vHornsAfterHornX; // where X is 1 or zero, depending if we define Horn1 
+    // field as for LBNF CDR 2015. 
     LBNEVolumePlacementData *plH1PolyDat = fPlacementHandler->Create(G4String("Horn1PolyM1"));
     G4PVPlacement *vHorn1 = fPlacementHandler->PlaceFinal(G4String("Horn1PolyM1"), targethorn1Phys);
     std::cerr << " Horn1PolyM1 Half Length " << plH1PolyDat->fParams[2]/2. << " At position " << plH1PolyDat->fPosition[2] << std::endl;
@@ -428,8 +441,9 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     	    // Method is a misnomer, if after Aug 2014, as the target is no longer split up  
     
     fPlacementHandler->PlaceFinalNoSplitHorn1((G4PVPlacement*) vHorn1, (G4PVPlacement*) targethorn1Phys);
-    vHornsAfterHorn1.push_back(0); // ==> not used for Horn1, used the old (LBNE < Summer 2015) magentic field. 
-    
+    if (implementHorn1AsLBNEHorn)
+       vHornsAfterHornX.push_back(0); // ==> not used for Horn1, used the old (LBNE < Summer 2015) magentic field. 
+    else vHornsAfterHornX.push_back(vHorn1);
     LBNEVolumePlacementData *plH2Dat = 0;
     G4PVPlacement *vHorn2  = 0;
     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
@@ -451,25 +465,26 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	   std::string nameH(nameHStr.str());
            fPlacementHandler->Create(nameH);   
            G4PVPlacement *vHorn = fPlacementHandler->PlaceFinal(nameH, tunnel); 
-	   vHornsAfterHorn1.push_back(vHorn); // to define the magnetic field.  
+	   vHornsAfterHornX.push_back(vHorn); // to define the magnetic field.  
            fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
          }
        }
     }
     // We now turn on the magnetic fields 
-    
-    LBNEMagneticFieldHorn *fieldHorn1 = new LBNEMagneticFieldHorn(true);
-    fieldHorn1->SetHornCurrent(fHornCurrent);
-    fieldHorn1->SetSkinDepthInnerRad(fSkinDepthInnerRad);
+    if (implementHorn1AsLBNEHorn) { 
+       LBNEMagneticFieldHorn *fieldHorn1 = new LBNEMagneticFieldHorn(true);
+       fieldHorn1->SetHornCurrent(fHornCurrent);
+       fieldHorn1->SetSkinDepthInnerRad(fSkinDepthInnerRad);
     // Not yet implemented via the old (non-Polycone ) geometry.  
 //    if (std::abs(fDeltaEccentricityIO[0]) > 1.0e-6) fieldHorn1->SetDeltaEccentricityIO(fDeltaEccentricityIO[0]);
 //    if (std::abs(fDeltaEllipticityI[0]) > 1.0e-6) fieldHorn1->SetDeltaEllipticityI(fDeltaEllipticityI[0]);
-    G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn1); //create a local field		 
-    aFieldMgr->SetDetectorField(fieldHorn1); //set the field 
-    aFieldMgr->CreateChordFinder(fieldHorn1); //create the objects which calculate the trajectory
-    const LBNEVolumePlacementData *plH1Dat =
+       G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn1); //create a local field		 
+      aFieldMgr->SetDetectorField(fieldHorn1); //set the field 
+      aFieldMgr->CreateChordFinder(fieldHorn1); //create the objects which calculate the trajectory
+      const LBNEVolumePlacementData *plH1Dat =
                  fPlacementHandler->Find("FieldHorn1", "Horn1PolyM1", "DetectorConstruction");
-    plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+       plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+    }
     this->ConstructLBNEHorn1TrackingPlane(tunnel); //CAll the Horn1TrackingPlane Amit Bashyal
     
     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
@@ -483,23 +498,35 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     
       this->ConstructLBNEHorn2TrackingPlane(tunnel);  //Call the Horn2TrackingPlane Amit Bashyal
     } else {
-      for (size_t iH=1; iH != usedNumberOfHornsPoly; iH++) {
+      std::cerr << " Defining Polycone Mag field, usedNumberOfHornsPoly " << usedNumberOfHornsPoly << std::endl;
+      for (size_t iH=0; iH != usedNumberOfHornsPoly; iH++) {
+        if (implementHorn1AsLBNEHorn) continue;
         LBNFMagneticFieldPolyconeHorn *fieldHorn = new LBNFMagneticFieldPolyconeHorn(iH);
-	std::ostringstream vStrStr; vStrStr << "LBNFSimpleHorn" << (iH+1)<< "Container";
+	std::ostringstream vStrStr; vStrStr << "LBNFSimpleHorn" << iH+1 << "Container";
 	std::string vStr(vStrStr.str());
+	if (iH == 0) vStr = std::string("Horn1PolyM1");
         const LBNEVolumePlacementData *plHxPolyDat = 
 	   fPlacementHandler->Find(G4String("FieldSetting") , vStr.c_str(), "FieldSetting" );
 	const double zStart = plHxPolyDat->fPosition[2] - plHxPolyDat->fParams[2]/2.; 
 	fieldHorn->SetZShiftDrawingCoordinate(zStart); // only used to produce the field map.
+	std::cerr << " Horn1 will start at Z =" << zStart << std::endl;
 	fieldHorn->SetEffectiveLength(plHxPolyDat->fParams[2]); // only used to produce the field map.
-        fieldHorn->SetHornCurrent(fHornCurrent);
+        fieldHorn->SetHornCurrent(fCurrentMultiplier[iH]*fHornCurrent);
         fieldHorn->SetSkinDepthInnerRad(fSkinDepthInnerRad);
 	if (std::abs(fDeltaEccentricityIO[iH]) > 1.0e-6) fieldHorn->SetDeltaEccentricityIO(fDeltaEccentricityIO[iH]);
 	if (std::abs(fDeltaEllipticityI[iH]) > 1.0e-6) fieldHorn->SetDeltaEllipticityI(fDeltaEllipticityI[iH]);
-        aFieldMgr = new G4FieldManager(fieldHorn); //create a local field		 
+	if (std::abs(fCurrentEqualizerQuadAmpl[iH]) > 1.0e-6)
+	  fieldHorn->SetCurrentEqualizerQuadAmpl(fCurrentEqualizerQuadAmpl[iH]);
+	if (std::abs(fCurrentEqualizerOctAmpl[iH]) > 1.0e-6)
+	  fieldHorn->SetCurrentEqualizerOctAmpl(fCurrentEqualizerOctAmpl[iH]);	  
+	fieldHorn->SetCurrentEqualizerLongAbsLength(fCurrentEqualizerLongAbsLength[iH]);
+	  
+        G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn); //create a local field		 
         aFieldMgr->SetDetectorField(fieldHorn); //set the field 
         aFieldMgr->CreateChordFinder(fieldHorn); //create the objects which calculate the trajectory
-        vHornsAfterHorn1[iH]->GetLogicalVolume()->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+        vHornsAfterHornX[iH]->GetLogicalVolume()->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+        std::cerr << " Magnetic field attached to volume " << 
+	    vHornsAfterHornX[iH]->GetLogicalVolume()->GetName() << std::endl;
 //	fieldHorn->dumpField();
       }
     }
@@ -1872,6 +1899,73 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
      }
    }
    {
+     for (size_t kH=0; kH != 3; kH++) { // We will work with only 3 horns. Per executive decision of Laura F.
+       std::ostringstream aNStrStr; 
+       aNStrStr << "/LBNE/det/SetHorn" << (kH+1) << "CurrentMultipiler"; 
+       std::string aNStr(aNStrStr.str());
+       G4UIcmdWithADouble* aGUICmd  = new G4UIcmdWithADouble(aNStr.c_str(),this);
+       std::ostringstream aNGStrStr; aNGStrStr 
+         << "A magic current amplifier to increase/decrease the current for Horn number " << (kH+1) << "\n."; 
+       std::string aNGStr(aNGStrStr.str()); 
+       aGUICmd->SetGuidance(aNGStr.c_str());
+       aGUICmd->SetParameterName("SetHornxCurrentMultiplier",true);
+       aGUICmd->SetDefaultValue (1.);
+       aGUICmd->AvailableForStates(G4State_PreInit);
+       SetHornsCurrentMultiplier.push_back(aGUICmd);
+     }
+    }
+   {
+     for (size_t kH=0; kH != 3; kH++) { // We will work with only 3 horns. Per executive decision of Laura F.
+       std::ostringstream aNStrStr; 
+       aNStrStr << "/LBNE/det/SetHorn" << (kH+1) << "CurrentEqualizerLongAbsLength"; 
+       std::string aNStr(aNStrStr.str());
+       G4UIcmdWithADoubleAndUnit* aGUICmd  = new G4UIcmdWithADoubleAndUnit(aNStr.c_str(),this);
+       std::ostringstream aNGStrStr; aNGStrStr 
+         << "The charact. length of the decrease of the azimuthal anisotropy \n " 
+	 << " due imperfect current equal. section  for Horn number " << (kH+1) << "\n."; 
+       std::string aNGStr(aNGStrStr.str()); 
+       aGUICmd->SetGuidance(aNGStr.c_str());
+       aGUICmd->SetParameterName("SetHornxCurrentEqualizerLongAbsLength",true);
+       aGUICmd->SetDefaultValue (100.);
+       aGUICmd->AvailableForStates(G4State_PreInit);
+       SetHornsCurrentEqualizerLongAbsLength.push_back(aGUICmd);
+     }
+    }
+   {
+     for (size_t kH=0; kH != 3; kH++) { // We will work with only 3 horns. Per executive decision of Laura F.
+       std::ostringstream aNStrStr; 
+       aNStrStr << "/LBNE/det/SetHorn" << (kH+1) << "CurrentEqualizerQuadAmpl"; 
+       std::string aNStr(aNStrStr.str());
+       G4UIcmdWithADouble* aGUICmd  = new G4UIcmdWithADouble(aNStr.c_str(),this);
+       std::ostringstream aNGStrStr; aNGStrStr 
+         << "The amplitude of the azimuthal, quadrupolar, anisotropy \n "  
+	 << " due imperfect current equal. section  for Horn number " << (kH+1) << "\n."; 
+       std::string aNGStr(aNGStrStr.str()); 
+       aGUICmd->SetGuidance(aNGStr.c_str());
+       aGUICmd->SetParameterName("SetHornxCurrentEqualizerQuadAmpl",true);
+       aGUICmd->SetDefaultValue (0.);
+       aGUICmd->AvailableForStates(G4State_PreInit);
+       SetHornsCurrentEqualizerQuadAmpl.push_back(aGUICmd);
+     }
+    }
+   {
+     for (size_t kH=0; kH != 3; kH++) { // We will work with only 3 horns. Per executive decision of Laura F.
+       std::ostringstream aNStrStr; 
+       aNStrStr << "/LBNE/det/SetHorn" << (kH+1) << "CurrentEqualizerOctAmpl"; 
+       std::string aNStr(aNStrStr.str());
+       G4UIcmdWithADouble* aGUICmd  = new G4UIcmdWithADouble(aNStr.c_str(),this);
+       std::ostringstream aNGStrStr; aNGStrStr 
+         << "The amplitude of the azimuthal, quadrupolar, anisotropy \n "  
+	 << " due imperfect current equal. section  for Horn number " << (kH+1) << "\n."; 
+       std::string aNGStr(aNGStrStr.str()); 
+       aGUICmd->SetGuidance(aNGStr.c_str());
+       aGUICmd->SetParameterName("SetHornxCurrentEqualizerOctAmpl",true);
+       aGUICmd->SetDefaultValue (0.);
+       aGUICmd->AvailableForStates(G4State_PreInit);
+       SetHornsCurrentEqualizerOctAmpl.push_back(aGUICmd);
+     }
+    }
+   {
    ZCoordForPerfectFocusing  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/ZCoordForPerfectFocusing",this);
    std::string aGuidance("The Z-location at which the perfect focusing process set the track polar angle to zero \n ");
    aGuidance += std::string(" If this Z  is > 0. , we trigger the instantaneous foucing at this Z  \n");
@@ -1905,6 +1999,10 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
    for (size_t kH=0; kH != 3; kH++) {
      delete SetHornsDeltaEccentricityIO[kH];
      delete SetHornsDeltaEllipticityI[kH];
+     delete SetHornsCurrentEqualizerLongAbsLength[kH];
+     delete SetHornsCurrentEqualizerQuadAmpl[kH];
+     delete SetHornsCurrentEqualizerOctAmpl[kH];
+     delete SetHornsCurrentMultiplier[kH];
    }
    delete ZCoordForPerfectFocusing;
    delete DisableSpoiler;
@@ -1981,6 +2079,22 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
      if (command == SetHornsDeltaEllipticityI[kH]) {
        G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
        LBNEDetector->SetDeltaEllipticityI(kH, cmdWD->GetNewDoubleValue(newValue));
+     }
+     if (command == SetHornsCurrentEqualizerLongAbsLength[kH]) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       LBNEDetector->SetCurrentEqualizerLongAbsLength(kH, cmdWD->GetNewDoubleValue(newValue));
+     }
+     if (command == SetHornsCurrentEqualizerQuadAmpl[kH]) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+       LBNEDetector->SetCurrentEqualizerQuadAmpl(kH, cmdWD->GetNewDoubleValue(newValue));
+     }
+     if (command == SetHornsCurrentEqualizerOctAmpl[kH]) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+       LBNEDetector->SetCurrentEqualizerOctAmpl(kH, cmdWD->GetNewDoubleValue(newValue));
+     }
+     if (command == SetHornsCurrentMultiplier[kH]) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+       LBNEDetector->SetCurrentMultipiler(kH, cmdWD->GetNewDoubleValue(newValue));
      }
    }
    if (command == ZCoordForPerfectFocusing) {
