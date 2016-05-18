@@ -110,23 +110,48 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 
   
    G4double current = fHornCurrent/CLHEP::ampere/1000.;
-//   std::cerr << " LBNFMagneticFieldPolyconeHorn::GetFieldValue Z " << Point[2] << " current " << current << std::endl;
+//   std::cerr << " LBNFMagneticFieldPolyconeHorn::GetFieldValue Z gobal  " << Point[2] 
+//            << " fZDCBegin, first " << fZDCBegin[0] << " last " <<  fZDCBegin[fZDCBegin.size() -1]
+//             << " for horn " << (hornNumber+1) << " current " << current << std::endl;
    for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
    // Intialization of the coordinate transform. 
 //   const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance(); // no longer needed here. See above.. 
    std::vector<double> ptTrans(2,0.);
-   const double zLocal = Point[2]; // from the start of the relevant volume. Taking care with fZShiftDrawingCoordinate
+   const double zGlobal = Point[2]; // In G4 World Volume coordinate system. 
    for (size_t k=0; k != 2; k++) 
-     ptTrans[k] = Point[k] + fShift[k] + zLocal*fShiftSlope[k]; 
+     ptTrans[k] = Point[k] + fShift[k] + (zGlobal-fZDCBegin[0])*fShiftSlope[k]; 
    const double r = std::sqrt(ptTrans[0]*ptTrans[0] + ptTrans[1]*ptTrans[1]); 
    if (r > fOuterRadius) return;
    if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm 
 
    double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
+   // Implement the azimuthal anisotropy due to imperfection of the current equalizer section. 
+   if ((std::abs(fCurrentEqualizerQuadAmpl) > 1.0e-9) || 
+       (std::abs(fCurrentEqualizerOctAmpl) > 1.0e-9)) { 
+      double zFactAzi = 1.0e-6;
+      switch(hornNumber) {
+        case 0:
+        case 2:
+	  zFactAzi = ((zGlobal - fZDCBegin[0]) > 0.) ? (zGlobal - fZDCBegin[0])/fCurrentEqualizerLongAbsLength : 1.0e-6;
+	  break;
+	case 1:
+	  zFactAzi = ((fZDCBegin[fZDCBegin.size() -1] - zGlobal) > 0.) ? 
+	                 (fZDCBegin[fZDCBegin.size() -1] - zGlobal)/fCurrentEqualizerLongAbsLength : 1.0e-6; 
+	  break;
+	default:
+	 zFactAzi = 1.0e-6; // undefined, only 3 horns   
+      }
+      const double phi = std::atan2(Point[1], Point[0]);
+      const double factCE = std::exp(-1.0*std::abs(zFactAzi)) * (fCurrentEqualizerQuadAmpl*std::sin(2.0*phi) 
+                                                   + fCurrentEqualizerOctAmpl*std::sin(4.0*phi));
+      magBField *= (1.0 + factCE);					   
+//      std::cerr << " ... Current Equalizer factor " << factCE << " Z " << zFactAzi << std::endl;					    
+   }
+   
 
    double radIC=0.;
    double radOC=0.;   
-   this->fillHornPolygonRadii(zLocal, &radIC, &radOC);
+   this->fillHornPolygonRadii(zGlobal, &radIC, &radOC);
    if (std::abs(radIC) > 1.0e6) return;
    fEffectiveInnerRad = radIC;
    fEffectiveOuterRad = radOC;
@@ -136,6 +161,10 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
      // uniform. Simply increase the radIC
    if (r < radIC && (fDeltaEccentricityIO < 1.0e-20)) return; // zero field region (Amps law). 
        // Unless the Inner conductor is displaced, off center.. 
+       // However, this will only take effect if the volume to whic hthis field is attached 
+       // contains the cylinder.  For LBNF, Polycone this is *not* the case!. 
+       // This is ineffective code... P.L., April 13 
+       // 
    if (r < radIC && ((std::abs(fDeltaEccentricityIO) > 1.0e-20) || (std::abs(fDeltaEllipticityI) > 1.0e-20))) {
        const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
                               ptTrans[1]*ptTrans[1]);
