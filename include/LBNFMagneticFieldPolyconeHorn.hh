@@ -38,6 +38,14 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
                                 // See Note NuMI-B-471, Feb. 15 1999, page 31
    double fDeltaEllipticityI; // March 2016: the delta parameter that set the ellipticity of the inner conductor
                                 // See Note NuMI-B-471, Feb. 15 1999, page 33
+   double fCurrentEqualizerLongAbsLength; // the characteristic length at which the azimutal anisotropy decreases. 
+                                          // Units: inverse mm. Default value: 100 mm 
+  
+   double fCurrentEqualizerQuadAmpl;  // Quadrupolar moment amplitude of the azimuthal anisotropy, at Z = zMax. 
+                                      // unit: pure number Default value = 0.					  
+   double fCurrentEqualizerOctAmpl;  // Octupole moment amplitude of the azimuthal anisotropy, at Z = zMax. 
+                                      // unit: pure number Default value = 0.					  
+  
    mutable std::ofstream fOutTraj;
    //
    // More variable for debugging and checking field values from the stepping Action 
@@ -101,10 +109,13 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    inline void SetEffectiveLength(double z) { fEffectiveLength = z;}
    inline void SetDeltaEccentricityIO(G4double f) {fDeltaEccentricityIO = f;}
    inline void SetDeltaEllipticityI(G4double f) {fDeltaEllipticityI = f;}
-   double GetEffectiveInnerRad() const { return fEffectiveInnerRad;} 
-   double GetEffectiveOuterRad() const { return fEffectiveOuterRad;}
-   double GetEffectiveSkinDepthFact() const { return  fEffectiveSkinDepthFact;}
+   inline double GetEffectiveInnerRad() const { return fEffectiveInnerRad;} 
+   inline double GetEffectiveOuterRad() const { return fEffectiveOuterRad;}
+   inline double GetEffectiveSkinDepthFact() const { return  fEffectiveSkinDepthFact;}
    
+   inline void SetCurrentEqualizerLongAbsLength(double v) {fCurrentEqualizerLongAbsLength = v;}
+   inline void SetCurrentEqualizerQuadAmpl(double v) {fCurrentEqualizerQuadAmpl = v;}
+   inline void SetCurrentEqualizerOctAmpl(double v) {fCurrentEqualizerOctAmpl = v;}
    
    void dumpField() const;
 
