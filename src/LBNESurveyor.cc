@@ -231,6 +231,11 @@ void LBNESurveyor::SetThings() {
    AddPoint(std::string("DownstreamLeftBallHorn2"));
    AddPoint(std::string("DownstreamRightBallHorn2"));
    
+   AddPoint(std::string("UpstreamLeftBallHorn3"));
+   AddPoint(std::string("UpstreamRightBallHorn3"));
+   AddPoint(std::string("DownstreamLeftBallHorn3"));
+   AddPoint(std::string("DownstreamRightBallHorn3"));
+   
    AddPoint(std::string("UpstreamLeftDecayPipe"));
    AddPoint(std::string("UpstreamRightDecayPipe"));
    AddPoint(std::string("DownstreamLeftDecayPipe"));
@@ -263,6 +268,10 @@ LBNEAllSurveyorMessenger::~LBNEAllSurveyorMessenger() {
    delete fSurvPosUpstreamRightBallHorn2;
    delete fSurvPosDownstreamLeftBallHorn2;
    delete fSurvPosDownstreamRightBallHorn2;
+   delete fSurvPosUpstreamLeftBallHorn3;
+   delete fSurvPosUpstreamRightBallHorn3;
+   delete fSurvPosDownstreamLeftBallHorn3;
+   delete fSurvPosDownstreamRightBallHorn3;
    delete fSurvPosUpstreamLeftDecayPipe;
    delete fSurvPosUpstreamRightDecayPipe;
    delete fSurvPosDownstreamLeftDecayPipe;
@@ -289,6 +298,10 @@ void LBNEAllSurveyorMessenger::defineAllCommds() {
   fSurvPosUpstreamRightBallHorn2 = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosUpstreamRightBallHorn2", this);
   fSurvPosDownstreamLeftBallHorn2 = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosDownstreamLeftBallHorn2", this);
   fSurvPosDownstreamRightBallHorn2 = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosDownstreamRightBallHorn2", this);
+  fSurvPosUpstreamLeftBallHorn3 = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosUpstreamLeftBallHorn3", this);
+  fSurvPosUpstreamRightBallHorn3 = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosUpstreamRightBallHorn3", this);
+  fSurvPosDownstreamLeftBallHorn3 = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosDownstreamLeftBallHorn3", this);
+  fSurvPosDownstreamRightBallHorn3 = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosDownstreamRightBallHorn3", this);
   fSurvPosUpstreamLeftDecayPipe = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosUpstreamLeftDecayPipe", this);
   fSurvPosUpstreamRightDecayPipe = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosUpstreamRightDecayPipe", this);
   fSurvPosDownstreamLeftDecayPipe = new G4UIcmdWith3Vector("/LBNE/Surveyor/PosDownstreamLeftDecayPipe", this);
@@ -310,6 +323,10 @@ void LBNEAllSurveyorMessenger::defineAllCommds() {
   fSurvPosUpstreamRightBallHorn2->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
   fSurvPosDownstreamLeftBallHorn2->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
   fSurvPosDownstreamRightBallHorn2->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
+  fSurvPosUpstreamLeftBallHorn3->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
+  fSurvPosUpstreamRightBallHorn3->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
+  fSurvPosDownstreamLeftBallHorn3->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
+  fSurvPosDownstreamRightBallHorn3->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
   fSurvPosUpstreamLeftDecayPipe->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
   fSurvPosUpstreamRightDecayPipe->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
   fSurvPosDownstreamLeftDecayPipe->SetDefaultValue(G4ThreeVector(1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm, 1.0e-6*CLHEP::mm));
@@ -331,6 +348,10 @@ void LBNEAllSurveyorMessenger::defineAllCommds() {
   fSurvPosUpstreamRightBallHorn2->AvailableForStates(G4State_PreInit);
   fSurvPosDownstreamLeftBallHorn2->AvailableForStates(G4State_PreInit);
   fSurvPosDownstreamRightBallHorn2->AvailableForStates(G4State_PreInit);
+  fSurvPosUpstreamLeftBallHorn3->AvailableForStates(G4State_PreInit);
+  fSurvPosUpstreamRightBallHorn3->AvailableForStates(G4State_PreInit);
+  fSurvPosDownstreamLeftBallHorn3->AvailableForStates(G4State_PreInit);
+  fSurvPosDownstreamRightBallHorn3->AvailableForStates(G4State_PreInit);
   fSurvPosUpstreamLeftDecayPipe->AvailableForStates(G4State_PreInit);
   fSurvPosUpstreamRightDecayPipe->AvailableForStates(G4State_PreInit);
   fSurvPosDownstreamLeftDecayPipe->AvailableForStates(G4State_PreInit);
@@ -444,7 +465,32 @@ void LBNEAllSurveyorMessenger::SetNewValue(G4UIcommand* cmd,G4String newValues) 
     return;
   }
  // 
-  
+// ??? Same for Horn3... 
+//   
+  if (cmd == fSurvPosUpstreamLeftBallHorn3) {
+    G4UIcmdWith3Vector *cmdT = dynamic_cast<G4UIcmdWith3Vector*>(cmd);
+    theSurv->setPointPosition(G4String("UpstreamLeftBallHorn3"), 
+                                       cmdT->GetNew3VectorValue(newValues.c_str())); 
+    return;				       
+  }
+  if (cmd == fSurvPosUpstreamRightBallHorn3) {
+    G4UIcmdWith3Vector *cmdT = dynamic_cast<G4UIcmdWith3Vector*>(cmd);
+    theSurv->setPointPosition(G4String("UpstreamRightBallHorn3"), 
+                                       cmdT->GetNew3VectorValue(newValues.c_str())); 
+    return;
+  }
+  if (cmd == fSurvPosDownstreamLeftBallHorn3) {
+    G4UIcmdWith3Vector *cmdT = dynamic_cast<G4UIcmdWith3Vector*>(cmd);
+    theSurv->setPointPosition(G4String("DownstreamLeftBallHorn3"), 
+                                       cmdT->GetNew3VectorValue(newValues.c_str())); 
+    return;				       
+  }
+  if (cmd == fSurvPosDownstreamRightBallHorn3) {
+    G4UIcmdWith3Vector *cmdT = dynamic_cast<G4UIcmdWith3Vector*>(cmd);
+    theSurv->setPointPosition(G4String("DownstreamRightBallHorn3"), 
+                                       cmdT->GetNew3VectorValue(newValues.c_str())); 
+    return;
+  }
   if (cmd == fSurvPosUpstreamLeftDecayPipe) {
     G4UIcmdWith3Vector *cmdT = dynamic_cast<G4UIcmdWith3Vector*>(cmd);
     theSurv->setPointPosition(G4String("UpstreamLeftDecayPipe"), 
