@@ -1695,7 +1695,7 @@ LBNEVolumePlacementData*
   if (name.find("LBNFSimpleHorn") == 0) {
         size_t ii = name.find("Horn"); ii+=4;
 	char hornNumChr = name[ii];
-	const char *hornNumChrPtr = &hornNumChr;
+//	const char *hornNumChrPtr = &hornNumChr; // What was this ? P.L. May 18 2016 
 	size_t iH = hornNumChr - '0' - 1;
         const LBNEVolumePlacementData *plInfoM = Find(name, G4String("Tunnel"), G4String("Create"));
         for (size_t k=0; k != 2; ++k)  info.fParams[k] = plInfoM->fParams[k] - 0.2*CLHEP::mm;
@@ -1810,7 +1810,8 @@ LBNEVolumePlacementData*
 }
 // Place a volume, single copy. 
 G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysicalVolume *mother) {
-			       
+	
+    const bool debugIsOn = false;			       
     G4LogicalVolume *lMother=mother->GetLogicalVolume();			       
     std::map<G4String, LBNEVolumePlacementData>::iterator it = fSubVolumes.find(name);
     if (it == fSubVolumes.end()) {
@@ -1820,6 +1821,7 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
       G4Exception("LBNEVolumePlacements::PlaceFinal", " ", FatalErrorInArgument, mStr.c_str()); 
     }  
     std::string surveyedPtName("blank");
+    if (debugIsOn) std::cerr << " LBNEVolumePlacements::PlaceFinal, name is " << name << std::endl;
     // List of suported cases, nomenclature confusion.. Otherwise, name Surveyed point would get too long. 
     if (name == G4String("UpstreamTargetAssembly")) surveyedPtName = std::string("Canister");
     if (name == G4String("TargetUpstrDownstrHeContainer")) surveyedPtName = std::string("HeTube");
@@ -1829,6 +1831,9 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
     // Simplified geometry, Horn1 Mother volume is polycone and contains the entire Horn1 
     if (name == G4String("TargetNoSplitHeContainer")) surveyedPtName = std::string("HeTube");
     if (name == G4String("Horn1PolyM1")) surveyedPtName = std::string("Horn1");
+    if (name == G4String("LBNFSimpleHorn1Container")) surveyedPtName = std::string("Horn1");
+    if (name == G4String("LBNFSimpleHorn2Container")) surveyedPtName = std::string("Horn2");
+    if (name == G4String("LBNFSimpleHorn3Container")) surveyedPtName = std::string("Horn3");
     if (name == G4String("Horn2Hall")) surveyedPtName = std::string("Horn2");
     if (name == G4String("DecayPipeHall")) surveyedPtName = std::string("DecayPipe");
    
@@ -1837,9 +1842,9 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
     LBNESurveyor* theSurvey = LBNESurveyor::Instance();
     std::vector<double> posA(3,0.); 
     for (size_t k=0; k!=3; ++k) posA[k] = info.fPosition[k]; 
-//    std::cerr << " LBNEVolumePlacements::PlaceFinal, Prior to alignment " << name << " half size " 
-//                << info.fParams[2]/2. << " position X " << info.fPosition[0] 
-//		 << " Y " << info.fPosition[1] << " Z  " << info.fPosition[2] << std::endl;
+    if (debugIsOn) std::cerr << " LBNEVolumePlacements::PlaceFinal, Prior to alignment " << name << " half size " 
+		<< info.fParams[2]/2. << " position X " << info.fPosition[0] 
+	       << " Y " << info.fPosition[1] << " Z  " << info.fPosition[2] << std::endl;
     if (theSurvey->size() != 0) {
       G4ThreeVector deltaUpstrLeft(0., 0., 0.); 
       G4ThreeVector deltaUpstrRight(0., 0., 0.); 
@@ -1909,9 +1914,9 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
 	// Note: position might have to revised as well.. On a case by case basis? 	
       }
     } // End of alignment. 
-//    std::cerr << " LBNEVolumePlacements::PlaceFinal, " << name << " half size " 
-//                << info.fParams[2]/2. << " position X " << info.fPosition[0] 
-//		 << " Y " << info.fPosition[1] << " Z  " << info.fPosition[2] << std::endl;
+    if (debugIsOn)   std::cerr << " LBNEVolumePlacements::PlaceFinal, " << name << " half size " 
+		<< info.fParams[2]/2. << " position X " << info.fPosition[0] 
+	       << " Y " << info.fPosition[1] << " Z  " << info.fPosition[2] << std::endl;
     std::map<G4String, LBNEVolumePlacementData>::iterator itMother = 
        fSubVolumes.find(lMother->GetName());
     if (itMother != fSubVolumes.end()) {
