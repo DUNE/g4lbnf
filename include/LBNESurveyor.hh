@@ -214,6 +214,10 @@ private:
    G4UIcmdWith3Vector* fSurvPosUpstreamRightBallHorn2;
    G4UIcmdWith3Vector* fSurvPosDownstreamLeftBallHorn2;
    G4UIcmdWith3Vector* fSurvPosDownstreamRightBallHorn2;
+   G4UIcmdWith3Vector* fSurvPosUpstreamLeftBallHorn3;
+   G4UIcmdWith3Vector* fSurvPosUpstreamRightBallHorn3;
+   G4UIcmdWith3Vector* fSurvPosDownstreamLeftBallHorn3;
+   G4UIcmdWith3Vector* fSurvPosDownstreamRightBallHorn3;
    G4UIcmdWith3Vector* fSurvPosUpstreamLeftDecayPipe;
    G4UIcmdWith3Vector* fSurvPosUpstreamRightDecayPipe;
    G4UIcmdWith3Vector* fSurvPosDownstreamLeftDecayPipe;
