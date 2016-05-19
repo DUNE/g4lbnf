@@ -219,10 +219,12 @@ private:
    double fMuPX[kMaxP];
    double fMuPY[kMaxP];
    double fMuPZ[kMaxP];
+   double fMuTheta[kMaxP];
    double fMudEdx[kMaxP];
+   double fMudEdx_ion[kMaxP];
    double fMuDE[kMaxP];
    double fMuDEion[kMaxP];
-   double fMuDEnonion[kMaxP];
+//   double fMuDEnonion[kMaxP];
    int fMuNSteps[kMaxP];
 
 

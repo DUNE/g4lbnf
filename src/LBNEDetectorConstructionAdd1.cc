@@ -341,9 +341,8 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
      std::cerr << " Final air buffer...  " << lengthAlcove << " height/width " 
             << heightAlcove << "  .. zCurrentSl " << zCurrentSl << "Total volume length: "<<totalLength<<" Half width: "<<halfWidth<<" Half Height: "<<halfHeight<<std::endl;
      {
-       const G4String aAirBuffTStrT("HadronAbsorberSculpAirBuffer");     
-//       const G4String aAirBuffTStrS("HadronAbsorberSculpAibufferLastSub");     
-       const G4String aAirBuffTStrD("HadronAbsorberSculpAibufferLastEff");     
+       const G4String aAirBuffTStrT("HadronAbsorberSculpAirBufferBox");     
+       const G4String aAirBuffTStrD("HadronAbsorberSculpAirBuffer");     
        G4Box* aBoxAirBufferA = new G4Box(aAirBuffTStrT, heightAlcove/2, heightAlcove/2, lengthAlcove/2);
 	     
        G4LogicalVolume* airBuffVol = new G4LogicalVolume(aBoxAirBufferA, G4Material::GetMaterial("Air"), aAirBuffTStrD);

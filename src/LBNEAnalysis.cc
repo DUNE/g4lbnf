@@ -295,6 +295,8 @@ G4bool LBNEAnalysis::CreateOutput()
            fAlcoveTrackingTree->Branch("m",&fMuMass,"m[np]/D");
            fAlcoveTrackingTree->Branch("E",&fMuEnergy,"E[np]/D");
            fAlcoveTrackingTree->Branch("dEdx",&fMudEdx,"dEdx[np]/D");
+           fAlcoveTrackingTree->Branch("dEdx_ion",&fMudEdx_ion,"dEdx_ion[np]/D");
+           fAlcoveTrackingTree->Branch("cosTheta",&fMuTheta,"cosTheta[np]/D");
            fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np]/D");
            fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np]/D");
            fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np]/I");
@@ -2078,6 +2080,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuDE[index] += aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
       fMuDEion[index] += (aStep.GetTotalEnergyDeposit()- aStep.GetNonIonizingEnergyDeposit())/CLHEP::MeV;
       fMudEdx[index] += aStep.GetStepLength()/CLHEP::cm;
+      fMudEdx_ion[index] += aStep.GetStepLength()/CLHEP::cm;
     }else{//Track not already saved
 
       index = fMuNParticles;
@@ -2110,7 +2113,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuX[index] = pos.x()/CLHEP::cm;
       fMuY[index] = pos.y()/CLHEP::cm;
       fMuZ[index] = pos.z()/CLHEP::cm;
-
+      fMuTheta[index] = mom.z()/sqrt(mom.z()*mom.z()+mom.y()*mom.y()+mom.x()*mom.x());
       fMuEnergy[index] = point->GetKineticEnergy()/CLHEP::GeV;
       fMuStartX[index] = vpos.x()/CLHEP::cm;
       fMuStartY[index] = vpos.y()/CLHEP::cm;
@@ -2120,6 +2123,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuDE[index] = aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
       fMuDEion[index] = fMuDE[index] - aStep.GetNonIonizingEnergyDeposit()/CLHEP::MeV;
       fMudEdx[index] = aStep.GetStepLength()/CLHEP::cm;
+      fMudEdx_ion[index] = aStep.GetStepLength()/CLHEP::cm;
       fMuNSteps[index] = 1;     
 
     }
@@ -2214,7 +2218,10 @@ void LBNEAnalysis::FillEvent()
 
 
   for (int i = 0 ; i < fMuNParticles; i++)
+  {
     fMudEdx[i] = fMuDE[i]/fMudEdx[i]; 
+    fMudEdx_ion[i] = fMuDEion[i]/fMudEdx_ion[i]; 
+  }
   fAlcoveTrackingTree->Fill();
 
 
