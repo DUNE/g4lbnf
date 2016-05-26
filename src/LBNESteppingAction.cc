@@ -144,10 +144,11 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
  } else fNConsecutivSmallSteps=0;
  // Last check on memory explosion: No more than 500 mgB usage. Check than our step counter (can't trust G4 anylonger) 
  // gets too large.. 
+ // G4 10 seems be a bit more demanding.  Relax these limits. 
   fNumStepsCurrentTrack++;
-  if (fNumStepsCurrentTrack > 100000) { 
+  if (fNumStepsCurrentTrack > 200000) { 
     const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
-    runAct->CheckMemoryUsage(500000);
+    runAct->CheckMemoryUsage(1000000);
   }
  
    // Debugging the bad neutrons in 4.9.6.p02 
@@ -329,7 +330,7 @@ if (pRunManager->GetCreateTrkPlaneDPOutput()){
 	  ->GetUserDetectorConstruction())->GetDecayPipePlaneLogical();
 
    G4StepPoint *postStep = theStep->GetPostStepPoint();
-   if(postStep->GetPhysicalVolume()){
+   if((postStep != 0) && (postStep->GetPhysicalVolume() != 0)){
         G4LogicalVolume *postStepVolume =
 	  postStep->GetPhysicalVolume()->GetLogicalVolume();
         if(postStepVolume){
@@ -1302,11 +1303,13 @@ G4VTrajectory* currTrajectory = 0;
 
 
 // Amit Bashyal
+// Does this still work ? Paul Lebrun, May 26 2016. 
 void LBNESteppingAction::CheckInTrackingDetectorH1Plane(const G4Step *theStep)
 {
   //  std::cout << "I am here" << std::endl;
 G4Track * theTrack = theStep->GetTrack();
 
+  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
 
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
@@ -1317,33 +1320,10 @@ G4Track * theTrack = theStep->GetTrack();
    theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
    if(postStepVolume == TrkPlnH1Logical){
       if(preStepVolume != TrkPlnH1Logical){
-        G4VTrajectory* currTrajectory = 0;
-        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
-
-        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
-
-        LBNETrajectory* currLBNETrajectory = 0;
-        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
-  if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
-
-        LBNETrajectory* newtrajectory = 0;
-        newtrajectory = new LBNETrajectory(*currLBNETrajectory);
-        if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
-
-        newtrajectory ->AppendStep(theStep);
-	
-   if(!theTrack->GetNextVolume())
-{
-theTrack->SetTrackStatus(fStopAndKill);
-std::cout<<"particle goes out of the world volume, killed"<<std::endl;
-getchar();
-}
         LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
       //  analysis->FillTrackingPlaneH1Data(*theTrack, newtrajectory);
         // std::cout<<"Filling H1Trackingplane Ntuples"<<std::endl;
         analysis->FillTrackingPlaneH1Data(*theStep);
-
-       delete newtrajectory;
      }
     }
   }
@@ -1353,7 +1333,7 @@ getchar();
 void LBNESteppingAction::CheckInTrackingDetectorH2Plane(const G4Step *theStep)
 {
   //  std::cout << "I am here" << std::endl;
-
+  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
 
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
@@ -1364,26 +1344,8 @@ void LBNESteppingAction::CheckInTrackingDetectorH2Plane(const G4Step *theStep)
     theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
     if(postStepVolume == TrkPlnH2Logical){
       if(preStepVolume != TrkPlnH2Logical){
-        G4VTrajectory* currTrajectory = 0;
-        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
-
-        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
-
-        LBNETrajectory* currLBNETrajectory = 0;
-        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
-  if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
-
-        LBNETrajectory* newtrajectory = 0;
-        newtrajectory = new LBNETrajectory(*currLBNETrajectory);
-        if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
-
-        newtrajectory ->AppendStep(theStep);
-
         LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
         analysis->FillTrackingPlaneH2Data(*theStep);
-        //analysis->FillTrackingPlaneH2Data(*theStep);
-
-        delete newtrajectory;
       }
     }
   }
@@ -1402,26 +1364,8 @@ void LBNESteppingAction::CheckInTrackingDetectorDPPlane(const G4Step *theStep)
     theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
     if(postStepVolume == TrkPlnDPLogical){
       if(preStepVolume != TrkPlnDPLogical){
-        G4VTrajectory* currTrajectory = 0;
-        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
-
-        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
-
-        LBNETrajectory* currLBNETrajectory = 0;
-        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
-  if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
-
-        LBNETrajectory* newtrajectory = 0;
-        newtrajectory = new LBNETrajectory(*currLBNETrajectory);
-        if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
-
-        newtrajectory ->AppendStep(theStep);
-
         LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-        //analysis->FillTrackingNtuple(*theTrack, newtrajectory);
         analysis->FillTrackingPlaneDPData(*theStep);
-
-        delete newtrajectory;
       }
     }
   }
