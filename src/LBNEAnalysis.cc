@@ -209,7 +209,8 @@ G4bool LBNEAnalysis::CreateOutput()
           if (pRunManager->GetCreateTrkPlaneDPOutput()) {
 	  // Create Planes for Decay Pipe End Tracking Plane Amit Bashyal
 	   fDPTrackingTree = new TTree("DecayPipetrackingdata", "Particles Making to the Decay Pipe");
-          std::cout<<spaces<<"Creating DecaypipeOutput Ntuples"<<std::endl;
+            std::cerr << spaces << "Creating DecaypipeOutput Ntuples"<<std::endl;
+	   fDPTrackingTree->Branch("DPImpWeight", &fDPNImpWt, "fDPNImpWt/D");
 	   fDPTrackingTree->Branch("DPPProductionX",&fDPPProductionX,"fDPPProductionX/D");
            fDPTrackingTree->Branch("DPPProductionY",&fDPPProductionY,"fDPPProductionY/D");
            fDPTrackingTree->Branch("DPPProductionZ",&fDPPProductionZ,"fDPPProductionZ/D");
@@ -223,7 +224,6 @@ G4bool LBNEAnalysis::CreateOutput()
 	   fDPTrackingTree->Branch("DPmomentumY",&fDPParticlePY,"fDPParticlePY/D");
 	   fDPTrackingTree->Branch("DPmomentumZ",&fDPParticlePZ,"fDPParticlePZ/D");
 	   fDPTrackingTree->Branch("DPpdgCode", &fDPParticlePDG, "fDPParticlePDG/I");
-	   
 	   }
 	    if (pRunManager->GetCreateTargetOutput()) {
 	    std::cout<<spaces<<"Creating TargetOutPut Ntuples"<<std::endl;
@@ -1999,7 +1999,7 @@ void LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){
     fDPTrackID = track->GetTrackID();
     fDPParentID = track->GetParentID();
     fDPNParticles++;
-   if (fDPTrackingTree!= 0) fDPTrackingTree->Fill();
+    if (fDPTrackingTree!= 0) fDPTrackingTree->Fill();
 
  }// end if track planes is on
 
