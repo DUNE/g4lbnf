@@ -157,6 +157,8 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
       
      }
    }
+
+   LBNEStackingAction::UnKillMuonAlcoveParticles(classification,aTrack);
 // 
 // specific checks for impotance weight. 
 //
@@ -195,6 +197,25 @@ void LBNEStackingAction::PrepareNewEvent()
    } 
 
 }
+
+void LBNEStackingAction::UnKillMuonAlcoveParticles(G4ClassificationOfNewTrack &classification, const G4Track* aTrack)
+{
+  if (classification != fKill) return;
+
+  //
+  LBNERunManager* runMan = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+  if (!runMan->GetCreateAlcoveTrackingOutput()) return;
+  G4String str = "";
+  if (aTrack->GetVolume()->GetLogicalVolume())
+    str = aTrack->GetVolume()->GetLogicalVolume()->GetName();
+  if (str == "HadronAbsorberSculpAirBuffer" || str =="MuonTrackingBox" || str == "HadronAbsorberSculpBackWall")
+  {
+    classification = fUrgent;
+  }
+
+}
+
+
 
 //----------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------

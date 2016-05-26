@@ -430,6 +430,23 @@ void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
 	 return;	      
       }
    }
+
+   if (pRunManager->GetCreateAlcoveTrackingOutput()){
+     if(theStep->GetPreStepPoint()->GetPhysicalVolume() != NULL &&
+        theStep->GetPostStepPoint()->GetPhysicalVolume()!=NULL) {
+
+       std::string preStepPointName  =
+         theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+       std::string postStepPointName  =
+         theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+       if (preStepPointName=="HadronAbsorberSculpBackWall" || postStepPointName=="HadronAbsorberSculpBackWall" ||
+           preStepPointName=="HadronAbsorberSculpAirBuffer" || postStepPointName=="HadronAbsorberSculpAirBuffer" ||
+           preStepPointName=="MuonTrackingVol" || postStepPointName=="MuonTrackingVol" )
+         return;//Don't kill tracks in back wall, muon alcove or tracking plane
+
+     }//if step volumes exist
+   }//if saving alcove output
+
    G4Track * theTrack = theStep->GetTrack();
    G4ParticleDefinition * particleDefinition = theTrack->GetDefinition();
    //

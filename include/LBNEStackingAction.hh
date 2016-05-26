@@ -33,6 +33,9 @@ class LBNEStackingAction : public G4UserStackingAction
 //				const G4Track * aTrack);
    void KillUnimportantParticles(G4ClassificationOfNewTrack& classification, 
 				 const G4Track * aTrack);
+   void UnKillMuonAlcoveParticles(G4ClassificationOfNewTrack& classification, 
+				 const G4Track * aTrack);
+
 
   private:
    LBNERunManager * pRunManager;
@@ -53,4 +56,3 @@ class LBNEStackingAction : public G4UserStackingAction
 };
 
 #endif
-
