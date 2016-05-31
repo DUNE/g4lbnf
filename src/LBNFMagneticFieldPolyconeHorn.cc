@@ -39,13 +39,18 @@ fShiftSlope(2,0.)
   fZDCBegin.clear();
   fRadsInnerC.clear();
   fRadsOuterC.clear();
+  double zzMinTmp = 1.0e20;
+  double zzMaxTmp = -1.0e20;
   fZShiftDrawingCoordinate = aPlacementHandler->GetHornsPolyZStartPos(hornNumber + 1);
 //       std::cerr << " Check coordinates of inner radius of Horn1 Polycone inner conductor... fOuterRadius " << fOuterRadius << std::endl;
   if (aPlacementHandler->IsHornPnParabolic(hornNumber + 1)) {
     size_t nPts = aPlacementHandler->GetHornParabolicNumInnerPts(iH);
     const double epsil = 0.050*CLHEP::mm; // from LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum
     for (size_t k=0; k !=  nPts; k++) {
-      fZDCBegin.push_back(aPlacementHandler->GetHornParabolicRZCoord(iH, k) + fZShiftDrawingCoordinate + epsil);
+      const double zzz = aPlacementHandler->GetHornParabolicRZCoord(iH, k) + fZShiftDrawingCoordinate + epsil;
+      zzMinTmp = std::min(zzMinTmp, zzz);      
+      zzMaxTmp = std::max(zzMaxTmp, zzz);
+      fZDCBegin.push_back(zzz);
       const double rIn = aPlacementHandler->GetHornParabolicRIn(iH, k) - epsil;
       fRadsInnerC.push_back(rIn);
       const double rOut = rIn + aPlacementHandler->GetHornParabolicThick(iH, k);
@@ -53,7 +58,10 @@ fShiftSlope(2,0.)
     } 
   } else {
     for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHornsPolyNumInnerPts(hornNumber + 1)); k++) {
-      fZDCBegin.push_back(aPlacementHandler->GetHornsPolyInnerConductorZCoord(hornNumber + 1, k) + fZShiftDrawingCoordinate);
+      const double zzz = aPlacementHandler->GetHornsPolyInnerConductorZCoord(hornNumber + 1, k) + fZShiftDrawingCoordinate;
+      zzMinTmp = std::min(zzMinTmp, zzz);      
+      zzMaxTmp = std::max(zzMaxTmp, zzz);
+      fZDCBegin.push_back(zzz);
       const double rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadius(hornNumber + 1, k);	 
       fRadsInnerC.push_back(rIn);
       const double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
@@ -62,16 +70,16 @@ fShiftSlope(2,0.)
    }
   }
   fOuterRadius = aPlacementHandler->GetHornsPolyOuterRadius(hornNumber + 1);
+  fEffectiveLength = zzMaxTmp - zzMinTmp;
   
 //       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
 //
   
 // Use now the survey data (simulated for now.. ) to establish the coordinate transform..  
 //
-/*
-   Not implemented yet... 
   LBNESurveyor *theSurvey= LBNESurveyor::Instance();
-  std::string hornIndexStr = (amHorn1) ? std::string("1") : std::string("2"); 
+  std::ostringstream hornIndexStrStr; hornIndexStrStr << hornNumber+1;
+  std::string hornIndexStr(hornIndexStrStr.str());
   std::string upstrStr("Upstream");std::string downstrStr("Downstream");
   std::string leftStr("Left"); std::string rightStr("Right"); 
   std::string ballStr("BallHorn");
@@ -87,10 +95,25 @@ fShiftSlope(2,0.)
   const G4ThreeVector pUpRight = itUpRight->GetPosition();
   const G4ThreeVector pDwLeft = itDwLeft->GetPosition();
   const G4ThreeVector pDwRight = itDwRight->GetPosition();
+  std::cerr << " For Horn " << hornNumber+1 << " pUpLeft " 
+            << pUpLeft << " right " <<  pUpRight << " pDwLeft " 
+	    << pDwLeft << " effLength " << fEffectiveLength << std::endl;
+  fHornIsMisaligned  = false;
   for (size_t k=0; k!=2; k++) {
     fShift[k] = -0.50*(pUpLeft[k] + pUpRight[k]); // minus sign comes from the global to local. 
                                                   // Transverse shoft at the upstream  entrance of Horn1 
     fShiftSlope[k] = 0.5*(pUpLeft[k] + pUpRight[k] -  pDwLeft[k] - pDwRight[k])/fEffectiveLength; 
+    if (std::abs(fShiftSlope[k]) > 1.0e-8) fHornIsMisaligned = true;
+  }
+  if (fHornIsMisaligned) {
+    std::ostringstream aNameStrStr; aNameStrStr << "LBNFSimpleHorn" << (hornNumber+1) << "Container";
+    std::string namePlacedVol(aNameStrStr.str()); 
+    if (hornNumber == 0) namePlacedVol = std::string("Horn1PolyM1");
+    const LBNEVolumePlacementData* plDat= 
+       aPlacementHandler->Find("BFieldInitialization", namePlacedVol.c_str(), "BFieldInitialization");
+    fRotMatrixHornContainer = plDat->fRotation;
+    std::cerr << " Horn " << hornNumber+1 << " is misaligned " 
+              <<  " xz term " << fRotMatrixHornContainer[0][2] << " yz " << fRotMatrixHornContainer[1][2] << std::endl;
   }
 //
 // Open a file to study the value of the field for displaced trajectory... 
@@ -102,7 +125,6 @@ fShiftSlope(2,0.)
 //   fOutTraj.open(fNameStr.c_str()); // we will place a GUI interface at a later stage... 
 //   fOutTraj << " id x y z bx by " << std::endl;
 // }
-*/
 }
 
 void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *Bfield) const
@@ -226,12 +248,19 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
        Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
        Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
      }
-     // 
-//     this->fillTrajectories(Point, Bfield[0],  Bfield[1]);
-//     std::cerr << " Field region at Z " << Point[2] << " r = " << r 
-//	   << " radIC " << radIC << " radOC " 
-//	   << radOC << "zLocD " << zLocD << " magBField " 
-//	   <<  magBField/CLHEP::tesla << " Bx " << Bfield[0]/CLHEP::tesla << std::endl;
+//
+// Important correction.. May 27 2017... ( a bug from a long time ago !?)
+// One needs to rotate the field as well.
+    if (fHornIsMisaligned) { 
+       std::vector<double> bFieldLocal(3); 
+       for(size_t k=0; k != 3; k++) { bFieldLocal[k] = Bfield[k]; Bfield[k] = 0.; } 
+       for (size_t k1=0; k1 !=3; k1++) {
+         for (size_t k2=0; k2 !=3; k2++) Bfield[k1] += fRotMatrixHornContainer[k1][k2]*bFieldLocal[k2];
+       }
+//       std::cerr << " Misaligned Horn" << hornNumber+1 << ", rotation of the field ... " << std::endl;
+//       for(size_t k=0; k != 3; k++) std::cerr << " Component " << k 
+//                                              << " local " << bFieldLocal[k] << " global " << Bfield[k] << std::endl;
+    }
 }
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
 
