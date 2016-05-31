@@ -146,9 +146,12 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
  // gets too large.. 
  // G4 10 seems be a bit more demanding.  Relax these limits. 
   fNumStepsCurrentTrack++;
-  if (fNumStepsCurrentTrack > 200000) { 
-    const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
-    runAct->CheckMemoryUsage(1000000);
+  if (fNumStepsCurrentTrack > 200000) {
+      std::cerr << " LBNESteppingAction... Anomalously large number of steps.. kill this event.. " << std::endl;
+      G4Exception("LBNESteppingAction", " ", EventMustBeAborted, " Too many steps.. ");
+      return; 
+//    const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
+//    runAct->CheckMemoryUsage(1000000);
   }
  
    // Debugging the bad neutrons in 4.9.6.p02 
@@ -1095,7 +1098,7 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
       std::ostringstream fNameStrStr; fNameStrStr << "./StepSudiesMagn_Evt" << idEvt << ".txt";
       std::string fNameStr(fNameStrStr.str());
       fOutStepStudy.open(fNameStr.c_str());
-      fOutStepStudy << " x y z xp yp dpt bphi radIC radOC factR vName " << std::endl;
+      fOutStepStudy << " x y z xp yp dpt bphi bz radIC radOC factR vName " << std::endl;
       fEvtIdPrevious = idEvt;
   }
   G4StepPoint* prePtr = theStep->GetPreStepPoint();
@@ -1121,39 +1124,56 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
   fOutStepStudy << " " << ptPost - ptPre;
   // Use our our utility to navigate to find the right field
   const G4Field *aField = 0;
-  const LBNEMagneticFieldHorn *myField;
+  const LBNEMagneticFieldHorn *myField=0;
+  const LBNFMagneticFieldPolyconeHorn *myFieldPH=0;
   double effInnerRad = 0; double effOuterRad = 0; double effSkinD = 0.;
   LBNEVolumePlacements *aPlacementHandler= LBNEVolumePlacements::Instance();
-  if ((postPtr->GetPosition()[2] > -500.) && (postPtr->GetPosition()[2] < 5000.)) {
+  if ((aPlacementHandler->GetNumberOfHornsPolycone() == 0) &&
+      (postPtr->GetPosition()[2] > -500.) && (postPtr->GetPosition()[2] < 5000.)) {
     const LBNEVolumePlacementData *pl = 
         aPlacementHandler->Find("FieldHorn1", "Horn1PolyM1", "DetectorConstruction");
     aField = pl->fCurrent->GetFieldManager()->GetDetectorField();
-    myField = dynamic_cast<const LBNEMagneticFieldHorn *> (aField); 
-    effInnerRad = myField->GetEffectiveInnerRad(); 
-    effOuterRad = myField->GetEffectiveOuterRad();
-    effSkinD = myField->GetEffectiveSkinDepthFact();
-     
-  } else if ((aPlacementHandler->GetNumberOfHornsPolycone() == 0) && (postPtr->GetPosition()[2] < 10000.)) {
+    if (aField != 0) {
+      myField = dynamic_cast<const LBNEMagneticFieldHorn *> (aField); 
+      if (myField != 0) {
+         effInnerRad = myField->GetEffectiveInnerRad(); 
+         effOuterRad = myField->GetEffectiveOuterRad();
+         effSkinD = myField->GetEffectiveSkinDepthFact();
+      }
+    } 
+  } else if ((aPlacementHandler->GetNumberOfHornsPolycone() == 0) && (postPtr->GetPosition()[2] < 13000.)) {
     const LBNEVolumePlacementData *pl = 
         aPlacementHandler->Find("FieldHorn2", "Horn2Hall", "DetectorConstruction");
     aField = pl->fCurrent->GetFieldManager()->GetDetectorField();
     myField = dynamic_cast<const LBNEMagneticFieldHorn *> (aField); 
-    effInnerRad =myField->GetEffectiveInnerRad(); 
-    effOuterRad = myField->GetEffectiveOuterRad();
-    effSkinD = myField->GetEffectiveSkinDepthFact();
-  } else if ((aPlacementHandler->GetNumberOfHornsPolycone() != 0) && (postPtr->GetPosition()[2] < 10000.)) {
+    if (myField != 0) { 
+      effInnerRad =myField->GetEffectiveInnerRad(); 
+      effOuterRad = myField->GetEffectiveOuterRad();
+       effSkinD = myField->GetEffectiveSkinDepthFact();
+    }
+  } else if ((aPlacementHandler->GetNumberOfHornsPolycone() != 0) && (postPtr->GetPosition()[2] < 22000.)) {
     G4FieldManager *aFieldMgr = postPtr->GetPhysicalVolume()->GetLogicalVolume()->GetFieldManager();
-    if (aFieldMgr != 0) aField = aFieldMgr->GetDetectorField();
+    if (aFieldMgr != 0) {
+      aField = aFieldMgr->GetDetectorField();
+       myFieldPH = dynamic_cast<const LBNFMagneticFieldPolyconeHorn *> (aField); 
+       if (myFieldPH != 0) {
+         effInnerRad =myFieldPH->GetEffectiveInnerRad(); 
+         effOuterRad = myFieldPH->GetEffectiveOuterRad();
+         effSkinD = myFieldPH->GetEffectiveSkinDepthFact();
+       }
+    }
   }
    
   if (aField == 0) {
-   fOutStepStudy << " 0. 0. 0. 0. "; 
+   fOutStepStudy << " 0. 0. 0. 0. 0. "; 
   } else {
    double pos[3]; for (size_t k=0; k!= 3; ++k) pos[k] = postPtr->GetPosition()[k];
    double bf[3];
    if (myField != 0) myField->GetFieldValue(pos, &bf[0]);
-   else aField->GetFieldValue(pos, &bf[0]);
+   if (myFieldPH != 0) myFieldPH->GetFieldValue(pos, &bf[0]);
+   if((myField == 0) && (myFieldPH == 0)) aField->GetFieldValue(pos, &bf[0]);
    fOutStepStudy << " " << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/CLHEP::tesla;
+   fOutStepStudy << " " << bf[2]/CLHEP::tesla;
    fOutStepStudy << " " << effInnerRad << " " << effOuterRad << " " << effSkinD; 
   } 
   fOutStepStudy << " " << postPtr->GetPhysicalVolume()->GetLogicalVolume()->GetName() << std::endl;
