@@ -62,6 +62,9 @@ fSkinDepthInnerRad(1.0e10*CLHEP::mm) // Unrealistic high, because that was the d
   fZDCEnd.clear();
   fUseHorn1Polycone = false;
   if(amHorn1) { // Use the Placement data to get the relevant Z coordinate to compute the distance to the inner or outer conductor.  
+     const LBNEVolumePlacementData* plDatH1 = aPlacementHandler->Find("Bfield", 
+                            "Horn1PolyM1", "LBNEMagneticField::LBNEMagneticField");
+     fRotMatrixHornContainer = plDatH1->fRotation;
      const double zCDNeckStart = aPlacementHandler->GetHorn1NeckZPosition() - aPlacementHandler->GetHorn1NeckLength()/2.;
      const double zCDNeckEnd = aPlacementHandler->GetHorn1NeckZPosition() + aPlacementHandler->GetHorn1NeckLength()/2.;
      const double zCDFirstRing = 0.544*zCDNeckStart; // transition from drawing equation 1 to 2 .
@@ -115,18 +118,18 @@ fSkinDepthInnerRad(1.0e10*CLHEP::mm) // Unrealistic high, because that was the d
 	  fRadsOuterC.push_back(rOut);
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
         }
-//       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
+//        std::cerr << " Horn 1 magentic field decalred.. And quit for now.. I say so.. " << std::endl; exit(2);
       }
     } // Polycone, Parabolic style...or straight...   
   } else {
-     const LBNEVolumePlacementData *plDat = aPlacementHandler->Find("Bfield", 
-                            "Horn2TopLevel", "LBNEMagneticFieldHorn::LBNEMagneticFieldHorn");
+     const  LBNEVolumePlacementData* plDatH2 = aPlacementHandler->Find("Bfield", 
+                            "Horn2TopLevel", "LBNEMagneticField::LBNEMagneticField");
 //     std::cerr << " Number of equation changes " << aPlacementHandler->GetHorn2ZEqnChangeNumEqn() << std::endl;
 //     for (size_t k=0; k != aPlacementHandler->GetHorn2ZEqnChangeNumEqn(); k++) {
 //       std::cerr << " Horn2 zone " << k << " at z " 
 //                 << aPlacementHandler->GetHorn2ZEqnChange(k)/25.4 << std::endl;
 //     }
-     fEffectiveLength = plDat->fParams[2];
+     fEffectiveLength = plDatH2->fParams[2];
      const double z1 = 	aPlacementHandler->GetHorn2ZEqnChange(0);	    
      fZDCBegin.push_back(0.); fZDCEnd.push_back(z1); 
      fEqnIndicesInner.push_back(6); fEqnIndicesOuter.push_back(10); //IO trasnsition, Part 1
@@ -175,6 +178,9 @@ fSkinDepthInnerRad(1.0e10*CLHEP::mm) // Unrealistic high, because that was the d
 	aPlacementHandler->GetHorn2DeltaZEntranceToZOrigin(); // by new definition (beginning of Oct. 2013 ) of the geometry. 
      fZShiftDrawingCoordinate = -1.0*aPlacementHandler->GetHorn2LongRescale()*
          aPlacementHandler->GetHorn2DeltaZEntranceToZOrigin(); 
+     const  LBNEVolumePlacementData* plDatH2b = aPlacementHandler->Find("Bfield", 
+                            "Horn2Hall", "LBNEMagneticField::LBNEMagneticField");
+     fRotMatrixHornContainer = plDatH2b->fRotation;
   }
   std::cerr << " Magnetic field coordinate definition done.  fZShiftUpstrWorldToLocal " << 
 		    fZShiftUpstrWorldToLocal << " fZShiftDrawingCoordinate " << fZShiftDrawingCoordinate << std::endl;
@@ -221,10 +227,18 @@ fSkinDepthInnerRad(1.0e10*CLHEP::mm) // Unrealistic high, because that was the d
   const G4ThreeVector pUpRight = itUpRight->GetPosition();
   const G4ThreeVector pDwLeft = itDwLeft->GetPosition();
   const G4ThreeVector pDwRight = itDwRight->GetPosition();
+  fHornIsMisaligned  = false;
   for (size_t k=0; k!=2; k++) {
     fShift[k] = -0.50*(pUpLeft[k] + pUpRight[k]); // minus sign comes from the global to local. 
                                                   // Transverse shoft at the upstream  entrance of Horn1 
     fShiftSlope[k] = 0.5*(pUpLeft[k] + pUpRight[k] -  pDwLeft[k] - pDwRight[k])/fEffectiveLength; 
+    if (std::abs(fShiftSlope[k]) > 1.0e-8) fHornIsMisaligned = true;
+  }
+  if (fHornIsMisaligned) {
+    if (amHorn1) std::cerr << " Horn1 ";
+    else std::cerr << " Horn2 ";
+    std::cerr << " is misaligned " 
+              <<  " xz term " << fRotMatrixHornContainer[0][2] << " yz " << fRotMatrixHornContainer[1][2] << std::endl;
   }
 /*
   if (!amHorn1) {
@@ -370,7 +384,20 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
 // Sin and cos factor bphi -> bx, by 
      Bfield[0] = -magBField*ptTrans[1]/r;
      Bfield[1] = magBField*ptTrans[0]/r;
-     // 
+//
+// Important correction.. ( a bug from a long time ago !)
+// One needs to rotate the field as well. It is expected to be given in global coordinate  
+// 
+    if (fHornIsMisaligned) { 
+       std::vector<double> bFieldLocal(3); 
+       for(size_t k=0; k != 3; k++) { bFieldLocal[k] = Bfield[k]; Bfield[k] = 0.; } 
+       for (size_t k1=0; k1 !=3; k1++) {
+         for (size_t k2=0; k2 !=3; k2++) Bfield[k1] += fRotMatrixHornContainer[k1][k2]*bFieldLocal[k2];
+       }
+//       std::cerr << " Misaligned Horn" << hornNumber+1 << ", rotation of the field ... " << std::endl;
+//       for(size_t k=0; k != 3; k++) std::cerr << " Component " << k 
+//                                              << " local " << bFieldLocal[k] << " global " << Bfield[k] << std::endl;
+    }
      if (!fCoordinateSet) { 
       fCoordinateSet = true; //done once and only once. 
 //	this->dumpField();
