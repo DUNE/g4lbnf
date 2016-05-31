@@ -11,6 +11,8 @@
 #include "globals.hh"
 #include "G4MagneticField.hh"
 #include <fstream>
+#include "G4RotationMatrix.hh"
+
 
 class LBNEMagneticFieldHorn : public G4MagneticField
 {
@@ -26,6 +28,8 @@ class LBNEMagneticFieldHorn : public G4MagneticField
    // Data for the World coordinate transform to the Horn coordinate system. 
    // We linearize the tranformation, leave Z unchanged, except for a translation.
    mutable G4bool fCoordinateSet; // set when we got the first track entering the logical volume for which  the field manager is defined  
+   bool fHornIsMisaligned; // Then, we will rotate the field 
+   G4RotationMatrix fRotMatrixHornContainer;
    std::vector<double> fShift;
    std::vector<double> fShiftSlope;
    mutable G4double fZShiftDrawingCoordinate;
