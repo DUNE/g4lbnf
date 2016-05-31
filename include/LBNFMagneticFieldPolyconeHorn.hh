@@ -10,6 +10,7 @@
 
 #include "globals.hh"
 #include "G4MagneticField.hh"
+#include "G4RotationMatrix.hh"
 #include <fstream>
 
 class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
@@ -21,12 +22,14 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
   virtual void GetFieldValue( const double Point[3], double *Bfield ) const;
 
   private:
-   size_t hornNumber; // from 1 to 4, as Horn1 magentic field is still serviced by LBNEMagneticField
+   size_t hornNumber; // from 0 to 4, as Horn1 magentic field is still serviced by LBNEMagneticField
    G4double fHornCurrent;
    // data specific for the Polyhorn, and the skin depth effect.  
    std::vector<double> fZDCBegin;
    std::vector<double> fRadsInnerC;
    std::vector<double> fRadsOuterC;
+   bool fHornIsMisaligned; // Then, we will rotate the field 
+   G4RotationMatrix fRotMatrixHornContainer;
    double fEffectiveLength;
    double fOuterRadius, fOuterRadiusEff; // Not sure we need both of them..
   // Data for the World coordinate transform to the Horn coordinate system. 
