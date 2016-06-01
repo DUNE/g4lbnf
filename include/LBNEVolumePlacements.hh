@@ -181,6 +181,7 @@ public:
   inline double GetPlugInnerRadius() const  { return fPlugInnerRadius; }
   inline double GetPlugOuterRadius() const  { return fPlugOuterRadius; }
   inline double GetPlugZPosition()  const { return fPlugZPosition; }
+  inline std::string GetPlugMaterial()  const { return fPlugMaterial; }
   
   // Interface to the Detector construction classes, or others..  
    
@@ -217,6 +218,7 @@ public:
   inline void SetPlugLength(double l) { fPlugLength = l;}
   inline void SetPlugInnerRadius(double r) { fPlugInnerRadius = r;}
   inline void SetPlugOuterRadius(double r) { fPlugOuterRadius = r;}
+  inline void SetPlugMaterial(std::string name) { fPlugMaterial = name;}
   inline void SetPlugZPosition(double z) { fPlugZPosition = z;}
   inline void SetConstructPlug(bool t) { fConstructPlug = t;}
   inline void SetConstructPlugInHorn1(bool t) { fConstructPlugInHorn1 = t;} // Added, August 31 2014. 
@@ -652,6 +654,7 @@ private:
   G4double fPlugOuterRadius;
   G4double fPlugLength;
   G4double fPlugZPosition; // With respect to 0. of Horn2 center (MCZERO) 
+  std::string fPlugMaterial;
   //
   // Target description.  Variable name 
   // borrowed (inspired, actually) from LBNENumiDataInput, when applicable. 
