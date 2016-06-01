@@ -114,7 +114,10 @@ fShiftSlope(2,0.)
     fRotMatrixHornContainer = plDat->fRotation;
     std::cerr << " Horn " << hornNumber+1 << " is misaligned " 
               <<  " xz term " << fRotMatrixHornContainer[0][2] << " yz " << fRotMatrixHornContainer[1][2] << std::endl;
+//    fHornIsMisaligned = false;
+//    std::cerr << " !!!! Back door setting of the HornisMialigned, we will not rotate the field " << std::endl; 
   }
+  
 //
 // Open a file to study the value of the field for displaced trajectory... 
 //  
