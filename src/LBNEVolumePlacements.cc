@@ -312,8 +312,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
        // Details about the plug 
    fPlugInnerRadius = 0.*CLHEP::mm; // Solid cylinder
    fPlugOuterRadius = 26.*CLHEP::mm; // To fit inside Horn2
-   fPlugLength = fHorn2Length; // No Drawing
-   fPlugZPosition = 0.;
+   fPlugLength = 250.0*CLHEP::mm;; // Just a reasonable default
+   fPlugZPosition = 1250.*CLHEP::mm; // An other reasonable  default.. Please check target length. 
+   fPlugMaterial = std::string("GraphiteBaffle"); 
    // Default file name forthe GDML file describing the Hadron generator. 
 //
 // Ad the decay pipe snout info, this is not very long... 
