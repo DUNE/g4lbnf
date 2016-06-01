@@ -50,6 +50,7 @@ private:
   G4UIcmdWithADoubleAndUnit* fTargetLengthOutsideHorn;
   G4UIcmdWithADoubleAndUnit* fTargetBerylCapThickness;
   G4UIcmdWithAString* fTargetMaterial;
+  G4UIcmdWithAString* fPlugMaterial;
   G4UIcmdWithADoubleAndUnit* fTargetDensity;
 //
 // December 2013: Simple target. 
