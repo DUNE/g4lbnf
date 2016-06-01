@@ -1013,7 +1013,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
   if(fConstructPlug){
     G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.; 
     G4Tubs* plugTube = new G4Tubs("Plug", fPlugInnerRadius, fPlugOuterRadius, fPlugLength*.5, 0., 360.*CLHEP::deg);
-    G4LogicalVolume *plugl = new G4LogicalVolume(plugTube, G4Material::GetMaterial("GraphiteBaffle"), "Plug");
+    G4LogicalVolume *plugl = new G4LogicalVolume(plugTube, G4Material::GetMaterial(fPlugMaterial.c_str()), "Plug");
     posTmp[2] = (plInfoH2Top->fParams[2]-fPlugLength)*.5-fPlugZPosition;
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, plugl, "Plug_P",
 		      vH2->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
