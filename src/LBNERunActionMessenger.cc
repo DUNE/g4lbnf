@@ -424,7 +424,9 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
 
    if (command == useNImpWeight)    
    { 
-      std::cerr << " use NImpWeight not yet implemented...  " << std::endl;
+      std::cerr << " use NImpWeight no longer effective.  Please use /LBNE/run/SetSelectionByImportanceWeight  " << std::endl;
+      G4Exception("LBNERunActionMessenger::SetNewValue", " ", FatalException, 
+                    " Please use /LBNE/run/SetSelectionByImportanceWeight");
 //      LBNEData->SetNImpWeightOn(useNImpWeight->GetNewBoolValue(newValues)); 
    }
    if (command == useFlukaInput)         
