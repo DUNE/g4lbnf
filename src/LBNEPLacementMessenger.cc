@@ -150,6 +150,18 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    }
    
    {
+     fPlugMaterial = new G4UIcmdWithAString("/LBNE/det/PlugMaterial", this);
+     G4String guidance("Material for the 2n target or plug \n  ");
+     guidance += std::string(
+     " Note: If not usual materials (Beryllium, graphite.., please check that the material is defined in LBNEDetectorContruction   \n");
+     guidance += std::string(" The physical length of the this target is left unchanged upon use of this data card. \n  " );
+     guidance += std::string(" Default value: graphite \n  " );      
+     fPlugMaterial->SetGuidance(guidance);
+     fPlugMaterial->SetParameterName("PlugMaterial",true);
+     G4String value = volP->GetPlugMaterial(); //  
+     fPlugMaterial->SetDefaultValue(value);
+   }
+   {
      fTargetDensity = new G4UIcmdWithADoubleAndUnit("/LBNE/det/TargetDensity", this);
      G4String guidance("Density of the target. Only relevant for the graphite target. \n  ");
      fTargetDensity->SetGuidance(guidance);
@@ -268,7 +280,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    }
     { 
      fConstructPlug = new G4UIcmdWithABool("/LBNE/det/ConstructPlug", this);
-     G4String guidance("If true, a graphite plug will be placed in the beamline downstream of horn 1.");
+     G4String guidance("If true, a plug (or second target) will be placed either in horn 1, or in horn2, (Optimized design) ");
      fConstructPlug->SetGuidance(guidance);
      fConstructPlug->SetParameterName("ConstructPlug",true);
      bool value = volP->GetConstructPlug(); //  
@@ -963,6 +975,10 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fTargetMaterial) {
      std::cout << " !!! You have chosen to use " << newValue << " as target material " << std::endl;
      volP->SetTargetMaterialName(newValue);
+   }
+   if (command == fPlugMaterial) {
+     std::cout << " !!! You have chosen to use " << newValue << " as 2n target (or plug) material " << std::endl;
+     volP->SetPlugMaterial(newValue);
    }
    if (command == fTargetLengthIntoHorn) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
