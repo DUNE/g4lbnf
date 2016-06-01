@@ -469,6 +469,23 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
            fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
          }
        }
+       if (fPlacementHandler->GetConstructPlug()) {
+          G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
+	  const double aRadIn =  fPlacementHandler->GetPlugInnerRadius();
+	  const double aRadOut =  fPlacementHandler->GetPlugOuterRadius();
+	  const double aLength =  fPlacementHandler->GetPlugLength();
+	  const std::string aPlugMaterial = fPlacementHandler->GetPlugMaterial();
+          G4Tubs* plugTube = new G4Tubs("PlugOr2ndTgt", aRadIn, aRadOut, aLength*.5, 0., 360.*CLHEP::deg);
+          G4LogicalVolume *plugl = new G4LogicalVolume(plugTube, G4Material::GetMaterial(aPlugMaterial.c_str()), "PlugOr2ndTgt");
+          posTmp[2] = fPlacementHandler->GetPlugZPosition();
+          const LBNEVolumePlacementData *plH1 = 
+                fPlacementHandler->Find(G4String("ConstructPlug"), G4String("TargetHallAndHorn1"), 
+	                         G4String("LBNEDetectorConstruction::Construct"));
+	  posTmp[2] -= plH1->fPosition[2];
+          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, plugl, "PlugOr2ndTgt_P",
+		      targethorn1Phys->GetLogicalVolume(), false, 1, true);
+          std::cerr << " ..... Plug (e.g., 2nd target) installed starting at Z = " << posTmp[2]-aLength/2. << std::endl;
+       }
     }
     // We now turn on the magnetic fields 
     if (implementHorn1AsLBNEHorn) { 
