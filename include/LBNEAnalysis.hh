@@ -226,8 +226,14 @@ private:
    double fMuDEion[kMaxP];
 //   double fMuDEnonion[kMaxP];
    int fMuNSteps[kMaxP];
-
-
+   int fMuParPDG[kMaxP];
+   double fMuParX[kMaxP];
+   double fMuParY[kMaxP];
+   double fMuParZ[kMaxP];
+   double fMuParE[kMaxP];
+   double fMuParPX[kMaxP];
+   double fMuParPY[kMaxP];
+   double fMuParPZ[kMaxP];
 
 
 

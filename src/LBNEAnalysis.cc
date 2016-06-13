@@ -289,6 +289,7 @@ G4bool LBNEAnalysis::CreateOutput()
            fAlcoveTrackingTree->Branch("startx",&fMuStartX,"startx[np]/D");
            fAlcoveTrackingTree->Branch("starty",&fMuStartY,"starty[np]/D");
            fAlcoveTrackingTree->Branch("startz",&fMuStartZ,"startz[np]/D");
+           fAlcoveTrackingTree->Branch("startE",&fMuStartE,"startE[np]/D");
            fAlcoveTrackingTree->Branch("px",&fMuPX,"px[np]/D");
            fAlcoveTrackingTree->Branch("py",&fMuPY,"py[np]/D");
            fAlcoveTrackingTree->Branch("pz",&fMuPZ,"pz[np]/D");
@@ -300,6 +301,15 @@ G4bool LBNEAnalysis::CreateOutput()
            fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np]/D");
            fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np]/D");
            fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np]/I");
+           fAlcoveTrackingTree->Branch("parPDG",&fMuParPDG,"parPDG[np]/I");
+           fAlcoveTrackingTree->Branch("parE",&fMuParE,"parE[np]/D");
+           fAlcoveTrackingTree->Branch("parX",&fMuParX,"parX[np]/D");
+           fAlcoveTrackingTree->Branch("parY",&fMuParY,"parY[np]/D");
+           fAlcoveTrackingTree->Branch("parZ",&fMuParZ,"parZ[np]/D");
+           fAlcoveTrackingTree->Branch("parPX",&fMuParPX,"parPX[np]/D");
+           fAlcoveTrackingTree->Branch("parPY",&fMuParPY,"parPY[np]/D");
+           fAlcoveTrackingTree->Branch("parPZ",&fMuParPZ,"parPZ[np]/D");
+
 
            fMuNParticles = 0;//ensure that we start with no particles
          }//Sculpted absorber tracking plane
@@ -2125,7 +2135,23 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMudEdx[index] = aStep.GetStepLength()/CLHEP::cm;
       fMudEdx_ion[index] = aStep.GetStepLength()/CLHEP::cm;
       fMuNSteps[index] = 1;     
+      //Parent info 
+      LBNETrajectory* parTraj = GetParentTrajectory(fMuParentID[index]);
 
+      if (parTraj){
+        int npt = parTraj->GetPointEntries();
+        fMuParPDG[index] = parTraj->GetPDGEncoding();
+        fMuParX[index] = parTraj->GetPoint(npt-1)->GetPosition().x()/CLHEP::cm;
+        fMuParY[index] = parTraj->GetPoint(npt-1)->GetPosition().y()/CLHEP::cm;
+        fMuParZ[index] = parTraj->GetPoint(npt-1)->GetPosition().z()/CLHEP::cm;
+        fMuParPX[index] = parTraj->GetMomentum(npt-1).x()/CLHEP::GeV;
+        fMuParPY[index] = parTraj->GetMomentum(npt-1).y()/CLHEP::GeV;
+        fMuParPZ[index] = parTraj->GetMomentum(npt-1).z()/CLHEP::GeV;
+        fMuParE[index] = sqrt(fMuParPX[index]*fMuParPX[index]+fMuParPY[index]*fMuParPY[index]+fMuParZ[index]*fMuParZ[index]  + parTraj->GetMass()*parTraj->GetMass() / (CLHEP::GeV*CLHEP::GeV)  )-parTraj->GetMass()/ CLHEP::GeV; 
+      }else{
+        fMuParPDG[index] = 0;
+        fMuParE[index] = -1;
+      }
     }
   }//end if sculpted muon alcove plane is on
 

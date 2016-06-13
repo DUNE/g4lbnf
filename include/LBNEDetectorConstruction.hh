@@ -65,7 +65,13 @@ public:
   void SetDisableSpoiler(G4bool aBool){ fDisableSpoiler = aBool;}
   //Disable scalloping on aluminum layers
   void SetDisableSculptedLayers(G4bool aBool){ fDisableSculptedLayers = aBool;}
-
+  //Disable adding the mask layers
+  void SetDisableMask(G4bool aBool){ fDisableMask = aBool;}
+  //Expand the Al core layers to 2.5x2.5 m
+  void SetExpandAlLayers(G4bool aBool){ fExpandAlLayers = aBool;}
+  //Remove layers from the downstream end of the absorber
+  void SetRemoveLayers(G4int anInt){ fRemoveLayers = anInt;}
+   
 private:
 
    bool fHasBeenConstructed; // The construct method has been called (only once per run...) 
@@ -108,6 +114,9 @@ private:
   bool fConstructSculptedAbsorber;
   bool fDisableSculptedLayers;
   bool fDisableSpoiler;
+  bool fDisableMask;
+  bool fExpandAlLayers;
+  int fRemoveLayers;//remove DS layers in the sculpted absorber
   // Define steel, concrete downstream width of absorber and simple geometry variables
   G4double fDwStrAbsSteelWidth; 
   G4double fDwStrAbsConcreteWidth;

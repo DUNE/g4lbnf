@@ -410,7 +410,7 @@ void LBNEPrimaryGeneratorAction::GenerateG4ProtonBeam(G4Event* anEvent)
     G4double dy=0.; 
     G4double dz=0.;
     
-    if(fabs(fBeamAngleTheta) > 1e-4){
+    if(fabs(fBeamAngleTheta) > 1e-6){
       dx += sin(fBeamAngleTheta)*cos(fBeamAnglePhi);
       dy += sin(fBeamAngleTheta)*sin(fBeamAnglePhi);
     }
