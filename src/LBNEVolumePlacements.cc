@@ -389,7 +389,15 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fTargetFracOutHornL = -1.0; // overwrite with /LBNE/det/TargetFracOutHornL
    // The number of interaction lengths for the target object. If =-1, use fTargetLength instead
    fTargetNLambda = -1.0; // overwrite with /LBNE/det/TargetNLambda
-
+//
+// June 2016 Installation of detailed Horns, conceptual design. 
+//
+  fUseLBNFOptimConceptDesignHornA = false;
+  fUseLBNFOptimConceptDesignHornB = false;
+  fUseLBNFOptimConceptDesignHornC = false;
+  fZShiftConceptHornAStartIC = 76.625*CLHEP::mm; // 125 microns clearance, longitudinally.
+  fZHallHorn1ToHorn1PolyM1 = 200.0*CLHEP::mm; // Approximate.. Re-adjusted when we decide on a final position of 
+                                              // downstream target supports..Done when position Horn1PolyM1 in Create
 }
 //
 // Compute the number of segments and adjust the overall length, and the spacing such that 
@@ -601,6 +609,7 @@ LBNEVolumePlacementData*
       info.fParams[k] = plInfo->fParams[k] - 2.0*CLHEP::cm; 
     info.fParams[2] = fHorn1DownstreamPlateLength 
                       + fHorn1Length + 1.0*CLHEP::cm + fTargetAndBaffleLengthApprox  ; // 1 cm longitudinally for spare?  
+    if (fUseLBNFOptimConceptDesignHornA) info.fParams[2] += fZShiftConceptHornAStartIC;
 // Release r0 : this implies a relatiion ship between MCZERO and the word coordinate in G4 that 
 // depends on the tagert Length. 
 // Since the tunnel is centered on Rock and TargetHallAndHorn1 is subdivied in the Upstream Target Assembly and the 
@@ -621,6 +630,10 @@ LBNEVolumePlacementData*
      			fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart; 
     info.fParams[2] = fHorn1Length + 1.0*CLHEP::cm + fTargetLengthOutsideHorn + 
     		      fTotalLengthUpstreamAssembly ; //To be adjusted..
+//
+// We now need room for the downstream target support structure. 
+//		      
+    if (fUseLBNFOptimConceptDesignHornA) info.fParams[2] += 400.0*CLHEP::mm; // within a few cm.  		      
     fTotalLengthTargetAndHorn1Hall = info.fParams[2];
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
     info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName); 
@@ -630,7 +643,14 @@ LBNEVolumePlacementData*
     const double distHorn1UpstrToZ0 = fTotalLengthTargetAndHorn1Hall/2. - (fHorn1Length 
     				       - 2.0*(2.436*in*fHorn1LongRescale) + 30.0*CLHEP::mm);
     info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*CLHEP::mm; // Last offset due to various margins.  Adjusted with Geantino's  
-    std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "  length " <<  info.fParams[2]
+    if (fUseLBNFOptimConceptDesignHornA) {
+       info.fPosition[2] +=  -1.0*fZShiftConceptHornAStartIC + 298.3*CLHEP::mm; // Last term emprically set 
+        // to align the Z start of the IC at Z = 0., per convention.  We are innocent victim of our past
+	// see above for this historical burden. P.L., June 2016. 
+	fZHallHorn1ToHorn1PolyM1 = 116.1*CLHEP::mm; // Used in positioning Horn1PolyM1  If this length changes, 
+	                                     //, to be revisited..!!!
+    }					         
+      std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "  length " <<  info.fParams[2]
     	      << " as upst off " << distHorn1UpstrToZ0 << std::endl << " ...... H1 Length " << fHorn1Length
     	      << " with fTargetLengthOutsideHorn = " <<  fTargetLengthOutsideHorn << std::endl;
    // Such that we keep the same global coordinate system. 
@@ -1016,6 +1036,8 @@ LBNEVolumePlacementData*
 // we now just have 
 
          info.fPosition[2] += fTargetLengthOutsideExtra;
+         if (fUseLBNFOptimConceptDesignHornA) info.fPosition[2] += 178.0*CLHEP::mm; // To be adjusted, if target length changes. 		      
+         // or the position of the downstream support. 
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << plInfo->fParams[2] << " length here " << info.fParams[2] << std::endl
 		   << " ...... Length of Graphite " << fTargetSLengthGraphite << " Zoffset  "  
@@ -1622,9 +1644,10 @@ LBNEVolumePlacementData*
 	// We shift the Z position by half the length, such the relative definition is the same as for the other volumes. 
 	std::vector<double> zz(fMotherHorn1AllLengths);
 	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;
-//	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
-//	for (size_t k=0; k!= zz.size(); k++) 
-//	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
+	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
+	for (size_t k=0; k!= zz.size(); k++) 
+	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
+        std::cerr << "   .... Total length HornPolyM1 " << info.fParams[2]; 
         G4GenericPolycone* aPCon = new G4GenericPolycone(volumeName, 0.*CLHEP::degree, 360.0*CLHEP::degree, static_cast<int>(fMotherHorn1AllLengths.size()), 
 	                                    &fMotherHorn1AllRads[0], &zz[0]);
 	if (fFillHornsWithArgon) {  				    
@@ -1635,9 +1658,16 @@ LBNEVolumePlacementData*
 	const double lastCorrOnHorn1 = 9.99*CLHEP::mm*fHorn1LongRescale;
         info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - lastCorrOnHorn1; // Probably needs corrections.
 	// Indeed... No need for this last correction.. if Custom Horn1. November 7 2014. 
-	if (fUseHorn1Polycone || fUseHornsPolycone)  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - 0.005*CLHEP::mm;
+	if (fUseHorn1Polycone || fUseHornsPolycone)  
+	  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - 0.005*CLHEP::mm;
+	// June 2016: if we use the Conceptual design, and implement the complete I/O transition section, 
+	// and keep Z = 0. at the same place, then we have to shift downstream the HornA mother Volume. 
+//	info.fPosition[2] += fZShiftConceptHornAStartIC; done with TargetAndHorn1. 
 	// if Horn1 is tilted, leave some room downstream.. Testing here, I should find out what that misalignment is.. 
-	//	
+	//
+	if(fUseLBNFOptimConceptDesignHornA) 
+	  info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - fZHallHorn1ToHorn1PolyM1 - 0.005*CLHEP::mm;
+	  	
         LBNESurveyor* theSurvey = LBNESurveyor::Instance();
 	const std::string myHorn1SName("Horn1");
 	// Use a fixed shift for now.  To be refine when (if ever) we do the systemac analysis on misalignment. 
