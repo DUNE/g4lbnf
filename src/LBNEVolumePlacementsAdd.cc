@@ -1433,7 +1433,9 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
   
    const G4ThreeVector dataRZT = fHornsPolyListRinThickZVects[iH][0];
    if (dataRZT[2] > 1.0e-10) {
-     std::ostringstream message; message << " The first point must be at Z =0., for consistency.. Horn " << (iH +1);
+     std::ostringstream message; 
+     message << " The first point must be at Z =0., for consistency.. Horn " << (iH +1) 
+             << " Z-begin " <<dataRZT[2];
      std::string messStr(message.str());
      G4Exception("LBNEVolumePlacements::UpdateParamsForHornMotherPoly", 
               " ", FatalErrorInArgument, messStr.c_str()); 
