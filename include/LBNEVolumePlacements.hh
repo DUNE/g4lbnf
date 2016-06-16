@@ -356,7 +356,6 @@ public:
   std::vector<bool>  fPolyconeHornsAreParabolic;  // October 2015: LoSecco, Horns can be parabolic.... 
   bool fPolyconeHorn1IsParabolic; // for consistency with the old Horn1 Optimization.
   //
-  
   LBNEVolumePlacementData* CreateHorn1TopLevelUpstr();
   
   const LBNEVolumePlacementData* Find(const G4String &name, const char *motherName, const char *method) const ;
@@ -1000,6 +999,15 @@ private:
  // the Horns 
  bool fRemoveDecayPipeSnout;
   bool fUseGDMLFile;
+//
+// LBNF era:    
+// June 2016: Starting on the detailed representation of the 3 Horns for LBNF, optimized and conceptual engineering. 
+ //
+  bool fUseLBNFOptimConceptDesignHornA;
+  bool fUseLBNFOptimConceptDesignHornB;
+  bool fUseLBNFOptimConceptDesignHornC;
+  double fZShiftConceptHornAStartIC;
+  double fZHallHorn1ToHorn1PolyM1;
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
   // the error messages.   
@@ -1172,7 +1180,22 @@ private:
   // the required number of interaction lengths, taking into account
   // the finite size of the Gaussian beam
   G4double FindNTargetSpheres() const;
-
+  //
+  // June 2016 : LBNF Optimize, Conceptual Design. 
+  //
+  inline bool GetUseLBNFOptimConceptDesignHornA() { return fUseLBNFOptimConceptDesignHornA; }
+  inline bool GetUseLBNFOptimConceptDesignHornB() { return fUseLBNFOptimConceptDesignHornB; }
+  inline bool GetUseLBNFOptimConceptDesignHornC() { return fUseLBNFOptimConceptDesignHornC; }
+  inline double GetZShiftConceptHornAStartIC() { return fZShiftConceptHornAStartIC; } 
+  inline double GetZHallHorn1ToHorn1PolyM1() { return fZHallHorn1ToHorn1PolyM1; }
+  inline void SetUseLBNFOptimConceptDesignHornA(bool f) { fUseLBNFOptimConceptDesignHornA = f; }
+  inline void SetUseLBNFOptimConceptDesignHornB(bool f) { fUseLBNFOptimConceptDesignHornB = f; }
+  inline void SetUseLBNFOptimConceptDesignHornC(bool f) { fUseLBNFOptimConceptDesignHornC = f; }
+  inline void SetZHallHorn1ToHorn1PolyM1(double d) { fZHallHorn1ToHorn1PolyM1 = d; }
+  void PlaceFinalLBNFConceptHornA(); 
+  void PlaceFinalLBNFConceptTgtSupport(); 
+  void PlaceFinalLBNFConceptHornB(); 
+  void PlaceFinalLBNFConceptHornC(); 
 };
 
 #endif
