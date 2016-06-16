@@ -163,6 +163,8 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   G4Element* elCu = new G4Element("Copper"  ,"Cu" , 29., 63.546*CLHEP::g/CLHEP::mole); 
   G4Element* elHg = new G4Element("Mercury"  ,"Hg" , 80., 200.59*CLHEP::g/CLHEP::mole); 
   G4Element* elMo = new G4Element("Molybdenum"  ,"Mo" , 42., 95.96*CLHEP::g/CLHEP::mole); 
+  G4Element* elNiob = new G4Element("Niobium"  ,"Nb" , 41., 92.90637*CLHEP::g/CLHEP::mole); 
+  G4Element* elCo = new G4Element("Cobalt"  ,"Nb" , 27., 58.9932*CLHEP::g/CLHEP::mole); 
 
 
   Air = new G4Material("Air"  , 1.290*CLHEP::mg/CLHEP::cm3, 2);
@@ -246,7 +248,24 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   rockMat->AddElement( elC,  2); 
   rockMat->AddElement( elO,  6); 
 
-  graphiteBaffle = new G4Material( "GraphiteBaffle", 1.78*CLHEP::g/CLHEP::cm3, 3 ); //Carbon, air (Nitrogen and oxigen) 
+  G4Material *aluminaMat = new G4Material( "Alumina", 3.92*CLHEP::g/CLHEP::cm3, 2 ); //Al2O3 See 
+  // http://www.ortechceramics.com/creamic-materials/alumina-ceramics/?gclid=CKnTttqOns0CFYM2aQod540Nhg
+  aluminaMat->AddElement( elAl, 2);
+  aluminaMat->AddElement( elO,  3);
+   
+  G4Material *inconelMat = new G4Material( "Inconel718", 8.1933*CLHEP::g/CLHEP::cm3, 8 ); 
+  // See http://wwwspecialmetals.com/  We take the middle range.. 
+  inconelMat->AddElement( elNi, 0.525);
+  inconelMat->AddElement( elCr,  0.19);
+  inconelMat->AddElement( elFe,  0.17925);
+  inconelMat->AddElement( elNiob,  0.05125);
+  inconelMat->AddElement( elMo,  0.0305);
+  inconelMat->AddElement( elTi,  0.009);
+  inconelMat->AddElement( elAl,  0.005);
+  inconelMat->AddElement( elCo,  0.01);
+ 
+   
+ graphiteBaffle = new G4Material( "GraphiteBaffle", 1.78*CLHEP::g/CLHEP::cm3, 3 ); //Carbon, air (Nitrogen and oxigen) 
   graphiteBaffle->AddElement( elC,  0.99); // 
   graphiteBaffle->AddElement( elN,  0.007); //  
   graphiteBaffle->AddElement( elO,  0.003); // 
@@ -440,7 +459,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     fPlacementHandler->PlaceFinalUpstrTarget((G4PVPlacement*) upstreamTargetAssPhys); 
     	    // Method is a misnomer, if after Aug 2014, as the target is no longer split up  
     
-    fPlacementHandler->PlaceFinalNoSplitHorn1((G4PVPlacement*) vHorn1, (G4PVPlacement*) targethorn1Phys);
+    if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornA()) {   
+      fPlacementHandler->PlaceFinalLBNFConceptHornA();
+      fPlacementHandler->PlaceFinalLBNFConceptTgtSupport();
+    } else fPlacementHandler->PlaceFinalNoSplitHorn1((G4PVPlacement*) vHorn1, (G4PVPlacement*) targethorn1Phys);
     if (implementHorn1AsLBNEHorn)
        vHornsAfterHornX.push_back(0); // ==> not used for Horn1, used the old (LBNE < Summer 2015) magentic field. 
     else vHornsAfterHornX.push_back(vHorn1);
@@ -465,9 +487,20 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	   std::string nameH(nameHStr.str());
            fPlacementHandler->Create(nameH);   
            G4PVPlacement *vHorn = fPlacementHandler->PlaceFinal(nameH, tunnel); 
-	   vHornsAfterHornX.push_back(vHorn); // to define the magnetic field.  
-           fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
-         }
+	   vHornsAfterHornX.push_back(vHorn); // to define the magnetic field. 
+	   switch (iH) {
+	     case 1:
+	       if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornB()) 
+	         fPlacementHandler->PlaceFinalLBNFConceptHornB();
+               else fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
+	       break;
+	     case 2:
+	       if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornC()) 
+	         fPlacementHandler->PlaceFinalLBNFConceptHornC();
+               else fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
+	       break;
+           }
+	 }   
        }
        if (fPlacementHandler->GetConstructPlug()) {
           G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
