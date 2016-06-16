@@ -168,5 +168,11 @@ private:
   G4UIcmdWithADouble* fTargetFracOutHornL; // Target module length fraction outside Horn1
   G4UIcmdWithADoubleAndUnit* fTargetLengthOutsideExtra; // Target module z shift
 
+ // June 2016: Starting on the detailed representation of the 3 Horns for LBNF, optimized and conceptual engineering. 
+ //
+ G4UIcmdWithABool* fUseLBNFOptimConceptDesignHornA;
+ G4UIcmdWithABool* fUseLBNFOptimConceptDesignHornB;
+ G4UIcmdWithABool* fUseLBNFOptimConceptDesignHornC;
+
 };
 #endif
