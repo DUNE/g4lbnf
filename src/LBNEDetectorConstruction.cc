@@ -93,6 +93,9 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
    fConstructSculptedAbsorber = true;
    fDisableSpoiler = false;
    fDisableSculptedLayers = false;  
+   fDisableMask = false;  
+   fExpandAlLayers = false;
+   fRemoveLayers = 0;
 }
 
 
@@ -1882,6 +1885,23 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
     DisableSculptedLayers->SetDefaultValue(false);
     DisableSculptedLayers->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+    DisableMask = new G4UIcmdWithABool("/LBNE/det/DisableMask",this);
+    DisableMask->SetParameterName("Remove sculpting",true);
+    DisableMask->SetGuidance("If true simulate the 2015 Sculpted absorber without the mask layers between the spoiler and core part of the absorber");
+    DisableMask->SetDefaultValue(false);
+    DisableMask->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+    ExpandAlLayers = new G4UIcmdWithABool("/LBNE/det/ExpandAlLayers",this);
+    ExpandAlLayers->SetParameterName("Expand Sculpted Absorber Al layers to 2.8x2.8 m",true);
+    ExpandAlLayers->SetGuidance("If true simulate the 2015 Sculpted absorber with a core region to the size of the decay pipe");
+    ExpandAlLayers->SetDefaultValue(false);
+    ExpandAlLayers->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+    RemoveLayers = new G4UIcmdWithAnInteger("/LBNE/det/RemoveLayers",this);
+    RemoveLayers->SetParameterName("Number of layers to remove from the downstream end of the absorber",true);
+    RemoveLayers->SetGuidance("Simulate the 2015 Sculpted absorber with fewer layers");
+    RemoveLayers->SetDefaultValue(0);
+    RemoveLayers->AvailableForStates(G4State_PreInit,G4State_Idle);
 
     DwStrAbsSteelWidth = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DwStrAbsSteelWidth",this);
     DwStrAbsSteelWidth->SetParameterName("Steel Downstr Width",true);
@@ -2057,7 +2077,9 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
    delete ZCoordForPerfectFocusing;
    delete DisableSpoiler;
    delete DisableSculptedLayers;
-
+   delete DisableMask;
+   delete ExpandAlLayers;
+   delete RemoveLayers;
 }
 
 
@@ -2087,7 +2109,21 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
        LBNEDetector->SetDisableSculptedLayers(DisableSculptedLayers->GetNewBoolValue(newValue));
      }
 
-   
+   if ( command == DisableMask )
+     {
+       LBNEDetector->SetDisableMask(DisableMask->GetNewBoolValue(newValue));  
+     }   
+
+   if ( command == ExpandAlLayers )
+     {
+       LBNEDetector->SetExpandAlLayers(ExpandAlLayers->GetNewBoolValue(newValue));
+     }
+
+   if ( command == RemoveLayers )
+     {
+       LBNEDetector->SetRemoveLayers(RemoveLayers->GetNewIntValue(newValue));
+     }
+
    if ( command == DwStrAbsSteelWidth )
      {
        G4UIcmdWithADoubleAndUnit* cmdSteelDwStr = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);

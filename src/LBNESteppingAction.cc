@@ -638,6 +638,9 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
    
    if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL || theStep->GetPostStepPoint()->GetPhysicalVolume()==NULL) return;
 
+   G4int pdg = abs(theStep->GetTrack()->GetDefinition()->GetPDGEncoding());
+   if (pdg == 12 || pdg == 14 || pdg == 16) return;//Don't save neutrino info
+
    std::string preStepPointName  = 
      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
    std::string postStepPointName  = 

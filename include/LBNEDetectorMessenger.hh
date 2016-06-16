@@ -51,6 +51,9 @@ private:
    G4UIcmdWithABool*           ConstructSculptedAbsorber;  // Absorber for the 2.3 MW beam, Aluminium, scuplted.  
    G4UIcmdWithABool*           DisableSpoiler;//Toggle spoiler
    G4UIcmdWithABool*           DisableSculptedLayers;//Toggle scalloping on aluminum layers
+   G4UIcmdWithABool*           DisableMask;//Toggle mask layers
+   G4UIcmdWithABool*           ExpandAlLayers;//Expand Al layers to 2.8 x 2.8 m
+   G4UIcmdWithAnInteger*          RemoveLayers;//Remove layers from the DS end of the sculpted absorber
 
    G4UIcmdWithADoubleAndUnit*  DwStrAbsSteelWidth;
    G4UIcmdWithADoubleAndUnit*  DwStrAbsConcreteWidth;
