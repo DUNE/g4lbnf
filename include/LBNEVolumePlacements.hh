@@ -328,7 +328,11 @@ public:
   inline bool GetDoInstallShield() const { return fDoInstallShield;} 
   inline void SetDoInstallShield( bool v) { fDoInstallShield=v;}
   void SegmentTarget(); // Check the target segmentation. Assume fixed Fin size. 
-//      
+// 
+  //Additional Functions to ppfx..... Amit Bashyal 05/27/2016
+  inline std::vector<G4String> GetHorn1ICList() const {return fHorn1IC;}
+  inline std::vector<G4String> GetHorn2ICList() const {return fHorn2IC;}
+       
   void RescaleHorn1Lengthwise();
   void RescaleHorn2Lengthwise();
   void RescaleHorn1Radially();
@@ -999,6 +1003,11 @@ private:
  // the Horns 
  bool fRemoveDecayPipeSnout;
   bool fUseGDMLFile;
+  
+    //To calculate the absorption outside target more effecient.....Amit Bashyal
+  std::vector<G4String> fHorn1IC;
+  std::vector<G4String> fHorn2IC;
+  
 //
 // LBNF era:    
 // June 2016: Starting on the detailed representation of the 3 Horns for LBNF, optimized and conceptual engineering. 
