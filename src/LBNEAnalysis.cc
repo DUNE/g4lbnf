@@ -928,6 +928,9 @@ std::vector<G4VTrajectory*>& history)
      size_t numAncestors = 0; 
      G4int trackIDTmp = track.GetParentID();
      LBNETrajectory *tmpTraj = GetTrajectory(trackIDTmp);
+     const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
+     std::vector<G4String> Horn2ICList = aPlacementHandler->GetHorn2ICList();
+     std::vector<G4String>Horn1ICList = aPlacementHandler->GetHorn1ICList();     
      while (trackIDTmp > 0) {
        numAncestors++;
        trackIDTmp = tmpTraj->GetParentID();
@@ -995,6 +998,16 @@ std::vector<G4VTrajectory*>& history)
        a.nucleus = t->GetPDGNucleus();
        a.proc = t->GetProcessName();
        a.ivol = t->GetVolName1rst();
+       G4String volname = t->GetVolName1rst();
+       for(size_t j = 0;j != Horn1ICList.size();j++)
+       {
+        if(volname==Horn1ICList.at(j))volname="Horn1IC";
+       }
+       for(size_t j = 0;j!=Horn2ICList.size();j++){
+       if(volname==Horn2ICList.at(j))volname="Horn2IC";
+       }
+       if(volname=="TargetNoSplitSegmentLeft"||volname=="TargetNoSplitSegmentRight")volname="TargetNoSplitSegment"; 
+       a.ivol = volname;
        a.imat = t->GetMaterialName1rst();
        //More ppfx stuff.....A. Bashyal
        //for(int ap = 0;ap<np-1;ap++){if(t->GetMaterialName(ap).contains("Target"))idx_tar_in_chain = int(iA);}
@@ -1008,67 +1021,47 @@ std::vector<G4VTrajectory*>& history)
        fDk2Nu->vint.push_back(-1); //-1 since we are not shifting the target (see TargetAttenuationReweighter.cpp
          //Few stuff on ppfx distance travelled through out volume of interest A. Bashyal
         fDk2Nu->vdbl.clear();
-       // if(nmax>2){
-       //std::vector<LBNETrajectory*>tmpHistory(trajs);
-       // std::reverse(tmpHistory.begin(),tmpHistory.end());
-      // std::vector<G4VTrajectory*> tmpHistory(history);
-      // std::reverse(tmpHistory.begin(),tmpHistory.end());
-       
+
+	
+
        LBNETrajectory* temp_traj;
 	//for (size_t ii = 0;ii<std::min(size_t(3),trajs.size());++ii){ //This basically gives parent at 0, greatgranparent at 1 and so on.
 	for(int ii = 0; ii<3;ii++){
 	if(history.size()<=3 && ii==2)continue;
 	   temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(history.size()-(ii+2))); //Dont know how it makes sense but as done in numi;
-        //std::cout<<"Ancestry level "<<ii<<"Ancestor "<<tmp_traj->GetPDGEncoding()<<" and trackID "<<tmp_traj->GetTrackID()<<std::endl;
-	//  std::cout<<"number of points "<<tmp_traj->GetPointEntries()<<std::endl;
-	//Need to debug the distancethrough volume issue. For each individual volume assign variable
-	//which stores the distance through that volume.
-	double horn1downstr=0;
-	double horn1toneck=0;
-	double horn1upstr=0;
-	double horn1polyinner=0;
+
+	double horn1IC = 0;
+	double horn2IC = 0;
+	//implementation...yeah!!
+	for(size_t i = 0;i != Horn1ICList.size();i++)horn1IC += GetDistanceInVolume(temp_traj,Horn1ICList.at(i));
+	for(size_t i = 0;i != Horn2ICList.size();i++)horn2IC += GetDistanceInVolume(temp_traj,Horn2ICList.at(i));
 	
-	if(GetDistanceInVolume(temp_traj,"Horn1Downstr")>=0)horn1downstr=GetDistanceInVolume(temp_traj,"Horn1Downstr");
-	if(GetDistanceInVolume(temp_traj,"Horn1ToNeck")>=0)horn1toneck=GetDistanceInVolume(temp_traj,"Horn1ToNeck");
-	if(GetDistanceInVolume(temp_traj,"Horn1Upstr")>=0)horn1upstr=GetDistanceInVolume(temp_traj,"Horn1Upstr");
-	if(GetDistanceInVolume(temp_traj,"Horn1PolyInnerC")>=0)horn1toneck=GetDistanceInVolume(temp_traj,"Horn1PolyInnerC");	
+	//std::cout<<"Total IC1 and IC2 distance "<<horn1IC/fact_Al<<"   "<<horn2IC/fact_Al<<std::endl;
 	
-	if((GetDistanceInVolume(temp_traj,"Horn1Downstr")
-	>=0)||(GetDistanceInVolume(temp_traj,"Horn1ToNeck")>=0)||(GetDistanceInVolume(temp_traj,"Horn1Upstr")>=0)
-	||(GetDistanceInVolume(temp_traj,"Horn1PolyInnerC")>=0))
-	dist_IC1[ii]  = horn1downstr+horn1toneck+horn1upstr+horn1polyinner;
-	else dist_IC1[ii]=-1.0;
-	/*      
-	dist_IC1[ii]  = (GetDistanceInVolume(temp_traj,"Horn1Downstr") +GetDistanceInVolume(temp_traj,"Horn1ToNeck")+
-	GetDistanceInVolume(temp_traj,"Horn1Upstr")+GetDistanceInVolume(temp_traj,"Horn1PolyInnerC"))/fact_Al; //Horn1PolyInnerC for the Optimized Horn1
-	//std::cout<<" I am here "<<std::endl;*/
-       	dist_IC2[ii]  = GetDistanceInVolume(temp_traj,"Horn2InnerPart")/fact_Al;
+	if(horn1IC != 0.)dist_IC1[ii]=horn1IC/fact_Al;
+	
+	if(horn2IC != 0.)dist_IC2[ii]=horn2IC/fact_Al;
+
    	 dist_DPIP[ii] = GetDistanceInVolume(temp_traj,"DecayPipeWall")/fact_steel316;
     	 dist_DVOL[ii] = GetDistanceInVolume(temp_traj,"DecayPipeVolume")/fact_helium;
 	 
-         
+    }
+	
+	for(int ii=0;ii<3;ii++){
+	fDk2Nu->vdbl.push_back(dist_IC1[ii]);
+					
+	fDk2Nu->vdbl.push_back(dist_IC2[ii]);
+
+	fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
+
+	fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
+				}
+	
+     
 	 
 	 
 	
 	//if(dist_DVOL[ii] != 0)std::cout<<dist_DVOL[ii]<<" and level is "<<ii<<std::endl;
-	}
-	for(int ii=0;ii<3;ii++){//if(dist_IC1[ii]>= 0)
-	fDk2Nu->vdbl.push_back(dist_IC1[ii]);
-				//else fDk2Nu->vdbl.push_back(-1);	
-	//if(dist_IC2[ii] >= 0)
-	fDk2Nu->vdbl.push_back(dist_IC2[ii]);
-				//else fDk2Nu->vdbl.push_back(-1);
-	//if(dist_DPIP[ii] >= 0)
-	fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
-				//else fDk2Nu->vdbl.push_back(-1);
-	//if(dist_DVOL[ii] >= 0)
-	fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
-				//else fDk2Nu->vdbl.push_back(-1);
-				}
-	
-	//for (int ii=0;ii<3;ii++){
-	//std::cout<<"IC1 "<<dist_IC1[ii]<<" IC2 "<<dist_IC2[ii]<<" DPIP "<<dist_DPIP[ii]<<std::endl;}
-
 	
 	
 	//Now we write the traj branches....A. Bashyal December 17 2015
@@ -1203,11 +1196,7 @@ std::vector<G4VTrajectory*>& history)
 	trkpy[6] = ParentMomentum[1]/CLHEP::GeV;
 	trkpz[6] = ParentMomentum[2]/CLHEP::GeV;
 	}
-	//if(postvolname.contains("DecayPipe"))std::cout<<" Postvolname contains DecayPipe "<< postvolname<< " and prevol name is "<<
-	//	prevolname<<" at z = "<<ParentPosition[2]/CLHEP::cm<<std::endl;
-	
-	//So exclude the particle coming through the horn necks
-	const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
+
 	const double NomH1InnerRad = aPlacementHandler->GetHorn1NeckInnerRadius()/CLHEP::cm;
 	const double NomH1NeckZloc = aPlacementHandler->GetHorn1NeckZPosition()/CLHEP::cm;
 	double OptH1InnerRad = 0.0;
