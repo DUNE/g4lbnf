@@ -1061,6 +1061,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
          const double zzEnd = zzBegin + deltaZ;
          std::ostringstream nameStrStr; nameStrStr << "Horn2InnerPartIOTransSub" << iSub;
          G4String nameStr(nameStrStr.str());
+	 fHorn2IC.push_back(nameStr);
          const double rMin1 = fHorn2Equations[6].GetVal(zzBegin); // Equation 1
          const double rMin2 = fHorn2Equations[6].GetVal(zzEnd);
          const double rMax1 = fHorn2Equations[10].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
@@ -1104,6 +1105,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
        // The weld at the end. Shift it a bit upstream such that it does not interfere 
        {
           G4String nStrTW4("Horn2IOTransWeld");
+	  fHorn2IC.push_back(nStrTW4);
 	  const double weldLength = 0.386*in;
 	  const double zzEnd = fHorn2LongRescale*5.8610*in - weldLength - 0.050*CLHEP::mm;
 	  const double radius = fHorn2Equations[10].GetVal(zzEnd) + fWaterLayerThickInHorns + 0.0025; 
@@ -1137,6 +1139,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
           G4LogicalVolume *tubsLPN2 = new G4LogicalVolume(tubsPartPN2, G4Material::GetMaterial(fHorn2InnerCondMat), nStr);
           posTmp[0] = 0.; posTmp[1] =0.; 
 	  posTmp[2] =  -1.0*fHorn2PartsLengths[kPart]/2  + zPosNeck;
+	  fHorn2IC.push_back(nStrPN2);
           G4PVPlacement *vNeck = new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLPN2, nStrPN2 + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
          if (fWaterLayerThickInHorns > 0.002*CLHEP::mm) {
@@ -1177,6 +1180,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
               std::ostringstream nameStrStr; 
 	      nameStrStr << "Horn2InnerPart" << kPart << "NeckkSub" << kSub << "iSub" << iSub;
               G4String nameStr(nameStrStr.str());
+	      fHorn2IC.push_back(nameStr);
               const double rMin1 = fHorn2Equations[eqnInner[kSub]].GetVal(zzBegin); // Equation 1
               const double rMin2 = fHorn2Equations[eqnInner[kSub]].GetVal(zzEnd);
               const double rMax1 = fHorn2Equations[eqnOuter[kSub]].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
@@ -1209,6 +1213,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
        {
           std::ostringstream nameStrStr; nameStrStr << "Horn2NeckPart" << kPart << "WeldDownstr";
           G4String nameStr(nameStrStr.str());
+	  fHorn2IC.push_back(nameStr);
 	  const double weldLength = 2.0 * 0.386*in; // double the length to include the part on the next volume 
 	  const double zzEndForWeld = fHorn2LongRescale*zEndDrawingsSubP2[3]*in + 0.50*CLHEP::mm; 
 	  const double radius = fHorn2Equations[3].GetVal(zzEndForWeld) + fWaterLayerThickInHorns + 0.025; // Using equation e8, drawing 363387
@@ -1237,6 +1242,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
          G4LogicalVolume *tubsLDP6 = new G4LogicalVolume(tubsDP6, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
          posTmp[0] = 0.; posTmp[1] =0.; 
 	 posTmp[2] =  -fHorn2PartsLengths[kPart]/2 + length/2. + 0.0125*CLHEP::mm;
+	 fHorn2IC.push_back(nameStr);
          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLDP6, nameStr + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
 	}
@@ -1251,6 +1257,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
          G4LogicalVolume *tubsLFL6 = new G4LogicalVolume(tubsFL6, G4Material::GetMaterial(fHorn2InnerCondMat), nameStr);
          posTmp[0] = 0.; posTmp[1] =0.; 
 	 posTmp[2] =  fHorn2PartsLengths[kPart]/2 - length/2. - 0.0125*CLHEP::mm;
+	 fHorn2IC.push_back(nameStr);
          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, tubsLFL6, nameStr + std::string("_P"), 
   		     vPart->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC); 
 		     
@@ -1288,6 +1295,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
 	 zzEndForWeld = zzEnd;
          std::ostringstream nameStrStr; nameStrStr << "Horn2InnerPart" << kPart << "Sub" << iSub;
          G4String nameStr(nameStrStr.str());
+	 fHorn2IC.push_back(nameStr);
          const double rMin1 = fHorn2Equations[eqnInner].GetVal(zzBegin); // Equation 1
          const double rMin2 = fHorn2Equations[eqnInner].GetVal(zzEnd);
          const double rMax1 = fHorn2Equations[eqnOuter].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
@@ -1319,6 +1327,7 @@ void LBNEVolumePlacements::PlaceFinalHorn2(G4PVPlacement *vH2Hall) {
        {
           std::ostringstream nameStrStr; nameStrStr << "Horn2InnerPart" << kPart << "Weld";
           G4String nameStr(nameStrStr.str());
+	  fHorn2IC.push_back(nameStr);
 	  const double weldLength = 2.0 * 0.386*in; // double to include the next one.. Perhaps a bit oversized. 
 	  if (kPart == 1) zzEndForWeld -= weldLength - 0.50*CLHEP::mm; // oversizing a bit by moving while computing the radius
 	  else zzEndForWeld += 0.50*CLHEP::mm; 
