@@ -802,6 +802,8 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
    for (size_t k=0; k!=fHorn1UpstrLengths.size(); k++) {
      std::ostringstream nameStrStr; nameStrStr << "Horn1IOTransInnerPart" << k;
      G4String nameStr(nameStrStr.str());
+     fHorn1IC.push_back(nameStr);
+     
      G4Cons *aCons = new G4Cons(nameStr, fHorn1UpstrInnerRadsUpstr[k],fHorn1UpstrInnerRadsOuterUpstr[k],
                                          fHorn1UpstrInnerRadsDownstr[k],fHorn1UpstrInnerRadsOuterDownstr[k],
 	                              fHorn1UpstrLengths[k]/2., 0., 360.0*CLHEP::deg);
@@ -863,6 +865,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
       const double zzEnd = zzBegin + deltaZ;
      std::ostringstream nameStrStr; nameStrStr << "Horn1UpstrSubSect" << iSub;
      G4String nameStr(nameStrStr.str());
+     fHorn1IC.push_back(nameStr);
 // Smooth transition between equation 1 and 2 
      const double rMin1Eqn1 = fHorn1Equations[0].GetVal(zzBegin); // Equation 1 or 0
      const double rMin2Eqn1 = fHorn1Equations[0].GetVal(zzEnd);
@@ -898,6 +901,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
     if (fWaterLayerThickInHorns	> 0.002*CLHEP::mm) {
      nameStrStr.str("");  nameStrStr.clear(); nameStrStr << "Horn1UpstrSubSect" << iSub << "Water";
      nameStr = nameStrStr.str();
+     fHorn1IC.push_back(nameStr);
      G4Cons *aConsW = new G4Cons(nameStr, rMax1 - fWaterLayerThickInHorns, rMax1-0.001*CLHEP::mm,
                                          rMax2 - fWaterLayerThickInHorns, rMax2-0.001*CLHEP::mm,
 	                              (deltaZ - 0.0075*CLHEP::mm)/2., 0., 360.0*CLHEP::deg);
@@ -1048,6 +1052,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
    //
    {
      nameStr = G4String("Horn1Neck");
+     fHorn1IC.push_back(nameStr);
      const double zNeckDrawing = fHorn1LongRescale*(30.3150)*in; //start of the neck.. 
      double rTmp1 = fHorn1RadialRescale*(0.709*in/2.); // Drawing 8875.112-MD 363105
      double rTmp2 = fHorn1RadialRescale*(1.063*in/2.) + fWaterLayerThickInHorns + 0.025*CLHEP::mm; 
@@ -1090,6 +1095,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
        const double zzEnd = zzBegin + deltaZ;
        std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart1SubSect" << iSub;
        nameStr = nameStrStr.str();
+       fHorn1IC.push_back(nameStr);
        double rMin1 = fHorn1Equations[3].GetVal(zzBegin); 
        double rMin2 = fHorn1Equations[3].GetVal(zzEnd);
        double rMax1 = fHorn1Equations[7].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
@@ -1118,6 +1124,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
     // The weld at the end  
    {
      nameStr = std::string("Horn1DownstrPart1Weld1");
+     fHorn1IC.push_back(nameStr);
      const double zWW = fHorn1LongRescale*(41.0776)*in;; 
       const double length = 24.0*CLHEP::mm; //Cover two real sections... 
      const double rTmp1 = fHorn1Equations[7].GetVal(zWW + length) + 0.150*CLHEP::mm + fWaterLayerThickInHorns;
@@ -1149,6 +1156,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
        const double zzEnd = zzBegin + deltaZ;
        std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart1SubSect" << iSub;
        nameStr = nameStrStr.str();
+       fHorn1IC.push_back(nameStr);
        const double rMin1 = fHorn1Equations[4].GetVal(zzBegin); // Equation 1
        const double rMin2 = fHorn1Equations[4].GetVal(zzEnd);
        const double rMax1 = fHorn1Equations[7].GetVal(zzBegin) + fWaterLayerThickInHorns + 0.0025; 
@@ -1204,6 +1212,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
      for (size_t iW=0; iW !=zLocWelds.size(); iW++) { 
        std::ostringstream nameStrStr; nameStrStr << "Horn1DownstrPart1Weld" << iW+2;
        nameStr = nameStrStr.str();
+       fHorn1IC.push_back(nameStr);
        const double length = 24.0*CLHEP::mm; //Cover two real sections... 
        const double zW = zLocWelds[iW];   
        double rTmp1 = fHorn1Equations[7].GetVal(zW + length) + 0.015*CLHEP::mm + fWaterLayerThickInHorns;
@@ -1225,6 +1234,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
    //Flange for the Inner Downstream, drawing 8875-112 363096 .. Two tubes
        // Upstream part 
        nameStr = std::string("Horn1InnerDownstrFlangePart0");
+       fHorn1IC.push_back(nameStr);
        const double rTmp1 = fHorn1RadialRescale*(7.750*in/2.0);
        const double rTmp2 = fHorn1RadialRescale*(8.50*in/2.0);; // 
        const double length = fHorn1LongRescale*(12.244 - 1.10)*in - 12.5*CLHEP::mm; 
@@ -1240,6 +1250,7 @@ void LBNEVolumePlacements::PlaceFinalNoSplitHorn1(G4PVPlacement* mother, G4PVPla
      {
    //Flange per-se drawing 8875-112 363096 ..
        nameStr = std::string("Horn1InnerDownstrFlangePart1");
+       fHorn1IC.push_back(nameStr);
        const double rTmp1 = fHorn1RadialRescale*7.750*in/2.0 + 1.0*CLHEP::mm;
        const double rTmp2 = fHorn1RadialRescale*11.271*in/2.0 + 1.0*CLHEP::mm; // 
        const double length = fHorn1LongRescale*(1.25)*in; // Add a bit for the connectors.
@@ -1614,6 +1625,7 @@ void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlaceme
 
   std::ostringstream vNameInnerStr; vNameInnerStr << "Horn" << (iH+1) << "PolyInnerC";
   G4String vNameInner(vNameInnerStr.str());
+  fHorn1IC.push_back(vNameInner);
   G4GenericPolycone* aPCon = new G4GenericPolycone(vNameInner, 0., 360.0*CLHEP::deg, static_cast<int>(zz.size()), 
 	                                    &allRads[0], &zz[0]);
   G4ThreeVector posTmp; posTmp[0] = 0.; posTmp[1] = 0.;   posTmp[2] = 0.;  
