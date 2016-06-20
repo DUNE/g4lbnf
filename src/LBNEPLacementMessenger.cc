@@ -1498,8 +1498,15 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      }	
      volP->SetUseLBNFOptimConceptDesignHornA(val);
      volP->SetNumberOfHornsPolycone(1);
-     volP->SetUseHorn1PolyNumInnerPts(8);
-     volP->SetUseHornsPolyNumInnerPts(1, 8);
+     //
+     // This is the correct geometry. However, we have excessive "GeomNav0123" warnings and/or GeomNav0003 
+     // errors. 
+//     volP->SetUseHorn1PolyNumInnerPts(8);
+//     volP->SetUseHornsPolyNumInnerPts(1, 8);
+// So we simplify. We remove the bulge at the downstream end. 
+//
+     volP->SetUseHorn1PolyNumInnerPts(6);
+     volP->SetUseHornsPolyNumInnerPts(1, 6);
      // Dimension are based on the NX tool . 
      const double outRadMax = 450.; // Drawing F10058662.  
                                           // The upstream out flange has an outer radius of 446. mm , 4 mm clearance
@@ -1509,8 +1516,6 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
       // Nore we will have to shift the mother volume by 73.625 mm, the distance between the most upstream point 
       // of the I/O piece of the upstream I/O transition and the start of the inner conductor. 
       // Also add ~5 mm for the Outer I/O transition. Approximate
-     const double outLengthOC = outLengthMax - 90; //  
-     const double outRadiusOC = 338*CLHEP::mm; // with few  microns spare. 
      const double outOutRadiusOC = 446.5*CLHEP::mm; // with 1500 microns spare. 
       
      
@@ -1531,15 +1536,28 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4ThreeVector v5(135.5,  2.000, outLengthMax); // Also approximate. Not essential
      volP->SetHorn1PolyInnerThreeVect(4, v5);
      volP->SetHornsPolyInnerThreeVect(1, 4, v5);
-     G4ThreeVector v6(outRadiusOC,  0.020, outLengthMax+0.001); // Thickness is virtual
+     //
+     // This is the correct geometry. 
+     // 
+     //const double outLengthOC = outLengthMax - 90; //  
+     // const double outRadiusOC = 338*CLHEP::mm; // with few  microns spare. 
+     //G4ThreeVector v6(outRadiusOC,  0.020, outLengthMax+0.001); // Thickness is virtual
+     //volP->SetHorn1PolyInnerThreeVect(5, v6);
+     //volP->SetHornsPolyInnerThreeVect(1, 5, v6);
+     //G4ThreeVector v7(outRadiusOC,  0.020, outLengthOC); 
+     //volP->SetHorn1PolyInnerThreeVect(6, v7);
+     //volP->SetHornsPolyInnerThreeVect(1, 6, v7);
+     //G4ThreeVector v8(outOutRadiusOC,  2.000, outLengthOC ); // Approximate, but no conflict with anything.
+     //volP->SetHorn1PolyInnerThreeVect(7, v7);
+    // volP->SetHornsPolyInnerThreeVect(1, 7, v7);
+    //
+    // Simplified.  We will place the insulator and fastner for the target support in Horn1PloyM1, 
+    // instead of TargetHallAndHorn1 mother volume, where it belongs. 
+    //
+     G4ThreeVector v6(outOutRadiusOC,  0.020, outLengthMax+0.001); // Thickness is virtual
      volP->SetHorn1PolyInnerThreeVect(5, v6);
      volP->SetHornsPolyInnerThreeVect(1, 5, v6);
-     G4ThreeVector v7(outRadiusOC,  0.020, outLengthOC); // Thickness is virtual
-     volP->SetHorn1PolyInnerThreeVect(6, v7);
-     volP->SetHornsPolyInnerThreeVect(1, 6, v7);
-     G4ThreeVector v8(outOutRadiusOC,  2.000, outLengthOC ); // Approximate, but no conflict with anything.
-     volP->SetHorn1PolyInnerThreeVect(7, v7);
-     volP->SetHornsPolyInnerThreeVect(1, 7, v7);
+    
      volP->SetHorn1PolyOuterRadius(outRadMax); 
      volP->SetHornsPolyOuterRadius(1, outRadMax);
    }
