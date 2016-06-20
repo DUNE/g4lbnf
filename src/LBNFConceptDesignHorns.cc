@@ -220,6 +220,9 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double radInnerFlangesDownstr = (325. + 0.250) *CLHEP::mm; // with 250 micron clearance. 
     const double thickFlangesDownstr = 25.0*CLHEP::mm; 
     posTmp[2] = zCenterDownstrtIO - 0.5*thickFlangesDownstr - 0.002*CLHEP::mm;
+    std::cerr << " Z Position LBNFConceptHornAFlangeDownstr " << posTmp[2] 
+              << " Thickness " << thickFlangesDownstr << std::endl;
+    const double zCoordEndOCFlange = posTmp[2] + 0.5*thickFlangesDownstr + 0.050*CLHEP::mm;
     aNStrTmp = std::string("LBNFConceptHornAFlangeDownstr"); 
     G4Tubs* aVolFlDG = new G4Tubs(aNStrTmp, radInnerFlangesDownstr, radOuterFlangesDownstr,
                         0.5*thickFlangesDownstr, 0.0, 360.0*CLHEP::degree); 
@@ -261,6 +264,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double radOuterFlangesOCDwnstr = 388.*CLHEP::mm;
     const double radInnerFlangesOCDwnstr = 335.*CLHEP::mm; 
     posTmp[2] += 0.5*lengthOC + 0.5*thickFlangeOC + 0.050*CLHEP::mm;
+    std::cerr << " Z Position LBNFConceptHornAFlangeOCDwnstr " << posTmp[2] 
+              << " Thickness " << thickFlangeOC << std::endl;
     aNStrTmp = std::string("LBNFConceptHornAFlangeOCDwnstr"); 
     G4Tubs* aVolFlDOCG = new G4Tubs(aNStrTmp, radInnerFlangesOCDwnstr, radOuterFlangesOCDwnstr, 
                         0.5*thickFlangeOC, 0.0, 360.0*CLHEP::degree); 
@@ -349,6 +354,54 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
   		     volMother, false, iRot, true);
      } 
  } // on the 120 degree symmetry point.
+//
+// We install 6 x 2 simple tube to simulated the mass for downstream target support 
+// 
+//   const double insulatingStandOffLength = 60.0*CLHEP::mm; // Part F10058998
+//   const double insulatingStandOffradInner = radInnerAlumSuppORing; 
+// But we make a bit fatter, larger radius, so they can fit in 90 
+//
+//   const double insulatingStandOffradOuter = 18.0*CLHEP::mm; 
+//   const double insulatingStandOffLength = 60.0*CLHEP::mm; // Part F10058998
+   const double insulatingStandOffradOuter = std::sqrt(2.)*18.0*CLHEP::mm; 
+   const double insulatingStandOffLength = 0.5*60.0*CLHEP::mm; // Part F10058998, 
+// modified to fit in 30 + 50  = 80 mm total length ( the root we have in Horn1PolyM1, downstream end. 
+   std::string aNStrInsul("LBNFConceptHornATgtSupInsul");
+   G4Tubs* aVolTgtSupInsulRG = new G4Tubs(aNStrInsul, 0.,  
+                             insulatingStandOffradOuter , 0.5*insulatingStandOffLength, 0.0, 360.0*CLHEP::degree); 
+   G4LogicalVolume *aVolTgtSupInsulRGL = new G4LogicalVolume(aVolTgtSupInsulRG, myAlumina,  aNStrInsul );
+   
+   const double connectStandOffLength = 0.5*100.0*CLHEP::mm; // Part F10058997
+//   const double connectStandOffradInner = radInnerAlumSuppORing; 
+   const double connectStandOffradOuter = std::sqrt(2.)*15.0*CLHEP::mm; 
+   std::string aNStrConnect("LBNFConceptHornATgtSupStand");
+   
+   G4Tubs* aVolTgtSupConnRG = new G4Tubs(aNStrConnect, 0.,  
+                             connectStandOffradOuter , 0.5*connectStandOffLength, 0.0, 360.0*CLHEP::degree); 
+   G4LogicalVolume *aVolTgtSupConnRGL = new G4LogicalVolume(aVolTgtSupConnRG, myAlum, aNStrConnect);
+   
+   G4RotationMatrix* myRotSupp=0;
+   const double phiSextant = 2.0*M_PI/6.;
+   const double radialDistSuppORing = 363.325*CLHEP::mm;
+   for (int kSide=0; kSide != 6; kSide++) {
+     double phi = kSide*phiSextant;
+     if (kSide != 0) {
+       myRotSupp = new G4RotationMatrix();
+       myRotSupp->rotateZ(phi);
+     }
+     std::ostringstream aNSextantStrStr; aNSextantStrStr << (kSide + 1);
+     std::string aNSextantStr(aNSextantStrStr.str()); 
+     G4ThreeVector posTmpInsul(0., 0., zCoordEndOCFlange);
+     posTmpInsul[2] += 0.5*insulatingStandOffLength + 0.050*CLHEP::mm;
+     posTmpInsul[0] = radialDistSuppORing*std::sin(phi);
+     posTmpInsul[1] = radialDistSuppORing*std::cos(phi);
+     new G4PVPlacement(myRotSupp, posTmpInsul, aVolTgtSupInsulRGL, aNStrInsul + aNSextantStr +  std::string("_P"),
+						volMother, false, kSide + 1, true);
+     G4ThreeVector posTmpAlumStd(posTmpInsul);
+     posTmpAlumStd[2] +=  0.5*insulatingStandOffLength + 0.5*connectStandOffLength + 0.050*CLHEP::mm;
+     new G4PVPlacement(myRotSupp, posTmpAlumStd, aVolTgtSupConnRGL, aNStrConnect + aNSextantStr +  std::string("_P"),
+						volMother, false, kSide + 1, true);
+  }
  // 
  // Finally, the water layer..
  //
@@ -414,7 +467,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptTgtSupport() {
               << " zStartSpring  " << zStartSpring << std::endl;
     // to get the spring to touch the end of the old (not yet adapted to this conceptual design) NuMI target.  	
     G4Material *myAlum = G4Material::GetMaterial("Aluminum");
-    G4Material *myAlumina = G4Material::GetMaterial("Alumina");
+    // not used here.. See the squabble about Horn1PolyM1 bulge 
+//    G4Material *myAlumina = G4Material::GetMaterial("Alumina");
     G4Material *myInconel = G4Material::GetMaterial("Inconel718");
     G4Material *myTitanium = G4Material::GetMaterial("Titanium");
     // 
@@ -569,22 +623,26 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptTgtSupport() {
                              radOuterAlumSuppORing , 0.5*thickAlumSupp, 0.0, 360.0*CLHEP::degree); 
    G4LogicalVolume *aVolTgtSupORGL = new G4LogicalVolume(aVolTgtSupORG, myAlum, aNStrORing);
    //
-   const double insulatingStandOffLength = 60.0*CLHEP::mm; // Part F10058998
+   // This is the correct geometry, but this requires a mother volume for Horn1PolyM1  with a torus-like bulge 
+   // at the downstream end of HornA, and this cause GeomNav0123 errors. (or warnings.) So we place these 
+   // in Horn1PolyM1. See above 
+   //
+//   const double insulatingStandOffLength = 60.0*CLHEP::mm; // Part F10058998
 //   const double insulatingStandOffradInner = radInnerAlumSuppORing; 
-   const double insulatingStandOffradOuter = 18.0*CLHEP::mm; 
-   std::string aNStrInsul("LBNFConceptHornATgtSupInsul");
-   G4Tubs* aVolTgtSupInsulRG = new G4Tubs(aNStrInsul, 0.,  
-                             insulatingStandOffradOuter , 0.5*insulatingStandOffLength, 0.0, 360.0*CLHEP::degree); 
-   G4LogicalVolume *aVolTgtSupInsulRGL = new G4LogicalVolume(aVolTgtSupInsulRG, myAlumina,aNStrInsul );
+//   const double insulatingStandOffradOuter = 18.0*CLHEP::mm; 
+//   std::string aNStrInsul("LBNFConceptHornATgtSupInsul");
+//   G4Tubs* aVolTgtSupInsulRG = new G4Tubs(aNStrInsul, 0.,  
+//                           insulatingStandOffradOuter , 0.5*insulatingStandOffLength, 0.0, 360.0*CLHEP::degree); 
+// G4LogicalVolume *aVolTgtSupInsulRGL = new G4LogicalVolume(aVolTgtSupInsulRG, myAlumina,aNStrInsul );
    
-   const double connectStandOffLength = 100.0*CLHEP::mm; // Part F10058997
+//   const double connectStandOffLength = 100.0*CLHEP::mm; // Part F10058997
 //   const double connectStandOffradInner = radInnerAlumSuppORing; 
-   const double connectStandOffradOuter = 15.0*CLHEP::mm; 
-   std::string aNStrConnect("LBNFConceptHornATgtSupStand");
+//   const double connectStandOffradOuter = 15.0*CLHEP::mm; 
+//   std::string aNStrConnect("LBNFConceptHornATgtSupStand");
    
-   G4Tubs* aVolTgtSupConnRG = new G4Tubs(aNStrConnect, 0.,  
-                             connectStandOffradOuter , 0.5*connectStandOffLength, 0.0, 360.0*CLHEP::degree); 
-   G4LogicalVolume *aVolTgtSupConnRGL = new G4LogicalVolume(aVolTgtSupConnRG, myAlum, aNStrConnect);
+//   G4Tubs* aVolTgtSupConnRG = new G4Tubs(aNStrConnect, 0.,  
+//                             connectStandOffradOuter , 0.5*connectStandOffLength, 0.0, 360.0*CLHEP::degree); 
+//   G4LogicalVolume *aVolTgtSupConnRGL = new G4LogicalVolume(aVolTgtSupConnRG, myAlum, aNStrConnect);
 //
    G4RotationMatrix* myRotSupp=0;
    const double phiSextant = 2.0*M_PI/6.;
@@ -615,14 +673,17 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptTgtSupport() {
      new G4PVPlacement(myRotSupp, posTmpAlumORings, aVolTgtSupORGL, aNStrORing + aNSextantStr + std::string("_P"),
                                                 volMother, false, kSide + 1, true);
 
-     G4ThreeVector posTmpAluminaStd(posTmpAlumORings);
-     posTmpAluminaStd[2] -= 0.5*thickAlumSupp + 0.5*insulatingStandOffLength + 0.025*CLHEP::mm;
-     new G4PVPlacement(myRotSupp, posTmpAluminaStd, aVolTgtSupInsulRGL, aNStrInsul + aNSextantStr +  std::string("_P"),
-						volMother, false, kSide + 1, true);
-     G4ThreeVector posTmpAlumStd(posTmpAlumORings);
-     posTmpAlumStd[2] -= 0.5*thickAlumSupp + insulatingStandOffLength + 0.5*connectStandOffLength + 0.050*CLHEP::mm;
-     new G4PVPlacement(myRotSupp, posTmpAlumStd, aVolTgtSupConnRGL, aNStrConnect + aNSextantStr +  std::string("_P"),
-						volMother, false, kSide + 1, true);
+// 
+// We will place these volumes in Horn1PolyM1., as we simplified the shape of G4GenericPolycone. 
+// 
+//     G4ThreeVector posTmpAluminaStd(posTmpAlumORings);
+//     posTmpAluminaStd[2] -= 0.5*thickAlumSupp + 0.5*insulatingStandOffLength + 0.025*CLHEP::mm;
+//     new G4PVPlacement(myRotSupp, posTmpAluminaStd, aVolTgtSupInsulRGL, aNStrInsul + aNSextantStr +  std::string("_P"),
+//						volMother, false, kSide + 1, true);
+//     G4ThreeVector posTmpAlumStd(posTmpAlumORings);
+//     posTmpAlumStd[2] -= 0.5*thickAlumSupp + insulatingStandOffLength + 0.5*connectStandOffLength + 0.050*CLHEP::mm;
+//     new G4PVPlacement(myRotSupp, posTmpAlumStd, aVolTgtSupConnRGL, aNStrConnect + aNSextantStr +  std::string("_P"),
+//						volMother, false, kSide + 1, true);
    }
 }   
 
