@@ -1497,7 +1497,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
         std::cout << " Other data cards must be used to defined Horn1  \n";
      }	
      volP->SetUseLBNFOptimConceptDesignHornA(val);
-     volP->SetNumberOfHornsPolycone(1);
+//     volP->SetNumberOfHornsPolycone(1);  // Don't do this, it will skip Horn2 & 3... 
      //
      // This is the correct geometry. However, we have excessive "GeomNav0123" warnings and/or GeomNav0003 
      // errors. 
@@ -1554,9 +1554,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
     // Simplified.  We will place the insulator and fastner for the target support in Horn1PloyM1, 
     // instead of TargetHallAndHorn1 mother volume, where it belongs. 
     //
-     G4ThreeVector v6(outOutRadiusOC,  0.020, outLengthMax+0.001); // Thickness is virtual
+     G4ThreeVector v6(outRadMax,  0.020, outLengthMax+0.001); // Thickness is virtual
      volP->SetHorn1PolyInnerThreeVect(5, v6);
      volP->SetHornsPolyInnerThreeVect(1, 5, v6);
+//     G4ThreeVector v7(outRadMax+5.0*CLHEP::mm,  0.020, 0.); // Thickness is virtual
+//     volP->SetHorn1PolyInnerThreeVect(6, v7);
+//     volP->SetHornsPolyInnerThreeVect(1, 6, v7);
     
      volP->SetHorn1PolyOuterRadius(outRadMax); 
      volP->SetHornsPolyOuterRadius(1, outRadMax);
