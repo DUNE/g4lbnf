@@ -48,6 +48,7 @@ void G4Exception(const char* originOfException,
                  const char* description)
 {
   std::string exceptCodeStr(exceptionCode);
+//  bool skipPrintIt =  exceptCodeStr.find("GeomNav") != std::string::npos;
   bool skipPrintIt =  exceptCodeStr.find("GeomNav") != std::string::npos;
   if (severity == JustWarning && skipPrintIt) return;
   G4VExceptionHandler* exceptionHandler
