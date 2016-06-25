@@ -472,7 +472,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     LBNEVolumePlacementData *plH2Dat = 0;
     G4PVPlacement *vHorn2  = 0;
     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
-     
+         std::cerr << " Old Horn2 installation... " << std::endl;
         plH2Dat = fPlacementHandler->Create(G4String("Horn2Hall"));
     
        vHorn2 = fPlacementHandler->PlaceFinal(G4String("Horn2Hall"), tunnel); 
@@ -483,6 +483,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 //       plH2Dat = fPlacementHandler->Create(G4String("LBNFChaseDwnstrHorn1"));
     
 //       G4PVPlacement *vHorns = fPlacementHandler->PlaceFinal(G4String("LBNFChaseDwnstrHorn1"), tunnel);
+         std::cerr << " Polycone Horn2/Horn3 (or B & C)  installation...usedNumberOfHornsPoly " << usedNumberOfHornsPoly << std::endl;
        if (usedNumberOfHornsPoly > 1) {  
          for (size_t iH=1; iH != usedNumberOfHornsPoly; iH++) {
            std::cerr << " ... Placing Horn " << iH << " in the tunnel.. " << std::endl;
