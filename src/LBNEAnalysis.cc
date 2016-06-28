@@ -997,7 +997,7 @@ std::vector<G4VTrajectory*>& history)
        //if((t->GetPDGEncoding() != 211) && (momatProd[2]/CLHEP::GeV == 0)std::cout<<" 0 momentum pion "<<t->GetProcessName()<<std::endl;
        a.nucleus = t->GetPDGNucleus();
        a.proc = t->GetProcessName();
-       a.ivol = t->GetVolName1rst();
+       //a.ivol = t->GetVolName1rst();
        G4String volname = t->GetVolName1rst();
        for(size_t j = 0;j != Horn1ICList.size();j++)
        {
