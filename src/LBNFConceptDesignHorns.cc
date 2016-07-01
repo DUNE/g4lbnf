@@ -65,8 +65,11 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     
     std::vector<double> zTmps(10, 0.); std::vector<double> rTmps(10, 0.); // more room for later
     G4ThreeVector zeroC(0., 0., 0.);
-    G4Material *myAlum = G4Material::GetMaterial("Aluminum");
+    G4Material *myAlumIC = G4Material::GetMaterial(fHorn1InnerCondMat.c_str());
+    G4Material *myAlumOC = G4Material::GetMaterial(fHorn1AllCondMat.c_str());
     G4Material *myAlumina = G4Material::GetMaterial("Alumina");
+    if (fHorn1AllCondMat.find("Alum") != std::string::npos) 
+       myAlumina = G4Material::GetMaterial(fHorn1AllCondMat.c_str()); 
     for (size_t kPhi = 0; kPhi != nSegUpstrIO; kPhi++ ) {
       std::ostringstream aNStrStr; aNStrStr << "LBNFConceptHornAUpstrIOSect" << kPhi; 
       std::string aNStr(aNStrStr.str());
@@ -84,7 +87,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
 //      for (size_t kk=0; kk != 4; kk++) std::cerr << "     " << rTmps[kk] << "      " << 
 //                                          zTmps[kk] << " " << std::endl;
       G4GenericPolycone *aVolGP = new G4GenericPolycone(aNStr, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
-      G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlum, aNStr);
+      G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlumIC, aNStr);
       new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolG, aNStr + std::string("_P"),
                                                 volMother, false, 1, true);
     }
@@ -97,7 +100,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double zZeroLocalCoord = zStartUpstrIOC + radOuterUpstIO;
     G4Tubs* aVolIC0GT = new G4Tubs(aNStrTmp,  
                               radInnerInner, radInnerOuter, 0.5*lengthICCyl, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolIC0G = new G4LogicalVolume(aVolIC0GT, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolIC0G = new G4LogicalVolume(aVolIC0GT, myAlumIC, aNStrTmp);
     G4ThreeVector posTmp(0., 0., zZeroLocalCoord + 0.5*lengthICCyl);
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolIC0G, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
@@ -126,7 +129,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     
     G4GenericPolycone* aVolIC1GT = 
       new G4GenericPolycone(aNStrTmp, 0.0, 360.0*CLHEP::degree, 6, &rTmps[0], &zTmps[0]);  
-    G4LogicalVolume *aVolIC1G = new G4LogicalVolume(aVolIC1GT, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolIC1G = new G4LogicalVolume(aVolIC1GT, myAlumIC, aNStrTmp);
     new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolIC1G, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);    
     std::vector<double> zCoordsWater(zTmps);
@@ -141,7 +144,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     aNStrTmp = std::string("LBNFConceptHornARingSuppIC0"); 
     G4Tubs* aVolIC0SGT = new G4Tubs(aNStrTmp, radRingSpiderSuppICInner,radRingSpiderSuppICOuter,
                         0.5*lengthRingSpiderSuppIC, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolIC0SG = new G4LogicalVolume(aVolIC0SGT, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolIC0SG = new G4LogicalVolume(aVolIC0SGT, myAlumIC, aNStrTmp);
     posTmp[2] = zZeroLocalCoord + 1769.8*CLHEP::mm;
     const double zSpiderSupport = posTmp[2];
     const double zEndOfWaterLayer = posTmp[2] - lengthRingSpiderSuppIC/2.0 - 1.0*CLHEP::mm;
@@ -158,7 +161,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     aNStrTmp = std::string("LBNFConceptHornAWeldIC0toIC1"); 
     G4Tubs* aVolIC0WGT = new G4Tubs(aNStrTmp, radRingWeldIC0toICInner, radRingWeldIC0toICOuter,
                         0.5*lengthWeldIC0toIC1, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolIC0WG = new G4LogicalVolume(aVolIC0WGT, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolIC0WG = new G4LogicalVolume(aVolIC0WGT, myAlumIC, aNStrTmp);
     posTmp[2] = zZeroLocalCoord + (1943. - 5.)*CLHEP::mm; // retract by a few mm to avoid clash.. 
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolIC0WG, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
@@ -197,7 +200,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
 //      for (size_t kk=0; kk != 4; kk++) std::cerr << "	  " << rTmps[kk] << "	   " << 
 //					  zTmps[kk] << " " << std::endl;
       G4GenericPolycone *aVolGP = new G4GenericPolycone(aNStr, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
-      G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlum, aNStr);
+      G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlumIC, aNStr);
       new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolG, aNStr + std::string("_P"),
                                                 volMother, false, 1, true);
     }
@@ -212,7 +215,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     aNStrTmp = std::string("LBNFConceptHornAFlangeUsptr"); 
     G4Tubs* aVolFlUG = new G4Tubs(aNStrTmp, radInnerFlangesUsptr, radOuterFlangesUsptr,
                         0.5*thickFlangesUsptr, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolFlUGL = new G4LogicalVolume(aVolFlUG, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolFlUGL = new G4LogicalVolume(aVolFlUG, myAlumOC, aNStrTmp);
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlUGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
      		      
@@ -226,7 +229,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     aNStrTmp = std::string("LBNFConceptHornAFlangeDownstr"); 
     G4Tubs* aVolFlDG = new G4Tubs(aNStrTmp, radInnerFlangesDownstr, radOuterFlangesDownstr,
                         0.5*thickFlangesDownstr, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolFlDGL = new G4LogicalVolume(aVolFlDG, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolFlDGL = new G4LogicalVolume(aVolFlDG, myAlumOC, aNStrTmp);
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlDGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
 //
@@ -242,7 +245,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     aNStrTmp = std::string("LBNFConceptHornAFlangeOCUpstr"); 
     G4Tubs* aVolFlUOCG = new G4Tubs(aNStrTmp, radInnerFlangesOCUsptr, radOuterFlangesOCUsptr,
                         0.5*thickFlangeOC, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolFlUOCGL = new G4LogicalVolume(aVolFlUOCG, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolFlUOCGL = new G4LogicalVolume(aVolFlUOCG, myAlumOC, aNStrTmp);
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlUOCGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
 //
@@ -255,7 +258,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     aNStrTmp = std::string("LBNFConceptHornAOC"); 
     G4Tubs* aVolOCG = new G4Tubs(aNStrTmp, radInnerOC, radOuterOC, 
                         0.5*lengthOC, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolOCGL = new G4LogicalVolume(aVolOCG, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolOCGL = new G4LogicalVolume(aVolOCG, myAlumOC, aNStrTmp);
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
 // 
@@ -269,7 +272,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     aNStrTmp = std::string("LBNFConceptHornAFlangeOCDwnstr"); 
     G4Tubs* aVolFlDOCG = new G4Tubs(aNStrTmp, radInnerFlangesOCDwnstr, radOuterFlangesOCDwnstr, 
                         0.5*thickFlangeOC, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolFlDOCGL = new G4LogicalVolume(aVolFlDOCG, myAlum, aNStrTmp);
+    G4LogicalVolume *aVolFlDOCGL = new G4LogicalVolume(aVolFlDOCG, myAlumOC, aNStrTmp);
     new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlDOCGL, aNStrTmp + std::string("_P"),
                          volMother, false, 1, true); 
 //
@@ -298,7 +301,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
   const double thickH = 0.184*2*in; 
   G4Box *aBoxRiser = new G4Box(nameStr2, widthH/2., heightRiser/2.0, thickH/2.0);  
   G4LogicalVolume *pCurrentRiser = 
-    new G4LogicalVolume(aBoxRiser, myAlum, nameStr2);
+    new G4LogicalVolume(aBoxRiser, myAlumOC, nameStr2);
     
   G4String nameStr3(nameStrH); nameStr3 += G4String("Hanger");
   const double heightH = radInnerOC - radRingSpiderSuppICOuter - 1.0*CLHEP::mm - heightRiser;
@@ -307,7 +310,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
   const double thickH2 = 0.031*in; 
   G4Box *aBoxHanger = new G4Box(nameStr3, widthH2/2., heightH/2.0, thickH2/2.0);  
   G4LogicalVolume *pCurrentHanger = 
-    new G4LogicalVolume(aBoxHanger, myAlum, nameStr3);
+    new G4LogicalVolume(aBoxHanger, myAlumOC, nameStr3);
   
   posTmp[2] = zSpiderSupport;
   
@@ -378,7 +381,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
    
    G4Tubs* aVolTgtSupConnRG = new G4Tubs(aNStrConnect, 0.,  
                              connectStandOffradOuter , 0.5*connectStandOffLength, 0.0, 360.0*CLHEP::degree); 
-   G4LogicalVolume *aVolTgtSupConnRGL = new G4LogicalVolume(aVolTgtSupConnRG, myAlum, aNStrConnect);
+   G4LogicalVolume *aVolTgtSupConnRGL = new G4LogicalVolume(aVolTgtSupConnRG, myAlumOC, aNStrConnect);
    
    G4RotationMatrix* myRotSupp=0;
    const double phiSextant = 2.0*M_PI/6.;
@@ -689,7 +692,574 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptTgtSupport() {
 
 void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
     
-    std::cerr << " LBNEVolumePlacements::PlaceFinalLBNFConceptHornB Not yet ready for Prime time! " <<std::endl; 
+    std::cerr << " LBNEVolumePlacements::PlaceFinalLBNFConceptHornB.. start with upstream IO/layer.  " <<std::endl;
+    
+    const double in = 25.4*CLHEP::mm;
+    const std::string header("LBNFConceptHornB");
+    const LBNEVolumePlacementData *plDatMother = this->Find(header, "LBNFSimpleHorn2Container", 
+                  "LBNEVolumePlacements::PlaceFinalLBNFConceptHornB");
+    G4LogicalVolume *volMother = plDatMother->fCurrent;
+    const double lengthMother=plDatMother->fParams[2];
+    const double zShiftMotherCoords =  0.005*CLHEP::mm; // We have little room in this case.. 
+    const size_t nSegUpstrIO = 20;
+    const double zStartUpstrIOC = -0.5*lengthMother + 0.025*CLHEP::mm; // small clearance, 
+    const double deltaPhiUpstrIO = M_PI/nSegUpstrIO;
+    const double radInnerUpstIO = 102.75*CLHEP::mm; // Drawing F10060435 
+    const double radOuterUpstIO = radInnerUpstIO + 5.0*CLHEP::mm; // Drawing F10060435
+    const double distUpstreamToBeginIC = radOuterUpstIO + 0.025 ; //  25 microns clearance..     
+    const double radInnerInner = 191.0*CLHEP::mm;
+    const double thickInner = 3.0*CLHEP::mm;
+    const double zZeroLocalCoord = -0.5*lengthMother + distUpstreamToBeginIC;
+    const double radInnerOC = 400.0*CLHEP::mm;
+    std::cerr << " .....Mother Volume name " << volMother->GetName() 
+              << "  zShiftMother " << zShiftMotherCoords << " distUpstreamToBeginIC " 
+	      << distUpstreamToBeginIC << " zZeroLocalCoords " << zZeroLocalCoord << std::endl;
+    
+    std::vector<double> zTmps(10, 0.); std::vector<double> rTmps(10, 0.); // more room for later
+    G4ThreeVector zeroC(0., 0., 0.);
+    G4Material *myAlumina = G4Material::GetMaterial("Alumina");      
+    G4Material *myAlumIC = G4Material::GetMaterial(fHorn2InnerCondMat.c_str());
+    G4Material *myAlumOC = G4Material::GetMaterial(fHorn2AllCondMat.c_str());
+    if (fHorn2AllCondMat.find("Alum") != std::string::npos) 
+       myAlumina = G4Material::GetMaterial(fHorn2AllCondMat.c_str()); 
+    G4Material *myWater = 0;
+    if (fWaterLayerThickInHorns > 1.0e-6) myWater = G4Material::GetMaterial("Water");
+
+    for (size_t kPhi = 0; kPhi != nSegUpstrIO; kPhi++ ) {
+      std::ostringstream aNStrStr; aNStrStr <<  header << "UpstrIOSect" << kPhi; 
+      std::string aNStr(aNStrStr.str());
+      const double phi0 = kPhi*deltaPhiUpstrIO + 1.0e-5;
+      const double phi1 = phi0 + deltaPhiUpstrIO - 2.0e-5;
+      zTmps[0] = zStartUpstrIOC + radOuterUpstIO - radOuterUpstIO*std::sin(phi1);
+      zTmps[1] = zStartUpstrIOC + radOuterUpstIO  - radOuterUpstIO*std::sin(phi0);
+      zTmps[2] = zStartUpstrIOC + radOuterUpstIO  - radInnerUpstIO*std::sin(phi0);
+      zTmps[3] = zStartUpstrIOC + radOuterUpstIO  - radInnerUpstIO*std::sin(phi1);
+      rTmps[0] = radInnerInner + radOuterUpstIO - radOuterUpstIO*std::cos(phi1);
+      rTmps[1] = radInnerInner + radOuterUpstIO - radOuterUpstIO*std::cos(phi0);
+      rTmps[2] = radInnerInner + thickInner + radInnerUpstIO - radInnerUpstIO*std::cos(phi0);
+      rTmps[3] = radInnerInner + thickInner + radInnerUpstIO - radInnerUpstIO*std::cos(phi1);
+//      std::cerr << " At kPhi " << kPhi << "  Phi0 " << phi0 << "  Phi1 " << phi1 << " rZVector " << std::endl;
+//      for (size_t kk=0; kk != 4; kk++) std::cerr << "     " << rTmps[kk] << "      " << 
+//                                          zTmps[kk] << " " << std::endl;
+      G4GenericPolycone *aVolGP = new G4GenericPolycone(aNStr, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
+      G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlumIC, aNStr);
+      new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolG, aNStr + std::string("_P"),
+                                                volMother, false, 1, true);
+    }
+    //
+    // The IC Upstream Out flange. 
+    //
+    {
+      const double thickUpstrICFlange = 30.0;  
+      const double radOuterICFl = 458*CLHEP::mm;
+      const double radInnerICFl = 420.*CLHEP::mm; 
+      std::string  aNStrTmp(header); aNStrTmp += std::string("ICFlU");
+      G4Tubs* aVolICFlG = new G4Tubs(aNStrTmp, radInnerICFl, radOuterICFl,  
+                        0.5*thickUpstrICFlange, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolICFlGL = new G4LogicalVolume(aVolICFlG, myAlumIC, aNStrTmp);
+      
+      G4ThreeVector posTmp(0., 0., zZeroLocalCoord + 0.5*thickUpstrICFlange + 0.5*CLHEP::mm);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolICFlGL, aNStrTmp + std::string("_P"),
+                                                volMother, false, 1, true);
+    }  
+    //
+    // A cylinder (G4tubs) for the first IC segment. 
+    //
+    double zCoordLocalCurrent = zZeroLocalCoord; 
+    {
+      
+      const double lengthFirstCylIC = 544.75;
+      const double radInnerOuter = radInnerInner + thickInner;
+      std::string  aNStrTmp(header); aNStrTmp += std::string("ICCyl0");
+      G4Tubs* aVolIC0GT = new G4Tubs(aNStrTmp,  
+                              radInnerInner, radInnerOuter, 0.5*lengthFirstCylIC, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolIC0G = new G4LogicalVolume(aVolIC0GT, myAlumIC, aNStrTmp);
+      G4ThreeVector posTmp(0., 0., zZeroLocalCoord + 0.5*lengthFirstCylIC);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolIC0G, aNStrTmp + std::string("_P"),
+                                                volMother, false, 1, true);
+      zCoordLocalCurrent += lengthFirstCylIC + 0.025*CLHEP::mm;
+      if (fWaterLayerThickInHorns > 1.0e-6) {
+        const double lengthFirstCylICW = lengthFirstCylIC - 5.0*CLHEP::mm; // we subtract 5 mm to make room for the weld. 
+	const double radInnerW = radInnerOuter + 0.010;
+	const double radOuterW = radInnerW + fWaterLayerThickInHorns;
+        std::string  aNStrTmpW(aNStrTmp); aNStrTmpW += std::string("Water");
+        G4Tubs* aVolIC0GTW = new G4Tubs(aNStrTmpW,  
+                              radInnerW, radOuterW, 0.5*lengthFirstCylICW, 0.0, 360.0*CLHEP::degree); 
+        G4LogicalVolume *aVolIC0GW = new G4LogicalVolume(aVolIC0GTW, myWater, aNStrTmpW);
+        G4ThreeVector posTmpW(0., 0., zZeroLocalCoord + 0.5*lengthFirstCylICW);
+        new G4PVPlacement((G4RotationMatrix *) 0, posTmpW, aVolIC0GW, aNStrTmpW + std::string("_P"),
+                                                volMother, false, 1, true);
+	
+      }
+      //
+      // A weld.. At the downstream end..of this cylindre.. 
+      // Approximation: it is a smooth bulge, total length is 10 mm. We make 7.5 mm.  
+      //
+      const double lengthFirstWeld = 8.0*CLHEP::mm; // we subtract 5 mm to make room for the weld. 
+      const double radInnerWeld = radInnerOuter + 0.010;
+      const double radOuterWeld = radInnerWeld + 4.0; // top of the bulge at 198.5, 4.5 mm thick max. 
+      std::string  aNStrTmpWeld(aNStrTmp); aNStrTmpWeld += std::string("Weld");
+      G4Tubs* aVolIC0GTWe = new G4Tubs(aNStrTmpWeld,  
+                              radInnerWeld, radOuterWeld, 0.5*lengthFirstWeld, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolIC0GWe = new G4LogicalVolume(aVolIC0GTWe, myAlumIC, aNStrTmpWeld);
+      G4ThreeVector posTmpWeld(0., 0., zZeroLocalCoord + lengthFirstCylIC);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmpWeld, aVolIC0GWe, aNStrTmpWeld + std::string("_P"),
+                                                volMother, false, 1, true);
+     }
+    //
+    // The upstream conical section..Implemented as a G4GenericPolygon. 
+    //
+    const double radInnerInnerNeck = 47.0*CLHEP::mm;
+    { 
+      std::string aNStrTmp(header); aNStrTmp += std::string("UpstrCone");
+      const double lengthUpstrCone = 710.0*CLHEP::mm; 
+      zTmps[0] = zCoordLocalCurrent;
+      rTmps[0] = radInnerInner;
+      zTmps[1] = zCoordLocalCurrent + lengthUpstrCone;
+      rTmps[1] = radInnerInnerNeck;
+      zTmps[2] = zTmps[1];
+      rTmps[2] = radInnerInnerNeck + thickInner;
+      zTmps[3] = zCoordLocalCurrent;
+      rTmps[3] = radInnerInner + thickInner;
+      G4GenericPolycone *aVolGPCU = 
+        new G4GenericPolycone(aNStrTmp, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
+      G4LogicalVolume *aVolGCU = new G4LogicalVolume(aVolGPCU, myAlumIC, aNStrTmp);
+      G4ThreeVector posTmpCU(0., 0., 0.);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmpCU, aVolGCU, aNStrTmp + std::string("_P"),
+                                                volMother, false, 1, true);
+    
+      if (fWaterLayerThickInHorns > 1.0e-6) {
+        std::vector<double> rTmpsW(rTmps);
+	rTmpsW[0] += thickInner + 0.025*CLHEP::mm;
+	rTmpsW[1] += thickInner + 0.025*CLHEP::mm + fWaterLayerThickInHorns;
+	rTmpsW[2] += thickInner + 0.025*CLHEP::mm;
+	rTmpsW[3] += thickInner + 0.025*CLHEP::mm + fWaterLayerThickInHorns;	
+        std::vector<double> zTmpsW(zTmps);
+	zTmpsW[0] += 5.0*CLHEP::mm; // we subtract 5 mm to make room for the weld.
+	zTmpsW[3] += 5.0*CLHEP::mm; 
+	zTmpsW[1] -= 0.1*CLHEP::mm; // we subtract a bit, it conflicts with the water layer on top of the neck
+	zTmpsW[2] -= 0.1*CLHEP::mm; 
+        std::string  aNStrTmpW(aNStrTmp); aNStrTmpW += std::string("Water");
+        G4GenericPolycone* aVolUCGTW =
+	   new G4GenericPolycone(aNStrTmpW, 0.0, 360.0*CLHEP::degree, 4, &rTmpsW[0], &zTmpsW[0]);
+        G4LogicalVolume *aVolUCGW = new G4LogicalVolume(aVolUCGTW, myWater, aNStrTmpW);
+        G4ThreeVector posTmpW(0., 0., 0.); 
+        new G4PVPlacement((G4RotationMatrix *) 0, posTmpW, aVolUCGW, aNStrTmpW + std::string("_P"),
+                                                volMother, false, 1, true);
+	
+      }
+      zCoordLocalCurrent += lengthUpstrCone + 0.025;
+     }
+    const double thickNeck = 4.0*CLHEP::mm;
+    
+    // The neck.. 
+    {
+      
+      const double lengthNeck = 51.0; // Approximate.  It is tapered, going fro a thickness of 3 mm to 4 mm.;
+      const double radInnerOuterNeck = radInnerInnerNeck + thickNeck;
+      std::string  aNStrTmp(header); aNStrTmp += std::string("Neck");
+      G4Tubs* aVolNeckGT = new G4Tubs(aNStrTmp,  
+                              radInnerInnerNeck, radInnerOuterNeck, 0.5*lengthNeck, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolNeckG = new G4LogicalVolume(aVolNeckGT, myAlumIC, aNStrTmp);
+      G4ThreeVector posTmp(0., 0., zCoordLocalCurrent + 0.5*lengthNeck);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolNeckG, aNStrTmp + std::string("_P"),
+                                                volMother, false, 1, true);
+      if (fWaterLayerThickInHorns > 1.0e-6) {
+        const double lengthNeckW = lengthNeck - 0.010*CLHEP::mm; //Clearance, religious...  
+	const double radInnerNeckW = radInnerOuterNeck + 0.010;
+	const double radOuterNeckW = radInnerNeckW + fWaterLayerThickInHorns;
+        std::string  aNStrTmpW(aNStrTmp); aNStrTmpW += std::string("Water");
+        G4Tubs* aVolNeckGTW = new G4Tubs(aNStrTmpW,  
+                              radInnerNeckW, radOuterNeckW, 0.5*lengthNeckW, 0.0, 360.0*CLHEP::degree); 
+        G4LogicalVolume *aVolNeckGW = new G4LogicalVolume(aVolNeckGTW, myWater, aNStrTmpW);
+        G4ThreeVector posTmpW(posTmp); posTmpW[2] -= 0.050*CLHEP::mm;
+        new G4PVPlacement((G4RotationMatrix *) 0, posTmpW, aVolNeckGW, aNStrTmpW + std::string("_P"),
+                                                volMother, false, 1, true);
+	
+      }
+      zCoordLocalCurrent += lengthNeck + 0.025*CLHEP::mm;
+    }
+    //
+    // The downstream cone. 
+    //
+    { 
+      const double radInnerDwnstr = 204.0*CLHEP::mm;
+      std::string aNStrTmp(header); aNStrTmp += std::string("DwnstrCone");
+      const double lengthDwnstrCone = 765.0*CLHEP::mm; 
+      zTmps[0] = zCoordLocalCurrent;
+      rTmps[0] = radInnerInnerNeck;
+      zTmps[1] = zCoordLocalCurrent + lengthDwnstrCone;
+      rTmps[1] = radInnerDwnstr;
+      zTmps[2] = zTmps[1];
+      rTmps[2] = radInnerDwnstr + thickInner;
+      zTmps[3] = zCoordLocalCurrent;
+      rTmps[3] = radInnerInnerNeck + thickNeck;
+      G4GenericPolycone *aVolGPCD = 
+        new G4GenericPolycone(aNStrTmp, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
+      G4LogicalVolume *aVolGCD = new G4LogicalVolume(aVolGPCD, myAlumIC, aNStrTmp);
+      G4ThreeVector posTmpCD(0., 0., 0.);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmpCD, aVolGCD, aNStrTmp + std::string("_P"),
+                                                volMother, false, 1, true);
+    
+      if (fWaterLayerThickInHorns > 1.0e-6) {
+        // we futz around.. For Horn A, we place the ring for the support structure above the water layer. 
+	// kind of ugly.  Here, we skip the water on top of the support ring, but split the water layer 
+	// into tow sections, uptrs/dwnstr of this support ring. 
+        std::vector<double> rTmpsWU(rTmps);
+	rTmpsWU[0] += thickNeck + 0.025*CLHEP::mm;
+	rTmpsWU[1] = (70.3 + 0.025)*CLHEP::mm;
+	rTmpsWU[2] = (70.3 + 0.025)*CLHEP::mm + fWaterLayerThickInHorns;
+	rTmpsWU[3] += 0.025*CLHEP::mm + fWaterLayerThickInHorns;	
+        std::vector<double> zTmpsWU(zTmps);
+	zTmpsWU[1] = zCoordLocalCurrent + 81*CLHEP::mm; // See below
+	zTmpsWU[2] = zTmpsWU[1]; 
+	zTmpsWU[0] += 0.1*CLHEP::mm; // we subtract a bit, it conflicts with the water layer on top of the neck
+	zTmpsWU[3] += 0.1*CLHEP::mm; 
+        std::string  aNStrTmpWU(aNStrTmp); aNStrTmpWU += std::string("WaterU");
+        G4GenericPolycone* aVolDCGTWU =
+	   new G4GenericPolycone(aNStrTmpWU, 0.0, 360.0*CLHEP::degree, 4, &rTmpsWU[0], &zTmpsWU[0]);
+        G4LogicalVolume *aVolDCGWU = new G4LogicalVolume(aVolDCGTWU, myWater, aNStrTmpWU);
+        G4ThreeVector posTmpW(0., 0., 0.); 
+        new G4PVPlacement((G4RotationMatrix *) 0, posTmpW, aVolDCGWU, aNStrTmpWU + std::string("_P"),
+                                                volMother, false, 1, true);
+	
+        std::vector<double> rTmpsWD(rTmps);
+	rTmpsWD[0] = (77.7 + 0.025)*CLHEP::mm;
+	rTmpsWD[1] += thickInner + 0.025*CLHEP::mm;
+	rTmpsWD[2] += 0.025*CLHEP::mm + fWaterLayerThickInHorns;
+	rTmpsWD[3] = (77.7 +  0.025)*CLHEP::mm + fWaterLayerThickInHorns;	
+        std::vector<double> zTmpsWD(zTmps);
+	zTmpsWD[1] -= 5.0*CLHEP::mm; // we subtract 5 mm to make room for the weld of the downstream cylindrical section.
+	zTmpsWD[2] -= 5.0*CLHEP::mm; 
+	zTmpsWD[0] = zCoordLocalCurrent + 116.0*CLHEP::mm; //See below, with a one mm clearance.. 
+	zTmpsWD[3] = zTmpsWD[0];  
+        std::string  aNStrTmpWD(aNStrTmp); aNStrTmpWD += std::string("WaterD");
+        G4GenericPolycone* aVolDCGTWD =
+	   new G4GenericPolycone(aNStrTmpWD, 0.0, 360.0*CLHEP::degree, 4, &rTmpsWD[0], &zTmpsWD[0]);
+        G4LogicalVolume *aVolDCGWD = new G4LogicalVolume(aVolDCGTWD, myWater, aNStrTmpWD);
+        new G4PVPlacement((G4RotationMatrix *) 0, posTmpW, aVolDCGWD, aNStrTmpWD + std::string("_P"),
+                                                volMother, false, 1, true);
+	
+      }
+      //
+      // We place a support structure.  Ring first. 
+      //
+      std::string aNStrTmpSp(aNStrTmp);  aNStrTmpSp += std::string("SuppRing");
+      std::vector<double> rTmpsSR(5, 0.);
+      std::vector<double> zTmpsSR(5, zCoordLocalCurrent);
+      rTmpsSR[0] = (70.24 + 0.025)*CLHEP::mm;
+      zTmpsSR[0] += 81.7*CLHEP::mm;
+      rTmpsSR[1] = (77.60 + 0.025)*CLHEP::mm;
+      zTmpsSR[1] += 114.97*CLHEP::mm;
+      rTmpsSR[2] = (80. + 0.025)*CLHEP::mm;
+      zTmpsSR[2] += 109.5*CLHEP::mm;
+      rTmpsSR[3] = (80. + 0.025)*CLHEP::mm;
+      zTmpsSR[3] += 89.55*CLHEP::mm;
+      rTmpsSR[4] = (70.25 + 0.025)*CLHEP::mm;
+      zTmpsSR[4] += 81.7*CLHEP::mm;
+      G4GenericPolycone *aVolGPCDSp = 
+        new G4GenericPolycone(aNStrTmpSp, 0.0, 360.0*CLHEP::degree, 5, &rTmpsSR[0], &zTmpsSR[0]);
+      G4LogicalVolume *aVolGCDSp = new G4LogicalVolume(aVolGPCDSp, myAlumIC, aNStrTmpSp);
+      G4ThreeVector posTmpCDZero(0., 0., 0.);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmpCDZero, aVolGCDSp, aNStrTmpSp + std::string("_P"),
+                                                volMother, false, 1, true);
+      const double radRingSpiderSuppICOuter = rTmpsSR[2] + 0.025*CLHEP::mm;
+      const double zSpiderSupport = 0.5*(zTmpsSR[2] + zTmpsSR[3]); 
+ //
+//   The spider support. almost same code as for HornA.  
+//   The connecting piece ring to the hangers.. There are three of them, at 120 degrees from each other. 
+//  
+     std::string nameStrH(header);  nameStrH+= std::string("Spider1Supp");
+     G4String nameStr2(nameStrH); nameStr2 += G4String("Riser");
+     const double heightRiser = 0.333*in - 0.020*CLHEP::mm;
+     const double widthH = 1.5*in; // See drawing 8875.112-MD 363115
+     const double thickH = 0.184*2*in; 
+     G4Box *aBoxRiser = new G4Box(nameStr2, widthH/2., heightRiser/2.0, thickH/2.0);  
+     G4LogicalVolume *pCurrentRiser = 
+              new G4LogicalVolume(aBoxRiser, myAlumIC, nameStr2);
+    
+     G4String nameStr3(nameStrH); nameStr3 += G4String("Hanger");
+     const double heightH = radInnerOC - radRingSpiderSuppICOuter - 1.0*CLHEP::mm - heightRiser;
+     const double widthH2 = 1.0*in; // 363115 Note: we collapsed both hanger along the horizontal, transverse 
+                                // direction. 
+     const double thickH2 = 0.031*in; 
+     G4Box *aBoxHanger = new G4Box(nameStr3, widthH2/2., heightH/2.0, thickH2/2.0);  
+     G4LogicalVolume *pCurrentHanger = 
+          new G4LogicalVolume(aBoxHanger, myAlumIC, nameStr3);
+  
+     G4ThreeVector posTmp(0., 0., zSpiderSupport); 
+  
+     for (int iRot=0; iRot != 3; iRot++) {
+       std::ostringstream rnStrStr; rnStrStr << "_" << (iRot+1);
+       G4String rnStr(rnStrStr.str());
+  // Same Z position as above... 
+       G4RotationMatrix * rMatPr = 0;
+       if (iRot == 1) {
+        rMatPr = new G4RotationMatrix; 
+        rMatPr->rotateZ(2.0*M_PI/3.);
+       } else if (iRot == 2) {
+        rMatPr = new G4RotationMatrix; 
+        rMatPr->rotateZ(-2.0*M_PI/3.);
+      }
+    
+      const double dHRiser = radRingSpiderSuppICOuter + 0.010*CLHEP::mm + heightRiser/2.;
+      posTmp[0] = 0.;  posTmp[1] = dHRiser;
+      if (iRot != 0) {
+        posTmp[0] = dHRiser*rMatPr->xy();
+        posTmp[1] = dHRiser*rMatPr->yy();
+      }
+      if (iRot == 0) { 
+         new G4PVPlacement(rMatPr, posTmp, pCurrentRiser, nameStr2 + std::string("_P") + rnStr, 
+  		     volMother, false, iRot, fCheckVolumeOverLapWC);
+      } else {
+         new G4PVPlacement(G4Transform3D(*rMatPr, posTmp), pCurrentRiser, nameStr2 + std::string("_P") + rnStr, 
+  		     volMother, false, iRot, true);
+      }
+// Now the hanger it self 
+    
+      const double dHHanger = radRingSpiderSuppICOuter + 0.010*CLHEP::mm + 0.5*CLHEP::mm + heightRiser + heightH/2.;
+      posTmp[0] = 0.;  posTmp[1] = dHHanger;
+      if (iRot != 0) {
+        posTmp[0] = dHHanger*rMatPr->xy();
+        posTmp[1] = dHHanger*rMatPr->yy();
+      }
+  // Same Z position as above... 
+      if (iRot == 0) { 
+         new G4PVPlacement(rMatPr, posTmp, pCurrentHanger, nameStr3 + std::string("_P") + rnStr, 
+  		     volMother, false, iRot, fCheckVolumeOverLapWC);    
+       } else {
+         new G4PVPlacement(G4Transform3D(*rMatPr, posTmp), pCurrentHanger, nameStr3 + std::string("_P") + rnStr, 
+  		     volMother, false, iRot, true);
+       } 
+     } // on the 120 degree symmetry point.
+     
+     zCoordLocalCurrent += lengthDwnstrCone + 0.025*CLHEP::mm;
+   }
+   //
+   // The last IC part, Downstream cylinder. 
+   //
+   const double radInner2ndCyl = 204.; // same as RadInnerDownstr... O.K. 
+   {
+      const double length2ndCylIC = 1078.7;
+      const double radInnerOuter2ndCyl = radInner2ndCyl + thickInner; // still 3 mm thick. 
+      std::string  aNStrTmp(header); aNStrTmp += std::string("ICCyl1");
+      G4Tubs* aVolIC1GT = new G4Tubs(aNStrTmp,  
+                              radInner2ndCyl, radInnerOuter2ndCyl, 0.5*length2ndCylIC, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolIC1G = new G4LogicalVolume(aVolIC1GT, myAlumIC, aNStrTmp);
+      G4ThreeVector posTmp(0., 0.,  zCoordLocalCurrent + 0.5*length2ndCylIC);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolIC1G, aNStrTmp + std::string("_P"),
+                                                volMother, false, 1, true);
+      if (fWaterLayerThickInHorns > 1.0e-6) {
+        const double length2ndCylICW = length2ndCylIC - 13.0*CLHEP::mm; // we subtract 5 mm to make room for the weld. 
+	const double radInner2ndCylW = radInnerOuter2ndCyl + 0.010;
+	const double radOuter2ndCylW = radInner2ndCylW + fWaterLayerThickInHorns;
+        std::string  aNStrTmpW(aNStrTmp); aNStrTmpW += std::string("Water");
+        G4Tubs* aVolIC1GTW = new G4Tubs(aNStrTmpW,  
+                              radInner2ndCylW, radOuter2ndCylW, 0.5*length2ndCylICW, 0.0, 360.0*CLHEP::degree); 
+        G4LogicalVolume *aVolIC1GW = new G4LogicalVolume(aVolIC1GTW, myWater, aNStrTmpW);
+        G4ThreeVector posTmpW(0., 0.,  zCoordLocalCurrent + 0.5*length2ndCylICW + 12.950*CLHEP::mm); // ~ 10 mm without water. 
+	// But it is on a bump... 
+        new G4PVPlacement((G4RotationMatrix *) 0, posTmpW, aVolIC1GW, aNStrTmpW + std::string("_P"),
+                                                volMother, false, 1, true);
+      }
+      //
+      // An other weld.. At the upstream  end of this cylinder..  Make it same as the first, 
+      // although we redeclare some variables... (Perhaps in some later version, they will be different) . 
+      // Approximation: it is a smooth bulge, total length is 10 mm. We make 7.5 mm.  
+      //
+      const double lengthSecondWeld = 8.0*CLHEP::mm; // we subtract 5 mm to make room for the weld. 
+      const double radInnerWeld = radInnerOuter2ndCyl + 0.010;
+      const double radOuterWeld = radInnerWeld + 4.0; // top of the bulge at 198.5, 4.5 mm thick max. 
+      std::string  aNStrTmpWeld(aNStrTmp); aNStrTmpWeld += std::string("Weld");
+      G4Tubs* aVolIC1GTWe = new G4Tubs(aNStrTmpWeld,  
+                              radInnerWeld, radOuterWeld, 0.5*lengthSecondWeld, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolIC1GWe = new G4LogicalVolume(aVolIC1GTWe, myAlumIC, aNStrTmpWeld);
+      G4ThreeVector posTmpWeld(0., 0., zCoordLocalCurrent + 4.0*CLHEP::mm + 0.5*lengthSecondWeld);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmpWeld, aVolIC1GWe, aNStrTmpWeld + std::string("_P"),
+                                                volMother, false, 1, true);
+      zCoordLocalCurrent += length2ndCylIC + 0.025*CLHEP::mm;
+    }
+    // 
+    // The downstream I/O section. Again, adapted from HornA. 
+    //
+     { 
+      const double radInnerDownstrtIO = 33.5*CLHEP::mm; //Direct measurement on Drawing of IC, F10040635
+      const double radOuterDownstrtIO = 40.0*CLHEP::mm; 
+      const double phiStartInnerDownstrtIO = 0.; // Deduced from parameter p261 of Sketch_000 
+      const double yCenterInnerDownstrtIO = radInner2ndCyl + thickInner + radInnerDownstrtIO; 
+      const double yCenterOuterDownstrtIO = radInner2ndCyl + radOuterDownstrtIO; 
+      const double zCenterDownstrtIO = zCoordLocalCurrent;
+      const size_t nSegDownstrIO = 20.;
+//    const size_t nSegDownstrIO = 5.;
+      const double deltaPhiDownstrIO = (M_PI - phiStartInnerDownstrtIO)/nSegDownstrIO;
+    // This section is physically bigger, and is much more exposed to pion than the upstream one, make it more 
+      for (size_t kPhi = 0; kPhi != nSegDownstrIO; kPhi++ ) {
+        std::ostringstream aNStrStr; aNStrStr << header << "DownstrIOSect" << kPhi; 
+        std::string aNStr(aNStrStr.str());
+        const double phi0 = phiStartInnerDownstrtIO + kPhi*deltaPhiDownstrIO + 1.0e-5;
+        const double phi1 = phi0 + deltaPhiDownstrIO - 2.0e-5;
+        zTmps[0] = zCenterDownstrtIO + radInnerDownstrtIO*std::sin(phi0);
+        zTmps[1] = zCenterDownstrtIO + radOuterDownstrtIO*std::sin(phi0);
+        zTmps[2] = zCenterDownstrtIO + radOuterDownstrtIO*std::sin(phi1);
+        zTmps[3] = zCenterDownstrtIO + radInnerDownstrtIO*std::sin(phi1);
+        rTmps[0] = yCenterInnerDownstrtIO - radInnerDownstrtIO*std::cos(phi0);
+        rTmps[1] = yCenterOuterDownstrtIO - radOuterDownstrtIO*std::cos(phi0);
+        rTmps[2] = yCenterOuterDownstrtIO - radOuterDownstrtIO*std::cos(phi1);
+        rTmps[3] = yCenterInnerDownstrtIO - radInnerDownstrtIO*std::cos(phi1);
+//      std::cerr << " At kPhi " << kPhi << "  Phi0 " << phi0 << "  Phi1 " << phi1 << " rZVector " << std::endl;
+//      for (size_t kk=0; kk != 4; kk++) std::cerr << "	  " << rTmps[kk] << "	   " << 
+//					  zTmps[kk] << " " << std::endl;
+        G4GenericPolycone *aVolGP = new G4GenericPolycone(aNStr, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
+        G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlumIC, aNStr);
+        new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolG, aNStr + std::string("_P"),
+                                                volMother, false, 1, true);
+      }
+    }
+    //
+    // The IC Downstream flange. 
+    //
+    {
+      const double thickDwnstrICFlangeI = 27*CLHEP::mm;  
+      const double radOuterICFlI = 343*CLHEP::mm;
+      const double radInnerICFlI = 275.*CLHEP::mm; 
+      std::string  aNStrTmp(header); aNStrTmp += std::string("ICFlD1");
+      G4Tubs* aVolICFlIG = new G4Tubs(aNStrTmp, radInnerICFlI, radOuterICFlI,  
+                        0.5*thickDwnstrICFlangeI, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolICFlIGL = new G4LogicalVolume(aVolICFlIG, myAlumOC, aNStrTmp);
+      
+      G4ThreeVector posTmp(0., 0.,  zCoordLocalCurrent -  0.5*thickDwnstrICFlangeI - 5.0*CLHEP::mm);
+      // 5 mm is apprixmate.. 
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolICFlIGL, aNStrTmp + std::string("_P"),
+                                                 volMother, false, 1, true);
+      //
+      // One more....
+      //
+      const double thickDwnstrICFlangeO = 25*CLHEP::mm;  
+      const double radInnerICFlO = 343.050*CLHEP::mm;
+      const double radOuterICFlO = 395.*CLHEP::mm; 
+      std::string  aNStrTmp2(header); aNStrTmp2 += std::string("ICFlD2");
+      G4Tubs* aVolICFlOG = new G4Tubs(aNStrTmp2, radInnerICFlO, radOuterICFlO,  
+                        0.5*thickDwnstrICFlangeO, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolICFlOGL = new G4LogicalVolume(aVolICFlOG, myAlumOC, aNStrTmp2);
+      
+      G4ThreeVector posTmp2(0., 0.,  zCoordLocalCurrent -  0.5*thickDwnstrICFlangeO - 5.0*CLHEP::mm);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp2, aVolICFlOGL, aNStrTmp2 + std::string("_P"),
+                                                 volMother, false, 1, true);
+      
+    }  
+    //
+    // the Outer conductor. 
+    //
+    double zLocalOut = 0.;
+    {
+      const double thickUpstrFlange = 27.0;  // 26.7 + some more for the weld.. 
+//      const double thickWeldUpstr = 43.7 - 26.7; 
+      const double spacerUstrFlange = 31.5; // distance between the beginning of IC and the flange. 
+      const double lengthOC = (2984  - 1.0)*CLHEP::mm; //including the flanges. 
+      const double radOuterOC = 416*CLHEP::mm;
+      std::string  aNStrTmp(header); aNStrTmp += std::string("OC");
+      G4Tubs* aVolOCG = new G4Tubs(aNStrTmp, radInnerOC, radOuterOC, 
+                        0.5*lengthOC, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolOCGL = new G4LogicalVolume(aVolOCG, myAlumOC, aNStrTmp);
+      zLocalOut = zZeroLocalCoord + spacerUstrFlange + 0.5*lengthOC;
+      G4ThreeVector posTmp(0., 0., zZeroLocalCoord + spacerUstrFlange + 0.5*lengthOC);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCGL, aNStrTmp + std::string("_P"),
+                                                volMother, false, 1, true);
+      						
+      zLocalOut += 0.5*lengthOC;
+    //
+    // The OC upstream flange 
+    //
+      const double radInnerOCFl = 416*CLHEP::mm;
+      const double radOuterOCFl = 454.*CLHEP::mm; 
+      std::string  aNStrTmp2(header); aNStrTmp2 += std::string("OCFlU1");
+      G4Tubs* aVolOCFlG = new G4Tubs(aNStrTmp2, radInnerOCFl, radOuterOCFl,  
+                        0.5*thickUpstrFlange, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolOCFlGL = new G4LogicalVolume(aVolOCFlG, myAlumOC, aNStrTmp);
+      
+      G4ThreeVector posTmp2(0., 0., zZeroLocalCoord + spacerUstrFlange + 0.5*thickUpstrFlange);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp2, aVolOCFlGL, aNStrTmp2 + std::string("_P"),
+                                                 volMother, false, 1, true);
+   
+    }
+    
+    // The OC Downstream flanges. 
+    //
+    {
+      const double thickDwnstrOCFlangeI = 48*CLHEP::mm;  
+      const double radInnerOCFlI = 416.050*CLHEP::mm; // It include the thickness of the OC 
+      const double radOuterOCFlI = 465.*CLHEP::mm; 
+      std::string  aNStrTmp(header); aNStrTmp += std::string("OCFlD1");
+      G4Tubs* aVolOCFlIG = new G4Tubs(aNStrTmp, radInnerOCFlI, radOuterOCFlI,  
+                        0.5*thickDwnstrOCFlangeI, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolOCFlIGL = new G4LogicalVolume(aVolOCFlIG, myAlumOC, aNStrTmp);
+      
+      G4ThreeVector posTmp(0., 0.,  zLocalOut - 0.5* thickDwnstrOCFlangeI - 1.0*CLHEP::mm);
+      // 1 mm is apprixomate.. 
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCFlIGL, aNStrTmp + std::string("_P"),
+                                                 volMother, false, 1, true);
+      //
+      //  And one more....
+      //
+      const double thickDwnstrOCFlangeO = 32*CLHEP::mm;  
+      const double radInnerOCFlO = 465.050*CLHEP::mm;
+      const double radOuterOCFlO = 521.*CLHEP::mm; 
+      std::string  aNStrTmp2(header); aNStrTmp2 += std::string("OCFlD2");
+      G4Tubs* aVolOCFlOG = new G4Tubs(aNStrTmp2, radInnerOCFlO, radOuterOCFlO,  
+                        0.5*thickDwnstrOCFlangeO, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolOCFlOGL = new G4LogicalVolume(aVolOCFlOG, myAlumOC, aNStrTmp2);
+      
+      G4ThreeVector posTmp2(0., 0., zLocalOut - 0.5* thickDwnstrOCFlangeO - 1.0*CLHEP::mm );
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp2, aVolOCFlOGL, aNStrTmp2 + std::string("_P"),
+                                                 volMother, false, 1, true);
+      
+      zLocalOut += thickDwnstrOCFlangeI; // for the insulator ring. 
+    }  
+    // 
+    // The insulator ring  
+    //
+    {
+      const double thickInsulator = (70.0 - 0.050)*CLHEP::mm;  
+      const double radInnerInsul = 401.050*CLHEP::mm; // 50 microns clearance. 
+      const double radOuterInsul = 458.950*CLHEP::mm; 
+      std::string  aNStrTmp(header); aNStrTmp += std::string("Insul");
+      G4Tubs* aVolOCInsulG = new G4Tubs(aNStrTmp, radInnerInsul, radOuterInsul,  
+                        0.5*thickInsulator, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolOCInsulGL = new G4LogicalVolume(aVolOCInsulG, myAlumina, aNStrTmp);
+      
+      G4ThreeVector posTmp(0., 0.,  zLocalOut + 0.5*thickInsulator  + 0.025*CLHEP::mm);
+      // 1 mm is apprixomate.. 
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCInsulGL, aNStrTmp + std::string("_P"),
+                                                 volMother, false, 1, true);
+    
+      zLocalOut += thickInsulator + 0.050*CLHEP::mm; // for the insulator ring. 
+    }
+    // 
+    // The Connecting flanges.  Two of them, although they are only one piece.  
+    //
+    {
+      const double thickCon1 = 25.*CLHEP::mm;  
+      const double thickCon2 = (53. - 0.050)*CLHEP::mm;  
+      const double radInnerCon1 = 350.05*CLHEP::mm; // 50 microns clearance. 
+      const double radOuterCon1 = 395.0*CLHEP::mm; 
+      const double radInnerCon2 = radOuterCon1 + 0.050*CLHEP::mm; // 50 microns clearance. 
+      const double radOuterCon2 = 461.0*CLHEP::mm; 
+      std::string  aNStrTmp1(header); aNStrTmp1 += std::string("Con1");
+      G4Tubs* aVolOC1G = new G4Tubs(aNStrTmp1, radInnerCon1, radOuterCon1,  
+                        0.5*thickCon1, 0.0, 360.0*CLHEP::degree); 
+      std::string  aNStrTmp2(header); aNStrTmp2 += std::string("Con2");
+      G4Tubs* aVolOC2G = new G4Tubs(aNStrTmp2, radInnerCon2, radOuterCon2,  
+                        0.5*thickCon2, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolOC1GL = new G4LogicalVolume(aVolOC1G, myAlumOC, aNStrTmp1);
+      G4LogicalVolume *aVolOC2GL = new G4LogicalVolume(aVolOC2G, myAlumOC, aNStrTmp2);
+      
+      G4ThreeVector posTmp(0., 0.,  zLocalOut + 0.5*thickCon2  + 0.025*CLHEP::mm); // ..Con2 not a typo.. 
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOC1GL, aNStrTmp1 + std::string("_P"),
+                                                 volMother, false, 1, true);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOC2GL, aNStrTmp2 + std::string("_P"),
+                                                 volMother, false, 1, true);
+    
+    }
     return;
 }
 void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
