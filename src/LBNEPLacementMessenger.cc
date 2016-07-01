@@ -476,7 +476,29 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String value = volP->GetHorn2AllConductorMaterial(); //  
      fHorn2AllCondMat->SetDefaultValue(value);
    }
- 
+    {
+     fHorn3InnerCondMat = new G4UIcmdWithAString("/LBNE/det/Horn3InnerConductorMaterial", this);
+     G4String guidance("Material for the inner conductor  \n  ");
+     guidance += std::string(" Aluminum is the base line and default. This option should only be used \n");
+     guidance += std::string(" for studying the relevance of the material budget.  \n  " );
+     guidance += std::string(" That is, run with a fictious Horn with air or vacuum as material carrying 200kA   \n  " );      
+     fHorn3InnerCondMat->SetGuidance(guidance);
+     fHorn3InnerCondMat->SetParameterName("Horn3InnerCondMaterial",true);
+     G4String value = volP->GetHorn2InnerConductorMaterial(); //  
+     fHorn3InnerCondMat->SetDefaultValue(value);
+   }
+    {
+     fHorn3AllCondMat = new G4UIcmdWithAString("/LBNE/det/Horn3AllConductorMaterial", this);
+     G4String guidance("Material for all conductors, inner, outer, I/O transition, etc..   \n  ");
+     guidance += std::string(" Aluminum is the base line and default. This option should only be used \n");
+     guidance += std::string(" for studying the relevance of the material budget.  \n  " );
+     guidance += std::string(" That is, run with a fictious Horn with air or vacuum as material carrying 200kA   \n  " );      
+     fHorn3AllCondMat->SetGuidance(guidance);
+     fHorn3AllCondMat->SetParameterName("Horn3AllCondMaterial",true);
+     G4String value = volP->GetHorn3AllConductorMaterial(); //  
+     fHorn3AllCondMat->SetDefaultValue(value);
+   }
+
     { 
      fUseMarsTargetHorns = new G4UIcmdWithABool("/LBNE/det/UseMarsTargetHorns", this);
      G4String guidance("If true (default is false) use GDML geometry exported from MARS rather than standard G4LBNE target/horns  \n  ");
@@ -1488,6 +1510,17 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 
    }
 
+   if (command == fHorn3InnerCondMat) {
+    std::cout << " You are now using non-standard material " << newValue 
+              << " for the Horn3 (HornC)  Inner Conductor material " << std::endl;
+    volP->SetHorn3InnerConductorMaterial(newValue);
+   }
+   if (command == fHorn3AllCondMat) {
+    std::cout << " You are now using non-standard material " << newValue 
+              << " for all of the Horn3 Conductor material " << std::endl;
+    volP->SetHorn3InnerConductorMaterial(newValue);
+    volP->SetHorn3AllConductorMaterial(newValue);
+   }
    if (command == fUseLBNFOptimConceptDesignHornA ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);    
@@ -1495,6 +1528,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      if (!val) { 
         std::cout << " We are NOT using the LBNF, optimized, Conceptual Design F.Y. 2016, for Horn A  \n";
         std::cout << " Other data cards must be used to defined Horn1  \n";
+	return;
      }	
      volP->SetUseLBNFOptimConceptDesignHornA(val);
 //     volP->SetNumberOfHornsPolycone(1);  // Don't do this, it will skip Horn2 & 3... 
@@ -1516,8 +1550,8 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
       // Nore we will have to shift the mother volume by 73.625 mm, the distance between the most upstream point 
       // of the I/O piece of the upstream I/O transition and the start of the inner conductor. 
       // Also add ~5 mm for the Outer I/O transition. Approximate
-     const double outOutRadiusOC = 446.5*CLHEP::mm; // with 1500 microns spare. 
-      
+//     const double outOutRadiusOC = 446.5*CLHEP::mm; // with 1500 microns spare. 
+   // for the geometry with the bulge for downstream I/O section.    
      
      G4ThreeVector v1(outRadMax, 2.500,  0.00);
      volP->SetHorn1PolyInnerThreeVect(0, v1);
@@ -1572,10 +1606,41 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      if (!val) { 
         std::cout << " We are NOT using the LBNF, optimized, Conceptual Design F.Y. 2016, for Horn B  \n";
         std::cout << " Other data cards must be used to defined Horn2  \n";
+	return;
      }	
      volP->SetUseLBNFOptimConceptDesignHornB(val);
-     volP->SetNumberOfHornsPolycone(2);
      volP->SetUseHornsPolyNumInnerPts(2, 8);
+     const double outRadMax = (519.0 + 2.0); // Drawing F10060435.  with 2 mm clearance 
+     // Includes the upstream and downstream Inner to Outer transition. 
+     // Also (the ~ 2 cm ) the thickness of the downstream flange, and the upstream few cm length of the 
+     // current transition sections.  does not includes the downstream section of these. 
+     const double distUpstreamToBeginIC = 108.0;      
+     G4ThreeVector v1(outRadMax, 0.05,  0.00);
+     volP->SetHornsPolyInnerThreeVect(2, 0, v1);
+     const double inRadMin = 191.0; // Inner Inner radius.  Exact, Clearance of 150 microns or so in Horn1PolyM1  
+      //  declaration...    See Drawing F10058628
+     G4ThreeVector v2(inRadMin,  3.000,  1.00);
+     volP->SetHornsPolyInnerThreeVect(2, 1, v2);
+     double zzTmp = 544.75 + distUpstreamToBeginIC; 
+     G4ThreeVector v3(inRadMin,  3.0,  zzTmp); // Inner Rad starts increasing. 
+     volP->SetHornsPolyInnerThreeVect(2, 2, v3);
+     zzTmp += 740.7;
+     G4ThreeVector v4(47.0,  2.000, zzTmp); 
+     volP->SetHornsPolyInnerThreeVect(2, 3, v4);
+     zzTmp += 20.3;
+     G4ThreeVector v5(47.0,  3.0, zzTmp); // Also approximate. Not essential
+     volP->SetHornsPolyInnerThreeVect(2, 4, v5);
+     zzTmp += 738.5 ;
+     G4ThreeVector v6(204.,  3.0, zzTmp); // Also approximate. Not essential
+     volP->SetHornsPolyInnerThreeVect(2, 5, v6);
+     zzTmp += 1159.4 + 0.5; // clearance.. nea the end. 
+     G4ThreeVector v7(204.,  1.5, zzTmp); // Also approximate. Not essential
+     volP->SetHornsPolyInnerThreeVect(2, 6, v7);
+     zzTmp += 0.5; // clearance.. nea the end. 
+     G4ThreeVector v8(outRadMax,  0.05, zzTmp); // Also approximate. Not essential
+     volP->SetHornsPolyInnerThreeVect(2, 7, v8);
+         
+     volP->SetHornsPolyOuterRadius(2, outRadMax);
    }
    if (command == fUseLBNFOptimConceptDesignHornC ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
@@ -1584,6 +1649,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      if (!val) { 
         std::cout << " We are NOT using the LBNF, optimized, Conceptual Design F.Y. 2016, for Horn C  \n";
         std::cout << " Other data cards must be used to defined Horn3  \n";
+	return;
      }	
      volP->SetUseLBNFOptimConceptDesignHornC(val);
      volP->SetNumberOfHornsPolycone(3);
