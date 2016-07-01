@@ -486,12 +486,13 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
          std::cerr << " Polycone Horn2/Horn3 (or B & C)  installation...usedNumberOfHornsPoly " << usedNumberOfHornsPoly << std::endl;
        if (usedNumberOfHornsPoly > 1) {  
          for (size_t iH=1; iH != usedNumberOfHornsPoly; iH++) {
-           std::cerr << " ... Placing Horn " << iH << " in the tunnel.. " << std::endl;
+           std::cerr << " ... Placing Horn " << (iH+1) << " in the tunnel.. " << std::endl;
 	   std::ostringstream nameHStr; nameHStr << "LBNFSimpleHorn" << (iH+1) << "Container";
 	   std::string nameH(nameHStr.str());
            fPlacementHandler->Create(nameH);   
            G4PVPlacement *vHorn = fPlacementHandler->PlaceFinal(nameH, tunnel); 
 	   vHornsAfterHornX.push_back(vHorn); // to define the magnetic field. 
+	   std::cerr << " ... Mother volume placed... " << std::endl;
 	   switch (iH) {
 	     case 1:
 	       if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornB()) 

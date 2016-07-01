@@ -169,8 +169,10 @@ public:
   inline G4String GetDecayPipeGas() const {return fDecayPipeGas; }
   inline G4String GetHorn1InnerConductorMaterial() const {return fHorn1InnerCondMat; }
   inline G4String GetHorn2InnerConductorMaterial() const {return fHorn2InnerCondMat; }
+  inline G4String GetHorn3InnerConductorMaterial() const {return fHorn3InnerCondMat; }
   inline G4String GetHorn1AllConductorMaterial() const {return fHorn1AllCondMat; }
   inline G4String GetHorn2AllConductorMaterial() const {return fHorn2AllCondMat; }
+  inline G4String GetHorn3AllConductorMaterial() const {return fHorn3AllCondMat; }
   inline double GetAbsorberHallZ()  const { return fAbsorberHallZ; }
   inline double GetHorn1Length()  const { return fHorn1Length; }
   inline double GetBaffleLength() const  { return fBaffleLength; }
@@ -207,8 +209,10 @@ public:
   inline void SetDecayPipeGas(G4String &name) {fDecayPipeGas = name;}
   inline void SetHorn1InnerConductorMaterial(G4String &name) {fHorn1InnerCondMat = name;}
   inline void SetHorn2InnerConductorMaterial(G4String &name) {fHorn2InnerCondMat = name;}
+  inline void SetHorn3InnerConductorMaterial(G4String &name) {fHorn3InnerCondMat = name;}
   inline void SetHorn1AllConductorMaterial(G4String &name) {fHorn1AllCondMat = name;}
   inline void SetHorn2AllConductorMaterial(G4String &name) {fHorn2AllCondMat = name;}
+  inline void SetHorn3AllConductorMaterial(G4String &name) {fHorn3AllCondMat = name;}
   inline void SetTotalLength(double l) {fTotalLength=l;} // dangerous! Possible conflict with length of rock downstream 
   inline void SetWaterLayerThickInHorns(double l) { fWaterLayerThickInHorns = l;}
   inline void SetHorn1Length(double l) { fHorn1Length = l;}
@@ -916,6 +920,8 @@ private:
 //
   G4String fHorn2InnerCondMat; // so that we can study the relevance of thinning the conductor. 
   G4String fHorn2AllCondMat; // so that we can study the relevance of thinning the conductor. 
+  G4String fHorn3InnerCondMat; // so that we can study the relevance of thinning the conductor. 
+  G4String fHorn3AllCondMat; // so that we can study the relevance of thinning the conductor. 
 //
 //  Ferburary 7-10 2015: The optimum geometry prefers a longer Horn2, and placed further downstresm
 // Extend the chase, optionally, and reduce the decay pipe length  See method ExtendChaseForHorn2 

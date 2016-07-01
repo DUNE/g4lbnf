@@ -295,6 +295,10 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fHorn1LongRescale = 1.0;
   fWaterLayerThickInHorns = 0.; 
   fWaterLayerThickInHorns = 1.*CLHEP::mm;  // Sept. 2014:New default value, e-mail from Cory Crowfields to Laura, March 26 2014. 
+  fHorn1InnerCondMat = G4String("Aluminum");
+  fHorn1AllCondMat = G4String("Aluminum");
+  
+
   
 //   std::cerr << " LBNEVolumePlacements::LBNEVolumePlacements, O.K. done " << std::endl;
 // Now configure the target.  Note: this method can be called from the messenger callback, should the 
@@ -308,6 +312,10 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fExtendChaseLength = 0.;
    
    this->DeclareHorn2Dims();  // See in file LBNEDownstrVolPlacements.cc 
+   fHorn2InnerCondMat = G4String("Aluminum");
+   fHorn2AllCondMat = G4String("Aluminum");
+   fHorn3InnerCondMat = G4String("Aluminum");
+   fHorn3AllCondMat = G4String("Aluminum");
    
        // Details about the plug 
    fPlugInnerRadius = 0.*CLHEP::mm; // Solid cylinder
