@@ -860,21 +860,7 @@ std::vector<G4VTrajectory*>& history)
      fDk2Nu->decay.nimpwt = info->GetNImpWt(); // duplicate info, to ease analysis. Per Robert Hatcher directive, April 24 2014.
      
      //For PPfx stuff..... A. Bashyal
-          	const int Nanc = 3; //parent, granparent and greatgranparent for ancestry
-        const double fact_Al = (26.98/2.7);
-	const double fact_steel316 = (52.73/8.0);
-	const double fact_concrete = (33.63/2.03);
-	const double fact_water = (18.01/1.0);
-	const double fact_iron = (207.19/11.35);
-	const double fact_helium = (4.003/0.000145);//This from G4numi
-   
-        for(int ii = 0;ii<Nanc;ii++){
-          dist_IC1[ii] = -1*fact_Al;
-          dist_IC2[ii] = -1*fact_Al;
-          dist_DPIP[ii] = -1*fact_steel316;
-          dist_DVOL[ii] = -1*fact_helium;
-         }
-	 
+
     //So here  we write down the tgtexit ntuples for dk2nu. A. Bashyal 12/22/2015
     bsim::TgtExit tgt;
     G4int tar_pdg = 0;
@@ -890,9 +876,11 @@ std::vector<G4VTrajectory*>& history)
     //Trying to use an alternative method to find the target exit location for neutrino parents and see if it works:
      size_t ntraj = history.size();
       std::vector<G4VTrajectory*>TempHistory(history);
-    // for (size_t iA=0; iA != numAncestors; iA++) {
+      std::vector<int>catchercontainer;
+      std::vector<int>trackcontainer;
+    for (size_t iA=0; iA != ntraj; iA++) {
     //Trying to see if I can inlcude the neutrino info in the trajectory
-       LBNETrajectory *tgtraj = dynamic_cast<LBNETrajectory*>(TempHistory.at(1)); //There is always parent neutrino or sth is wrong.
+       LBNETrajectory *tgtraj = dynamic_cast<LBNETrajectory*>(TempHistory.at(iA)); //There is always parent neutrino or sth is wrong.
        //std::cout<<" is this a neutrino...lets see "<<t->GetPDGEncoding()<<" "<<iA<<std::endl;
        //Since tgt only deals with parent of the neutrinos, we can only look at iA = 1 case (0 being neutrino itself).
        int Points = tgtraj->GetPointEntries();
@@ -900,17 +888,36 @@ std::vector<G4VTrajectory*>& history)
        int transit = Points-1;
        while (transit != 0){
        G4String volmat = tgtraj->GetMaterialName(transit);
-       if(volmat.contains("Target"))break;
+       if(volmat.contains("Target")){
+       catchercontainer.push_back(transit);
+       trackcontainer.push_back(iA);
+      // std::cout<<" looking for the loop..."<<std::endl;
+       break;
+       
+       }
+ 
        else --transit;
+      // std::cout<< "transit is "<<transit<<std::endl;
        }
        //Now we know the last point at which the parent of the neutrino saw the target.
        //if(transit<Points-1)std::cout<<" position and momentum "<<tgtraj->GetPoint(transit)->GetPosition()/CLHEP::cm<<std::endl;
-       if(transit<Points-1){
-       TParticleMomentum = tgtraj->GetMomentum(transit)/CLHEP::GeV;
-       TParticlePosition = tgtraj->GetPoint(transit)->GetPosition()/CLHEP::cm;
-       Tptype = LBNEParticleCode::AsInt(LBNEParticleCode::StringToEnum(tgtraj->GetParticleName()));
-       	}
+       //if(transit<Points-1){
+       //TParticleMomentum = tgtraj->GetMomentum(transit)/CLHEP::GeV;
+       //TParticlePosition = tgtraj->GetPoint(transit)->GetPosition()/CLHEP::cm;
+       //Tptype = LBNEParticleCode::AsInt(LBNEParticleCode::StringToEnum(tgtraj->GetParticleName()));
+       	//}
        }
+       }
+      //if(trackcontainer.size()!= 0) std::cout<<" number of escaping particles "<<catchercontainer.at(0)<<" number of exit points "<<trackcontainer.at(0)<<std::endl;
+     // if(trackcontainer.size()>1) std::cout<<" more than one ancestor exiting the target....sth is wrong.."<<std::endl;
+      if(trackcontainer.size() != 0){
+      int trackno = trackcontainer.at(0);
+      int pointno = catchercontainer.at(0);
+      LBNETrajectory *tgtraj = dynamic_cast<LBNETrajectory*>(TempHistory.at(trackno));
+      TParticleMomentum = tgtraj->GetMomentum(pointno)/CLHEP::GeV;
+      TParticlePosition = tgtraj->GetPoint(pointno)->GetPosition()/CLHEP::cm;
+      Tptype = LBNEParticleCode::AsInt(LBNEParticleCode::StringToEnum(tgtraj->GetParticleName()));
+      }
       tgt.tvx = TParticlePosition[0];
       tgt.tvy = TParticlePosition[1];
       tgt.tvz = TParticlePosition[2];
@@ -918,7 +925,7 @@ std::vector<G4VTrajectory*>& history)
       tgt.tpy = TParticleMomentum[1];
       tgt.tpz = TParticleMomentum[2];
       tgt.tptype = Tptype;
-      //std::cout<<"The tar_pdg is "<<Tptype<<" and momentum is "<<TParticleMomentum[2]/CLHEP::GeV<<std::endl;
+     // std::cout<<"The tar_pdg is "<<Tptype<<" and momentum is "<<TParticleMomentum[2]/CLHEP::GeV<<" "<<tgt.tvz<<std::endl;
      //std::cout<<"tgtexit : tvz "<<tgt.tvz<<std::endl;
       //tgt.tgen = info->GetTgen()-1;
       fDk2Nu->tgtexit = tgt;
@@ -1008,6 +1015,7 @@ std::vector<G4VTrajectory*>& history)
        }
        if(volname=="TargetNoSplitSegmentLeft"||volname=="TargetNoSplitSegmentRight")volname="TargetNoSplitSegment"; 
        a.ivol = volname;
+      // std::cout<<"volname "<<volname<<std::endl;
        a.imat = t->GetMaterialName1rst();
        //More ppfx stuff.....A. Bashyal
        //for(int ap = 0;ap<np-1;ap++){if(t->GetMaterialName(ap).contains("Target"))idx_tar_in_chain = int(iA);}
@@ -1022,13 +1030,39 @@ std::vector<G4VTrajectory*>& history)
          //Few stuff on ppfx distance travelled through out volume of interest A. Bashyal
         fDk2Nu->vdbl.clear();
 
+
+        const int Nanc = 3; //parent, granparent and greatgranparent for ancestry
+        const double fact_Al = (26.98/2.7);
+	const double fact_steel316 = (52.73/8.0);
+	const double fact_concrete = (33.63/2.03);
+	const double fact_water = (18.01/1.0);
+	const double fact_iron = (207.19/11.35);
+	const double fact_helium = (4.003/0.000145);//This from G4numi
+   
+        for(int ii = 0;ii<Nanc;ii++){
+          dist_IC1[ii] = -1*fact_Al;
+          dist_IC2[ii] = -1*fact_Al;
+          dist_DPIP[ii] = -1*fact_steel316;
+          dist_DVOL[ii] = -1*fact_helium;
+         }
+	 
+	if(history.size()!=0){
 	
+	  for(int ii = 0;ii<Nanc;ii++){
+          dist_IC1[ii] = 0;
+          dist_IC2[ii] = 0;
+          dist_DPIP[ii] =0;
+          dist_DVOL[ii] = 0;
+         }	
+	
+	}
 
        LBNETrajectory* temp_traj;
+       //we need two different kinds of initializations of these things
 	//for (size_t ii = 0;ii<std::min(size_t(3),trajs.size());++ii){ //This basically gives parent at 0, greatgranparent at 1 and so on.
 	for(int ii = 0; ii<3;ii++){
 	if(history.size()<=3 && ii==2)continue;
-	   temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(history.size()-(ii+2))); //Dont know how it makes sense but as done in numi;
+	temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(history.size()-(ii+2))); //Dont know how it makes sense but as done in numi;
 
 	double horn1IC = 0;
 	double horn2IC = 0;
@@ -1126,8 +1160,8 @@ std::vector<G4VTrajectory*>& history)
 	trkpz[0] = ParentMomentum[2]/CLHEP::GeV;
           
     }
-   // if(prevolname.contains("TargetNoSplitM1")&&postvolname.contains("TargetHallAndHorn1")){
-      if(ii==Points){ //I meant to keep it exiting the target but requires more detailed arguments
+    if(prevolname.contains("TargetNoSplitM1")&&postvolname.contains("TargetHallAndHorn1")){
+    //  if(ii==Points){ //I meant to keep it exiting the target but requires more detailed arguments
 			//std::cout<<"trkx1 "<<ParentPosition[0]/CLHEP::cm<<" from "<<prevolname<<" to "<<postvolname<<std::endl;  
    		 	trkx[1] = ParentPosition[0]/CLHEP::cm;
 			trky[1] = ParentPosition[1]/CLHEP::cm;
