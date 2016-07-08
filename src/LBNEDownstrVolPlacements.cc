@@ -912,10 +912,6 @@ void LBNEVolumePlacements::DeclareHorn2Dims() {
  // To compute all that, we need to locate the target first.. 
  // So, done at construction time. 
  //
-  fHorn2InnerCondMat = G4String("Aluminum");
-  fHorn2AllCondMat = G4String("Aluminum");
-  
-
   
 }
 void LBNEVolumePlacements::RescaleHorn2Lengthwise() {
