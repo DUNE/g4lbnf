@@ -1118,6 +1118,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
     //
     // The IC Downstream flange. 
     //
+    double zLocalDwnstrICFlange = 0.;
     {
       const double thickDwnstrICFlangeI = 27*CLHEP::mm;  
       const double radOuterICFlI = 343*CLHEP::mm;
@@ -1127,6 +1128,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
                         0.5*thickDwnstrICFlangeI, 0.0, 360.0*CLHEP::degree); 
       G4LogicalVolume *aVolICFlIGL = new G4LogicalVolume(aVolICFlIG, myAlumOC, aNStrTmp);
       
+      zLocalDwnstrICFlange = zCoordLocalCurrent +  0.5*thickDwnstrICFlangeI - 18.0*CLHEP::mm; 
+      // Adjusted by hand, wit h~ mm clearance.   
       G4ThreeVector posTmp(0., 0.,  zCoordLocalCurrent -  0.5*thickDwnstrICFlangeI - 5.0*CLHEP::mm);
       // 5 mm is apprixmate.. 
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolICFlIGL, aNStrTmp + std::string("_P"),
@@ -1145,7 +1148,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       G4ThreeVector posTmp2(0., 0.,  zCoordLocalCurrent -  0.5*thickDwnstrICFlangeO - 5.0*CLHEP::mm);
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp2, aVolICFlOGL, aNStrTmp2 + std::string("_P"),
                                                  volMother, false, 1, true);
-      
+      std::cerr << " .... Z Position of " << aNStrTmp2 << " = " << posTmp2[2] << " Thickness " 
+                                     << thickDwnstrICFlangeO << std::endl;
     }  
     //
     // the Outer conductor. 
@@ -1155,7 +1159,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       const double thickUpstrFlange = 27.0;  // 26.7 + some more for the weld.. 
 //      const double thickWeldUpstr = 43.7 - 26.7; 
       const double spacerUstrFlange = 31.5; // distance between the beginning of IC and the flange. 
-      const double lengthOC = (2984  - 1.0)*CLHEP::mm; //including the flanges. 
+      const double lengthOC = (3002  - 0.5)*CLHEP::mm; //including the flanges. with 500 microns clearance 
       const double radOuterOC = 416*CLHEP::mm;
       std::string  aNStrTmp(header); aNStrTmp += std::string("OC");
       G4Tubs* aVolOCG = new G4Tubs(aNStrTmp, radInnerOC, radOuterOC, 
@@ -1166,7 +1170,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
       						
-      zLocalOut += 0.5*lengthOC;
+      zLocalOut = posTmp[2] + 0.5*lengthOC;
     //
     // The OC upstream flange 
     //
@@ -1185,6 +1189,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
     
     // The OC Downstream flanges. 
     //
+    double zLocalDwnstrOCFlange = 0.; // to connect to the outer current equalizer section. 
     {
       const double thickDwnstrOCFlangeI = 48*CLHEP::mm;  
       const double radInnerOCFlI = 416.050*CLHEP::mm; // It include the thickness of the OC 
@@ -1193,7 +1198,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       G4Tubs* aVolOCFlIG = new G4Tubs(aNStrTmp, radInnerOCFlI, radOuterOCFlI,  
                         0.5*thickDwnstrOCFlangeI, 0.0, 360.0*CLHEP::degree); 
       G4LogicalVolume *aVolOCFlIGL = new G4LogicalVolume(aVolOCFlIG, myAlumOC, aNStrTmp);
-      
+      zLocalDwnstrOCFlange = zLocalOut - 0.5* thickDwnstrOCFlangeI +  0.5*CLHEP::mm; // Approximate, got to ~ mm
       G4ThreeVector posTmp(0., 0.,  zLocalOut - 0.5* thickDwnstrOCFlangeI - 1.0*CLHEP::mm);
       // 1 mm is apprixomate.. 
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCFlIGL, aNStrTmp + std::string("_P"),
@@ -1201,7 +1206,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       //
       //  And one more....
       //
-      const double thickDwnstrOCFlangeO = 32*CLHEP::mm;  
+      const double thickDwnstrOCFlangeO = 32*CLHEP::mm;
+      const double deltaThick = thickDwnstrOCFlangeI -  thickDwnstrOCFlangeO; 
       const double radInnerOCFlO = 465.050*CLHEP::mm;
       const double radOuterOCFlO = 521.*CLHEP::mm; 
       std::string  aNStrTmp2(header); aNStrTmp2 += std::string("OCFlD2");
@@ -1209,24 +1215,24 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
                         0.5*thickDwnstrOCFlangeO, 0.0, 360.0*CLHEP::degree); 
       G4LogicalVolume *aVolOCFlOGL = new G4LogicalVolume(aVolOCFlOG, myAlumOC, aNStrTmp2);
       
-      G4ThreeVector posTmp2(0., 0., zLocalOut - 0.5* thickDwnstrOCFlangeO - 1.0*CLHEP::mm );
+      G4ThreeVector posTmp2(0., 0., zLocalOut - 0.5* thickDwnstrOCFlangeO - deltaThick);
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp2, aVolOCFlOGL, aNStrTmp2 + std::string("_P"),
                                                  volMother, false, 1, true);
-      
-      zLocalOut += thickDwnstrOCFlangeI; // for the insulator ring. 
+      zLocalDwnstrOCFlange = posTmp2[2] + thickDwnstrOCFlangeO - 0.5*deltaThick;
+      std::cerr << " .... zLocalOut after installation of the OC flanges .. " << zLocalOut << std::endl; 
     }  
     // 
-    // The insulator ring  
+    // The insulator ring  Drawing/part F10060437
     //
     {
       const double thickInsulator = (70.0 - 0.050)*CLHEP::mm;  
       const double radInnerInsul = 401.050*CLHEP::mm; // 50 microns clearance. 
-      const double radOuterInsul = 458.950*CLHEP::mm; 
+      const double radOuterInsul = 460.0*CLHEP::mm; 
       std::string  aNStrTmp(header); aNStrTmp += std::string("Insul");
       G4Tubs* aVolOCInsulG = new G4Tubs(aNStrTmp, radInnerInsul, radOuterInsul,  
                         0.5*thickInsulator, 0.0, 360.0*CLHEP::degree); 
       G4LogicalVolume *aVolOCInsulGL = new G4LogicalVolume(aVolOCInsulG, myAlumina, aNStrTmp);
-      
+      // 
       G4ThreeVector posTmp(0., 0.,  zLocalOut + 0.5*thickInsulator  + 0.025*CLHEP::mm);
       // 1 mm is apprixomate.. 
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCInsulGL, aNStrTmp + std::string("_P"),
@@ -1234,12 +1240,15 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
     
       zLocalOut += thickInsulator + 0.050*CLHEP::mm; // for the insulator ring. 
     }
+    std::cerr << " .... zLocalOut after installation of the insulator ring .. " << zLocalOut << std::endl; 
     // 
-    // The Connecting flanges.  Two of them, although they are only one piece.  
+    // The Connecting flanges.  Two of them, although they are only one piece in drawing F10060445
+    // This piece is holding together the Inne and Outer conductor. 
     //
     {
       const double thickCon1 = 25.*CLHEP::mm;  
-      const double thickCon2 = (53. - 0.050)*CLHEP::mm;  
+      const double thickCon2 = (53. - 0.050)*CLHEP::mm;
+      const double deltaThick =  thickCon2 - thickCon1;
       const double radInnerCon1 = 350.05*CLHEP::mm; // 50 microns clearance. 
       const double radOuterCon1 = 395.0*CLHEP::mm; 
       const double radInnerCon2 = radOuterCon1 + 0.050*CLHEP::mm; // 50 microns clearance. 
@@ -1253,14 +1262,468 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       G4LogicalVolume *aVolOC1GL = new G4LogicalVolume(aVolOC1G, myAlumOC, aNStrTmp1);
       G4LogicalVolume *aVolOC2GL = new G4LogicalVolume(aVolOC2G, myAlumOC, aNStrTmp2);
       
-      G4ThreeVector posTmp(0., 0.,  zLocalOut + 0.5*thickCon2  + 0.025*CLHEP::mm); // ..Con2 not a typo.. 
+      G4ThreeVector posTmp1(0., 0.,  zLocalOut + 0.5*thickCon1  + 0.025*CLHEP::mm + deltaThick + 14*CLHEP::mm); 
+      //
+      // 14.0 mm is coming from slightly inexact length of Outer conductor.    
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp1, aVolOC1GL, aNStrTmp1 + std::string("_P"),
+                                                 volMother, false, 1, true);
+      std::cerr << " Z position of the connecting flange, inner  " << posTmp1[2] << std::endl;					 
+      G4ThreeVector posTmp2(0., 0.,  zLocalOut + 0.5*thickCon2  + 0.025*CLHEP::mm + 5.5*CLHEP::mm); 
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp2, aVolOC2GL, aNStrTmp2 + std::string("_P"),
+                                                 volMother, false, 1, true);
+      std::cerr << " Z position of the connecting flange, outer  " << posTmp2[2] << std::endl;					 
+    
+    }
+    //
+    // The current equalizer sections, subsection that are include in the mother volume.  
+    // Drawing F10060456.  Start with the IC one. 
+    //
+    fLengthCurrEqICInMotherHorn2 = 0.5*lengthMother - zLocalDwnstrICFlange - 0.050*CLHEP::mm;
+    std::cerr << " ... Installing the current equalizer section for IC , Starting at Z " << 
+             zLocalDwnstrICFlange << " (In Horn2 coord sys.),  " << std::endl 
+	     << " .....  length of mother " << lengthMother << 
+	     " fLengthCurrEqICInMotherHorn2 = " << fLengthCurrEqICInMotherHorn2 << std::endl;
+    
+     {
+      const double thickTub1 = 30.*CLHEP::mm;  
+      const double thickTub2 = (fLengthCurrEqICInMotherHorn2)*CLHEP::mm;  
+      const double radInnerTub1 = 305.*CLHEP::mm; 
+      const double radOuterTub1 = 337.95*CLHEP::mm; 
+      const double radInnerTub2 = 338.0; // 50 microns clearance. 
+      const double radOuterTub2 = 348.0*CLHEP::mm;
+      fRadInnerICCurrEqHorn2 =  radInnerTub2;
+      fRadOuterICCurrEqHorn2 =  radOuterTub2;
+      std::string  aNStrTmp1(header); aNStrTmp1 += std::string("ICCurrEqFl");
+      G4Tubs* aVolOC1G = new G4Tubs(aNStrTmp1, radInnerTub1, radOuterTub1,  
+                        0.5*thickTub1, 0.0, 360.0*CLHEP::degree); 
+      std::string  aNStrTmp2(header); aNStrTmp2 += std::string("ICCurrEq");
+      G4Tubs* aVolOC2G = new G4Tubs(aNStrTmp2, radInnerTub2, radOuterTub2,  
+                        0.5*thickTub2, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolOC1GL = new G4LogicalVolume(aVolOC1G, myAlumOC, aNStrTmp1);
+      G4LogicalVolume *aVolOC2GL = new G4LogicalVolume(aVolOC2G, myAlumOC, aNStrTmp2);
+      
+      G4ThreeVector posTmp(0., 0.,  zLocalDwnstrICFlange + 0.5*thickTub1  + 0.025*CLHEP::mm); // ..
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOC1GL, aNStrTmp1 + std::string("_P"),
                                                  volMother, false, 1, true);
-      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOC2GL, aNStrTmp2 + std::string("_P"),
+      G4ThreeVector posTmp2(0., 0.,  zLocalDwnstrICFlange + 0.050*CLHEP::mm + 0.5*thickTub2); // ..
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp2, aVolOC2GL, aNStrTmp2 + std::string("_P"),
                                                  volMother, false, 1, true);
     
     }
+     //
+    // The outer current equalizer sections, subsection that are include in the mother volume.  
+    // Drawing F10060469.   
+    //
+    fLengthCurrEqOCInMotherHorn2 = 0.5*lengthMother - zLocalDwnstrOCFlange - 0.050*CLHEP::mm;
+    std::cerr << " ... Installing the current equalizer section for oC , Starting at Z " << 
+             zLocalDwnstrOCFlange << " (In Horn2 coord sys.),  " << std::endl 
+	     << " .....  length of mother " << lengthMother << 
+	     " fLengthCurrEqOCInMotherHorn2 = " << fLengthCurrEqOCInMotherHorn2 << std::endl;
+    
+     {
+      const double thickTub1 = 32.*CLHEP::mm;  
+      const double thickTub2 = (fLengthCurrEqOCInMotherHorn2)*CLHEP::mm;  
+      const double radInnerTub1 = 480.*CLHEP::mm; 
+      const double radOuterTub1 = 510.950*CLHEP::mm; 
+      const double radInnerTub2 = 511.0; // 50 microns clearance. 
+      const double radOuterTub2 = 521.0*CLHEP::mm;
+      fRadInnerOCCurrEqHorn2 =  radInnerTub2;
+      fRadOuterOCCurrEqHorn2 =  radOuterTub2;
+      std::string  aNStrTmp1(header); aNStrTmp1 += std::string("OCCurrEqFl");
+      G4Tubs* aVolOC1G = new G4Tubs(aNStrTmp1, radInnerTub1, radOuterTub1,  
+                        0.5*thickTub1, 0.0, 360.0*CLHEP::degree); 
+      std::string  aNStrTmp2(header); aNStrTmp2 += std::string("OCCurrEq");
+      G4Tubs* aVolOC2G = new G4Tubs(aNStrTmp2, radInnerTub2, radOuterTub2,  
+                        0.5*thickTub2, 0.0, 360.0*CLHEP::degree); 
+      G4LogicalVolume *aVolOC1GL = new G4LogicalVolume(aVolOC1G, myAlumOC, aNStrTmp1);
+      G4LogicalVolume *aVolOC2GL = new G4LogicalVolume(aVolOC2G, myAlumOC, aNStrTmp2);
+      
+      G4ThreeVector posTmp(0., 0.,  zLocalDwnstrOCFlange + 0.5*thickTub1  + 0.025*CLHEP::mm); // ..
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOC1GL, aNStrTmp1 + std::string("_P"),
+                                                 volMother, false, 1, true);
+      G4ThreeVector posTmp2(0., 0.,  zLocalDwnstrOCFlange + 0.050*CLHEP::mm + 0.5*thickTub2); // ..
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp2, aVolOC2GL, aNStrTmp2 + std::string("_P"),
+                                                 volMother, false, 1, true);
+    
+    }
+   
+    
     return;
+}
+void LBNEVolumePlacements::PlaceFinalLBNFConceptStripLinesConnectHornB() {
+  
+    std::string header("LBNFConceptHornBStrpL");
+    const LBNEVolumePlacementData *plDatMotherTunnel = this->Find(header, "Tunnel", 
+                  "LBNEVolumePlacements::PlaceFinalLBNFConceptStripLinesConnectHornB");
+    const LBNEVolumePlacementData *plDatMotherHorn2 = this->Find(header, "LBNFSimpleHorn2Container", 
+                  "LBNEVolumePlacements::PlaceFinalLBNFConceptHornB");
+	  
+    const double lengthHornB = plDatMotherHorn2->fParams[2];
+    const double lengthStripZone = 870.25; // Drawing F10060435
+    const double lengthStripZoneEff = lengthStripZone - fLengthCurrEqOCInMotherHorn2; // Already placed, see above. 
+    const double zPosStripZone = plDatMotherHorn2->fPosition[2] + 0.5*lengthHornB 
+                                  + 0.5*lengthStripZoneEff + 0.1*CLHEP::mm;    		  
+    G4Material *myAlum = G4Material::GetMaterial("Aluminum");
+    G4Material *myAir = G4Material::GetMaterial("Air");
+    // A mother volume for convenience of top/down declaration of the geometry. 
+    const double halfWidthZone = 561. + 47.5*CLHEP::mm;  // Clearance of 45 + 2.5 mm  , for the container box of rotate olumes 
+    const double halfHeightZone = 0.5*(1560. + 0.5*CLHEP::mm);  // set by thetotal height of the strip line system.  
+    std::string aNStrTmp1(header); aNStrTmp1 += std::string("Mother");
+    G4Box* aVolM = new G4Box(aNStrTmp1, halfWidthZone, halfHeightZone, 0.5*lengthStripZoneEff);  
+    G4LogicalVolume *volMotherLoc = new G4LogicalVolume(aVolM, myAir, aNStrTmp1);
+    G4ThreeVector posTmpM(0., 0.,  zPosStripZone); // ..
+    G4LogicalVolume *volMother = plDatMotherTunnel->fCurrent;
+    new G4PVPlacement((G4RotationMatrix *) 0, posTmpM, volMotherLoc, aNStrTmp1 + std::string("_P"),
+                                                 volMother, false, 1, true);
+    bool doInstallCurrEq = true;
+    bool doInstallStrplConn = true;
+    bool doInstallStrpl = true;
+    //
+    // The remaining of the current equalizer sections. 
+    //
+    const double lengthCurrEqOC = 501.0*mm;
+    const double lengthCurrEqOCHere = lengthCurrEqOC - fLengthCurrEqOCInMotherHorn2 - 0.050*CLHEP::mm;
+    double zLocalCurrent = -0.5*lengthStripZoneEff + 0.025*CLHEP::mm;    
+    std::cerr << " .... zLocalCurrent Before placing Current eq " 
+              << zLocalCurrent << " lengthCurrEqOCHere " << lengthCurrEqOCHere << std::endl;
+    if (doInstallCurrEq) {
+       std::string aNStr1(header); aNStr1 += std::string("OCCurrEq");
+       G4Tubs* aVolOC1G = new G4Tubs(aNStr1, fRadInnerOCCurrEqHorn2, fRadOuterOCCurrEqHorn2,  
+                        0.5*lengthCurrEqOCHere, 0.0, 360.0*CLHEP::degree); 
+       G4LogicalVolume *aVolOC1GL = new G4LogicalVolume(aVolOC1G, myAlum, aNStr1);
+       G4ThreeVector posTmp1(0., 0.,  zLocalCurrent+ 0.5*lengthCurrEqOCHere); 
+       new G4PVPlacement((G4RotationMatrix *) 0, posTmp1, aVolOC1GL, aNStr1 + std::string("_P"),
+                                                volMotherLoc , false, 1, true);
+ 
+       std::string aNStr2(header); aNStr2 += std::string("ICCurrEq");
+       G4Tubs* aVolIC2G = new G4Tubs(aNStr2, fRadInnerICCurrEqHorn2, fRadOuterICCurrEqHorn2,  
+                        0.5*lengthCurrEqOCHere, 0.0, 360.0*CLHEP::degree); // No typo, length are now the same 
+       G4LogicalVolume *aVolIC2GL = new G4LogicalVolume(aVolIC2G, myAlum, aNStr2);
+       new G4PVPlacement((G4RotationMatrix *) 0, posTmp1, aVolIC2GL, aNStr2 + std::string("_P"),
+                                                volMotherLoc , false, 1, true);
+       zLocalCurrent = posTmp1[2] + 0.5*lengthCurrEqOCHere + 0.025*CLHEP::mm;
+       std::cerr << " .... zLocalCurrent after placing Current eq " << zLocalCurrent << std::endl;
+       //
+       // Two flanges.
+       // 
+       const double thickFlg = 25.0*CLHEP::mm;
+       zLocalCurrent -= 0.5*thickFlg; 					
+       std::string aNStr3(header); aNStr3 += std::string("OCCurrEqFl");
+       G4Tubs* aVolOC3G = new G4Tubs(aNStr3, fRadOuterOCCurrEqHorn2+0.025*CLHEP::mm, 561.*CLHEP::mm,  
+                        0.5*thickFlg, 0.0, 360.0*CLHEP::degree); 
+       G4LogicalVolume *aVolOC3GL = new G4LogicalVolume(aVolOC3G, myAlum, aNStr3);
+       G4ThreeVector posTmp3(0., 0.,  zLocalCurrent); 
+       new G4PVPlacement((G4RotationMatrix *) 0, posTmp3, aVolOC3GL, aNStr3 + std::string("_P"),
+                                                volMotherLoc , false, 1, true);
+ 
+       std::string aNStr4(header); aNStr4 += std::string("ICCurrEqFl");
+       G4Tubs* aVolIC4G = new G4Tubs(aNStr4, fRadOuterICCurrEqHorn2+0.025*CLHEP::mm, 388.*CLHEP::mm,  
+                        0.5*thickFlg, 0.0, 360.0*CLHEP::degree); // No typo, length are now the same 
+       G4LogicalVolume *aVolIC4GL = new G4LogicalVolume(aVolIC4G, myAlum, aNStr4);
+       new G4PVPlacement((G4RotationMatrix *) 0, posTmp3, aVolIC4GL, aNStr4 + std::string("_P"),
+                                                volMotherLoc , false, 1, true);
+       zLocalCurrent += 0.5*thickFlg  + 0.025*CLHEP::mm;
+       std::cerr << " After installing current equal downstream flanges , zLocalCurrent " 
+                 << zLocalCurrent << std::endl;
+   }
+   //
+   // The connection stripline to flange of current equalizer. Drawing F10061024
+   //
+   const double thickConnPlate = 9.52*CLHEP::mm;
+   if (doInstallStrplConn) {
+     //
+     // We two kinds : the flat plate that terminate the sripline, flushed with the dowstream face 
+     // of the  OC/IC flange, and, a 90 section of tube, curved section 
+     //  
+     // First, these flat plates. They have cut corners, which we neglect, however, the total volume is correct
+     //
+     const double widthConnPlate = 200.0*CLHEP::mm;
+     const double heightConnPlateO = 56.875*CLHEP::mm; // the flull value is 58, but the surface 
+     const double heightConnPlateI = 48.75*CLHEP::mm; // the flull value is 50, but the surface 
+      // taken by the cut corner is 15 x 15 mm sq. 
+     std::string aNStr1OO(header); aNStr1OO += std::string("ConnFlatO");
+     G4Box* aVol1OOG = new G4Box(aNStr1OO, 0.5*widthConnPlate, 0.5*heightConnPlateO, 0.5*thickConnPlate);   
+     G4LogicalVolume *aVol1OOGL = new G4LogicalVolume(aVol1OOG, myAlum, aNStr1OO);
+     std::string aNStr1II(header); aNStr1II += std::string("ConnFlatI");
+     G4Box* aVol1IIG = new G4Box(aNStr1II, 0.5*widthConnPlate, 0.5*heightConnPlateI, 0.5*thickConnPlate);   
+     G4LogicalVolume *aVol1IIGL = new G4LogicalVolume(aVol1IIG, myAlum, aNStr1II);
+      const double radInnerCurveConnPlate = 45.0*CLHEP::mm;
+     const double radOuterCurveConnPlate = radInnerCurveConnPlate + thickConnPlate + 0.025*CLHEP::mm;
+     
+     const double radLocConnPlateOC = 0.5*(1122. - heightConnPlateO)*CLHEP::mm;
+     const double radLocConnPlateIC = 0.5*(662.3 + heightConnPlateI - 1.5)*CLHEP::mm; // a bit more room for the curved section
+     // Trick to get the right dimensions.. 
+     const double radLocConnCurvedOC = 0.5*(1005. - 0.050)*CLHEP::mm - 0.5*radOuterCurveConnPlate;
+     const double radLocConnCurvedIC = 0.5*(871.42  - radOuterCurveConnPlate + 1.5)*CLHEP::mm; // tight fit, to be adjusted..
+     zLocalCurrent += 0.5*thickConnPlate + 0.025*CLHEP::mm;
+     std::cerr << " Before installing ConnFlat, zLocalCurrent " << zLocalCurrent << std::endl;
+     for (int kPhi=0; kPhi != 4; kPhi++) {
+        std::ostringstream phiOCStrStr; phiOCStrStr << (kPhi+1);
+        std::ostringstream phiICStrStr; phiICStrStr << (kPhi+5);
+        fRotHornBStrpLineConnFlat[kPhi] = new G4RotationMatrix;
+	const double anglePhiPlate = (kPhi+1)*M_PI/2. - M_PI/4.; 
+	fRotHornBStrpLineConnFlat[kPhi]->rotateZ(anglePhiPlate);
+	double xLocalPlateOC = radLocConnPlateOC*std::cos(anglePhiPlate);
+	double yLocalPlateOC = radLocConnPlateOC*std::sin(anglePhiPlate);
+        G4ThreeVector posTmp1OC(xLocalPlateOC,  yLocalPlateOC, zLocalCurrent); 
+        new G4PVPlacement(fRotHornBStrpLineConnFlat[kPhi], posTmp1OC, 
+	                     aVol1OOGL, aNStr1OO + phiOCStrStr.str() + std::string("_P"),
+                                                volMotherLoc , false, kPhi+1, true);
+	double xLocalPlateIC = radLocConnPlateIC*std::cos(anglePhiPlate);
+	double yLocalPlateIC = radLocConnPlateIC*std::sin(anglePhiPlate);
+        G4ThreeVector posTmp1IC(xLocalPlateIC,  yLocalPlateIC, zLocalCurrent); 
+        new G4PVPlacement(fRotHornBStrpLineConnFlat[kPhi], posTmp1IC, 
+	                     aVol1IIGL, aNStr1II + phiICStrStr.str() + std::string("_P"),
+                                                volMotherLoc , false, kPhi+1, true);
+     }
+     //
+     // Now the curved one. We install first a 1/4 (phi) tube section in a box, the tube is rotated in the box, 
+     // and then we place the box 2x2 times around.  The rotations can not be combined, since the origin of 
+     // axis of rotation are spatially disctinct. We need to define the 1/4 tube in two distinct quadrant..
+     //
+     
+     std::string aNStr2Q1(header); aNStr2Q1 += std::string("ConnCurvQ1");
+     G4Tubs* aVolTQ1G = new G4Tubs(aNStr2Q1, radInnerCurveConnPlate, 
+                        radInnerCurveConnPlate + thickConnPlate, 0.5*widthConnPlate, 180.*CLHEP::degree, 90.0*CLHEP::degree);   
+     G4LogicalVolume *aVolTQ1GL = new G4LogicalVolume(aVolTQ1G, myAlum, aNStr2Q1);
+     std::string aNStr2Q1M(aNStr2Q1); aNStr2Q1M += std::string("M");
+     G4Box* aVolTQ1MG = new G4Box(aNStr2Q1M, 
+                                0.5*(widthConnPlate + 0.025*CLHEP::mm), 
+				0.5*(radOuterCurveConnPlate + 0.025*CLHEP::mm), 
+				0.5*(radOuterCurveConnPlate + 0.025*CLHEP::mm));  
+     G4LogicalVolume *aVolTQ1MGL = new G4LogicalVolume(aVolTQ1MG, myAir, aNStr2Q1M);
+     G4ThreeVector posTmpQ1MOC(0., 0.5*(radOuterCurveConnPlate-0.0125*CLHEP::mm), 
+	                             0.5*(radOuterCurveConnPlate-0.0125*CLHEP::mm));
+     fRotHornBStrpLineRotY = new G4RotationMatrix();
+     fRotHornBStrpLineRotY->rotateY(M_PI/2.);
+     new G4PVPlacement(fRotHornBStrpLineRotY, posTmpQ1MOC, 
+	                     aVolTQ1GL, aNStr2Q1 + std::string("_P"),
+                                               aVolTQ1MGL  , false, 1, true);
+//
+// 2nd quadrant. 
+//    
+     std::string aNStr2Q2(header); aNStr2Q2 += std::string("ConnCurvQ2");
+     G4Tubs* aVolTQ2G = new G4Tubs(aNStr2Q2, radInnerCurveConnPlate, 
+                        radInnerCurveConnPlate + thickConnPlate, 0.5*widthConnPlate, 90.*CLHEP::degree, 90.0*CLHEP::degree);   
+     G4LogicalVolume *aVolTQ2GL = new G4LogicalVolume(aVolTQ2G, myAlum, aNStr2Q2);
+     std::string aNStr2Q2M(aNStr2Q2); aNStr2Q2M += std::string("M");
+     G4Box* aVolTQ2MG = new G4Box(aNStr2Q2M, 
+                                0.5*(widthConnPlate + 0.025*CLHEP::mm), 
+				0.5*(radOuterCurveConnPlate + 0.025*CLHEP::mm), 
+				0.5*(radOuterCurveConnPlate + 0.025*CLHEP::mm));  
+     G4LogicalVolume *aVolTQ2MGL = new G4LogicalVolume(aVolTQ2MG, myAir, aNStr2Q2M);
+     G4ThreeVector posTmpQ2MOC(0., -0.5*(radOuterCurveConnPlate-0.0125*CLHEP::mm), 
+	                             0.5*(radOuterCurveConnPlate-0.0125*CLHEP::mm));
+     new G4PVPlacement(fRotHornBStrpLineRotY, posTmpQ2MOC, 
+	                     aVolTQ2GL, aNStr2Q1 + std::string("_P"),
+                                               aVolTQ2MGL  , false, 1, true);
+     
+//     zLocalCurrent += radInnerCurveConnPlate - thickConnPlate + 0.025*CLHEP::mm;
+     zLocalCurrent += -0.5*thickConnPlate + 0.5*radOuterCurveConnPlate + 0.025*CLHEP::mm;
+     std::cerr << " After installing ConnFlat, zLocalCurrent " << zLocalCurrent << std::endl;
+     for (int kPhi=0; kPhi != 4; kPhi++) {
+     
+        std::ostringstream phiOCStrStr; phiOCStrStr << (kPhi+1);
+	const double anglePhiCurve = (kPhi + 1)*M_PI/2. - M_PI/4.; // Oriented right (hopefully) 
+	double xLocalCurvedOC = radLocConnCurvedOC*std::cos(anglePhiCurve);
+	double yLocalCurvedOC = radLocConnCurvedOC*std::sin(anglePhiCurve);
+        G4ThreeVector posTmp1OC(xLocalCurvedOC,  yLocalCurvedOC, zLocalCurrent);
+	if ((kPhi == 0) || (kPhi ==2)) {
+           new G4PVPlacement(fRotHornBStrpLineConnFlat[kPhi], posTmp1OC, 
+	                     aVolTQ1MGL, aNStr2Q1M + phiOCStrStr.str() + std::string("_P"),
+                                                volMotherLoc , false, kPhi + 1, true);
+	} else { 
+	
+           new G4PVPlacement(fRotHornBStrpLineConnFlat[kPhi], posTmp1OC, 
+	                     aVolTQ2MGL, aNStr2Q2M + phiOCStrStr.str() + std::string("_P"),
+                                                volMotherLoc , false, kPhi + 1, true);
+	
+	}
+						
+    }
+     
+     for (int kPhi=0; kPhi != 4; kPhi++) {
+     
+        std::ostringstream phiICStrStr; phiICStrStr << (kPhi+5);
+	const double anglePhiCurve = (kPhi + 1)*M_PI/2. - M_PI/4.; // Oriented right (hopefully) 
+	double xLocalCurvedIC = radLocConnCurvedIC*std::cos(anglePhiCurve);
+	double yLocalCurvedIC = radLocConnCurvedIC*std::sin(anglePhiCurve);
+        G4ThreeVector posTmp1IC(xLocalCurvedIC,  yLocalCurvedIC, zLocalCurrent);
+	if ((kPhi == 0) || (kPhi ==2)) {
+           new G4PVPlacement(fRotHornBStrpLineConnFlat[kPhi], posTmp1IC, 
+	                     aVolTQ2MGL, aNStr2Q2M + phiICStrStr.str() + std::string("_P"),
+                                                volMotherLoc , false, kPhi + 1, true);
+	} else {
+           new G4PVPlacement(fRotHornBStrpLineConnFlat[kPhi], posTmp1IC, 
+	                     aVolTQ1MGL, aNStr2Q1M + phiICStrStr.str() + std::string("_P"),
+                                                volMotherLoc , false, kPhi + 1, true);
+	}
+    }
+    zLocalCurrent += 0.5*radOuterCurveConnPlate + 0.025*CLHEP::mm;
+  }
+   
+   std::cerr << " Before installing 45 degree stripline plates, zLocalCurrent " << zLocalCurrent << std::endl;
+   if (doInstallStrpl) {
+     //
+     // We start with the 45 (+- 90, +180) degree plate that are oriented along the beam direction. 
+     // Same roration matrices as the connector plates. 
+     // 
+     const double length45Deg = 275.0*CLHEP::mm;
+     const double width45Deg = 200*CLHEP::mm; 
+     std::string aNStr45D(header); aNStr45D += std::string("45D");
+     G4Box* aVol45DG = new G4Box(aNStr45D, 0.5*width45Deg, 0.5*thickConnPlate, 0.5*length45Deg);   
+     G4LogicalVolume *aVol45DGL = new G4LogicalVolume(aVol45DG, myAlum, aNStr45D);
+     const double radLoc45DegOC = 0.5*896.82*CLHEP::mm + 0.5*thickConnPlate;
+     const double radLoc45DegIC = 0.5*871.45*CLHEP::mm - 0.5*thickConnPlate;
+     zLocalCurrent += 0.5*length45Deg + 0.025*CLHEP::mm;
+     std::cerr << " Before installing 45 degree stripline section, 2nd check, zLocalCurrent " << zLocalCurrent << std::endl;
+     for (int kPhi=0; kPhi != 4; kPhi++) {
+        std::ostringstream phiOCStrStr; phiOCStrStr << (kPhi+1);
+        std::ostringstream phiICStrStr; phiICStrStr << (kPhi+5);
+	const double anglePhiPlate = (kPhi+1)*M_PI/2. - M_PI/4.; 
+	double xLocalPlateOC = radLoc45DegOC*std::cos(anglePhiPlate);
+	double yLocalPlateOC = radLoc45DegOC*std::sin(anglePhiPlate);
+        G4ThreeVector posTmp1OC(xLocalPlateOC,  yLocalPlateOC, zLocalCurrent); 
+        new G4PVPlacement(fRotHornBStrpLineConnFlat[kPhi], posTmp1OC, 
+	                     aVol45DGL, aNStr45D + phiOCStrStr.str() + std::string("_P"),
+                                                volMotherLoc , false, 1, true);
+	double xLocalPlateIC = radLoc45DegIC*std::cos(anglePhiPlate);
+	double yLocalPlateIC = radLoc45DegIC*std::sin(anglePhiPlate);
+        G4ThreeVector posTmp1IC(xLocalPlateIC,  yLocalPlateIC, zLocalCurrent); 
+        new G4PVPlacement(fRotHornBStrpLineConnFlat[kPhi], posTmp1IC, 
+	                     aVol45DGL, aNStr45D + phiICStrStr.str() + std::string("_P"),
+                                                volMotherLoc , false, 1, true);
+     }
+     //
+     // We move further downstream. This time, we simplify quite a bit.  The 45/2 bends that are up down 
+     // neglected, instead, we just extend the flat part of the strip at bit longer, such that the mount of material 
+     // is almost conserved.  No rotation.. Note: we are moving further radially...  
+     //
+     const double lengthLateral = 200.0*CLHEP::mm;
+     const double widthLateral = 195*CLHEP::mm; //Approximate... Total length including arcs is ~242, 
+          //   but some of it will go to the vertical 
+     const double widthTopConn = 98.43*CLHEP::mm;
+     std::string aNStrLat(header); aNStrLat += std::string("Lat");
+     G4Box* aVolLatG = new G4Box(aNStrLat, 0.5*widthLateral, 0.5*thickConnPlate, 0.5*lengthLateral);   
+     G4LogicalVolume *aVolLatGL = new G4LogicalVolume(aVolLatG, myAlum, aNStrLat);
+     const double xLocalLatOC = 0.5*widthTopConn + 0.5*widthLateral;
+     const double yLocalLatOC = 0.5*814. + 0.5*thickConnPlate;
+     G4ThreeVector posLatOC(xLocalLatOC,  yLocalLatOC, zLocalCurrent); 
+     new G4PVPlacement((G4RotationMatrix*) 0, posLatOC, 
+	                     aVolLatGL, aNStrLat + std::string("OCTopR_P"),
+                                                volMotherLoc , false, 1, true);
+     posLatOC[0] *= -1.;					
+     new G4PVPlacement((G4RotationMatrix*) 0, posLatOC, 
+	                     aVolLatGL, aNStrLat + std::string("OCTopL_P"),
+                                                volMotherLoc , false, 2, true);
+     posLatOC[1] *= -1.;					
+     posLatOC[0] *= -1.;					
+     new G4PVPlacement((G4RotationMatrix*) 0, posLatOC, 
+	                     aVolLatGL, aNStrLat + std::string("OCBotL_P"),
+                                                volMotherLoc , false, 3, true);
+     posLatOC[0] *= -1.;					
+     new G4PVPlacement((G4RotationMatrix*) 0, posLatOC, 
+	                     aVolLatGL, aNStrLat + std::string("OCBotR_P"),
+                                                volMotherLoc , false, 4, true);
+    
+     const double xLocalLatIC = 22.2*CLHEP::mm + 0.5*widthLateral;
+     const double yLocalLatIC = 0.5*770.5 + 0.5*thickConnPlate;
+     G4ThreeVector posLatIC(xLocalLatIC,  yLocalLatIC, zLocalCurrent); 
+     new G4PVPlacement((G4RotationMatrix*) 0, posLatIC, 
+	                     aVolLatGL, aNStrLat + std::string("ICTopR_P"),
+                                                volMotherLoc , false, 5, true);
+     posLatIC[0] *= -1.;					
+     new G4PVPlacement((G4RotationMatrix*) 0, posLatIC, 
+	                     aVolLatGL, aNStrLat + std::string("ICTopL_P"),
+                                                volMotherLoc , false, 6, true);
+    
+     posLatIC[0] *= -1.;					
+     posLatIC[1] *= -1.;					
+     new G4PVPlacement((G4RotationMatrix*) 0, posLatIC, 
+	                     aVolLatGL, aNStrLat + std::string("ICBotR_P"),
+                                                volMotherLoc , false, 7, true);
+     posLatIC[0] *= -1.;					
+     new G4PVPlacement((G4RotationMatrix*) 0, posLatIC, 
+	                     aVolLatGL, aNStrLat + std::string("ICBotL_P"),
+                                                volMotherLoc , false, 8, true);
+    //
+    // 8 vertical slabs.  All same height. 
+    //
+    const double heightLateral = 230.*CLHEP::mm; //Approximate... Include some of the length above and 
+    // and below the top/bottom connector plates. 
+     std::string aNStrVert(header); aNStrVert += std::string("Vert");
+     G4Box* aVolVertG = new G4Box(aNStrVert, 0.5*thickConnPlate, 0.5*heightLateral, 0.5*lengthLateral);   
+     G4LogicalVolume *aVolVertGL = new G4LogicalVolume(aVolVertG, myAlum, aNStrVert);
+     const double xLocalVertOC = 0.5*98.425*CLHEP::mm - 0.5*thickConnPlate;
+     const double xLocalVertIC = 0.5*54.*CLHEP::mm - 0.5*thickConnPlate;
+     const double yLocalVertAll = 0.5*1282 - 0.5*heightLateral + 10.0*CLHEP::mm; //literally cutting corners a bit. 
+     G4ThreeVector posVertOC(xLocalVertOC,  yLocalVertAll, zLocalCurrent); 
+     new G4PVPlacement((G4RotationMatrix*) 0, posVertOC, 
+	                     aVolVertGL, aNStrVert + std::string("OCTopR_P"),
+                                                volMotherLoc , false, 1, true);
+     posVertOC[0] *= -1.0;
+     new G4PVPlacement((G4RotationMatrix*) 0, posVertOC, 
+	                     aVolVertGL, aNStrVert + std::string("OCTopL_P"),
+                                                volMotherLoc , false, 2, true);
+     posVertOC[1] *= -1.0;
+     posVertOC[0] *= -1.0;
+     new G4PVPlacement((G4RotationMatrix*) 0, posVertOC, 
+	                     aVolVertGL, aNStrVert + std::string("OCBotR_P"),
+                                                volMotherLoc , false, 3, true);
+     posVertOC[0] *= -1.0;
+     new G4PVPlacement((G4RotationMatrix*) 0, posVertOC, 
+	                     aVolVertGL, aNStrVert + std::string("OCBotL_P"),
+                                                volMotherLoc , false, 4, true);
+						
+     G4ThreeVector posVertIC(xLocalVertIC,  yLocalVertAll, zLocalCurrent); 
+     new G4PVPlacement((G4RotationMatrix*) 0, posVertIC, 
+	                     aVolVertGL, aNStrVert + std::string("ICTopR_P"),
+                                                volMotherLoc , false, 5, true);
+     posVertIC[0] *= -1.0;
+     new G4PVPlacement((G4RotationMatrix*) 0, posVertIC, 
+	                     aVolVertGL, aNStrVert + std::string("ICTopL_P"),
+                                                volMotherLoc , false, 6, true);
+     posVertIC[1] *= -1.0;
+     posVertIC[0] *= -1.0;
+     new G4PVPlacement((G4RotationMatrix*) 0, posVertIC, 
+	                     aVolVertGL, aNStrVert + std::string("ICBotR_P"),
+                                                volMotherLoc , false, 7, true);
+     posVertIC[0] *= -1.0;
+     new G4PVPlacement((G4RotationMatrix*) 0, posVertIC, 
+	                     aVolVertGL, aNStrVert + std::string("ICBotL_P"),
+                                                volMotherLoc , false, 8, true);
+     //
+     // The jumper block 
+     //
+     const double widthJumpBlck = 98.5*CLHEP::mm;
+     const double heightJumpBlck = 145.0*CLHEP::mm;
+     const double lengthJumpBlck = 20.0*CLHEP::mm;
+     const double yLocJumpBlck = 0.5*1215.0 - 0.5*heightJumpBlck;
+     std::string aNStrJmp(header); aNStrJmp += std::string("JmpB");
+     G4Box* aVolJmpG = new G4Box(aNStrJmp, 0.5*widthJumpBlck, 0.5*heightJumpBlck, 0.5*lengthJumpBlck);   
+     G4LogicalVolume *aVolJmpGL = new G4LogicalVolume(aVolJmpG, myAlum, aNStrJmp);
+     const double offZJmp =  0.5*lengthLateral + 0.5*lengthJumpBlck + 5.0*CLHEP::mm;
+     G4ThreeVector posJmpTopFr(0.,  yLocJumpBlck, zLocalCurrent - offZJmp);
+     new G4PVPlacement((G4RotationMatrix*) 0, posJmpTopFr, 
+	                     aVolJmpGL, aNStrJmp + std::string("TopFr"),
+                                                volMotherLoc , false, 1, true);
+     G4ThreeVector posJmpTopBck(0.,  yLocJumpBlck, zLocalCurrent + offZJmp); 
+     new G4PVPlacement((G4RotationMatrix*) 0, posJmpTopBck, 
+	                     aVolJmpGL, aNStrJmp + std::string("TopBck"),
+                                                volMotherLoc , false, 1, true);
+     G4ThreeVector posJmpBotFr(0.,  -1.0*yLocJumpBlck, zLocalCurrent - offZJmp); 
+     new G4PVPlacement((G4RotationMatrix*) 0, posJmpBotFr, 
+	                     aVolJmpGL, aNStrJmp + std::string("BotFr"),
+                                                volMotherLoc , false, 1, true);
+     G4ThreeVector posJmpBotBck(0.,  -1.0*yLocJumpBlck, zLocalCurrent + offZJmp); 
+     new G4PVPlacement((G4RotationMatrix*) 0, posJmpBotBck, 
+	                     aVolJmpGL, aNStrJmp + std::string("BotBck"),
+                                                volMotherLoc , false, 1, true);
+     //
+     // good enough for now.. 
+     //
+     
+   }
 }
 void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
     
