@@ -495,9 +495,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	   std::cerr << " ... Mother volume placed... " << std::endl;
 	   switch (iH) {
 	     case 1:
-	       if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornB()) 
+	       if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornB()) { 
 	         fPlacementHandler->PlaceFinalLBNFConceptHornB();
-               else fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
+		 fPlacementHandler->PlaceFinalLBNFConceptStripLinesConnectHornB();
+               } else fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
 	       break;
 	     case 2:
 	       if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornC()) 
