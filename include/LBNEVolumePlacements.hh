@@ -907,6 +907,15 @@ private:
   G4double fHorn2OuterTubeInnerRad; 
   G4double fHorn2OuterTubeOuterRad; 
   G4double fHorn2OuterTubeOuterRadMax; // include downstream flange
+  //
+  // July 2016: Installation of Conceptual design, Optimized horns. 
+  // To be used in the installation of the doswtream parts of the Horn2 current equalizer sections,
+  // along with the striplines. 
+  //
+  G4double fLengthCurrEqICInMotherHorn2, fRadInnerICCurrEqHorn2, fRadOuterICCurrEqHorn2;
+  G4double fLengthCurrEqOCInMotherHorn2, fRadInnerOCCurrEqHorn2, fRadOuterOCCurrEqHorn2;
+  G4RotationMatrix* fRotHornBStrpLineConnFlat[4];
+  G4RotationMatrix* fRotHornBStrpLineRotY;
   
 // To be used in the coordinate transform for computing the magnetic field 
 
@@ -1210,6 +1219,7 @@ private:
   void PlaceFinalLBNFConceptHornA(); 
   void PlaceFinalLBNFConceptTgtSupport(); 
   void PlaceFinalLBNFConceptHornB(); 
+  void PlaceFinalLBNFConceptStripLinesConnectHornB(); 
   void PlaceFinalLBNFConceptHornC(); 
 };
 
