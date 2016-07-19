@@ -1607,7 +1607,8 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
         std::cout << " We are NOT using the LBNF, optimized, Conceptual Design F.Y. 2016, for Horn B  \n";
         std::cout << " Other data cards must be used to defined Horn2  \n";
 	return;
-     }	
+     }
+     
      volP->SetUseLBNFOptimConceptDesignHornB(val);
      volP->SetUseHornsPolyNumInnerPts(2, 8);
      const double outRadMax = (519.0 + 2.0); // Drawing F10060435.  with 2 mm clearance 
@@ -1650,10 +1651,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
         std::cout << " We are NOT using the LBNF, optimized, Conceptual Design F.Y. 2016, for Horn C  \n";
         std::cout << " Other data cards must be used to defined Horn3  \n";
 	return;
-     }	
+     }
+     // Define with some level of detail, as this is used in computing the magnetic field. 
+     // Node one for Horn B, but we will get back to it at some point... 
+     //
      volP->SetUseLBNFOptimConceptDesignHornC(val);
-     volP->SetNumberOfHornsPolycone(3);
-     volP->SetUseHornsPolyNumInnerPts(3, 8);
+     volP->PreparePolyconForConceptHornC();	
    }
 
 }
