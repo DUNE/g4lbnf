@@ -474,23 +474,23 @@ void LBNEAnalysis::fillDkMeta() {
      fDk2NuDetectorFileRead=true;
      std::string aFileName(theRunManager->GetDetectorLocationFileName());
      if (aFileName == G4String("?")) {
-       char *dk2nuDirC = getenv("DK2NU");
-       if (dk2nuDirC == 0) {
-         dk2nuDirC = getenv("DK2NU_DIR");
-	 if (dk2nuDirC == 0) {
+       char *G4WORKDIRC = getenv("G4LBNE_DIR");
+       if (G4WORKDIRC == 0) {
+         G4WORKDIRC = getenv("G4LBNE_DIR");
+	 if (G4WORKDIRC == 0) {
           G4Exception("LBNEAnalysis::LBNEAnalysis::fillDkMeta", "InvalidSetup", 
                     FatalErrorInArgument, 
-		    "Environmental variable DK2NU_DIR or DK2NU not set, can't find default Det. loc. file ");
+		    "Environmental variable G4LBNE_DIR or G4LBNE not set, can't find default Det. loc. file ");
 	 }
        }
-       aFileName = std::string(dk2nuDirC) + std::string("/etc/LBNElocations.txt");
+       aFileName = std::string(G4WORKDIRC) + std::string("/locations/etc/LBNElocations.txt");
        std::cerr << "  ... And this file name is  ... " << aFileName << std::endl;
      }
      // Is this open? 
      std::ifstream fStr;
      fStr.open(aFileName.c_str());
      if (!fStr.is_open()) {
-       std::cerr << " LBNEAnalysis::LBNEAnalysis::fillDkMeta, with DK2NU set to " << std::string(getenv("DK2NU")) << std::endl;
+       std::cerr << " LBNEAnalysis::LBNEAnalysis::fillDkMeta, with DK2NU set to " << std::string(getenv("G4LBNE_DIR")) << std::endl;
        std::cerr << "  can't open detector location file ... " << aFileName << std::endl;
        G4Exception("LBNEAnalysis::LBNEAnalysis::fillDkMeta", "InvalidSetup", 
                     FatalErrorInArgument, "Invalid Detector FileName (not found or corrupted)");
@@ -880,9 +880,8 @@ std::vector<G4VTrajectory*>& history)
       std::vector<int>trackcontainer;
     for (size_t iA=0; iA != ntraj; iA++) {
     //Trying to see if I can inlcude the neutrino info in the trajectory
-       LBNETrajectory *tgtraj = dynamic_cast<LBNETrajectory*>(TempHistory.at(iA)); //There is always parent neutrino or sth is wrong.
-       //std::cout<<" is this a neutrino...lets see "<<t->GetPDGEncoding()<<" "<<iA<<std::endl;
-       //Since tgt only deals with parent of the neutrinos, we can only look at iA = 1 case (0 being neutrino itself).
+       LBNETrajectory *tgtraj = dynamic_cast<LBNETrajectory*>(TempHistory.at(iA)); 
+       //As of june 20, 2016, it will record any particle exiting the target...this will be handled by ppfx later
        int Points = tgtraj->GetPointEntries();
        if((tgtraj->GetMaterialName(0)=="Target")&&(tgtraj->GetMaterialName(Points-1) != "Target")){
        int transit = Points-1;
@@ -901,15 +900,9 @@ std::vector<G4VTrajectory*>& history)
        }
        //Now we know the last point at which the parent of the neutrino saw the target.
        //if(transit<Points-1)std::cout<<" position and momentum "<<tgtraj->GetPoint(transit)->GetPosition()/CLHEP::cm<<std::endl;
-       //if(transit<Points-1){
-       //TParticleMomentum = tgtraj->GetMomentum(transit)/CLHEP::GeV;
-       //TParticlePosition = tgtraj->GetPoint(transit)->GetPosition()/CLHEP::cm;
-       //Tptype = LBNEParticleCode::AsInt(LBNEParticleCode::StringToEnum(tgtraj->GetParticleName()));
-       	//}
+ 
        }
        }
-      //if(trackcontainer.size()!= 0) std::cout<<" number of escaping particles "<<catchercontainer.at(0)<<" number of exit points "<<trackcontainer.at(0)<<std::endl;
-     // if(trackcontainer.size()>1) std::cout<<" more than one ancestor exiting the target....sth is wrong.."<<std::endl;
       if(trackcontainer.size() != 0){
       int trackno = trackcontainer.at(0);
       int pointno = catchercontainer.at(0);
@@ -1060,9 +1053,9 @@ std::vector<G4VTrajectory*>& history)
        LBNETrajectory* temp_traj;
        //we need two different kinds of initializations of these things
 	//for (size_t ii = 0;ii<std::min(size_t(3),trajs.size());++ii){ //This basically gives parent at 0, greatgranparent at 1 and so on.
-	for(int ii = 0; ii<3;ii++){
-	if(history.size()<=3 && ii==2)continue;
-	temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(history.size()-(ii+2))); //Dont know how it makes sense but as done in numi;
+	for(int ii = 1; ii<4;ii++){
+	if(history.size()-ii<1)continue;
+	temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(ii)); //parsing in the distance travelled info
 
 	double horn1IC = 0;
 	double horn2IC = 0;
