@@ -931,6 +931,12 @@ private:
   G4String fHorn2AllCondMat; // so that we can study the relevance of thinning the conductor. 
   G4String fHorn3InnerCondMat; // so that we can study the relevance of thinning the conductor. 
   G4String fHorn3AllCondMat; // so that we can study the relevance of thinning the conductor. 
+  G4double fHorn3ICQLengthIntoHornMother;
+  G4double fHorn3OCQLengthIntoHornMother;
+  G4double fRadOuterOCCurrEqHornC;
+  G4double fRadInnerOCCurrEqHornC;
+  G4double fRadOuterICCurrEqHornC;
+  G4double fRadInnerICCurrEqHornC;
 //
 //  Ferburary 7-10 2015: The optimum geometry prefers a longer Horn2, and placed further downstresm
 // Extend the chase, optionally, and reduce the decay pipe length  See method ExtendChaseForHorn2 
@@ -1223,6 +1229,7 @@ private:
   void PlaceFinalLBNFConceptStripLinesConnectHornB(); 
   void PlaceFinalLBNFConceptHornC(); 
   void PreparePolyconForConceptHornC(); 
+  void PlaceFinalLBNFConceptStripLinesConnectHornC(); 
 };
 
 #endif
