@@ -501,9 +501,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
                } else fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
 	       break;
 	     case 2:
-	       if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornC()) 
+	       if (fPlacementHandler->GetUseLBNFOptimConceptDesignHornC()) { 
 	         fPlacementHandler->PlaceFinalLBNFConceptHornC();
-               else fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
+		 fPlacementHandler->PlaceFinalLBNFConceptStripLinesConnectHornC();
+               } else fPlacementHandler->PlaceFinalSimpleHornPolyNumber(iH, vHorn);
 	       break;
            }
 	 }   
