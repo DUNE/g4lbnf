@@ -39,6 +39,7 @@ private:
   G4UIcmdWithADoubleAndUnit*    fBeamEmittanceX;
   G4UIcmdWithADoubleAndUnit*    fBeamEmittanceY;
   G4UIcmdWithABool*             fCorrectForAngleCmd;
+  G4UIcmdWithADoubleAndUnit*    fRadiusAnnularBeam;
   G4UIcmdWithADoubleAndUnit*    fProtonMomentum;
   G4UIcmdWithABool*             fBeamOnTargetCmd;
   G4UIcmdWithoutParameter*      fUseGeantino;
