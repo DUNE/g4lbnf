@@ -31,6 +31,11 @@
 #include <TTree.h>
 #include <TLeaf.h>
 #include <TSystem.h>
+#include "TH1.h"
+#include "TRandom3.h"
+#include "TF1.h"
+#include "TMath.h"
+#include "Math/IFunction.h"
 
 using namespace std;
 
@@ -76,6 +81,8 @@ LBNEPrimaryGeneratorAction::LBNEPrimaryGeneratorAction() :
     fBeamAnglePhi(0.0),
     fUseCourantSniderParams(true),
     fUseJustSigmaCoord(false),
+    fRadiusAnnularBeam(-1.0), // default is the usual 
+    fSigmaForAnnularbeam(-1.0),
     fBeamEmittanceX(20.), // In pi mm mRad (Fermi units of emittance) 
     fBeamEmittanceY(20.),
     fBeamBetaFunctionX(64.842), // in meter, assuming a 120 GeV beam 
@@ -209,6 +216,36 @@ void LBNEPrimaryGeneratorAction::SetProtonBeam()
      std::cout << spaces << "  Sigma X at Point of creation " << fBeamSigmaX << " mm " << std::endl;
      std::cout << spaces << "  Sigma Y at Point of creation " << fBeamSigmaY << " mm " << std::endl;
      
+  }
+  if (fRadiusAnnularBeam > 1.0e-6) {
+    // We will be using some of the ROOT math utilities, namely generating 
+    // random number from a histogram. But we need to control the seed....
+    // The following statement may cause havoc in other part of the code where 
+    // The root Random generator is called.. 
+    //
+    int startSeed = CLHEP::HepRandom::getTheSeed();
+    startSeed += 1267; // a bit arbitrary. 
+    gRandom = new TRandom3(0);
+    gRandom->SetSeed(startSeed); 
+    fSigmaForAnnularbeam = std::sqrt(fBeamSigmaX*fBeamSigmaX + fBeamSigmaY*fBeamSigmaY);
+    std::cout << spaces << " But.. but we will be using an annular beam, defined as follow " << std::endl;
+    std::cout << spaces << " f(r; R, sigma) = d^2N/drdTheta =  " << std::endl; 
+    std::cout << spaces << " = 1/(2*pi*sigma^2) * exp[(-r^2-R^2)/(2*sigma^2)] * I0(rR/sigma^2) " << std::endl;
+    std::cout << spaces << " with R = " << fRadiusAnnularBeam << " and sigma = " 
+                        << fSigmaForAnnularbeam << std::endl;
+    std::cout << spaces << " This sigma is derived from Sigma X and Sigma Y, stated above  " << std::endl;
+    // Prepare the distirbution.    
+    theModBesselFunc1rstKind = new TF1("I_0", "TMath::BesselI0(x)", 0., 10.);
+    histAnnularRadial = new TH1F("AN1", "Annular beam, radial", 1000, 0., 6.*fRadiusAnnularBeam);
+    const double fSigSq = fSigmaForAnnularbeam*fSigmaForAnnularbeam;
+    const double RSq = fRadiusAnnularBeam*fRadiusAnnularBeam;
+    const double stepR = 6.*fRadiusAnnularBeam/1000.;
+    for (int kR=0.; kR != 1000; kR++) {
+      const double r = 0.49*stepR + kR*stepR;
+      const double f = (1.0/(2.0*M_PI*fSigSq)) * std::exp((-r*r -RSq)/(2.*fSigSq)) * 
+                            theModBesselFunc1rstKind->Eval(r*fRadiusAnnularBeam/fSigSq);
+      histAnnularRadial->Fill(r, r*f);
+    }
   }
   
 }
@@ -433,6 +470,12 @@ void LBNEPrimaryGeneratorAction::GenerateG4ProtonBeam(G4Event* anEvent)
 	dy += (std::sin(phaseY)*amplY - fBeamAlphaFunctionY*yFromEmitt)/(fBeamBetaFuncGenY*CLHEP::m);
         dz = std::sqrt(1.0 - (dx*dx + dy*dy));
         direction = G4ThreeVector(dx, dy, dz);
+    }
+    if (fRadiusAnnularBeam > 1.0e-6) {
+      const double r = histAnnularRadial->GetRandom();
+      const double phi = 2.0*M_PI*G4RandFlat::shoot();
+      x0 = r*std::cos(phi);
+      y0 = r*std::sin(phi);
     }
 
 //    if (std::abs(y0) > 5.0) {
