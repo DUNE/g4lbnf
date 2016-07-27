@@ -132,7 +132,7 @@ LBNEPrimaryMessenger::LBNEPrimaryMessenger(LBNEPrimaryGeneratorAction* RA)
 
   fBeamEmittanceX = new G4UIcmdWithADoubleAndUnit("/LBNE/primary/beamEmittanceX", this);
   fBeamEmittanceX->SetGuidance(
-   "LBNE beam line X Emittance, in pi mm mRad, Fermi units. ");
+   "LBNE beam line X Emittance, in pi mm mRad, Fermilab units. ");
   fBeamEmittanceX->SetParameterName("beamEmittanceX",true);
   fBeamEmittanceX->SetDefaultValue (20.); // ugly, but the primary geenrator class not yet instantiated. 
   fBeamEmittanceX->SetDefaultUnit ("mm"); // a lie, but define a unit will only bring more confusion. 
@@ -141,12 +141,21 @@ LBNEPrimaryMessenger::LBNEPrimaryMessenger(LBNEPrimaryGeneratorAction* RA)
   
   fBeamEmittanceY = new G4UIcmdWithADoubleAndUnit("/LBNE/primary/beamEmittanceY", this);
   fBeamEmittanceY->SetGuidance(
-   "LBNE beam line Y Emittance, in pi mm mRad, Fermi units. ");
+   "LBNE beam line Y Emittance, in pi mm mRad, Fermilab units. ");
   fBeamEmittanceY->SetParameterName("beamEmittanceY",true);
   fBeamEmittanceY->SetDefaultValue (20.); // ugly, but the primary geenrator class not yet instantiated. 
   fBeamEmittanceY->SetDefaultUnit ("mm"); // a lie, but define a unit will only bring more confusion. 
   fBeamEmittanceY->SetUnitCandidates ("mm");
   fBeamEmittanceY->AvailableForStates(G4State_Idle);
+  
+  fRadiusAnnularBeam = new G4UIcmdWithADoubleAndUnit("/LBNE/primary/annularBeamRadius", this);
+  fRadiusAnnularBeam->SetGuidance(
+   "LBNF Annular beam option. Setting the radius of the annulus. Width set by XY beam size. ");
+  fRadiusAnnularBeam->SetParameterName("Annular",true);
+  fRadiusAnnularBeam->SetDefaultValue (-1.); // Default is no annulus.  
+  fRadiusAnnularBeam->SetDefaultUnit ("mm"); // a lie, but define a unit will only bring more confusion. 
+  fRadiusAnnularBeam->SetUnitCandidates ("mm");
+  fRadiusAnnularBeam->AvailableForStates(G4State_Idle);
   
     
   fUseGeantino  = new G4UIcmdWithoutParameter("/LBNE/primary/useGeantino",this);
@@ -435,6 +444,10 @@ void LBNEPrimaryMessenger::SetNewValue(G4UIcommand* cmd, G4String val)
    else if (cmd == fInputFlukaFileName)
    {
       fPrimaryAction->OpenNtupleFLUKAASCII(val.c_str());
+   }
+   else if (cmd ==  fRadiusAnnularBeam ) {      
+      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (cmd);
+      fPrimaryAction->SetRadiusAnnularBeam(cmdWD->GetNewDoubleValue(val));
    }
    
 }
