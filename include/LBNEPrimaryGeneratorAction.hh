@@ -14,7 +14,8 @@ class LBNEPrimaryMessenger;
 class TFile;
 class TTree;
 class LBNERunManager;
-
+class TH1F; 
+class TF1; // for the annulus beam .
 
 class LBNEPrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
 {
@@ -77,6 +78,7 @@ class LBNEPrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
   inline void SetBeamEmittanceY(G4double t) {fBeamEmittanceY = t;}
   inline void SetBeamBetaFunctionX(G4double t) {fBeamBetaFunctionX = t;}
   inline void SetBeamBetaFunctionY(G4double t) {fBeamBetaFunctionY = t;}
+  inline void SetRadiusAnnularBeam(G4double t) {fRadiusAnnularBeam = t;}
   
   inline double GetBeamSigmaX() const { return fBeamSigmaX; }
   inline double GetBeamSigmaY() const { return fBeamSigmaY; }
@@ -139,7 +141,8 @@ private:
   
   G4bool fUseCourantSniderParams; // new way to set the Proton beam paramters 
   G4bool fUseJustSigmaCoord;// Old way One and only of these flags should be set to true. 
-  
+  G4double fRadiusAnnularBeam; // Set the annular beam, following recipe provided by Bob Zwaska, July 22 2016.   
+  G4double fSigmaForAnnularbeam; // Based on sigmaX and sigmaY 
   G4double fBeamEmittanceX; // 95 % value
   G4double fBeamEmittanceY;
   G4double fBeamBetaFunctionX; // in meters. Assumed to be at the waist point, (beta*)  
@@ -171,6 +174,11 @@ private:
   G4ThreeVector fMomentumForMuGeantino;
   G4ThreeVector fPtForMuGeantino;
   G4ThreeVector fAngleForMuGeantino;
+//
+// For the generation of an annular beam.. 
+//
+  TF1 *theModBesselFunc1rstKind; 
+  TH1F *histAnnularRadial;
 
 
    
