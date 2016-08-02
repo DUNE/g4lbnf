@@ -177,6 +177,14 @@ private:
  G4UIcmdWithABool* fUseLBNFOptimConceptDesignHornA;
  G4UIcmdWithABool* fUseLBNFOptimConceptDesignHornB;
  G4UIcmdWithABool* fUseLBNFOptimConceptDesignHornC;
-
+ //
+ // The installation of a slightly long mother volume for HornA mother volume inadvertantly shifted the 
+ // baffle and the horizontal fin target.
+ //
+ // To facilitate the comparison, we give the option to remove both. 
+ //
+ G4UIcmdWithABool* fInstallBaffle;
+ G4UIcmdWithABool* fInstallUpstreamHorizontalTarget;
+ 
 };
 #endif
