@@ -406,6 +406,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fZShiftConceptHornAStartIC = 76.625*CLHEP::mm; // 125 microns clearance, longitudinally.
   fZHallHorn1ToHorn1PolyM1 = 200.0*CLHEP::mm; // Approximate.. Re-adjusted when we decide on a final position of 
                                               // downstream target supports..Done when position Horn1PolyM1 in Create
+  fInstallBaffle = true;
+  fInstallUpstreamHorizontalTarget = true;
 }
 //
 // Compute the number of segments and adjust the overall length, and the spacing such that 
