@@ -1038,6 +1038,8 @@ private:
   bool fUseLBNFOptimConceptDesignHornC;
   double fZShiftConceptHornAStartIC;
   double fZHallHorn1ToHorn1PolyM1;
+  bool fInstallBaffle;
+  bool fInstallUpstreamHorizontalTarget;
   size_t fLBNFOptimConceptDesignHornCNumStepIC[10]; // number of major subsections of of the inner conductor. 
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
@@ -1230,6 +1232,12 @@ private:
   void PlaceFinalLBNFConceptHornC(); 
   void PreparePolyconForConceptHornC(); 
   void PlaceFinalLBNFConceptStripLinesConnectHornC(); 
+  // August 2016: give the option to remove the baffle and the horizontal target. 
+  inline bool GetInstallBaffle() { return fInstallBaffle; } 
+  inline bool GetInstallUpstreamHorizontalTarget() { return fInstallUpstreamHorizontalTarget; }
+  inline void SetInstallBaffle(bool f) { fInstallBaffle=f;}
+  inline void SetInstallUpstreamHorizontalTarget(bool f) { fInstallUpstreamHorizontalTarget=f;}
+  
 };
 
 #endif
