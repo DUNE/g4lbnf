@@ -587,8 +587,12 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 //	fieldHorn->dumpField();
       }
     }
-   // we forgot the baffle. 
-    if ((!fPlacementHandler->GetUseSimpleTargetCylinder()) && (!fPlacementHandler->GetUseSimpleTargetBox())) {  
+   // we forgot the baffle. So we install it now, that's O.K., but only conditonally. 
+   // Agust 1 2016 : Laura asked us to remove it, as it confused the study of the neutrino flux with 
+   // Conceptual Design HornA. What did shift the baffle upstream by 17.8 cm., compare to the simple optimized horn. 
+   //
+    if ((fPlacementHandler->GetInstallBaffle()) &&
+        (!fPlacementHandler->GetUseSimpleTargetCylinder()) && (!fPlacementHandler->GetUseSimpleTargetBox())) {  
       fPlacementHandler->Create(G4String("Baffle"));
     // This will be a surveyed elements, but let us skip this step for now.    
       fPlacementHandler->PlaceFinal(G4String("Baffle"), upstreamTargetAssPhys);
