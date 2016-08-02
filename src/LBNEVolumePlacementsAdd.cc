@@ -205,8 +205,10 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
 				    vM0->GetLogicalVolume(), false, 2, fCheckVolumeOverLapWC);
     
 //  Horizontal fin for beam alignment. Most important thing in the canister, in terms of material budget 
-
-    if ((!fUseSimpleTargetCylinder) &&  (!fUseSimpleTargetBox)) { 
+// August 1/2 2016 : Allow for the capability to remove the horizontal target, as it confuses the comparison of 
+// the neutrino flux, simple optimized horns vs (evolving) conceptual horns, circa May/June 2016. 
+// 
+    if ((fInstallUpstreamHorizontalTarget) && (!fUseSimpleTargetCylinder) &&  (!fUseSimpleTargetBox)) { 
       std::string nameTmp11("TargetFinHorizontal");
       Create(nameTmp11);
        PlaceFinal(nameTmp11, vM0);
