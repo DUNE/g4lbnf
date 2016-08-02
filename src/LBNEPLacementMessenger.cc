@@ -954,6 +954,25 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      bool value = volP->GetUseLBNFOptimConceptDesignHornC(); //defined in LBNEVolumePlacements.hh     
      fUseLBNFOptimConceptDesignHornC->SetDefaultValue(value);
    }
+   //
+   // August 2 2016: Remove the baffle.. 
+    { 
+     fInstallBaffle = new G4UIcmdWithABool("/LBNE/det/InstallBaffle", this);
+     G4String guidance("If true (default) install the baffle that protect the horn and target agains excessive beam deflections. \n  ");
+     fInstallBaffle->SetGuidance(guidance);
+     fInstallBaffle->SetParameterName("InstallBaffleUsptream of target ",true);
+     bool value = volP->GetInstallBaffle(); //  
+     fInstallBaffle->SetDefaultValue(value);
+   }
+    { 
+     fInstallUpstreamHorizontalTarget = new G4UIcmdWithABool("/LBNE/det/InstallUpstreamHorizontalTarget", this);
+     G4String guidance(
+      "If true (default) install the UpstreamHorizontalTarget that protect the horn and target agains excessive beam deflections. \n  ");
+     fInstallUpstreamHorizontalTarget->SetGuidance(guidance);
+     fInstallUpstreamHorizontalTarget->SetParameterName("InstallUpstreamHorizontalTarget",true);
+     bool value = volP->GetInstallUpstreamHorizontalTarget(); //  
+     fInstallUpstreamHorizontalTarget->SetDefaultValue(value);
+   }
  
 }
 // Just to avoid code bloat.. 
@@ -1658,5 +1677,17 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetUseLBNFOptimConceptDesignHornC(val);
      volP->PreparePolyconForConceptHornC();	
    }
+   if (command == fInstallBaffle ) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     const bool val =   cmdWD->GetNewBoolValue(newValue);    
+     volP->SetInstallBaffle(val);
+   }
+   
+   if (command == fInstallUpstreamHorizontalTarget ) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     const bool val =   cmdWD->GetNewBoolValue(newValue);    
+     volP->SetInstallUpstreamHorizontalTarget(val);
+   }
+   
 
 }
