@@ -47,6 +47,12 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     
     std::cerr << " LBNEVolumePlacements::PlaceFinalLBNFConceptHornA.. start with upstream IO/layer.  " <<std::endl;
     
+    const bool installOuterConductor = true;
+    const bool installDownstreamOCFlange = true;
+    const bool installInsulatorRing = true;
+    const bool installDownstreamIOTransition = true;
+    const bool installCurrentEqualizer = true;
+    
     const double in = 25.4*CLHEP::mm;
     const LBNEVolumePlacementData *plDatMother = this->Find(G4String("LBNFConceptHornA"), "Horn1PolyM1", 
                   "LBNEVolumePlacements::PlaceFinalLBNFConceptHornA");
@@ -199,6 +205,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
 //      std::cerr << " At kPhi " << kPhi << "  Phi0 " << phi0 << "  Phi1 " << phi1 << " rZVector " << std::endl;
 //      for (size_t kk=0; kk != 4; kk++) std::cerr << "	  " << rTmps[kk] << "	   " << 
 //					  zTmps[kk] << " " << std::endl;
+      if (!installDownstreamIOTransition) continue; 
       G4GenericPolycone *aVolGP = new G4GenericPolycone(aNStr, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
       G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlumIC, aNStr);
       new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolG, aNStr + std::string("_P"),
@@ -213,12 +220,13 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     // of zZeroLocalCoord.. Approximation.. 
     posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = zZeroLocalCoord + 0.5*thickFlangesUsptr + 0.002*CLHEP::mm;
     aNStrTmp = std::string("LBNFConceptHornAFlangeUsptr"); 
-    G4Tubs* aVolFlUG = new G4Tubs(aNStrTmp, radInnerFlangesUsptr, radOuterFlangesUsptr,
+    if (installCurrentEqualizer) {
+      G4Tubs* aVolFlUG = new G4Tubs(aNStrTmp, radInnerFlangesUsptr, radOuterFlangesUsptr,
                         0.5*thickFlangesUsptr, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolFlUGL = new G4LogicalVolume(aVolFlUG, myAlumOC, aNStrTmp);
-    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlUGL, aNStrTmp + std::string("_P"),
+      G4LogicalVolume *aVolFlUGL = new G4LogicalVolume(aVolFlUG, myAlumOC, aNStrTmp);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlUGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
-     		      
+    } 		      
     const double radOuterFlangesDownstr = 380.5*CLHEP::mm;
     const double radInnerFlangesDownstr = (325. + 0.250) *CLHEP::mm; // with 250 micron clearance. 
     const double thickFlangesDownstr = 25.0*CLHEP::mm; 
@@ -227,11 +235,13 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
               << " Thickness " << thickFlangesDownstr << std::endl;
     const double zCoordEndOCFlange = posTmp[2] + 0.5*thickFlangesDownstr + 0.050*CLHEP::mm;
     aNStrTmp = std::string("LBNFConceptHornAFlangeDownstr"); 
-    G4Tubs* aVolFlDG = new G4Tubs(aNStrTmp, radInnerFlangesDownstr, radOuterFlangesDownstr,
+    if (installCurrentEqualizer) {
+      G4Tubs* aVolFlDG = new G4Tubs(aNStrTmp, radInnerFlangesDownstr, radOuterFlangesDownstr,
                         0.5*thickFlangesDownstr, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolFlDGL = new G4LogicalVolume(aVolFlDG, myAlumOC, aNStrTmp);
-    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlDGL, aNStrTmp + std::string("_P"),
+      G4LogicalVolume *aVolFlDGL = new G4LogicalVolume(aVolFlDG, myAlumOC, aNStrTmp);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlDGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
+    }
 //
 // We now install the Outer conductor. Start with it's upstream flange. 
 // We neglect the big ceramic ring, upstream of Z-Global = 0 (start of IC, start of target. ) 
@@ -243,11 +253,13 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     // This last quantity leaves room for the interconnect with the current equalizer sections, and ceramic disk  
     // see below 
     aNStrTmp = std::string("LBNFConceptHornAFlangeOCUpstr"); 
-    G4Tubs* aVolFlUOCG = new G4Tubs(aNStrTmp, radInnerFlangesOCUsptr, radOuterFlangesOCUsptr,
+    if (installOuterConductor) { 
+      G4Tubs* aVolFlUOCG = new G4Tubs(aNStrTmp, radInnerFlangesOCUsptr, radOuterFlangesOCUsptr,
                         0.5*thickFlangeOC, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolFlUOCGL = new G4LogicalVolume(aVolFlUOCG, myAlumOC, aNStrTmp);
-    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlUOCGL, aNStrTmp + std::string("_P"),
+      G4LogicalVolume *aVolFlUOCGL = new G4LogicalVolume(aVolFlUOCG, myAlumOC, aNStrTmp);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlUOCGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
+    }
 //
 // The main body of OC 
 //
@@ -256,11 +268,13 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double radInnerOC = 325.*CLHEP::mm; // with 250 micron clearance. 
     posTmp[2] +=  0.5*lengthOC + 0.5*thickFlangeOC + 0.1*CLHEP::mm;
     aNStrTmp = std::string("LBNFConceptHornAOC"); 
-    G4Tubs* aVolOCG = new G4Tubs(aNStrTmp, radInnerOC, radOuterOC, 
+    if (installOuterConductor) { 
+      G4Tubs* aVolOCG = new G4Tubs(aNStrTmp, radInnerOC, radOuterOC, 
                         0.5*lengthOC, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolOCGL = new G4LogicalVolume(aVolOCG, myAlumOC, aNStrTmp);
-    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCGL, aNStrTmp + std::string("_P"),
+      G4LogicalVolume *aVolOCGL = new G4LogicalVolume(aVolOCG, myAlumOC, aNStrTmp);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolOCGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
+    }
 // 
 // The downstream Flange. 						
 //    						
@@ -270,11 +284,13 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     std::cerr << " Z Position LBNFConceptHornAFlangeOCDwnstr " << posTmp[2] 
               << " Thickness " << thickFlangeOC << std::endl;
     aNStrTmp = std::string("LBNFConceptHornAFlangeOCDwnstr"); 
-    G4Tubs* aVolFlDOCG = new G4Tubs(aNStrTmp, radInnerFlangesOCDwnstr, radOuterFlangesOCDwnstr, 
+    if (installDownstreamOCFlange) { 
+      G4Tubs* aVolFlDOCG = new G4Tubs(aNStrTmp, radInnerFlangesOCDwnstr, radOuterFlangesOCDwnstr, 
                         0.5*thickFlangeOC, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolFlDOCGL = new G4LogicalVolume(aVolFlDOCG, myAlumOC, aNStrTmp);
-    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlDOCGL, aNStrTmp + std::string("_P"),
+      G4LogicalVolume *aVolFlDOCGL = new G4LogicalVolume(aVolFlDOCG, myAlumOC, aNStrTmp);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolFlDOCGL, aNStrTmp + std::string("_P"),
                          volMother, false, 1, true); 
+    }
 //
 //  The insulator ring.  Alumina 
 //                                                
@@ -283,11 +299,13 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double radInnerInsulRing = 325.*CLHEP::mm; // with 250 micron clearance. 
     posTmp[2] =   zZeroLocalCoord + thickFlangesUsptr + 0.5*lengthInsulRing + 0.0125*CLHEP::mm;
     aNStrTmp = std::string("LBNFConceptHornAInsulRing"); 
-    G4Tubs* aVolInSulG = new G4Tubs(aNStrTmp, radInnerInsulRing, radOuterInsulRing, 
+    if (installInsulatorRing) { 
+      G4Tubs* aVolInSulG = new G4Tubs(aNStrTmp, radInnerInsulRing, radOuterInsulRing, 
                         0.5*lengthInsulRing, 0.0, 360.0*CLHEP::degree); 
-    G4LogicalVolume *aVolInSulGL = new G4LogicalVolume(aVolInSulG, myAlumina, aNStrTmp);
-    new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolInSulGL, aNStrTmp + std::string("_P"),
+      G4LogicalVolume *aVolInSulGL = new G4LogicalVolume(aVolInSulG, myAlumina, aNStrTmp);
+      new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolInSulGL, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);
+   }
 //
 // The spider support. Borrowed code from NuMI/LBNE, written 3 years ago or so..  
 // 
