@@ -10,15 +10,19 @@
 ###################################################
 
 from optparse import OptionParser
-import sys, os, subprocess, shutil, ROOT
+import sys, os, subprocess, shutil, ROOT,datetime
 
 def is_good_histo_file(myfile):
     # Check that file is not a zombie
     if myfile.IsZombie():
         return False
-    # Check that histograms are not all empty
-    for key in myfile.GetListOfKeys():
-        if key.ReadObj().IsA().InheritsFrom("TH1") and key.ReadObj().Integral()>0:  
+    # Check that numu flux is not empty
+    keys = myfile.GetListOfKeys()
+    if "numu_flux" in keys:
+        if myfile.Get("numu_flux").Integral()>0:
+            return True
+    if "numu_flux_forplots" in keys:
+        if myfile.Get("numu_flux_forplots").Integral()>0:
             return True
     return False
 
@@ -38,22 +42,37 @@ def merge_histos(filevec,outfile):
             break
 
     n_files = 1
-    print "First file: "+str(first_file_index)
 
+    print "First good file: "+str(first_file_index)
+
+    last_time = datetime.datetime.now() 
     # Look through first file to find list of histograms that we should merge
     output_histos = []
     for key in in_tfile.GetListOfKeys():
         if key.ReadObj().IsA().InheritsFrom("TH1"):
             output_histos.append(in_tfile.Get(key.GetName()).Clone())
-            
+    
+    temppath = "/scratch/dune/"+os.getenv("USER")
+    if not os.path.exists(temppath):
+        os.makedirs(temppath)
+
     for i in range(first_file_index+1,len(filevec)):
-        next_tfile = ROOT.TFile(filevec[i])
+        if i%50 == 0: 
+            now = datetime.datetime.now()
+            print "Merging file number",i,"; time to merge last 50 files:",now-last_time
+            last_time = now
+            
+            
+        tempfile = temppath + "/" +os.path.basename(filevec[i])
+        shutil.copyfile(filevec[i],tempfile)
+        next_tfile = ROOT.TFile(tempfile)
         if is_good_histo_file(next_tfile):
             n_files = n_files + 1
             for hist in output_histos:
                 temphist = next_tfile.Get(hist.GetName())
                 hist.Add(temphist)
-
+        next_tfile.Close()
+        os.remove(tempfile)
     out_tfile = ROOT.TFile(outfile,"RECREATE");
     print "writing to "+outfile
     scale_factor = 1.0/n_files;
@@ -76,11 +95,24 @@ def merge_globes(filevec,outfile):
     for i in range(501):
         total_flux.append([0,0,0,0,0,0,0])
 
+    temppath = "/scratch/dune/"+os.getenv("USER")
+    if not os.path.exists(temppath):
+        os.makedirs(temppath)
 
+    print "merging",len(filevec),"globes files"
+    last_time = datetime.datetime.now() 
     for i in range(0,len(filevec)):
-        next_file = open(filevec[i])
+        if i%50==0: 
+            now = datetime.datetime.now()
+            print "Merging file number",i,"; time since last print:",now-last_time
+            last_time = now
+
+        tempfile = temppath+"/"+os.path.basename(filevec[i])
+        shutil.copyfile(filevec[i],tempfile)
+        next_file = open(tempfile)
         lines = next_file.readlines()
         next_file.close()
+        os.remove(tempfile)
 
         flux = []
         problem_found = (len(lines)!=501)
