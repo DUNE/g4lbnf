@@ -1558,61 +1558,52 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 //     volP->SetUseHornsPolyNumInnerPts(1, 8);
 // So we simplify. We remove the bulge at the downstream end. 
 //
-     volP->SetUseHorn1PolyNumInnerPts(6);
-     volP->SetUseHornsPolyNumInnerPts(1, 6);
+     volP->SetUseHorn1PolyNumInnerPts(9);
+     volP->SetUseHornsPolyNumInnerPts(1, 9);
      // Dimension are based on the NX tool . 
      const double outRadMax = 450.; // Drawing F10058662.  
                                           // The upstream out flange has an outer radius of 446. mm , 4 mm clearance
-     const double outLengthEndIC = 2833.; // Drawing 10058960. Includes the upstream and downstream Inner to Outer radius. 
-                                          // with ~ 1 mm clearance.
      const double outLengthMax = 2928.; // Drawing 10058960. Includes the upstream and downstream Inner to Outer radius. 
-      // Nore we will have to shift the mother volume by 73.625 mm, the distance between the most upstream point 
+      // Nore we will have to shift the mother volume by 73.125 mm, the distance between the most upstream point 
       // of the I/O piece of the upstream I/O transition and the start of the inner conductor. 
       // Also add ~5 mm for the Outer I/O transition. Approximate
-//     const double outOutRadiusOC = 446.5*CLHEP::mm; // with 1500 microns spare. 
-   // for the geometry with the bulge for downstream I/O section.    
+   // for the geometry with the bulge for downstream I/O section.
+   // August 12 2016.. A bit more accurate measurements...  Actual length is 2915.43, total length 
+   // but keep as is..    
      
      G4ThreeVector v1(outRadMax, 2.500,  0.00);
      volP->SetHorn1PolyInnerThreeVect(0, v1);
      volP->SetHornsPolyInnerThreeVect(1, 0, v1);
      const double inRadMin = 34.0; // Inner Inner radius.  Exact, Clearance of 150 microns or so in Horn1PolyM1  
       //  declaration...    See Drawing F10058628
-     G4ThreeVector v2(inRadMin,  2.500,  1.00);
+     G4ThreeVector v2(inRadMin -0.1,  2.500,  1.00);
      volP->SetHorn1PolyInnerThreeVect(1, v2);
      volP->SetHornsPolyInnerThreeVect(1, 1, v2); 
-     G4ThreeVector v3(inRadMin,  2.000,  1806. + 73.625 + 56.0 + 10.0); // Inner Rad starts increasing. 10 mm clearance.
+     const double endOfIC = 1806. + 73.125 + 1.;
+     G4ThreeVector v3(inRadMin - 0.1,  2.500,  endOfIC); // Inner Rad starts increasing. 100 microns 
      volP->SetHorn1PolyInnerThreeVect(2, v3);
      volP->SetHornsPolyInnerThreeVect(1, 2, v3);
-     G4ThreeVector v4(134.5,  2.000, outLengthEndIC); // Radius approximate.. 
+     G4ThreeVector v4(37.16 - 0.1,  2.500,  endOfIC + 51.8); // It has curvature... Maintainance headache, 
+     // duplicate constants wit those in PlaceFinalLBNFConceptHornA
      volP->SetHorn1PolyInnerThreeVect(3, v4);
      volP->SetHornsPolyInnerThreeVect(1, 3, v4);
-     G4ThreeVector v5(135.5,  2.000, outLengthMax); // Also approximate. Not essential
+     G4ThreeVector v5(44.21 - 0.1,  2.500,  endOfIC + 118. ); // Intermediate point.. 
      volP->SetHorn1PolyInnerThreeVect(4, v5);
-     volP->SetHornsPolyInnerThreeVect(1, 4, v5);
-     //
-     // This is the correct geometry. 
-     // 
-     //const double outLengthOC = outLengthMax - 90; //  
-     // const double outRadiusOC = 338*CLHEP::mm; // with few  microns spare. 
-     //G4ThreeVector v6(outRadiusOC,  0.020, outLengthMax+0.001); // Thickness is virtual
-     //volP->SetHorn1PolyInnerThreeVect(5, v6);
-     //volP->SetHornsPolyInnerThreeVect(1, 5, v6);
-     //G4ThreeVector v7(outRadiusOC,  0.020, outLengthOC); 
-     //volP->SetHorn1PolyInnerThreeVect(6, v7);
-     //volP->SetHornsPolyInnerThreeVect(1, 6, v7);
-     //G4ThreeVector v8(outOutRadiusOC,  2.000, outLengthOC ); // Approximate, but no conflict with anything.
-     //volP->SetHorn1PolyInnerThreeVect(7, v7);
-    // volP->SetHornsPolyInnerThreeVect(1, 7, v7);
-    //
-    // Simplified.  We will place the insulator and fastner for the target support in Horn1PloyM1, 
-    // instead of TargetHallAndHorn1 mother volume, where it belongs. 
-    //
-     G4ThreeVector v6(outRadMax,  0.020, outLengthMax+0.001); // Thickness is virtual
+     volP->SetHornsPolyInnerThreeVect(1, 4, v5);     
+     G4ThreeVector v6(47.5 - 0.1,  2.500, endOfIC + 148.3); // 2nd Intermediate point.. 
      volP->SetHorn1PolyInnerThreeVect(5, v6);
-     volP->SetHornsPolyInnerThreeVect(1, 5, v6);
-//     G4ThreeVector v7(outRadMax+5.0*CLHEP::mm,  0.020, 0.); // Thickness is virtual
-//     volP->SetHorn1PolyInnerThreeVect(6, v7);
-//     volP->SetHornsPolyInnerThreeVect(1, 6, v7);
+     volP->SetHornsPolyInnerThreeVect(1, 5, v6);     
+     G4ThreeVector v7(138.25 - 0.1,  2.500, endOfIC + 948.4 ); // End of IC 
+     volP->SetHorn1PolyInnerThreeVect(6, v7);
+     volP->SetHornsPolyInnerThreeVect(1, 6, v7);     
+     G4ThreeVector v8(138.25 - 0.1 + 10.,  2.500, 2920. ); // Radius approximate.. We assume a slope of 0.113,  
+     // and we extend up to the downstream end of IOC, which has a length of 90 mm    
+     volP->SetHorn1PolyInnerThreeVect(7, v8);
+     volP->SetHornsPolyInnerThreeVect(1, 7, v8);
+    //
+     G4ThreeVector v9(outRadMax,  0.020, outLengthMax+0.001); // Thickness is virtual
+     volP->SetHorn1PolyInnerThreeVect(8, v9);
+     volP->SetHornsPolyInnerThreeVect(1, 8, v9);
     
      volP->SetHorn1PolyOuterRadius(outRadMax); 
      volP->SetHornsPolyOuterRadius(1, outRadMax);
