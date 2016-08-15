@@ -122,7 +122,6 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
  // However, the tests are "weak", i.e., do not explore all corners. 
  // Let us protect our-self here again infinite loop 
  //
-
  if (theStep->GetStepLength() < 1.0e-15) {   
    fNConsecutivSmallSteps++;
    if (fNConsecutivSmallSteps > 5000) {
