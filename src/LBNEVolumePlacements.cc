@@ -403,7 +403,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fUseLBNFOptimConceptDesignHornA = false;
   fUseLBNFOptimConceptDesignHornB = false;
   fUseLBNFOptimConceptDesignHornC = false;
-  fZShiftConceptHornAStartIC = 76.625*CLHEP::mm; // 125 microns clearance, longitudinally.
+  fZShiftConceptHornAStartIC = 73.125*CLHEP::mm; // 125 microns clearance, longitudinally.
   fZHallHorn1ToHorn1PolyM1 = 200.0*CLHEP::mm; // Approximate.. Re-adjusted when we decide on a final position of 
                                               // downstream target supports..Done when position Horn1PolyM1 in Create
   fInstallBaffle = true;
@@ -659,6 +659,14 @@ LBNEVolumePlacementData*
 	// see above for this historical burden. P.L., June 2016. 
 	fZHallHorn1ToHorn1PolyM1 = 116.1*CLHEP::mm; // Used in positioning Horn1PolyM1  If this length changes, 
 	                                     //, to be revisited..!!!
+	fZHallHorn1ToHorn1PolyM1 += (90.0 + 150.0)*CLHEP::mm; // Correction, August 11-15 2016, based on Tyler J. work in 
+	                                            // verification of the geometry, and further discussion with Laura
+						    // the want the target insterted a bit more into the horn. 
+						    // Move Horn1 a bit upstream, -15 cm.  
+	// We also have to shift the field map.. 
+	fHornsPolyZStartPos[0] = (-152. - 73.125)*CLHEP::mm; // Hardcoded. Minor correction to the -150., established 
+	                                                     // by looking at geantinos... Next time the geometry changes, 
+							     // need to straight this out.. 					    				     
     }					         
       std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "  length " <<  info.fParams[2]
     	      << " as upst off " << distHorn1UpstrToZ0 << std::endl << " ...... H1 Length " << fHorn1Length
@@ -1654,9 +1662,9 @@ LBNEVolumePlacementData*
 	// We shift the Z position by half the length, such the relative definition is the same as for the other volumes. 
 	std::vector<double> zz(fMotherHorn1AllLengths);
 	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;
-	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
-	for (size_t k=0; k!= zz.size(); k++) 
-	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
+//	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
+//	for (size_t k=0; k!= zz.size(); k++) 
+//	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
         std::cerr << "   .... Total length HornPolyM1 " << info.fParams[2]; 
         G4GenericPolycone* aPCon = new G4GenericPolycone(volumeName, 0.*CLHEP::degree, 360.0*CLHEP::degree, static_cast<int>(fMotherHorn1AllLengths.size()), 
 	                                    &fMotherHorn1AllRads[0], &zz[0]);
