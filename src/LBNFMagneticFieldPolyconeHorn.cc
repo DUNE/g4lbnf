@@ -41,8 +41,10 @@ fShiftSlope(2,0.)
   fRadsOuterC.clear();
   double zzMinTmp = 1.0e20;
   double zzMaxTmp = -1.0e20;
+  fOuterRadius = aPlacementHandler->GetHornsPolyOuterRadius(hornNumber + 1);
   fZShiftDrawingCoordinate = aPlacementHandler->GetHornsPolyZStartPos(hornNumber + 1);
-//       std::cerr << " Check coordinates of inner radius of Horn1 Polycone inner conductor... fOuterRadius " << fOuterRadius << std::endl;
+     std::cerr << " Check coordinates Horn1 Polycone inner conductor... " <<  fZShiftDrawingCoordinate 
+               << " fOuterRadius " << fOuterRadius << std::endl;
   if (aPlacementHandler->IsHornPnParabolic(hornNumber + 1)) {
     size_t nPts = aPlacementHandler->GetHornParabolicNumInnerPts(iH);
     const double epsil = 0.050*CLHEP::mm; // from LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum
@@ -69,7 +71,6 @@ fShiftSlope(2,0.)
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
    }
   }
-  fOuterRadius = aPlacementHandler->GetHornsPolyOuterRadius(hornNumber + 1);
   fEffectiveLength = zzMaxTmp - zzMinTmp;
   
 //       std::cerr << " And quit for now.. I say so.. " << std::endl; exit(2);
