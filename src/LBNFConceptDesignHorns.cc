@@ -45,7 +45,8 @@
 
 void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     
-    std::cerr << " LBNEVolumePlacements::PlaceFinalLBNFConceptHornA.. start with upstream IO/layer.  " <<std::endl;
+    std::cerr << " LBNEVolumePlacements::PlaceFinalLBNFConceptHornA.. See Integration Drawing F1005890 " << std::endl;
+    std::cerr << "   ........... start with upstream IO/layer.  " <<std::endl;
     
     const bool installOuterConductor = true;
     const bool installDownstreamOCFlange = true;
@@ -58,18 +59,19 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
                   "LBNEVolumePlacements::PlaceFinalLBNFConceptHornA");
     G4LogicalVolume *volMother = plDatMother->fCurrent;
     const double lengthMother=plDatMother->fParams[2];
-    const double zShiftMotherCoords = -0.5*lengthMother + fZShiftConceptHornAStartIC + 0.005*CLHEP::mm;
+    const double zShiftMotherCoords = -0.5*lengthMother + fZShiftConceptHornAStartIC + 1.505*CLHEP::mm;
     std::cerr << " .....Mother Volume name " << volMother->GetName() 
-              << "  zShiftMother " << zShiftMotherCoords << std::endl;
-    const size_t nSegUpstrIO = 10;
-    const double zStartUpstrIOC = -0.5*lengthMother + 1.0*CLHEP::mm; // 1 mm clearance, 
+              << "  zShiftMother " << zShiftMotherCoords << " lengthMother " <<  lengthMother << std::endl;
+    const size_t nSegUpstrIO = 20;
+    const double zStartUpstrIOC = -0.5*lengthMother + 1.0*CLHEP::mm; // 0.5 mm clearance, 
     const double deltaPhiUpstrIO = M_PI/nSegUpstrIO;
-    const double radInnerUpstIO = 73.0*CLHEP::mm; // Drawing F10058628 
-    const double radOuterUpstIO = radInnerUpstIO + 5.0*CLHEP::mm; // Drawing F10058628
+    const double radInnerUpstIO = 68.0*CLHEP::mm; // Drawing F10058628 
+    const double radOuterUpstIO = radInnerUpstIO + 5.0*CLHEP::mm; // Drawing F10058628 
+    // Out is now dfefined by the most upstream surface segment of the IO . 
     const double radInnerInner = 34.0*CLHEP::mm;
     const double thickInner = 2.5*CLHEP::mm;
     
-    std::vector<double> zTmps(10, 0.); std::vector<double> rTmps(10, 0.); // more room for later
+    std::vector<double> zTmps(20, 0.); std::vector<double> rTmps(20, 0.); // more room for later
     G4ThreeVector zeroC(0., 0., 0.);
     G4Material *myAlumIC = G4Material::GetMaterial(fHorn1InnerCondMat.c_str());
     G4Material *myAlumOC = G4Material::GetMaterial(fHorn1AllCondMat.c_str());
@@ -79,8 +81,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     for (size_t kPhi = 0; kPhi != nSegUpstrIO; kPhi++ ) {
       std::ostringstream aNStrStr; aNStrStr << "LBNFConceptHornAUpstrIOSect" << kPhi; 
       std::string aNStr(aNStrStr.str());
-      const double phi0 = kPhi*deltaPhiUpstrIO + 1.0e-5;
-      const double phi1 = phi0 + deltaPhiUpstrIO - 2.0e-5;
+      const double phi0 = kPhi*deltaPhiUpstrIO + 1.0e-4;
+      const double phi1 = (kPhi+1)*deltaPhiUpstrIO - 1.0e-4;
       zTmps[0] = zStartUpstrIOC + radOuterUpstIO - radOuterUpstIO*std::sin(phi1);
       zTmps[1] = zStartUpstrIOC + radOuterUpstIO  - radOuterUpstIO*std::sin(phi0);
       zTmps[2] = zStartUpstrIOC + radOuterUpstIO  - radInnerUpstIO*std::sin(phi0);
@@ -104,6 +106,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double radInnerOuter = radInnerInner + thickInner;
     G4String aNStrTmp("LBNFConceptHornAICCyl"); 
     const double zZeroLocalCoord = zStartUpstrIOC + radOuterUpstIO;
+//    std::cerr << " ............. zZeroLocalCoord " << zZeroLocalCoord << " zStartUpstrIOC " << zStartUpstrIOC << std::endl;
     G4Tubs* aVolIC0GT = new G4Tubs(aNStrTmp,  
                               radInnerInner, radInnerOuter, 0.5*lengthICCyl, 0.0, 360.0*CLHEP::degree); 
     G4LogicalVolume *aVolIC0G = new G4LogicalVolume(aVolIC0GT, myAlumIC, aNStrTmp);
@@ -114,27 +117,43 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     // The Inner concical section around the target. Smooth out the connection to LBNFConceptHornAICCyl 
     // by adding an intermediate point 
     //
-    const double thickInnerIC1 = 2.0*CLHEP::mm; // Paramter p9 Sketch_000 
+    const double thickInnerIC1 = 2.5*CLHEP::mm; // From measurement tool. Difference of Outer/Ineer radius. 
     zTmps[0] = zZeroLocalCoord + lengthICCyl + 0.002*CLHEP::mm;
     rTmps[0] = radInnerInner;
-    zTmps[1] = zTmps[0] + 56.0*CLHEP::mm;
+    zTmps[1] = zTmps[0] + 51.8*CLHEP::mm; // Minor correction, August 12 2016.., from 56 to this  
     rTmps[1] = 37.16*CLHEP::mm;
-    zTmps[2] = zTmps[1] + 897.2*CLHEP::mm;
-    rTmps[2] = 135.08*CLHEP::mm; // Using Parameter 31 (p31) of Sketch_000, = 34 + 902.9*sin(180 - 173.57206) 
+    // August 2016, Adding intermediate points  
+    zTmps[2] = zTmps[0] + 118.*CLHEP::mm;
+    rTmps[2] = 44.21*CLHEP::mm; 
+    zTmps[3] = zTmps[0] + 148.3*CLHEP::mm;
+    rTmps[3] = 47.5*CLHEP::mm; 
+    zTmps[4] = zTmps[0] + 948.4*CLHEP::mm;
+    rTmps[4] = 138.25*CLHEP::mm; // Using Parameter 31 (p31) of Sketch_000, = 34 + 902.9*sin(180 - 173.57206) 
+    // Now using the measuring tool .. 
     // where this angle is p261 
-    zTmps[3] = zTmps[2];
-    rTmps[3] = rTmps[2] + thickInnerIC1;
-    zTmps[4] = zTmps[1];
-    rTmps[4] = rTmps[1] + thickInnerIC1;
-    zTmps[5] = zTmps[0];
-    rTmps[5] = rTmps[0] + thickInnerIC1;
+    const double zICDownstrNom = zTmps[4] +0.001*CLHEP::mm;
+    const double rICDownstrNomII = rTmps[4];
+    zTmps[5] = zTmps[4];
+    rTmps[5] = rTmps[4] + thickInnerIC1;
+    const double rICDownstrNomIO = rTmps[5];
+    
+    zTmps[6] = zTmps[3];
+    rTmps[6] = rTmps[3] + thickInnerIC1;
+    zTmps[7] = zTmps[2];
+    rTmps[7] = rTmps[2] + thickInnerIC1;
+    zTmps[8] = zTmps[1];
+    rTmps[8] = rTmps[1] + thickInnerIC1;
+    zTmps[9] = zTmps[0];
+    rTmps[9] = rTmps[0] + thickInnerIC1;
     aNStrTmp = G4String("LBNFConceptHornAICDPolyCL1"); 
 //    std::cerr << " Dump of params for " << aNStrTmp << std::endl;
-//      for (size_t kk=0; kk != 6; kk++) std::cerr << "	  " << rTmps[kk] << "	   " << 
+//      for (size_t kk=0; kk != 10; kk++) std::cerr << "	  " << rTmps[kk] << "	   " << 
 //					  zTmps[kk] << " " << std::endl;
     
+    const size_t numPtsOnFlaredIC = 10;
     G4GenericPolycone* aVolIC1GT = 
-      new G4GenericPolycone(aNStrTmp, 0.0, 360.0*CLHEP::degree, 6, &rTmps[0], &zTmps[0]);  
+      new G4GenericPolycone(aNStrTmp, 0.0, 360.0*CLHEP::degree,
+                                 static_cast<int>(numPtsOnFlaredIC), &rTmps[0], &zTmps[0]);  
     G4LogicalVolume *aVolIC1G = new G4LogicalVolume(aVolIC1GT, myAlumIC, aNStrTmp);
     new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolIC1G, aNStrTmp + std::string("_P"),
                                                 volMother, false, 1, true);    
@@ -174,13 +193,12 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
 // 
 // The I/O transition, downstream.  same method as for the upstream. 
 //
-    const double zICDownstrNom = zTmps[3] +0.001*CLHEP::mm;
     const double radInnerDownstrtIO = 92.699*CLHEP::mm; // arc 3 od Sketch_000
     const double phiStartInnerDownstrtIO = 6.4728*M_PI/180.; // Deduced from parameter p261 of Sketch_000 
-    const double yCenterInnerDownstrtIO =  (rTmps[3] + 
+    const double yCenterInnerDownstrtIO =  (rICDownstrNomIO + 
                                  radInnerDownstrtIO*std::cos(phiStartInnerDownstrtIO))*CLHEP::mm; 
-    const double radOuterDownstrtIO = 98.699*CLHEP::mm; // arc 4 od Sketch_000
-    const double yCenterOuterDownstrtIO = (rTmps[2] + 
+    const double radOuterDownstrtIO = 98.699*CLHEP::mm; // arc 4 od Sketch_000. Check with Measurement tool .
+    const double yCenterOuterDownstrtIO = (rICDownstrNomII + 
                                  radOuterDownstrtIO*std::cos(phiStartInnerDownstrtIO))*CLHEP::mm; 
     const double zCenterDownstrtIO = zICDownstrNom 
        - radInnerDownstrtIO*std::sin(phiStartInnerDownstrtIO) + 0.050*CLHEP::mm;
@@ -447,10 +465,12 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
       // We neglect the small segment between the end of the cylindrical section of the the polycone. 
       //
       std::string aNStrTmpIC1W = G4String("LBNFConceptHornAICDPolyCL1Water"); 
-      for (size_t k=0; k != 3; k++) radsWater[k] += thickInnerIC1 + 0.005*CLHEP::mm;
-      for (size_t k=3; k != 6; k++) radsWater[k] += fWaterLayerThickInHorns + 0.005*CLHEP::mm;
+      for (size_t k= 0; k != numPtsOnFlaredIC/2; k++) 
+               radsWater[k] += thickInnerIC1 + 0.005*CLHEP::mm;
+      for (size_t k= numPtsOnFlaredIC/2; k != numPtsOnFlaredIC; k++) 
+               radsWater[k] += fWaterLayerThickInHorns + 0.005*CLHEP::mm;
       G4GenericPolycone* aVolIC1GWT = 
-        new G4GenericPolycone(aNStrTmpIC1W, 0.0, 360.0*CLHEP::degree, 6, &radsWater[0], &zCoordsWater[0]);  
+        new G4GenericPolycone(aNStrTmpIC1W, 0.0, 360.0*CLHEP::degree, 10, &radsWater[0], &zCoordsWater[0]);  
       G4LogicalVolume *aVolIC1GW = new G4LogicalVolume(aVolIC1GWT, myWater, aNStrTmpIC1W);
       new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolIC1GW, aNStrTmpIC1W + std::string("_P"),
                                                 volMother, false, 1, true);    
@@ -543,7 +563,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptTgtSupport() {
     rTmps[11] = rTmps[2] + thickSpring/0.707107;
     rTmps[12] = rTmps[1] + thickSpring/0.9995;
     rTmps[13] = rTmps[0] + thickSpring/0.9995;
-    std::cerr << " Dump of params for the upstream part of the Inconel spring. " << std::endl;
+//    std::cerr << " Dump of params for the upstream part of the Inconel spring. " << std::endl;
 //    for (size_t kk=0; kk != 14; kk++) std::cerr << "	     " << kk << "    " 
 //                                                <<   rTmps[kk] << "	   " << 
 //					  zTmps[kk] << " " << std::endl;
