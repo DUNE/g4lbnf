@@ -138,11 +138,11 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double rICDownstrNomIO = rTmps[5];
     
     zTmps[6] = zTmps[3];
-    rTmps[6] = rTmps[3] + thickInnerIC1;
+    rTmps[6] = rTmps[3] + thickInnerIC1 - 0.5*CLHEP::mm;
     zTmps[7] = zTmps[2];
-    rTmps[7] = rTmps[2] + thickInnerIC1;
+    rTmps[7] = rTmps[2] + thickInnerIC1 - 0.5*CLHEP::mm; // Now nominal 2mm. 
     zTmps[8] = zTmps[1];
-    rTmps[8] = rTmps[1] + thickInnerIC1;
+    rTmps[8] = rTmps[1] + thickInnerIC1 - 0.25*CLHEP::mm; // Intermediate thickness...
     zTmps[9] = zTmps[0];
     rTmps[9] = rTmps[0] + thickInnerIC1;
     aNStrTmp = G4String("LBNFConceptHornAICDPolyCL1"); 
@@ -180,7 +180,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
 // We are still on drawing  F10058628
 //
     const double lengthWeldIC0toIC1 = 23.3*CLHEP::mm; // Took 2/3 of the smooth transition. 
-    const double radRingWeldIC0toICInner = fWaterLayerThickInHorns + (46.90 + 2.50 + 0.2 )*CLHEP::mm;
+    const double radRingWeldIC0toICInner = fWaterLayerThickInHorns + (46.90 + 2.25 + 0.2 )*CLHEP::mm;
     const double radRingWeldIC0toICOuter = fWaterLayerThickInHorns + 51.4*CLHEP::mm;
     // We place the weld on top of the water layer.. Unphysical, evidently, but not a big mistake.. 
     aNStrTmp = std::string("LBNFConceptHornAWeldIC0toIC1"); 
