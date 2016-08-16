@@ -1583,20 +1583,20 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4ThreeVector v3(inRadMin - 0.1,  2.500,  endOfIC); // Inner Rad starts increasing. 100 microns 
      volP->SetHorn1PolyInnerThreeVect(2, v3);
      volP->SetHornsPolyInnerThreeVect(1, 2, v3);
-     G4ThreeVector v4(37.16 - 0.1,  2.500,  endOfIC + 51.8); // It has curvature... Maintainance headache, 
+     G4ThreeVector v4(37.16 - 0.1,  2.250,  endOfIC + 51.8); // It has curvature... Maintainance headache, 
      // duplicate constants wit those in PlaceFinalLBNFConceptHornA
      volP->SetHorn1PolyInnerThreeVect(3, v4);
      volP->SetHornsPolyInnerThreeVect(1, 3, v4);
-     G4ThreeVector v5(44.21 - 0.1,  2.500,  endOfIC + 118. ); // Intermediate point.. 
+     G4ThreeVector v5(44.21 - 0.1,  2.000,  endOfIC + 118. ); // Intermediate point.. Radius is now nominally 2.0 mm 
      volP->SetHorn1PolyInnerThreeVect(4, v5);
      volP->SetHornsPolyInnerThreeVect(1, 4, v5);     
-     G4ThreeVector v6(47.5 - 0.1,  2.500, endOfIC + 148.3); // 2nd Intermediate point.. 
+     G4ThreeVector v6(47.5 - 0.1,  2.00, endOfIC + 148.3); // 2nd Intermediate point.. 
      volP->SetHorn1PolyInnerThreeVect(5, v6);
      volP->SetHornsPolyInnerThreeVect(1, 5, v6);     
-     G4ThreeVector v7(138.25 - 0.1,  2.500, endOfIC + 948.4 ); // End of IC 
+     G4ThreeVector v7(138.25 - 0.1,  2.00, endOfIC + 948.4 ); // End of IC 
      volP->SetHorn1PolyInnerThreeVect(6, v7);
      volP->SetHornsPolyInnerThreeVect(1, 6, v7);     
-     G4ThreeVector v8(138.25 - 0.1 + 10.,  2.500, 2920. ); // Radius approximate.. We assume a slope of 0.113,  
+     G4ThreeVector v8(138.25 - 0.1 + 10.,  2.000, 2920. ); // Radius approximate.. We assume a slope of 0.113,  
      // and we extend up to the downstream end of IOC, which has a length of 90 mm    
      volP->SetHorn1PolyInnerThreeVect(7, v8);
      volP->SetHornsPolyInnerThreeVect(1, 7, v8);
