@@ -281,7 +281,7 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
     std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string+".root";
   
     if(isDk2nu)
-      flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_Dk2Nu_"+index_string+".root";
+      flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_dk2nu_"+index_string+".root";
 
 
     // check that the file exists and is a valid root file

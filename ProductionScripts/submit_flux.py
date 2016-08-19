@@ -327,7 +327,7 @@ if 1>0:
 	    wrapper.write("   ifdh cp  "+ temp_dir+ntuple_output+" "+flux_dir+ntuple_output+"\n")
 	    wrapper.write("fi \n")
 
-	    wrapper.write("if [ -f "+temp_dir+ntuple_output+" ];\n")
+	    wrapper.write("if [ -f "+temp_dir+dk2nu_output+" ];\n")
 	    wrapper.write("then\n")
 	    wrapper.write("   ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
 	    wrapper.write("fi \n")
