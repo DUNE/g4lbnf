@@ -518,13 +518,21 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
           G4Tubs* plugTube = new G4Tubs("PlugOr2ndTgt", aRadIn, aRadOut, aLength*.5, 0., 360.*CLHEP::deg);
           G4LogicalVolume *plugl = new G4LogicalVolume(plugTube, G4Material::GetMaterial(aPlugMaterial.c_str()), "PlugOr2ndTgt");
           posTmp[2] = fPlacementHandler->GetPlugZPosition();
-          const LBNEVolumePlacementData *plH1 = 
-                fPlacementHandler->Find(G4String("ConstructPlug"), G4String("TargetHallAndHorn1"), 
+	  G4String motherVolForPlug("TargetHallAndHorn1");
+	  const LBNEVolumePlacementData *plH1Tmp = 
+	      fPlacementHandler->Find(G4String("ConstructPlug"), motherVolForPlug, 
 	                         G4String("LBNEDetectorConstruction::Construct"));
-	  posTmp[2] -= plH1->fPosition[2];
-          new G4PVPlacement((G4RotationMatrix *) 0, posTmp, plugl, "PlugOr2ndTgt_P",
+          const double zMinForPlug =  plH1Tmp->fPosition[2] + plH1Tmp->fParams[2]/2.;
+	  if ((fPlacementHandler->GetPlugZPosition() - aLength/2.- 0.5*CLHEP::mm) <  zMinForPlug) {  
+	     posTmp[2] -= plH1Tmp->fPosition[2];
+             new G4PVPlacement((G4RotationMatrix *) 0, posTmp, plugl, "PlugOr2ndTgt_P",
 		      targethorn1Phys->GetLogicalVolume(), false, 1, true);
-          std::cerr << " ..... Plug (e.g., 2nd target) installed starting at Z = " << posTmp[2]-aLength/2. << std::endl;
+             std::cerr << " ..... Plug (e.g., 2nd target) installed in Horn1 starting at Z = " << posTmp[2]-aLength/2. << std::endl;
+	  } else { 
+             new G4PVPlacement((G4RotationMatrix *) 0, posTmp, plugl, "PlugOr2ndTgt_P",
+		     tunnel->GetLogicalVolume(), false, 1, true);
+             std::cerr << " ..... Plug (e.g., 2nd target) installed in Tunnel starting at Z = " << posTmp[2]-aLength/2. << std::endl;
+	  }
        }
     }
     // We now turn on the magnetic fields 
