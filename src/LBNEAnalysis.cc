@@ -3,6 +3,8 @@
 //
 // $Id: LBNEAnalysis.cc,v 1.3.2.6 2013/12/03 21:29:05 lebrun Exp $
 //----------------------------------------------------------------------
+#include <cmath>
+#include <climits>
 
 #include <vector>
 #include <fstream>
@@ -622,8 +624,6 @@ std::vector<G4VTrajectory*>& history)
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
  
-// return; // Testing memory leak to see is this not ROOT.    
-
  if (pRunManager->GetVerboseLevel() > 3) 
    { G4cout << "LBNEAnalysis::FillNeutrinoNtuple() called." << G4endl;}
    
@@ -638,6 +638,13 @@ std::vector<G4VTrajectory*>& history)
   
    //Neutrino vertex position and momentum
    G4ThreeVector pos = track.GetPosition()/CLHEP::mm; 
+   bool validTrack = true;
+   if (std::isnan(pos.x()) || std::isnan(pos.y()) || std::isnan(pos.z())) {
+     std::cerr << " LBNEAnalysis::FillNeutrinoNtuple  Bogus track position for track ID " 
+               << track.GetTrackID() << " parentID " <<  track.GetParentID() << std::endl;
+	validTrack = false;
+	return;       
+   }
    x = pos.x();
    y = pos.y();
    z = pos.z();
@@ -670,7 +677,13 @@ std::vector<G4VTrajectory*>& history)
    G4double enuzr                    = gamma*(track.GetTotalEnergy())-partial; //neutrino energy in parent rest frame
    G4double enuzrInGeV               = enuzr/CLHEP::GeV; //neutrino energy in parent rest frame, in CLHEP::GeV 
    //fill histograms, ntuples,...
-
+   if (!validTrack) {
+   
+     std::cerr << " More info about bogus track... Parent name " << parent_name << "  Mom " 
+               << ParentMomentumFinal.x() << " / " << ParentMomentumFinal.y() << " / " << ParentMomentumFinal.z() 
+	       <<  std::endl;
+     
+   }
    if (pRunManager->GetCreateOutput()) {
      fLBNEOutNtpData->protonN    = NPGA->GetProtonNumber();
    
@@ -833,6 +846,11 @@ std::vector<G4VTrajectory*>& history)
      fDk2Nu->decay.ppdxdz = ParentMomentumProduction[0]/ParentMomentumProduction[2];
      fDk2Nu->decay.ppdydz = ParentMomentumProduction[1]/ParentMomentumProduction[2];
      fDk2Nu->decay.pppz   = ParentMomentumProduction[2]/CLHEP::GeV; 
+     if (std::isnan(fDk2Nu->decay.pdpy) || (std::abs(fDk2Nu->decay.pdpy) < 1.0e-20) ||  std::isinf(fDk2Nu->decay.pdpy) || 
+        std::isnan(fDk2Nu->decay.pdpx) || (std::abs(fDk2Nu->decay.pdpx) < 1.0e-20)  ||  std::isinf(fDk2Nu->decay.pdpx)){
+	  std::cerr << " Anomalous value for the transverse momentum of parent of neutrino " << 
+	   " Px " <<  fDk2Nu->decay.pdpy << "Py " << fDk2Nu->decay.pdpy << " Pz " << fDk2Nu->decay.pdpz << std::endl;
+     }
      G4double parentp = sqrt(ParentMomentumProduction*ParentMomentumProduction);   
      fDk2Nu->decay.ppenergy = sqrt((parentp*parentp+Parent_mass*Parent_mass))/CLHEP::GeV;
      fDk2Nu->decay.ppmedium = NuParentTrack->GetMaterialNumber1rst();
@@ -1293,10 +1311,24 @@ std::vector<G4VTrajectory*>& history)
      
      
      bsim::calcLocationWeights(fDkMeta, fDk2Nu); 
-//     std::cerr << "  Dk2 nu filled ! ... Quit " << std::endl; exit(2);
      // 
      // Check the weights..
      //
+     for (size_t kLoc = 0; kLoc != fDkMeta->location.size(); kLoc++) {
+       if ((!std::isnan(fDk2Nu->nuray[kLoc].E)) && (!std::isnan(fDk2Nu->nuray[kLoc].wgt))) continue;
+       std::cerr << " LBNEAnalysis::FillNeutrinoNtuple Problem with detector weight calculation for location "
+                << kLoc << std::endl;
+		
+       std::cerr << " Decay Vertex : X = " << fDk2Nu->decay.vx << " Y = " 
+                 << fDk2Nu->decay.vy << " Z = " << fDk2Nu->decay.vz << std::endl;
+       std::cerr << " Original track position " << pos.x() << " / " << pos.y() << " / " << pos.z() << std::endl;	 
+       std::cerr << " Decay Momentum : " << fDk2Nu->decay.pdpx 
+                 << " / " <<  fDk2Nu->decay.pdpy << " / " << fDk2Nu->decay.pdpy << std::endl;
+       std::cerr << " Neutrino from G4 decay momentum " << NuMomentum[0]/CLHEP::GeV
+                << "/ " <<  NuMomentum[1]/CLHEP::GeV << " / " << NuMomentum[2]/CLHEP::GeV << std::endl;
+       std::cerr << " decay type " << fDk2Nu->decay.ptype << " parent name " << parent_name <<std::endl;
+		       
+     }
 //     std::cerr << " Weight and energy for E [G4]  = " << track.GetTotalEnergy()/CLHEP::GeV << " CLHEP::GeV " << std::endl;
 //     for (size_t kDet = 0; kDet != 3; kDet++ ) { 
 //       std::cerr << " E [CLHEP::GeV] " << fDk2Nu->nuray[kDet].E << " Weight " << fDk2Nu->nuray[kDet].wgt << std::endl; 
