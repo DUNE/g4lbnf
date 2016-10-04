@@ -53,6 +53,7 @@ fCreateTrkPlaneH2Output(false),  //Amit Bashyal To turn on and off the Horn 2 ou
 fCreateTrkPlaneDPOutput(false),  //Amit Bashyal To turn on and off the Decay Pipe output
 fCreateTrackingTargetOutASCII(false),
 fCreateTargetOutput(false),  //Amit Bashyal To turn on and off the Target Output
+fUseRealisticNearDetectorVolume(false),
 fVerboseLevel(1)
 
 //:primaryGeneratorAction(0)

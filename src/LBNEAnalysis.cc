@@ -1310,7 +1310,7 @@ std::vector<G4VTrajectory*>& history)
      //
      
      
-     bsim::calcLocationWeights(fDkMeta, fDk2Nu); 
+     CalcLocationWeights(fDkMeta, fDk2Nu,pRunManager->GetUseRealisticNearDetectorVolume());  
      // 
      // Check the weights..
      //
@@ -2300,3 +2300,53 @@ void LBNEAnalysis::FillEvent()
 
 
 }
+
+void LBNEAnalysis::CalcLocationWeights(const bsim::DkMeta* dkmeta, bsim::Dk2Nu* dk2nu, bool useRealisticNearDetectorVolume)	
+{	
+
+  size_t nloc = dkmeta->location.size();	
+  for (size_t iloc = 0; iloc < nloc; ++iloc ) {
+    // skip calculation for random location ... should already be filled	
+    const std::string rkey = "random decay";	
+    if ( dkmeta->location[iloc].name == rkey ) {	
+      if ( iloc != 0 ) {	
+        std::cerr << "calcLocationWeights \"" << rkey << "\""	
+                  << " isn't the 0-th entry" << std::endl;	
+        assert(0);	
+      }	
+      if ( dk2nu->nuray.size() != 1 ) {	
+        std::cerr << "calcLocationWeights \"" << rkey << "\""	
+                  << " nuenergy[" << iloc << "] not filled" << std::endl;	
+        assert(0);	
+      }	
+      continue;	
+    }	
+    double xdet = dkmeta->location[iloc].x;
+    double ydet = dkmeta->location[iloc].y;
+    double zdet = dkmeta->location[iloc].z;
+
+    if(useRealisticNearDetectorVolume) {
+      // randomize location within a volume
+      // for now, assume a 2 m x 2m x 6 m near detector
+      xdet += 200*(CLHEP::HepRandom::getTheEngine()->flat()-0.5);
+      ydet += 200*(CLHEP::HepRandom::getTheEngine()->flat()-0.5);
+      zdet += 600*(CLHEP::HepRandom::getTheEngine()->flat()-0.5);
+    }
+
+    TVector3 xyzDet(xdet,	
+                    ydet,	
+                    zdet);  // position to evaluate	
+    double enu_xy = 0;  // give a default value	
+    double wgt_xy = 0;  // give a default value	
+    int status = bsim::calcEnuWgt(dk2nu,xyzDet,enu_xy,wgt_xy);	
+    if ( status != 0 ) {	
+      std::cerr << "bsim::calcEnuWgt returned " << status << " for " 
+                << dkmeta->location[iloc].name << std::endl;
+    }	
+    // with the recalculated energy compute the momentum components	
+    TVector3 xyzDk(dk2nu->decay.vx,dk2nu->decay.vy,dk2nu->decay.vz);  // origin of decay
+    TVector3 p3 = enu_xy * (xyzDet - xyzDk).Unit();
+    bsim::NuRay anuray(p3.x(), p3.y(), p3.z(), enu_xy, wgt_xy);
+    dk2nu->nuray.push_back(anuray);
+  }
+}	

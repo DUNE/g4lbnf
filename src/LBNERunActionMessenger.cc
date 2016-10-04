@@ -229,6 +229,13 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   CreateTrkPlaneOutput->SetDefaultValue(false);
   CreateTrkPlaneOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+  UseRealisticNearDetectorVolume = new G4UIcmdWithABool("/LBNE/output/UseRealisticNearDetectorVolume",this);
+  UseRealisticNearDetectorVolume->SetGuidance("Calculate location weights spread over a near detector volume, rather than just at the center of the detector (default)");
+  UseRealisticNearDetectorVolume->SetParameterName("UseRealisticNearDetectorVolume",true);
+  UseRealisticNearDetectorVolume->SetDefaultValue(false);
+  UseRealisticNearDetectorVolume->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+
   DoComputeEDepInGraphite = new G4UIcmdWithABool("/LBNE/output/DoComputeEDepInGraphite",this);
   DoComputeEDepInGraphite->SetGuidance("All tracks kept in graphite, compute total energy deposition ");
   DoComputeEDepInGraphite->SetParameterName("DoComputeEDepInGraphite",true);
@@ -294,6 +301,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         outputASCIIFile;
    delete         setDetectorPositionsFile;
    delete         CreateTrkPlaneOutput;
+   delete         UseRealisticNearDetectorVolume;
    delete         DoComputeEDepInGraphite;
    delete         DoComputeEDepInArgonGasHorns;
    delete         CreateAlcoveTrackingOutput;
@@ -479,6 +487,12 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    if (command == CreateDk2NuOutput)
    {
       runManager->SetCreateDk2NuOutput(CreateDk2NuOutput->GetNewBoolValue(newValues));
+   }
+
+   if (command == UseRealisticNearDetectorVolume)
+   {
+      runManager->SetUseRealisticNearDetectorVolume(UseRealisticNearDetectorVolume->GetNewBoolValue(newValues));
+      std::cout<<"Realistic Detector Volume: "<<UseRealisticNearDetectorVolume->GetNewBoolValue(newValues)<<std::endl;
    }
 
    if (command == CreateTrkPlaneOutput)
