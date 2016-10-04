@@ -61,6 +61,7 @@ protected:
    bool fCreateTrackingTargetOutASCII;
    bool fCreateTargetOutput;  //Amit Bashyal
    bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
+  bool fUseRealisticNearDetectorVolume;// Laura Fields
    int fVerboseLevel;   
   
 public:
@@ -95,6 +96,8 @@ public:
    inline void SetCreateASCIIOutput(bool t) { fCreateAsciiOutput = t;}
    inline bool GetCreateTrkPlaneOutput() const { return fCreateTrkPlaneOutput; }
    inline void SetCreateTrkPlaneOutput(bool t) { fCreateTrkPlaneOutput = t;}
+   inline bool GetUseRealisticNearDetectorVolume() const { return fUseRealisticNearDetectorVolume; }
+   inline void SetUseRealisticNearDetectorVolume(bool t) { fUseRealisticNearDetectorVolume = t;}
    inline bool GetCreateTrackingTargetOutASCII() const { return fCreateTrackingTargetOutASCII; }
    inline void SetCreateTrackingTargetOutASCII(bool t) { 
       fCreateTrackingTargetOutASCII = t;

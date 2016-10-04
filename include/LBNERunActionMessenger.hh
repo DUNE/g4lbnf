@@ -93,6 +93,7 @@ private:
    G4UIcmdWithABool*           outputASCIIFile;
    G4UIcmdWithABool*           CreateTrkPlaneOutput;
    G4UIcmdWithABool*           CreateAlcoveTrackingOutput;
+   G4UIcmdWithABool*           UseRealisticNearDetectorVolume;
    //
 
    

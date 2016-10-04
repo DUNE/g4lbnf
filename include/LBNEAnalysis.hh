@@ -62,6 +62,8 @@ public:
    LBNETrajectory* GetParentTrajectory(G4int parentID);
    LBNETrajectory* GetTrajectory(G4int trackID);
    static LBNEAnalysis* getInstance();
+
+  void CalcLocationWeights(const bsim::DkMeta* dkmeta, bsim::Dk2Nu* dk2nu, bool useRealisticNearDetectorVolume);	
    
   void ResetEvent();  //---needed for tracking planes
    void FillEvent();
