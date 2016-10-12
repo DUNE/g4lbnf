@@ -12,6 +12,7 @@
 #include "LBNESurveyor.hh"
 #include "Randomize.hh"
 #include "LBNERunManager.hh"
+#include <fstream>
 
 //magnetic field between conductors ====================================================
 
@@ -129,31 +130,62 @@ fShiftSlope(2,0.)
 //   fOutTraj.open(fNameStr.c_str()); // we will place a GUI interface at a later stage... 
 //   fOutTraj << " id x y z bx by " << std::endl;
 // }
+//   if (hornNumber == 1) this->TestDivergence(0); Not to be done here, the correction term are not yet declared. 
+// See LBNEDetectorConstruction,  at debug line "Defining Polycone Mag field, usedNumberOfHornsPoly"
+// 
+// Build the field if the Quadrupole amplitude greater than 1. 
+//
+    fField3DMapCurrentEqualizer.clear(); // Optional fill below.. Once we know the parameters for the simulation.. 
+    fDebugIsOn = false;
+    fCurrentEqualizerQuadAmpl = 0.;
+    fCurrentEqualizerOctAmpl = 0.;
+    fFileNameFieldMapForCE = std::string("?");
 }
 
 void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *Bfield) const
 {
-
-  
+   for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
+   const double zGlobal = Point[2];
+   // Intialization of the coordinate transform. 
+//   const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance(); // no longer needed here. See above.. 
+   std::vector<double> ptTrans(3,0.);
+   for (size_t k=0; k != 2; k++) 
+     ptTrans[k] = Point[k] + fShift[k] + (zGlobal-fZDCBegin[0])*fShiftSlope[k]; 
+   if ((fCurrentEqualizerQuadAmpl > 1.) && (fField3DMapCurrentEqualizer.size() == 0)) {
+     fDebugIsOn = false; // O.K. for Now, until debugged. 
+     this->fill3DMapCurrentEqualizer();
+     fDebugIsOn = false; 
+   }
+   if (fCurrentEqualizerQuadAmpl > 1.) {
+   // From field map.. 
+      double bFieldFromMap[3];
+      ptTrans[2] = zGlobal;
+      this->getFieldFrom3DMapCurrentEqualizer(&ptTrans[0], bFieldFromMap);
+      Bfield[0] = bFieldFromMap[0];
+      Bfield[1] = bFieldFromMap[1];
+      if (fHornIsMisaligned) { 
+        std::vector<double> bFieldLocal(3); 
+        for(size_t k=0; k != 3; k++) { bFieldLocal[k] = Bfield[k]; Bfield[k] = 0.; } 
+        for (size_t k1=0; k1 !=3; k1++) {
+          for (size_t k2=0; k2 !=3; k2++) Bfield[k1] += fRotMatrixHornContainer[k1][k2]*bFieldLocal[k2];
+        }
+      }
+      return; // No Correction for skin depth effect.  Will be included in the map, if need be...  
+   }				        
    G4double current = fHornCurrent/CLHEP::ampere/1000.;
 //   std::cerr << " LBNFMagneticFieldPolyconeHorn::GetFieldValue Z gobal  " << Point[2] 
 //            << " fZDCBegin, first " << fZDCBegin[0] << " last " <<  fZDCBegin[fZDCBegin.size() -1]
 //             << " for horn " << (hornNumber+1) << " current " << current << std::endl;
-   for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
-   // Intialization of the coordinate transform. 
-//   const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance(); // no longer needed here. See above.. 
-   std::vector<double> ptTrans(2,0.);
-   const double zGlobal = Point[2]; // In G4 World Volume coordinate system. 
-   for (size_t k=0; k != 2; k++) 
-     ptTrans[k] = Point[k] + fShift[k] + (zGlobal-fZDCBegin[0])*fShiftSlope[k]; 
    const double r = std::sqrt(ptTrans[0]*ptTrans[0] + ptTrans[1]*ptTrans[1]); 
+   const double phi = std::atan2(Point[1], Point[0]);
    if (r > fOuterRadius) return;
    if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm 
 
    double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
-   // Implement the azimuthal anisotropy due to imperfection of the current equalizer section. 
-   if ((std::abs(fCurrentEqualizerQuadAmpl) > 1.0e-9) || 
-       (std::abs(fCurrentEqualizerOctAmpl) > 1.0e-9)) { 
+   // Implement the azimuthal anisotropy due to imperfection of the current equalizer section.
+   const bool doCurrentEqualizerCorr = ((std::abs(fCurrentEqualizerQuadAmpl) > 1.0e-9) || 
+                                       (std::abs(fCurrentEqualizerOctAmpl) > 1.0e-9) );
+   if (doCurrentEqualizerCorr) { 
       double zFactAzi = 1.0e-6;
       switch(hornNumber) {
         case 0:
@@ -167,7 +199,6 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 	default:
 	 zFactAzi = 1.0e-6; // undefined, only 3 horns   
       }
-      const double phi = std::atan2(Point[1], Point[0]);
       const double factCE = std::exp(-1.0*std::abs(zFactAzi)) * (fCurrentEqualizerQuadAmpl*std::sin(2.0*phi) 
                                                    + fCurrentEqualizerOctAmpl*std::sin(4.0*phi));
       magBField *= (1.0 + factCE);					   
@@ -185,7 +216,9 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
      // Study of systematic effects. Define an effective radIC wich is large than the physics radIC.
      // We assume here that the finite skin depth matter, and the current density is not 
      // uniform. Simply increase the radIC
-   if (r < radIC && (fDeltaEccentricityIO < 1.0e-20)) return; // zero field region (Amps law). 
+   if (r < radIC && (fDeltaEccentricityIO < 1.0e-20)) {
+       return; // zero field region (Amps law). 
+    }
        // Unless the Inner conductor is displaced, off center.. 
        // However, this will only take effect if the volume to whic hthis field is attached 
        // contains the cylinder.  For LBNF, Polycone this is *not* the case!. 
@@ -194,7 +227,6 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
    if (r < radIC && ((std::abs(fDeltaEccentricityIO) > 1.0e-20) || (std::abs(fDeltaEllipticityI) > 1.0e-20))) {
        const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
                               ptTrans[1]*ptTrans[1]);
-       const double phi = std::atan2(ptTrans[1], ptTrans[0]);
        const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
            (fEffectiveOuterRad*fEffectiveOuterRad - fEffectiveInnerRad*fEffectiveInnerRad);
        double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
@@ -233,14 +265,32 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
        }
      }
 // Sin and cos factor bphi -> bx, by 
+
+// 
+// See informal document given to Alberto M and Laura F. regarding the solution of 
+// divergence equation, for the multipole expansion. Sept 29, 2016. 
+//
+     const double kOfPhiEQ = (doCurrentEqualizerCorr) ? 
+//	    (-1.0) * ( 2.0*fCurrentEqualizerQuadAmpl*std::cos(2.0*phi) + 
+//	                         4.0*fCurrentEqualizerOctAmpl*std::cos(4.0*phi)) * std::log(r/radIC): 0.; 
+	    (+1.0) * ( 2.0*fCurrentEqualizerQuadAmpl*std::cos(2.0*phi) + 
+	                         4.0*fCurrentEqualizerOctAmpl*std::cos(4.0*phi)) * std::log(r/radIC): 0.; 
+				 // See 2-page solution
+				 // The sign has been flipped, because the sign of magBField has been flipped 
+				 //for the main component.. 
+				 // Based on the arrow plot, and the divergence test. 
      if (std::abs(fDeltaEllipticityI) < 1.0e-20) { 
        Bfield[0] = -magBField*ptTrans[1]/r;
        Bfield[1] = magBField*ptTrans[0]/r;
+       if (doCurrentEqualizerCorr) {
+				 
+         Bfield[0] += (magBField*ptTrans[0]/r) * kOfPhiEQ; 
+         Bfield[1] += (magBField*ptTrans[1]/r) * kOfPhiEQ; 
+       }
      } else {
        // We assume here the conductor which is elliptical is inner one.. 
        const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
                               ptTrans[1]*ptTrans[1]);
-       const double phi = std::atan2(ptTrans[1], ptTrans[0]);
        const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
            (fEffectiveOuterRad*fEffectiveOuterRad - fEffectiveInnerRad*fEffectiveInnerRad);
        double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
@@ -251,6 +301,10 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
        const double magFieldR = magFieldREl + magFieldREc;
        Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
        Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
+       if (doCurrentEqualizerCorr) { 
+         Bfield[0] += (magBField*ptTrans[0]/r) * kOfPhiEQ;
+         Bfield[1] += (magBField*ptTrans[1]/r) * kOfPhiEQ; 
+       }
      }
 //
 // Important correction.. May 27 2017... ( a bug from a long time ago !?)
@@ -268,6 +322,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 }
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
 
+  fDebugIsOn = false;
   std::ostringstream fNameStr;  fNameStr << "./FieldMapHorn" << (hornNumber +1) << ".txt";
   std::string fName(fNameStr.str());
   std::ofstream fOut(fName.c_str());
@@ -345,6 +400,82 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
   }  
    
   fOut.close();
+  //
+  // Provide the arrow plot to visualize the correction to the Current equalizer section.. 
+  //
+  std::ostringstream fNameAStr;  
+  fNameAStr << "./FieldMapHorn" << (hornNumber +1) 
+            << "_ArrowPlot_" << fNumZPtsForCE << "_" << fNumRPtsForCE << "_" << fNumPhiPtsForCE << "_V2.txt";
+  std::string fNameA(fNameAStr.str());
+  fOut.open(fNameA.c_str());
+  fOut << " x y r bx by " << std::endl;
+  const int numR = 20;
+  const int numPhi = 10.; 
+  const double stepPhi = (M_PI/2.) / numPhi;
+  G4ThreeVector dir;
+  double pos[3]; 
+  size_t iPtZSel = fRadsInnerC.size()/2;
+  pos[2] = fZDCBegin[iPtZSel]; 
+  const double zLoc = pos[2];
+  double radICAr=0.; double radOCAr=0.;
+  this->fillHornPolygonRadii(zLoc, &radICAr, &radOCAr);
+  const double rStep = (fOuterRadius - radOCAr)/numR;
+
+  double bField[3];  
+  for (int iR = 0; iR != numR; iR++) { 
+    double r = radOCAr + iR*rStep;
+    if (iR == 0) r = radOCAr + 5.0*CLHEP::mm;
+    else r = radOCAr + 2.0*CLHEP::mm + iR*rStep; // for graphical clarity ..
+    for (int iPhi = 0; iPhi != numPhi; iPhi++) { 
+      const double phi = 0.3333*stepPhi + iPhi*stepPhi;
+      pos[0] = r * std::cos(phi); pos[1] = r * std::sin(phi);
+      this->GetFieldValue(pos, bField);
+      fOut << " " << pos[0] << " " << pos[1] << " " << r << " " 
+           << bField[0]/CLHEP::tesla << " " << bField[1]/CLHEP::tesla << std::endl;
+    }
+  }
+  fOut.close();
+  //
+  // Special map to debug the CurrentEqualizer induced azimuthal variation in the current. 
+  
+  if (fCurrentEqualizerQuadAmpl > 1.) {
+    std::ostringstream fNameBStr;  fNameBStr << "./FieldMapHornCEQ_" << (hornNumber +1) << "_Debug.txt";
+    std::string fNameB(fNameBStr.str());
+    fOut.open(fNameB.c_str());
+    fOut << " x y z bx by bNorm br bphi" << std::endl;
+    const int numRCE = 50;
+    const int numPhiCE = 100.; 
+    const double stepPhiCE = (2.0*M_PI) / numPhiCE;
+    double posCE[3]; 
+    const double zGrid = fField3DMapCurrentEqualizerZMin + (2*fNumZPtsForCE/3)*fField3DMapCurrentEqualizerZStep;
+    double radIC; double radOC; 
+    this->fillHornPolygonRadii(zGrid, &radIC, &radOC);
+    double bFieldCE[3];  
+    for (int iZCE=0; iZCE != 10; iZCE++) { 
+       posCE[2] = zGrid + (iZCE-1)*fField3DMapCurrentEqualizerZStep/5.;
+       const double rStepCE = (fOuterRadius - radOC- 2.5*CLHEP::mm)/numRCE;
+       for (int iR = 0; iR != numRCE; iR++) { 
+          const double r = radOC -1.*CLHEP::mm + iR*rStepCE;
+          for (int iPhi = 0; iPhi != numPhiCE; iPhi++) { 
+            const double phi = iPhi*stepPhiCE;
+             posCE[0] = r * std::cos(phi); posCE[1] = r * std::sin(phi);
+//	     if ((iR == 15) && (iPhi > 20) && (iPhi < 25)) fDebugIsOn = true;
+//	     if ((r < 225.) && (iPhi > 20) && (iPhi < 25)) fDebugIsOn = true;
+	     if ((std::abs(r - 205.997) < 1.) && (std::abs(phi) < 1.0)) fDebugIsOn = true;
+	     else fDebugIsOn = false;
+             this->GetFieldValue(posCE, bFieldCE);
+	     const double bNorm  = sqrt(bFieldCE[0]*bFieldCE[0] + bFieldCE[1]*bFieldCE[1]);
+	     const double bR = bFieldCE[0]*std::cos(phi) + bFieldCE[1]*std::sin(phi);
+	     const double bPhi = bFieldCE[1]*std::cos(phi) - bFieldCE[0]*std::sin(phi);
+	     
+             fOut << " " << posCE[0] << " " << posCE[1] << " " <<  posCE[2] << " " 
+                << bFieldCE[0]/CLHEP::tesla << " " << bFieldCE[1]/CLHEP::tesla << " " << bNorm/CLHEP::tesla 
+		<< " " << bR/CLHEP::tesla << " " << bPhi/CLHEP::tesla << std::endl;
+      }
+    }
+  }
+ }
+ fOut.close(); 
 }  
 
 void LBNFMagneticFieldPolyconeHorn::fillTrajectories(const double Point[3], double bx, double by) const {
@@ -356,6 +487,535 @@ void LBNFMagneticFieldPolyconeHorn::fillTrajectories(const double Point[3], doub
  // we flush, the destructor never called.. 
  fOutTraj.flush();
 }
+
+void LBNFMagneticFieldPolyconeHorn::TestDivergence(int opt) const {
+//
+// Test that it satisfy Maxwell equation, div B  = 0
+//
+// Since we compute in polar coordinate system, do it Cartesian.. 
+//
+   G4ThreeVector dir;
+   double pos[3]; 
+   size_t iPtZSel = fRadsInnerC.size()/2;
+   pos[2] = fZDCBegin[iPtZSel]; 
+   double radIC=0.;
+   double radOC=0.;   
+   radOC += 1.5*CLHEP::mm;
+   this->fillHornPolygonRadii(pos[2], &radIC, &radOC);
+   std::string fNameOut;
+   switch (opt) {
+     case 0:
+        dir = G4ThreeVector(std::sqrt(1.0-0.01), 0.1, 0.);
+	pos[0] = 1.1*radOC; pos[1] = 0.1; 
+	fNameOut=std::string("./LBNFMagneticFieldPolyconeHorn_TestDivergence_X_v1.txt");
+	break;
+     case 1: 
+        dir = G4ThreeVector(0.1, std::sqrt(1.0-0.01), 0.);
+	pos[1] = 1.1*radOC; pos[0] = 0.1; 
+	fNameOut=std::string("./LBNFMagneticFieldPolyconeHorn_TestDivergence_Y_v1.txt");
+	break;
+      case 2:
+        dir = G4ThreeVector(0.480729, sqrt(1.0 - (0.480729*0.480729)), 0.);
+	pos[0] = 1.1*radIC/std::sqrt(2.); pos[1] = pos[0]; 
+	fNameOut=std::string("./LBNFMagneticFieldPolyconeHorn_TestDivergence_U_v1.txt");
+	break;
+      default: 
+         std::cerr << "LBNFMagneticFieldPolyconeHorn::TestDivergence Valid switches so far are 0, 1 or 2" << std::endl;
+	 exit(1);
+   }
+   std::ofstream fOut(fNameOut.c_str());
+   fOut << " x y r bx by b dbdx dbdy obnablab " << std::endl;
+   const double step = 0.002*CLHEP::mm;
+   double deltaMaxCart = 0.;
+   const double range = fOuterRadius - fRadsOuterC[iPtZSel]- 2.5*CLHEP::mm; 
+   const int numPts = static_cast<int> (range/step);
+   std::cerr << " LBNFMagneticFieldPolyconeHorn::TestDivergence, number of pts " 
+             << numPts << " Z location for scan " << pos[2] << " radii " 
+	     << radIC << " / " << fOuterRadius << std::endl;
+   double bFieldPrev[3]; double bField[3]; double posPrevious[3];
+   for (size_t kk=0; kk != 3; kk++) { posPrevious[kk] = pos[kk];  bFieldPrev[kk] = 0.; }
+   double dbVal[3]; dbVal[2] = 0.; // assume Bz = 0.
+   double bdlIntegral = 0.;
+   for (int iStep = 0; iStep != numPts; iStep++) {
+     this->GetFieldValue(pos, bField);
+     const double bNorm = std::sqrt( bField[0]*bField[0] + bField[1]*bField[1]);
+     
+     if (bNorm < 1.0e-10) {
+       for (size_t k=0; k!=3; k++) {
+         bFieldPrev[k] = 0.;
+         posPrevious[k] = pos[k];
+         pos[k] += step*dir[k];
+       }
+        continue;
+     }
+     bdlIntegral += bField[0]*step*dir[1] - bField[1]*step*dir[0];
+     const double phi = std::atan2(pos[1], pos[0]);
+     if (iStep != 0) {
+       dbVal[0] = std::cos(phi) * (bField[0] - bFieldPrev[0])/(pos[0] - posPrevious[0]);
+       dbVal[1] = std::sin(phi) * (bField[1] - bFieldPrev[1])/(pos[1] - posPrevious[1]);
+       const double dd = (1.0/bNorm)*(dbVal[0] + dbVal[1]);
+       fOut << " " << pos[0] << " " << pos[1] << " " << std::sqrt(pos[0]*pos[0] + pos[1]*pos[1]) 
+            << " " << bField[0]/CLHEP::tesla << " " << bField[1]/CLHEP::tesla 
+            << " " << bNorm/CLHEP::tesla << " " 
+	    << dbVal[0]/bNorm << " " << dbVal[1]/bNorm << " " << dd << std::endl;
+       deltaMaxCart = std::max(std::abs(dd), deltaMaxCart);
+     }
+     for (size_t k=0; k!=3; k++) {
+       bFieldPrev[k] = bField[k];
+       posPrevious[k] = pos[k];
+       pos[k] += step*dir[k];
+     }
+  }
+  std::cerr << " LBNFMagneticFieldPolyconeHorn::TestDivergence, final max deviation (rel) " 
+            << deltaMaxCart  << " Integral bdl " << bdlIntegral/(CLHEP::tesla*CLHEP::meter) << std::endl;
+  fOut.close();	    
+//  std::cerr << " And quit for now " << std::endl; exit(2);
+
+}
+void LBNFMagneticFieldPolyconeHorn::getFieldFrom3DMapCurrentEqualizer(
+                              const double Point[3], double *Bfield) const {
+  
+  if (fDebugIsOn) std::cerr << " LBNFMagneticFieldPolyconeHorn::getFieldFrom3DMapCurrentEqualizer xyz  " 
+                            << Point[0] << " / " << Point[1] << " / " <<  Point[2] << std::endl;
+  for (int k=0; k !=3; k++) Bfield[k] = 0.;
+  if (fField3DMapCurrentEqualizer.size() == 0) return; // should not happen
+  if (Point[2] < fField3DMapCurrentEqualizerZMin) return;
+  const unsigned int iZ1 = 
+    static_cast<unsigned int>(std::floor((Point[2] - fField3DMapCurrentEqualizerZMin)/fField3DMapCurrentEqualizerZStep));
+  if( iZ1 >= fNumZPtsForCE) return;
+  const unsigned int iZ2 = (iZ1 == (fNumZPtsForCE-1)) ? iZ1 : (iZ1 + 1); 
+  if(fDebugIsOn) std::cerr << " ..... Z " << Point[2] << " indices " << iZ1 << " / " <<  iZ2 << std::endl;
+  double phi = std::atan2(Point[1], Point[0]); 
+  if (phi < 0.) phi += 2.0*M_PI;
+  const unsigned int iQuadrant = (unsigned int) std::floor(2.0*phi/M_PI);
+  const double phiFirst = phi - iQuadrant*M_PI/2.;
+  const unsigned int iPhi1 = 
+    static_cast<unsigned int>(phiFirst/fField3DMapCurrentEqualizerPhiStep);
+  const unsigned int iPhi2 = (iPhi1 == (fNumPhiPtsForCE-1)) ? 0 : (iPhi1 + 1); 
+    
+  if (fDebugIsOn) std::cerr << " ..... phi " << phi << " phiFirst " << phiFirst 
+                            << " indices " << iPhi1 << " / " <<  iPhi2 << std::endl;
+  const double rSqRequested = Point[0]*Point[0] + Point[1]*Point[1];
+  const double rSqZ1 =  rSqRequested - fField3DMapCurrentEqualizerRadSqAtZ[iZ1]; 
+  const double rSqZ2 =  rSqRequested - fField3DMapCurrentEqualizerRadSqAtZ[iZ2]; 
+  if ((rSqZ1 < 0.) && (rSqZ2 < 0.)) return;
+  double radOCAtZ = 0.; 
+  double radICAtZ = 0.; // irrelevant if no OC crossing betwen Z1 and Z2
+  if ((rSqZ1 < 0.) || (rSqZ2 < 0.))  {
+       this->fillHornPolygonRadii(Point[2], &radICAtZ,  &radOCAtZ);
+       if (rSqRequested < (radOCAtZ*radOCAtZ)) return;
+  }  
+  const unsigned int iR1Z1 = (rSqZ1 < 0.) ? 0 : std::floor(rSqZ1 /fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ1]);
+  const unsigned int iR2Z1 = (rSqZ1 < 0.) ? 0 : ((iR1Z1 == (fNumRPtsForCE-1)) ? iR1Z1 : (iR1Z1 + 1));   
+  const unsigned int iR1Z2 = (rSqZ2 < 0.) ? 0 : std::floor(rSqZ2 /fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ2]);
+  const unsigned int iR2Z2 = (rSqZ2 < 0.) ? 0 : ((iR1Z2 == (fNumRPtsForCE-1)) ? iR1Z2 : (iR1Z2 + 1)); 
+  if ((iR1Z1 >=  fNumRPtsForCE) || (iR1Z2 >=  fNumRPtsForCE)) return;
+  // bilinear interposlation on the phiXRsq plane, the linear interpolation on Z 
+  if (fDebugIsOn) std::cerr << " ..... RsQ, Z1 " << rSqZ1 << " at Z2 " << rSqZ2 << " indices " 
+                            << iR1Z1 << " / " <<  iR2Z1 << " / " << iR1Z2 << " / " <<  iR2Z2 << std::endl;
+  
+  const unsigned int ii1 = fNumZPtsForCE*(fNumRPtsForCE*iPhi1 + iR1Z1) + iZ1;
+  const unsigned int ii2 = fNumZPtsForCE*(fNumRPtsForCE*iPhi1 + iR2Z1) + iZ1;
+  const unsigned int ii3 = fNumZPtsForCE*(fNumRPtsForCE*iPhi2 + iR2Z1) + iZ1;
+  const unsigned int ii4 = fNumZPtsForCE*(fNumRPtsForCE*iPhi2 + iR1Z1) + iZ1;
+  const double ui = (iPhi2 == 0) ?  (phiFirst - (fNumPhiPtsForCE - 1)* 
+                                   fField3DMapCurrentEqualizerPhiStep)/ fField3DMapCurrentEqualizerPhiStep : 
+                     (phiFirst - iPhi1*fField3DMapCurrentEqualizerPhiStep)/fField3DMapCurrentEqualizerPhiStep;
+  		    
+  if (fDebugIsOn) std::cerr << " ..... ii indices " << ii1 << " / " << ii2 << " / " <<  ii3 << " / " << ii4 
+            << " ui " << ui << std::endl;
+  double bxIz1 = 0.; double byIz1 = 0.;
+  // Same at the point iZ2.. 
+  //
+  const unsigned int jj1 = fNumZPtsForCE*(fNumRPtsForCE*iPhi1 + iR1Z2) + iZ2;
+  const unsigned int jj2 = fNumZPtsForCE*(fNumRPtsForCE*iPhi1 + iR2Z2) + iZ2;
+  const unsigned int jj3 = fNumZPtsForCE*(fNumRPtsForCE*iPhi2 + iR2Z2) + iZ2;
+  const unsigned int jj4 = fNumZPtsForCE*(fNumRPtsForCE*iPhi2 + iR1Z2) + iZ2;
+  double bxIz2 = 0.; double byIz2 = 0.;
+  if (((iR2Z1 == iR1Z1) || (iR2Z2 == iR1Z2)) && (iR1Z1 != 0) &&
+       (iR1Z2 != 0) && (iR2Z1 != 0) && (iR2Z2 != 0) ) { // only do the interpolation in phi . Far away from the IC, 
+                                             // does not matter which interpolation table section we use.. Field too small.
+    std::map<unsigned int, std::pair<float, float> >::const_iterator itm1 = 
+         fField3DMapCurrentEqualizer.find(ii1);
+     std::map<unsigned int, std::pair<float, float> >::const_iterator itm4 = 
+         fField3DMapCurrentEqualizer.find(ii4);
+     const double bix1 = static_cast<double>(itm1->second.first);
+     const double biy1 = static_cast<double>(itm1->second.second);     
+     const double bix4 = static_cast<double>(itm4->second.first);
+     const double biy4 = static_cast<double>(itm4->second.second);
+     bxIz1 = (1. - ui)*bix1 + ui*bix4;
+     byIz1 = (1. - ui)*biy1 + ui*biy4;
+     if (iZ1 == iZ2) {
+       Bfield[0] = bxIz1;
+       Bfield[1] = byIz1;
+     } else { 
+       std::map<unsigned int, std::pair<float, float> >::const_iterator jtm1 = 
+       fField3DMapCurrentEqualizer.find(jj1);
+       std::map<unsigned int, std::pair<float, float> >::const_iterator jtm4 = 
+       fField3DMapCurrentEqualizer.find(jj4);
+       const double bjx1 = static_cast<double>(jtm1->second.first);
+       const double bjy1 = static_cast<double>(jtm1->second.second);     
+       const double bjx4 = static_cast<double>(jtm4->second.first);
+       const double bjy4 = static_cast<double>(jtm4->second.second);
+       bxIz2 = (1. - ui)*bjx1 + ui*bjx4;
+       byIz2 = (1. - ui)*bjy1 + ui*bjy4;
+       const double v = 
+          (Point[2] - fField3DMapCurrentEqualizerZMin 
+	            - iZ1*fField3DMapCurrentEqualizerZStep)/fField3DMapCurrentEqualizerZStep;
+       Bfield[0] = (1.0 - v)*bxIz1 + v*bxIz2;
+       Bfield[1] = (1.0 - v)*byIz1 + v*byIz2;
+     }
+     if (fDebugIsOn) std::cerr << " ....Phi/Z interpolation only.  " 
+                              << " Bfield " << Bfield[0] << " / " << Bfield[1] << std::endl;
+   } else {
+     if (rSqZ1 < 0.) {
+         std::map<unsigned int, std::pair<float, float> >::const_iterator jtm1 = 
+          fField3DMapCurrentEqualizer.find(jj1);
+         std::map<unsigned int, std::pair<float, float> >::const_iterator jtm2 = 
+          fField3DMapCurrentEqualizer.find(jj2);
+         std::map<unsigned int, std::pair<float, float> >::const_iterator jtm3 = 
+           fField3DMapCurrentEqualizer.find(jj3);
+         std::map<unsigned int, std::pair<float, float> >::const_iterator jtm4 = 
+           fField3DMapCurrentEqualizer.find(jj4);
+         const double bjx1 = static_cast<double>(jtm1->second.first);
+         const double bjy1 = static_cast<double>(jtm1->second.second);     
+         const double bjx2 = static_cast<double>(jtm2->second.first);
+         const double bjy2 = static_cast<double>(jtm2->second.second);     
+         const double bjx3 = static_cast<double>(jtm3->second.first);
+         const double bjy3 = static_cast<double>(jtm3->second.second);     
+         const double bjx4 = static_cast<double>(jtm4->second.first);
+         const double bjy4 = static_cast<double>(jtm4->second.second); 
+         const double tj = 
+	  std::max(std::abs((rSqZ2 - radOCAtZ*radOCAtZ)/fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ2]), 1.); // Approximate!. 
+         bxIz2 = (1. - ui)*(1.0 - tj)*bjx1 + (1.0 - ui)*tj*bjx2 + ui*tj*bjx3 + (1.0 - tj)*ui*bjx4 ;
+         byIz2 = (1. - ui)*(1.0 - tj)*bjy1 + (1.0 - ui)*tj*bjy2 + ui*tj*bjy3 + (1.0 - tj)*ui*bjy4 ;
+         if (fDebugIsOn) {
+           std::cerr << " tj " << tj << " bjxs " << bjx1 << " / " << bjx2 << " / " << bjx3 << " / " << bjx4 << std::endl;
+           std::cerr << " bjys " << bjy1 << " / " << bjy2 << " / " << bjy3 << " / " << bjy4 << std::endl;
+           std::cerr << " bxIz2 " << bxIz2 << " byIz2 " << byIz2 << std::endl;
+         }
+         const double v = 
+          (Point[2] - fField3DMapCurrentEqualizerZMin 
+	            - iZ1*fField3DMapCurrentEqualizerZStep)/fField3DMapCurrentEqualizerZStep;
+         Bfield[0] =  v*bxIz2;
+         Bfield[1] =  v*byIz2; 
+         if (fDebugIsOn) std::cerr << " ....    v " << v << " Bfield " << Bfield[0] << " / " << Bfield[1] << std::endl;
+     } else if (rSqZ2 < 0.) { 
+       std::map<unsigned int, std::pair<float, float> >::const_iterator itm1 = 
+         fField3DMapCurrentEqualizer.find(ii1);
+       std::map<unsigned int, std::pair<float, float> >::const_iterator itm2 = 
+         fField3DMapCurrentEqualizer.find(ii2);
+       std::map<unsigned int, std::pair<float, float> >::const_iterator itm3 = 
+         fField3DMapCurrentEqualizer.find(ii3);
+       std::map<unsigned int, std::pair<float, float> >::const_iterator itm4 = 
+         fField3DMapCurrentEqualizer.find(ii4);
+       const double bix1 = static_cast<double>(itm1->second.first);
+       const double biy1 = static_cast<double>(itm1->second.second);     
+       const double bix2 = static_cast<double>(itm2->second.first);
+       const double biy2 = static_cast<double>(itm2->second.second);     
+       const double bix3 = static_cast<double>(itm3->second.first);
+       const double biy3 = static_cast<double>(itm3->second.second);     
+       const double bix4 = static_cast<double>(itm4->second.first);
+       const double biy4 = static_cast<double>(itm4->second.second);
+       const double ti =  
+        std::max(std::abs((rSqZ1 - radOCAtZ*radOCAtZ)/fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ1]) , 1.);
+       bxIz1 = (1. - ui)*(1.0 - ti)*bix1 + (1.0 - ui)*ti*bix2 + ui*ti*bix3 + (1.0 - ti)*ui*bix4 ;
+       byIz1 = (1. - ui)*(1.0 - ti)*biy1 + (1.0 - ui)*ti*biy2 + ui*ti*biy3 + (1.0 - ti)*ui*biy4 ;
+       if (fDebugIsOn) { 
+         std::cerr << " ui " << ui << " ti " << ti << std::endl;
+         std::cerr << " bixs " << bix1 << " / " << bix2 << " / " << bix3 << " / " << bix4 << std::endl;
+         std::cerr << " biys " << biy1 << " / " << biy2 << " / " << biy3 << " / " << biy4 << std::endl;
+         std::cerr << " bxIz1 " << bxIz1 << " byIz1 " << byIz1 << std::endl;
+       }
+         const double v = 
+          (Point[2] - fField3DMapCurrentEqualizerZMin 
+	            - iZ1*fField3DMapCurrentEqualizerZStep)/fField3DMapCurrentEqualizerZStep;
+       Bfield[0] = (1.0 - v)*bxIz1;
+       Bfield[1] = (1.0 - v)*byIz1; 
+       if (fDebugIsOn) std::cerr << " ....    v " << v << " Bfield " << Bfield[0] << " / " << Bfield[1] << std::endl;
+     
+     } else {
+       std::map<unsigned int, std::pair<float, float> >::const_iterator itm1 = 
+         fField3DMapCurrentEqualizer.find(ii1);
+       std::map<unsigned int, std::pair<float, float> >::const_iterator itm2 = 
+         fField3DMapCurrentEqualizer.find(ii2);
+       std::map<unsigned int, std::pair<float, float> >::const_iterator itm3 = 
+         fField3DMapCurrentEqualizer.find(ii3);
+       std::map<unsigned int, std::pair<float, float> >::const_iterator itm4 = 
+         fField3DMapCurrentEqualizer.find(ii4);
+       const double bix1 = static_cast<double>(itm1->second.first);
+       const double biy1 = static_cast<double>(itm1->second.second);     
+       const double bix2 = static_cast<double>(itm2->second.first);
+       const double biy2 = static_cast<double>(itm2->second.second);     
+       const double bix3 = static_cast<double>(itm3->second.first);
+       const double biy3 = static_cast<double>(itm3->second.second);     
+       const double bix4 = static_cast<double>(itm4->second.first);
+       const double biy4 = static_cast<double>(itm4->second.second);
+       const double ti = 
+        (rSqZ1 - iR1Z1*fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ1])/fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ1];
+       bxIz1 = (1. - ui)*(1.0 - ti)*bix1 + (1.0 - ui)*ti*bix2 + ui*ti*bix3 + (1.0 - ti)*ui*bix4 ;
+       byIz1 = (1. - ui)*(1.0 - ti)*biy1 + (1.0 - ui)*ti*biy2 + ui*ti*biy3 + (1.0 - ti)*ui*biy4 ;
+       if (fDebugIsOn) { 
+         std::cerr << " ui " << ui << " ti " << ti << std::endl;
+         std::cerr << " bixs " << bix1 << " / " << bix2 << " / " << bix3 << " / " << bix4 << std::endl;
+         std::cerr << " biys " << biy1 << " / " << biy2 << " / " << biy3 << " / " << biy4 << std::endl;
+         std::cerr << " bxIz1 " << bxIz1 << " byIz1 " << byIz1 << std::endl;
+       }
+       if (iZ1 == iZ2) {
+         Bfield[0] = bxIz1;
+         Bfield[1] = byIz1;
+       } else { 
+         std::map<unsigned int, std::pair<float, float> >::const_iterator jtm1 = 
+          fField3DMapCurrentEqualizer.find(jj1);
+         std::map<unsigned int, std::pair<float, float> >::const_iterator jtm2 = 
+          fField3DMapCurrentEqualizer.find(jj2);
+         std::map<unsigned int, std::pair<float, float> >::const_iterator jtm3 = 
+           fField3DMapCurrentEqualizer.find(jj3);
+         std::map<unsigned int, std::pair<float, float> >::const_iterator jtm4 = 
+           fField3DMapCurrentEqualizer.find(jj4);
+         const double bjx1 = static_cast<double>(jtm1->second.first);
+         const double bjy1 = static_cast<double>(jtm1->second.second);     
+         const double bjx2 = static_cast<double>(jtm2->second.first);
+         const double bjy2 = static_cast<double>(jtm2->second.second);     
+         const double bjx3 = static_cast<double>(jtm3->second.first);
+         const double bjy3 = static_cast<double>(jtm3->second.second);     
+         const double bjx4 = static_cast<double>(jtm4->second.first);
+         const double bjy4 = static_cast<double>(jtm4->second.second); 
+         const double tj =
+	  (rSqZ2 - iR1Z2*fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ1])/fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ2];
+         bxIz2 = (1. - ui)*(1.0 - tj)*bjx1 + (1.0 - ui)*tj*bjx2 + ui*tj*bjx3 + (1.0 - tj)*ui*bjx4 ;
+         byIz2 = (1. - ui)*(1.0 - tj)*bjy1 + (1.0 - ui)*tj*bjy2 + ui*tj*bjy3 + (1.0 - tj)*ui*bjy4 ;
+         if (fDebugIsOn) {
+           std::cerr << " tj " << tj << " bjxs " << bjx1 << " / " << bjx2 << " / " << bjx3 << " / " << bjx4 << std::endl;
+           std::cerr << " bjys " << bjy1 << " / " << bjy2 << " / " << bjy3 << " / " << bjy4 << std::endl;
+           std::cerr << " bxIz2 " << bxIz2 << " byIz2 " << byIz2 << std::endl;
+         }
+         const double v = 
+          (Point[2] - fField3DMapCurrentEqualizerZMin 
+	            - iZ1*fField3DMapCurrentEqualizerZStep)/fField3DMapCurrentEqualizerZStep;
+         Bfield[0] = (1.0 - v)*bxIz1 + v*bxIz2;
+         Bfield[1] = (1.0 - v)*byIz1 + v*byIz2;
+         if (fDebugIsOn) std::cerr << " ....    v " << v << " Bfield " << Bfield[0] << " / " << Bfield[1] << std::endl;
+       }
+     } // both rSqZ1 and rSqZ2 positiv  
+  }
+  if (iQuadrant == 0) return;
+  double bfQ[2]; bfQ[0] = Bfield[0]; bfQ[1] = Bfield[1];
+  switch (iQuadrant ) {
+    case 1:
+       Bfield[0] = -bfQ[1]; Bfield[1] = bfQ[0]; break;
+    case 2:
+       Bfield[0] = -bfQ[0]; Bfield[1] = -bfQ[1]; break;
+    case 3:
+       Bfield[0] = bfQ[1]; Bfield[1] = -bfQ[0]; break;
+  }     
+  return;
+}
+void LBNFMagneticFieldPolyconeHorn::fill3DMapCurrentEqualizer() const {
+   //
+   if (fFileNameFieldMapForCE != std::string("?")) {
+     this->readFieldMapCurrentEqualizer();
+     fDebugIsOn = false;
+//     this->dumpField();
+     return;
+   }  
+   
+   if (fDebugIsOn) std::cerr << " LBNFMagneticFieldPolyconeHorn::fill3DMapCurrentEqualizer, starting .. " << std::endl;
+   const G4double current = fHornCurrent/CLHEP::ampere/1000.;
+   double magBField = current / (5./CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG 
+  // The 1/r dependence is included in the map. 
+   fField3DMapCurrentEqualizerRadSqAtZ.clear();
+   const double AQuad = fCurrentEqualizerQuadAmpl/100.; // temporary convention.. 
+   fNumZPtsForCE = 400; // a bit arbitrary... 
+   fNumRPtsForCE = 200;
+   fNumPhiPtsForCE = 128;
+   fField3DMapCurrentEqualizerZMin = fZDCBegin[0];
+   fField3DMapCurrentEqualizerZStep = fEffectiveLength/(fNumZPtsForCE-1);
+   fField3DMapCurrentEqualizerPhiStep = (M_PI/2.)/(fNumPhiPtsForCE-1); // Only one quadrant.. 
+   const int numWires = 500; // Really arbitrary.. 
+   const double phiWStep = 2.0*M_PI/numWires; // Over two pi, full sources. 
+   for (unsigned int iZ = 0; iZ != fNumZPtsForCE; iZ++) {
+//     std::cerr << " At Z index " << iZ << std::endl;
+     const double z = fField3DMapCurrentEqualizerZMin + iZ * fField3DMapCurrentEqualizerZStep;
+     double radIC=0.;
+     double radOC=0.;   
+     this->fillHornPolygonRadii(z, &radIC, &radOC);
+     fField3DMapCurrentEqualizerRadSqAtZ.push_back(radOC*radOC);
+     double stepRadial = (fOuterRadius*fOuterRadius - radOC*radOC)/(fNumRPtsForCE-1);
+     fField3DMapCurrentEqualizerRadSqRStepAtZ.push_back(stepRadial);
+     double zFactAzi = 1.0e-6;
+     switch(hornNumber) {
+        case 0:
+        case 2:
+	  zFactAzi = ((z - fZDCBegin[0]) > 0.) ? (z - fZDCBegin[0])/fCurrentEqualizerLongAbsLength : 1.0e-6;
+	  break;
+	case 1:
+	  zFactAzi = ((fZDCBegin[fZDCBegin.size() -1] - z) > 0.) ? 
+	                 (fZDCBegin[fZDCBegin.size() -1] - z)/fCurrentEqualizerLongAbsLength : 1.0e-6; 
+	  break;
+	default:
+	 zFactAzi = 1.0e-6; // undefined, only 3 horns   
+      }
+      const double factCE = std::exp(-1.0*std::abs(zFactAzi));
+     if (fDebugIsOn) {
+         std::cerr << " At z = " << z << "radIC " << radIC << " radOC " 
+                               << radOC << " zFactAzi " <<  factCE << " " << magBField << std::endl;
+         std::cerr << " Size of the map " << fField3DMapCurrentEqualizer.size() << std::endl;
+      }
+     for (unsigned int iR=0; iR != fNumRPtsForCE; iR++) {
+     // Choose a quadratic spacing... 
+       const double r = 1.0e-12 + sqrt(radOC*radOC + iR*stepRadial); // 1 microns to avoid numerics 
+       for (unsigned int iPhi=0; iPhi != fNumPhiPtsForCE; iPhi++) {
+         const double phi = iPhi*fField3DMapCurrentEqualizerPhiStep;
+         const double xP = r * std::cos(phi);
+	 const double yP = r * std::sin(phi);
+	 double bX = 0.; double bY = 0.;
+	 // Discretize the current density on the conductor. Normalize to the unform current density, 
+	 //  
+	 double sumCurrent = 0.;
+         for (int iW=0;  iW != numWires; iW++) {
+           const double phiW =  1.0e-4 + phiWStep*(iW-1);
+	   const double xW = radOC*std::cos(phiW);
+	   const double yW = radOC*std::sin(phiW);
+           const double xWf = xP - xW;
+           const double yWf = yP - yW;
+           const double phiff = atan2(yWf, xWf);
+           const double radff = std::sqrt(xWf*xWf + yWf*yWf);
+           const double iDens = 1.0 + AQuad*factCE*std::abs(sin(2.0*phiW));
+	   sumCurrent += iDens;
+	   const double iDensByR = iDens/radff;
+	   bX -= iDensByR*std::sin(phiff);
+	   bY += iDensByR*std::cos(phiff);
+	   if (std::isnan(bX) || std::isnan(bY) || std::isinf(bX) || std::isinf(bY)) {
+	     std::cerr << " Numerics problem, xP " << xP << " yP " << yP << " iW " 
+	               << iW << " xWf " << xWf << " yWf " << yWf << std::endl;
+		std::cerr << " And quit here ! " << std::endl;       
+	     exit(2);       
+	   }
+	 }
+	 if (sumCurrent < 1.0e-10) { bX = 0.; bY = 0.; } else { 
+	    bX *=magBField/sumCurrent; bY *= magBField/sumCurrent; 
+	 }
+	 const unsigned int ii = fNumZPtsForCE*(fNumRPtsForCE*iPhi + iR) + iZ;
+	 fField3DMapCurrentEqualizer.emplace(ii, 
+	   std::pair<float, float>(static_cast<float>(bX), static_cast<float>(bY)));
+       } // On phi;
+    } // on R 
+  } // on Z
+  /*
+   std::cerr << " ... size of final Field map .. " << fField3DMapCurrentEqualizer.size() << std::endl;//
+   std::map<unsigned int, std::pair<float, float> >::const_iterator itCheck0 = 
+     	fField3DMapCurrentEqualizer.find(84029);
+   std::cerr << " Check map at location 84029 " << itCheck0->second.first << " / " << itCheck0->second.second << std::endl;
+   std::map<unsigned int, std::pair<float, float> >::const_iterator itCheck1 = 
+     	fField3DMapCurrentEqualizer.find(84009);
+   std::cerr << " Check map at location 84009 " << itCheck1->second.first << " / " << itCheck1->second.second << std::endl;
+   std::map<unsigned int, std::pair<float, float> >::const_iterator itCheck2 = 
+     	fField3DMapCurrentEqualizer.find(86009);
+   std::cerr << " Check map at location 86009 " << itCheck2->second.first << " / " << itCheck2->second.second << std::endl;
+     	
+  */	
+   fDebugIsOn = false;
+//   this->dumpField();
+   //
+   // Write the map out .. 
+   //
+   this->writeFieldMapCurrentEqualizer();
+//   std::cerr << " And quit !. " << std::endl; exit(2);
+   
+}
+
+void LBNFMagneticFieldPolyconeHorn::writeFieldMapCurrentEqualizer() const {
+
+   std::ostringstream fNameOutStrStr; 
+   fNameOutStrStr << "./FieldMapCEQ_Horn_" << (hornNumber +1) 
+                  << "_LAbs_" << static_cast<int>(fCurrentEqualizerLongAbsLength) 
+		  << "_Quad_" << static_cast<int>(fCurrentEqualizerQuadAmpl) 
+		  << "_NZ_" << fNumZPtsForCE << "_NR_" << fNumRPtsForCE 
+		  << "_NP_" << fNumPhiPtsForCE << ".dat";
+   std::string fNameOutStr(fNameOutStrStr.str()); 
+   std::ofstream fOutDat (fNameOutStr.c_str(), std::ios::out | std::ios::binary);
+   const char *pTmp1 = (const char*) &fCurrentEqualizerLongAbsLength;
+   fOutDat.write(pTmp1, sizeof(double));
+   const char *pTmp2 = (const char*) &fCurrentEqualizerQuadAmpl;
+   fOutDat.write(pTmp2, sizeof(double));
+   char *pTmp = (char*) &fNumZPtsForCE;
+   fOutDat.write(pTmp, sizeof(unsigned int));
+   pTmp = (char*) &fNumRPtsForCE;
+   fOutDat.write(pTmp, sizeof(unsigned int));
+   pTmp = (char*) &fNumPhiPtsForCE;
+   fOutDat.write(pTmp, sizeof(unsigned int));
+   size_t lTotMap =   fField3DMapCurrentEqualizer.size(); 		  
+   pTmp = (char*) &lTotMap;
+   fOutDat.write(pTmp, sizeof(size_t));   		  
+   for (std::map<unsigned int, std::pair<float, float> >::const_iterator it = fField3DMapCurrentEqualizer.begin(); 
+                     it != fField3DMapCurrentEqualizer.end(); it++) {
+	unsigned int ii = it->first;
+        pTmp = (char*) &ii;
+        fOutDat.write(pTmp, sizeof(unsigned int));   		  
+	float bb[2];
+	bb[0] = it->second.first;
+	bb[1] = it->second.second;
+        pTmp = (char*) &bb[0];
+        fOutDat.write(pTmp, 2*sizeof(float));   		  
+   }
+   fOutDat.close();		     
+
+}
+
+void LBNFMagneticFieldPolyconeHorn::readFieldMapCurrentEqualizer() const {
+   
+   std::ifstream fInDat(fFileNameFieldMapForCE.c_str(), std::ios::in | std::ios::binary);
+   if (!fInDat.is_open()) {
+     std::string msg(" LBNFMagneticFieldPolyconeHorn::readFieldMapCurrentEqualizer, could not open file ");
+     msg +=  fFileNameFieldMapForCE;
+     G4Exception("LBNFMagneticFieldPolyconeHorn::readFieldMapCurrentEqualizer", " ",  RunMustBeAborted, msg.c_str());		
+   }
+   char *pTmp1 = (char*) &fCurrentEqualizerLongAbsLength;
+   fInDat.read(pTmp1, sizeof(double));
+   char *pTmp2 = (char*) &fCurrentEqualizerQuadAmpl;
+   fInDat.read(pTmp2, sizeof(double));
+   char *pTmp = (char*) &fNumZPtsForCE;
+   fInDat.read(pTmp, sizeof(unsigned int));
+   pTmp = (char*) &fNumRPtsForCE;
+   fInDat.read(pTmp, sizeof(unsigned int));
+   pTmp = (char*) &fNumPhiPtsForCE;
+   fInDat.read(pTmp, sizeof(unsigned int));
+   size_t lTotMap = 0;
+   pTmp = (char*) &lTotMap;
+   fInDat.read(pTmp, sizeof(size_t));
+   std::cerr << " LBNFMagneticFieldPolyconeHorn::readFieldMapCurrentEqualizer " 
+             << std::endl << " ...... Size of map in file " 
+             <<  lTotMap << " Grid " << fNumZPtsForCE << " /  " << fNumRPtsForCE << " / " << fNumPhiPtsForCE << std::endl;  		  
+   for (size_t i=0; i!= lTotMap; i++) {
+	unsigned int ii = 0;
+        pTmp = (char*) &ii;
+        fInDat.read(pTmp, sizeof(unsigned int));   		  
+	float bb[2];
+        pTmp = (char*) &bb[0];
+        fInDat.read(pTmp, 2*sizeof(float)); 
+	fField3DMapCurrentEqualizer.emplace(ii, std::pair<float, float>(bb[0], bb[1]));  		  
+   }
+   fField3DMapCurrentEqualizerZMin = fZDCBegin[0];
+   fField3DMapCurrentEqualizerZStep = fEffectiveLength/(fNumZPtsForCE - 1);
+   fField3DMapCurrentEqualizerPhiStep = (M_PI/2.)/(fNumPhiPtsForCE-1); // Only one quadrant.. 
+   fField3DMapCurrentEqualizerRadSqRStepAtZ.clear();
+   fField3DMapCurrentEqualizerRadSqAtZ.clear();
+   for (unsigned int iZ = 0; iZ != fNumZPtsForCE; iZ++) {
+//     std::cerr << " At Z index " << iZ << std::endl;
+     const double z = fField3DMapCurrentEqualizerZMin + iZ * fField3DMapCurrentEqualizerZStep;
+     double radIC=0.;
+     double radOC=0.;   
+     this->fillHornPolygonRadii(z, &radIC, &radOC);
+     fField3DMapCurrentEqualizerRadSqAtZ.push_back(radOC*radOC);
+     double stepRadial = (fOuterRadius*fOuterRadius - radOC*radOC)/(fNumRPtsForCE-1);
+     fField3DMapCurrentEqualizerRadSqRStepAtZ.push_back(stepRadial);
+   }
+   fInDat.close();
+   this->dumpField();
+   std::cerr << " And quit !. " << std::endl; exit(2);
+   
+} 
 LBNFMagneticFieldPolyconeHorn::~LBNFMagneticFieldPolyconeHorn() {
    std::cerr << " Closing Output Trajectory file in LBNFMagneticFieldPolyconeHorn " << std::endl;
    if (fOutTraj.is_open()) fOutTraj.close();
