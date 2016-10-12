@@ -27,6 +27,9 @@ class G4VisAttributes;
 class LBNEMagneticField;
 class LBNEMagneticFieldIC;
 class LBNEMagneticFieldOC;
+// After discussing how to support LBNFnano, we might uncomment the line with "LBNFNano" variables. 
+// Actually, having declared should not cuase problems 
+class LBNFNanoMagneticField;
 
 class LBNEDetectorConstruction : public G4VUserDetectorConstruction
 {
@@ -34,6 +37,11 @@ public:
   
   LBNEDetectorConstruction();
   ~LBNEDetectorConstruction();
+  
+  // We will construct the conventional HEP LBNF nano detector using 
+  // standard G4 Hits.. Hence, this. 
+  // For LBNF Nano.. 
+  // virtual void ConstructSDandField();
  
   void Initialize();
 
@@ -88,6 +96,7 @@ private:
   std::vector<double> fCurrentEqualizerQuadAmpl; // 
   std::vector<double> fCurrentEqualizerOctAmpl; // 
   std::vector<double> fCurrentMultiplier; // 
+  std::vector<std::string> fFileNameFieldMapForCE; // file name from pre-build maps. 
 
   // Dimensions of (world-volume) pertinent features
   G4double fRockRadius;
@@ -120,7 +129,7 @@ private:
   // Define steel, concrete downstream width of absorber and simple geometry variables
   G4double fDwStrAbsSteelWidth; 
   G4double fDwStrAbsConcreteWidth;
- 
+  
   void PrintDetectorGeometry();
   void PrintDetectorGeometry(const G4String &desc, 
            const G4String &name);
@@ -135,7 +144,7 @@ private:
 // New v3.x construction.
 //	   
   void ConstructUpstreamTarget(G4PVPlacement *phys); 
-
+   
 //
 //LBNE stuff
 
@@ -200,6 +209,7 @@ private:
   G4Element *elC;
   G4Element *elN;
   G4Element *elO;
+  G4Element *elFe;
   
   // Materials
   G4Material* Vacuum;
@@ -291,7 +301,28 @@ private:
  //
  double fZCoordForPerfectFocusing; 
  mutable double fRCoordOutOfTarget;  // Mutable, because set as we are building the geometry.. 
-   
+  //
+  // August, Sept 2016. Start constructing the propose LBNFNano Spectrometer. 
+  //
+  bool fConstructLBNFNano;
+  bool fInstallLBNFNanoUpstreamMicroStrip;
+  bool fInstallLBNFNanoMiddleMicroStrip;
+  bool fInstallLBNFNanoDownstreamMicroStrip;
+  bool fInstallLBNFNanoMagnetUpstr;
+  bool fInstallLBNFNanoMagnetDwnstr;
+  bool fInstallLBNFNanoCerenkov;
+  bool fInstallLBNFNanoCalorimeter;
+  double fLengthUpstrLBNFNanoMagnet; // Needed to establish the 1rst order field map. 
+  double fZPosUpstrLBNFNanoMagDwnstrEdge;
+  double fXWidthUpstrLBNFNanoField, fYWidthUpstrLBNFNanoField;
+  double fLengthDwnstrLBNFNanoMagnet; 
+  double fZPosDwnstrLBNFNanoMagDwnstrEdge;
+  double fXWidthDwnstrLBNFNanoField, fYWidthDwnstrLBNFNanoField;
+  G4LogicalVolume *fLBNFNanoLogVol;
+  // To be transfered to the output file.... 
+  std::vector<std::pair<char, double> > fSiliconPlaneDataLBNFNano;
+  LBNFNanoMagneticField *fLBNFNanoMagneticField;
+ 
  public:
  
   inline void SetHornCurrent(G4double val) { fHornCurrent = val; }
@@ -304,6 +335,7 @@ private:
   inline double GetZCoordForPerfectFocusing() const {return fZCoordForPerfectFocusing;}
   inline void SetRCoordOutOfTarget(double r) const {fRCoordOutOfTarget = r;} // Pseudo Const, G4User inheritance too strict.. 
   inline double GetRCoordOutOfTarget() const {return fRCoordOutOfTarget;}
+  inline LBNFNanoMagneticField* GetLBNFNanoMagneticField () const { return fLBNFNanoMagneticField;} 
 
    // Define downstream width of concrete and steel for simple geometry of absorber
   inline void SetDwStrAbsConcreteWidth(G4double l) { fDwStrAbsConcreteWidth = l;}
@@ -314,12 +346,50 @@ private:
 
    inline void SetCurrentEqualizerLongAbsLength(size_t kH, double v) {if (kH < 3) fCurrentEqualizerLongAbsLength[kH] = v;}
    inline void SetCurrentEqualizerQuadAmpl(size_t kH, double v) {if (kH < 3) fCurrentEqualizerQuadAmpl[kH] = v;}
+   inline void SetFileNameFieldMapForCE(size_t kH, std::string s) 
+       {if (kH < 3) fFileNameFieldMapForCE[kH] = s;}
    inline void SetCurrentEqualizerOctAmpl(size_t kH, double v) {if (kH < 3) fCurrentEqualizerOctAmpl[kH] = v;}
    inline void SetCurrentMultipiler(size_t kH, double v) {if (kH < 3) fCurrentMultiplier[kH] = v;}
-  
+  //
+  // August, Sept/Oct 2016. Start constructing the propose LBNFNano Spectrometer.
+  // Not ready for prime time, unless we plane the entire LBNFNano code  
+  //
+  /*
+   inline void SetConstructLBNFNano(bool t) { 
+      fConstructLBNFNano = t;
+      if (t) {  
+        fInstallLBNFNanoUpstreamMicroStrip = true;
+        fInstallLBNFNanoMiddleMicroStrip = true;
+        fInstallLBNFNanoDownstreamMicroStrip = true;
+        fInstallLBNFNanoMagnetUpstr = true;
+        fInstallLBNFNanoMagnetDwnstr = true;
+        fInstallLBNFNanoCerenkov = false;
+        fInstallLBNFNanoCalorimeter = false;
+     }
+   } 
+   inline bool GetConstructLBNFNano() const { return fConstructLBNFNano; }
+   inline double GetZEndofLBNFNano() const {
+     LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance(); 
+     return (100.0 + volP->GetLBNFNanoPosition()[2] + 0.5*fLengthUpstrLBNFNanoMagnet); 
+   } // Approximate.. This is the end of the chase.
+   
+   inline size_t GetNumSiliconPlane() const { return  fSiliconPlaneDataLBNFNano.size(); }
+   inline char GetSilPlaneOrientLBNFNano(size_t k) const {
+      if (k >= fSiliconPlaneDataLBNFNano.size()) return '?';
+      return fSiliconPlaneDataLBNFNano[k].first;
+   }
+   inline double GetSilPlaneZPosLBNFNano(size_t k) const { 
+      if (k >= fSiliconPlaneDataLBNFNano.size()) return '?';
+      return fSiliconPlaneDataLBNFNano[k].second;
+   }
+   // 
+   // To be used to digitize.. Possibly, fiducial cuts. Takes the largest, assumed to be the Downstream one. 
+   inline double GetXWidthDwnstrLBNFNanoField() const { return fXWidthDwnstrLBNFNanoField; } 
+   inline double GetYWidthDwnstrLBNFNanoField() const { return fYWidthDwnstrLBNFNanoField; } 
+   */
  private:
    void checkMaterialInHAGDML(const G4LogicalVolume *lVol) const;
-
+   void DoConstructLBNFNano();
 };
 #endif
 
