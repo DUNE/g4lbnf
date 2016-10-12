@@ -43,6 +43,7 @@ private:
    std::vector<G4UIcmdWithADoubleAndUnit*>  SetHornsDeltaEccentricityIO;
    std::vector<G4UIcmdWithADoubleAndUnit*>  SetHornsDeltaEllipticityI;
    std::vector<G4UIcmdWithADoubleAndUnit*>  SetHornsCurrentEqualizerLongAbsLength;
+   std::vector<G4UIcmdWithAString*>  SetFileNameFieldMapForCE;
    std::vector<G4UIcmdWithADouble*>  SetHornsCurrentEqualizerQuadAmpl;
    std::vector<G4UIcmdWithADouble*>  SetHornsCurrentEqualizerOctAmpl;
    std::vector<G4UIcmdWithADouble*>  SetHornsCurrentMultiplier;
@@ -60,7 +61,11 @@ private:
 
   
    G4UIcmdWithADoubleAndUnit*    ZCoordForPerfectFocusing;
-
+   // 
+   // August, September 2016 .. 
+   //
+   // G4UIcmdWithABool*           ConstructLBNFNano;  // simplified absorber  
+   
 };
 
 #endif
