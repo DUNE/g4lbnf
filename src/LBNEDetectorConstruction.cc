@@ -75,6 +75,7 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
   fDeltaEccentricityIO.resize(5); // max number of horns 
   fDeltaEllipticityI.resize(5); // max number of horns 
   fCurrentEqualizerLongAbsLength.resize(5);
+  fFileNameFieldMapForCE.resize(5);
   fCurrentEqualizerQuadAmpl.resize(5);
   fCurrentEqualizerOctAmpl.resize(5);
   fCurrentMultiplier.resize(5);
@@ -84,6 +85,7 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
   for (size_t k=0; k!= fCurrentEqualizerQuadAmpl.size(); k++) fCurrentEqualizerQuadAmpl[k] = 0.;
   for (size_t k=0; k!= fCurrentEqualizerOctAmpl.size(); k++) fCurrentEqualizerOctAmpl[k] = 0.;
   for (size_t k=0; k!= fCurrentMultiplier.size(); k++) fCurrentMultiplier[k] = 1.;
+  for (size_t k=0; k!= fFileNameFieldMapForCE.size(); k++) fFileNameFieldMapForCE[k] = std::string("?");
 // 
 // for Perfect Focusing setting.. All Pions tracks withh be destroyed and recereated with px = py =pz 
 // in Stepping Action, should the Post Step Z coord. be greater than.. 
@@ -96,6 +98,17 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
    fDisableMask = false;  
    fExpandAlLayers = false;
    fRemoveLayers = 0;
+   //
+   // August/September 2016.  Under construction..  
+   //
+   fConstructLBNFNano = false; // We do not want to depress Jim H., so, it is off.. 
+   fInstallLBNFNanoUpstreamMicroStrip = false;
+   fInstallLBNFNanoMiddleMicroStrip = false;
+   fInstallLBNFNanoDownstreamMicroStrip = false;
+   fInstallLBNFNanoMagnetUpstr = false;
+   fInstallLBNFNanoMagnetDwnstr = false;
+   fInstallLBNFNanoCerenkov = false;
+   fInstallLBNFNanoCalorimeter = false;
 }
 
 
@@ -161,7 +174,7 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   G4Element* elTi = new G4Element("Titanium"  ,"Ti" , 22., 47.867*CLHEP::g/CLHEP::mole); 
   G4Element* elCr = new G4Element("Chromium"  ,"Cr" , 24., 51.9961*CLHEP::g/CLHEP::mole); 
   G4Element* elMn = new G4Element("Manganese"  ,"Mn" , 25., 54.938*CLHEP::g/CLHEP::mole); 
-  G4Element* elFe = new G4Element("Iron"  ,"Fe" , 26., 55.85*CLHEP::g/CLHEP::mole); 
+  elFe = new G4Element("Iron"  ,"Fe" , 26., 55.85*CLHEP::g/CLHEP::mole); 
   G4Element* elNi = new G4Element("Nickel"  ,"Ni" , 28., 58.6934*CLHEP::g/CLHEP::mole); 
   G4Element* elCu = new G4Element("Copper"  ,"Cu" , 29., 63.546*CLHEP::g/CLHEP::mole); 
   G4Element* elHg = new G4Element("Mercury"  ,"Hg" , 80., 200.59*CLHEP::g/CLHEP::mole); 
@@ -342,6 +355,15 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
                 " ",  FatalErrorInArgument, mess.c_str());
   }
   
+  if (fConstructLBNFNano) {
+    new G4Material("Silicon", 14, 28.0855*CLHEP::g/CLHEP::mole, 2.329*CLHEP::g/CLHEP::cm3); 
+    G4Element* elSr = new G4Element("Strontium"  ,"Sr" , 38., 87.62*CLHEP::g/CLHEP::mole); 
+    G4Material* myFerrite = new G4Material("FerriteC8", 5.*CLHEP::g/CLHEP::cm3, 3);
+    myFerrite->AddElement(elSr, 1);
+    myFerrite->AddElement(elO, 19);
+    myFerrite->AddElement(elFe, 12);
+  }
+  
 }
 G4VisAttributes* LBNEDetectorConstruction::GetMaterialVisAttrib(G4String mName){
   G4VisAttributes* visAtt;
@@ -369,7 +391,6 @@ void LBNEDetectorConstruction::DestroyMaterials()
 }
 
 G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
-
 
   if (fHasBeenConstructed) {
      std::cerr << " WARNING: LBNEDetectorConstruction::Construct, already done, skip " << std::endl;
@@ -585,13 +606,22 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	if (std::abs(fCurrentEqualizerOctAmpl[iH]) > 1.0e-6)
 	  fieldHorn->SetCurrentEqualizerOctAmpl(fCurrentEqualizerOctAmpl[iH]);	  
 	fieldHorn->SetCurrentEqualizerLongAbsLength(fCurrentEqualizerLongAbsLength[iH]);
-	  
+	if (fFileNameFieldMapForCE[iH] != std::string("?")) 
+	  fieldHorn->SetFileNameFieldMapForCE(fFileNameFieldMapForCE[iH]);
         G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn); //create a local field		 
         aFieldMgr->SetDetectorField(fieldHorn); //set the field 
         aFieldMgr->CreateChordFinder(fieldHorn); //create the objects which calculate the trajectory
         vHornsAfterHornX[iH]->GetLogicalVolume()->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
         std::cerr << " Magnetic field attached to volume " << 
 	    vHornsAfterHornX[iH]->GetLogicalVolume()->GetName() << std::endl;
+	 //
+	 // Some testing.. Now the horn current is turned on and eventual correction term are uploaded. 
+	 //
+//	if (iH == 1) {
+//	   fieldHorn->TestDivergence(0);  
+//	   fieldHorn->TestDivergence(1);  
+//	   fieldHorn->TestDivergence(2); 
+//	} 
 //	fieldHorn->dumpField();
       }
     }
@@ -618,6 +648,11 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     fPlacementHandler->Create(G4String("DecayPipeSnout")); // Now in Snout region 
     fPlacementHandler->PlaceFinalDecayPipeSnout((G4PVPlacement*) tunnel);
   }
+  //
+  // Place the LBNFNano Spectrometer 
+  // Not yet uploaded in the repository. 
+  //
+  // if (fConstructLBNFNano) this->DoConstructLBNFNano(); // most of volume parameters are hardtyped... 
   //   
   // Place the decay pipe 
   //   
@@ -651,16 +686,17 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     }
     
    //Define geometry absorber from /LBNE/det/ConstructSimpAbsorber true/false option
-   if (this->fConstructSimpAbsorber){
-     this->ConstructLBNEHadronAbsorberSimple(tunnel);
-   }
-   else if (this->fConstructSculptedAbsorber){
-     this->ConstructLBNEHadronAbsorberSculpted(tunnel);
-   } else {
-     this->ConstructLBNEHadronAbsorber(tunnel);
+   if (!fConstructLBNFNano) { 
+     if (this->fConstructSimpAbsorber){
+       this->ConstructLBNEHadronAbsorberSimple(tunnel);
+     }
+     else if (this->fConstructSculptedAbsorber){
+       this->ConstructLBNEHadronAbsorberSculpted(tunnel);
+     } else {
+       this->ConstructLBNEHadronAbsorber(tunnel);
    
+     }
    }
-   
    if (fPlacementHandler->GetDoInstallShield()) { 
      this->ConstructLBNEShieldingHorn1(targethorn1Phys);
      if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) {
@@ -2052,6 +2088,23 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
      }
     }
    {
+     for (size_t kH=0; kH != 3; kH++) { // We will work with only 3 horns. Per executive decision of Laura F.
+       std::ostringstream aNStrStr; 
+       aNStrStr << "/LBNE/det/SetHorn" << (kH+1) << "CurrentEqualizerMapFileName"; 
+       std::string aNStr(aNStrStr.str());
+       G4UIcmdWithAString* aGUICmd  = new G4UIcmdWithAString(aNStr.c_str(),this);
+       std::ostringstream aNGStrStr; aNGStrStr 
+         << "The file name for the field map created from a priot run, \n "  
+	 << " related to imperfect current equal. section  for Horn number " << (kH+1) << "\n."; 
+       std::string aNGStr(aNGStrStr.str()); 
+       aGUICmd->SetGuidance(aNGStr.c_str());
+       aGUICmd->SetParameterName("SetHornxCurrentEqualizerFileName",true);
+       aGUICmd->SetDefaultValue("?");
+       aGUICmd->AvailableForStates(G4State_PreInit);
+       SetFileNameFieldMapForCE.push_back(aGUICmd);
+     }
+    }
+   {
    ZCoordForPerfectFocusing  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/ZCoordForPerfectFocusing",this);
    std::string aGuidance("The Z-location at which the perfect focusing process set the track polar angle to zero \n ");
    aGuidance += std::string(" If this Z  is > 0. , we trigger the instantaneous foucing at this Z  \n");
@@ -2064,7 +2117,15 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
    ZCoordForPerfectFocusing->SetDefaultValue (1.0e103);
    ZCoordForPerfectFocusing->AvailableForStates(G4State_PreInit);
    }
-	
+   /*	
+   {
+   ConstructLBNFNano = new G4UIcmdWithABool("/LBNF/det/ConstructLBNFNano",this); 
+   ConstructLBNFNano->SetParameterName("ConstructLBNFNano", false);
+   ConstructLBNFNano->SetGuidance("Neutrino Progenitor Spectrometer construction on/off"); 
+   ConstructLBNFNano->SetParameterName("ConstructLBNFNano",true); 
+   ConstructLBNFNano->AvailableForStates(G4State_PreInit,G4State_Idle);
+   }
+   */
 }
 
 LBNEDetectorMessenger::~LBNEDetectorMessenger() 
@@ -2087,6 +2148,7 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
      delete SetHornsDeltaEllipticityI[kH];
      delete SetHornsCurrentEqualizerLongAbsLength[kH];
      delete SetHornsCurrentEqualizerQuadAmpl[kH];
+     delete SetFileNameFieldMapForCE[kH];
      delete SetHornsCurrentEqualizerOctAmpl[kH];
      delete SetHornsCurrentMultiplier[kH];
    }
@@ -2190,6 +2252,9 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
        G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
        LBNEDetector->SetCurrentEqualizerQuadAmpl(kH, cmdWD->GetNewDoubleValue(newValue));
      }
+     if (command == SetFileNameFieldMapForCE[kH]) {
+       LBNEDetector->SetFileNameFieldMapForCE(kH, newValue);
+     }
      if (command == SetHornsCurrentEqualizerOctAmpl[kH]) {
        G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
        LBNEDetector->SetCurrentEqualizerOctAmpl(kH, cmdWD->GetNewDoubleValue(newValue));
@@ -2216,6 +2281,14 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
        volP->SetHorn2AllConductorMaterial(matAir);
      }
    }
+   /*
+   ** not yet deployed.. 
+   **
+   if (command == ConstructLBNFNano) {
+      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+       LBNEDetector->SetConstructLBNFNano(cmdWD->GetNewBoolValue(newValue));
+   }
+   */
 }
 	
 	
