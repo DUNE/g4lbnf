@@ -7,6 +7,7 @@
 #define LBNFMagneticFieldPolyconeHorn_H 1
 #include <fstream>
 #include <vector>
+#include <map>
 
 #include "globals.hh"
 #include "G4MagneticField.hh"
@@ -53,6 +54,7 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    //
    // More variable for debugging and checking field values from the stepping Action 
    //
+   mutable bool fDebugIsOn;
    mutable double fEffectiveInnerRad;
    mutable double fEffectiveOuterRad; // of the inner conductor. 
    mutable double fEffectiveSkinDepthFact;
@@ -62,6 +64,23 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    std::vector<double> fShift;
    std::vector<double> fShiftSlope;
    mutable G4double fZShiftDrawingCoordinate; // same, might not be needed...
+   
+   std::string fFileNameFieldMapForCE;
+   mutable unsigned int fNumZPtsForCE; 
+   mutable unsigned int fNumRPtsForCE; 
+   mutable unsigned int fNumPhiPtsForCE;
+   // a simple Cartesian grid in Z, R square, and phi. 
+   mutable double fField3DMapCurrentEqualizerZMin; 
+   mutable double fField3DMapCurrentEqualizerZStep;
+   mutable double fField3DMapCurrentEqualizerPhiStep;
+   
+   mutable std::map<unsigned int, std::pair<float, float> > fField3DMapCurrentEqualizer;
+   mutable std::vector<double> fField3DMapCurrentEqualizerRadSqAtZ;   
+   mutable std::vector<double> fField3DMapCurrentEqualizerRadSqRStepAtZ;   
+   // In global coodinate system. ( but rotation and misalignment taken out.  ) 
+   void getFieldFrom3DMapCurrentEqualizer(const double Point[3], double *Bfield) const;
+   // No skin depth effect using this map.. 
+   void fill3DMapCurrentEqualizer() const ; // pseudo const. 
    
    inline void fillHornPolygonRadii(double z, double *rIn, double *rOut) const {
      size_t kLow = 0;
@@ -119,9 +138,14 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    inline void SetCurrentEqualizerLongAbsLength(double v) {fCurrentEqualizerLongAbsLength = v;}
    inline void SetCurrentEqualizerQuadAmpl(double v) {fCurrentEqualizerQuadAmpl = v;}
    inline void SetCurrentEqualizerOctAmpl(double v) {fCurrentEqualizerOctAmpl = v;}
-   
+   inline void SetFileNameFieldMapForCE(std::string s) { fFileNameFieldMapForCE = s;}
+   inline double GetCurrentEqualizerQuadAmpl() const {return fCurrentEqualizerQuadAmpl;}
+   inline std::string GetFileNameFieldMapForCE() const { return fFileNameFieldMapForCE;}
+  
    void dumpField() const;
-
+   void TestDivergence(int opt) const;
+   void writeFieldMapCurrentEqualizer() const;
+   void readFieldMapCurrentEqualizer() const; // not really, evidently.. 
 };
 
 #endif
