@@ -84,6 +84,25 @@ void LBNEStackingAction::OpenHadronAtVertex() const { // Pseudo const..
 //----------------------------------------------------------------------------------
 G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * aTrack)
 {
+   //
+   // v410.2:  Rare bug somewhere, we have track with bad parameters, we do not want them.. 
+   //
+   G4ThreeVector posTmp = aTrack->GetPosition();
+   G4ThreeVector momTmp = aTrack->GetMomentum();
+   for (size_t k=0; k != 3; k++) {
+     if (std::isnan(posTmp[k])) {
+       std::cerr << " LBNEStackingAction::ClassifyNewTrack, position has NaN, rejected " << std::endl;
+       return fKill; 
+     }
+     if (std::isnan(momTmp[k])) {
+       std::cerr << " LBNEStackingAction::ClassifyNewTrack, momentum has NaN, rejected " << std::endl;
+       return fKill; 
+     }
+   }
+   if (std::isnan(aTrack->GetTotalEnergy()) || std::isnan(aTrack->GetKineticEnergy())) {
+       std::cerr << " LBNEStackingAction::ClassifyNewTrack, Energy is NaN, rejected " << std::endl;
+       return fKill; 
+   }
    
    if (fOutHadronAtVectex.is_open()) {
       int myPid = aTrack->GetParticleDefinition()->GetPDGEncoding();
