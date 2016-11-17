@@ -52,6 +52,8 @@ private:
   G4UIcmdWithAString* fTargetMaterial;
   G4UIcmdWithAString* fPlugMaterial;
   G4UIcmdWithADoubleAndUnit* fTargetDensity;
+  // Oct-Nov 2016
+  G4UIcmdWithAnInteger* fTargetNumFinsWithWings; 
 //
 // December 2013: Simple target. 
 //
