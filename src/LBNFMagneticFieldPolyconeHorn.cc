@@ -44,7 +44,7 @@ fShiftSlope(2,0.)
   double zzMaxTmp = -1.0e20;
   fOuterRadius = aPlacementHandler->GetHornsPolyOuterRadius(hornNumber + 1);
   fZShiftDrawingCoordinate = aPlacementHandler->GetHornsPolyZStartPos(hornNumber + 1);
-     std::cerr << " Check coordinates Horn1 Polycone inner conductor... " <<  fZShiftDrawingCoordinate 
+     std::cerr << " Check coordinates Horn" << hornNumber +1 << " Polycone inner conductor... " <<  fZShiftDrawingCoordinate 
                << " fOuterRadius " << fOuterRadius << std::endl;
   if (aPlacementHandler->IsHornPnParabolic(hornNumber + 1)) {
     size_t nPts = aPlacementHandler->GetHornParabolicNumInnerPts(iH);
@@ -65,9 +65,14 @@ fShiftSlope(2,0.)
       zzMinTmp = std::min(zzMinTmp, zzz);      
       zzMaxTmp = std::max(zzMaxTmp, zzz);
       fZDCBegin.push_back(zzz);
-      const double rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadius(hornNumber + 1, k);	 
+      double rIn = 0.;
+      if ((hornNumber == 0) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornA()) {
+        rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadiusHornARev2(k);	  
+      } else {
+        rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadius(hornNumber + 1, k);	  
+      }
+      double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
       fRadsInnerC.push_back(rIn);
-      const double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
       fRadsOuterC.push_back(rOut);
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
    }
