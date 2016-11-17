@@ -1593,6 +1593,32 @@ void LBNEVolumePlacements::ExtendChaseLengthForHorn2(){
   }
   
 }
+// 
+// The IC seems to too close to Horn1 volume boundary, 
+// leading to track ing problems (GeomNav0003 exception).
+// set the Horn A a bit looser, but then we need a customized version of the method that returns 
+// the inner radius of IC... 
+// But we want an accurate locatin of the conductors, for sake of the field map.. 
+// 
+  
+double LBNEVolumePlacements::GetHornsPolyInnerConductorRadiusHornARev2(size_t iPt) const {
+  // Generic code first, for the IO transition. 
+  
+  std::vector<G4ThreeVector> data = fHornsPolyListRinThickZVects[0]; // silly copy to avoid constness problem... 
+  if (iPt >= data.size()) {
+    G4Exception("GetHornsPolyInnerConductorRadiusHornARev2",  " ", FatalErrorInArgument, "Bad Index");
+  }
+  G4ThreeVector v =  data[iPt];
+//  const double roughR = v[0];
+  if (iPt == 1) v[0] = 43.0*CLHEP::mm;	    
+  if (iPt == 2) v[0] = 43.0*CLHEP::mm;	    
+  if (iPt == 3) v[0] = 33.0*CLHEP::mm;	    
+//  std::cerr << " LBNEVolumePlacements::GetHornsPolyInnerConductorRadiusHornARev2, for pt " << iPt << " RZINV = " << v[0] 
+//            << " / " << v[1] << " / " << v[2] << " rough R " << roughR << std::endl;
+  return v[0];
+ 
+}
+
 double LBNEHornRadialEquation::inchDef = 2.54*CLHEP::cm;
 
 LBNEHornRadialEquation::LBNEHornRadialEquation(double rc, double zc, double rOffTmp, bool isParabolic):
