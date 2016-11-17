@@ -125,12 +125,13 @@ void LBNEVisManager::RegisterGraphicsSystems () {
   RegisterGraphicsSystem (new G4VRML2);
 #endif
 
-  if (fVerbose > 0) {
-    G4cout <<
-      "\nYou have successfully chosen to use the following graphics systems."
-	 << G4endl;
-    PrintAvailableGraphicsSystems ();
-  }
+//  if (fVerbose > 0) {
+//    G4cout <<
+//      "\nYou have successfully chosen to use the following graphics systems."
+//	 << G4endl;
+//    PrintAvailableGraphicsSystems ();
+//  }
+// No longer available in G4 v4.10.2
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
