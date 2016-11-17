@@ -260,12 +260,17 @@ public:
        if (fUse1p2MW) {
            fTargetFinWidth /=2.; // since we will place two of them side by side 
            fTargetFinWidthRequired = fTargetFinWidth; 
-           if (fTargetFinWidth > fTargetCTubeOuterRadius) {
-	      fTargetFinExtraWidth = (fTargetFinWidth - 2.0*fTargetCTubeOuterRadius);
-	      fTargetFinWidth = fTargetCTubeOuterRadius - 0.001*CLHEP::mm;
-	   }
+	   // October, November 2016.. Install the 1/2 fins as a subtracted volume, 
+	   // such the cooling pipe diameter (OD) can be larger than 1/2 fin width. 
+//           if (fTargetFinWidth > fTargetCTubeOuterRadius) {
+//	      fTargetFinExtraWidth = (fTargetFinWidth - 2.0*fTargetCTubeOuterRadius);
+//	      fTargetFinWidth = fTargetCTubeOuterRadius - 0.001*CLHEP::mm;
+//	   }
+
         }
   }
+  inline unsigned int GetTargetNumFinsWithWings() const { return fTargetNumFinsWithWings; }
+  inline void SetTargetNumFinsWithWings(unsigned int n) {fTargetNumFinsWithWings=n;} 
   inline double GetTargetDensity() const { return fTargetDensity; }
   inline void SetTargetDensity(double l) { fTargetDensity = l; }
 
@@ -385,6 +390,15 @@ public:
   inline bool GetUseRoundedTargetFins() const { return fUseRoundedTargetFins; }
   inline void SetUseRoundedTargetFins(bool t) { fUseRoundedTargetFins = t; }
   void adaptTargetFor1p2MW();
+  void configureTargetForConceptHornARev2();
+  // 
+  // The IC seems to too close to Horn1 volume boundary, 
+  // leading to track ing problems (GeomNav0003 exception).
+  // set the Horn A a bit looser, but then we need a customized version of the method that returns 
+  // the inner radius of IC... 
+  // 
+  double GetHornsPolyInnerConductorRadiusHornARev2(size_t numPts) const; 
+  
 //
 // August 2014, add arbitrary shaped Polycone. 
 // 
@@ -627,6 +641,11 @@ private:
   // A rotation matrix we will use often, to implement the round corners  
   //
   G4RotationMatrix fRotVertical;
+  //
+  // A rotation matrix for the Titanium Cooling tube, HornA downstream target support.  
+  //
+  G4RotationMatrix fRotTgtTitCTubeVert;
+  G4RotationMatrix fRotTgtTitCTubeHor;
 
   // Useful lengths/dimensions, gotten from the messenger class, or set internally.  
 
@@ -682,8 +701,12 @@ private:
   // realm, i.e. handled in the Surveyor class.
   G4double fTargetFinWidth;
   G4double fTargetFinWidthRequired;
-  G4double fTargetFinContainerWidth;
-  G4double fTargetFinExtraWidth;
+  // Oct. Nov. 2016, Conceptual design of Horn A & NuMI target, adopting these wings 
+  unsigned int fTargetNumFinsWithWings;
+  G4double fTargetFinWWingRadius; // New variable. 
+  G4double fTargetFinContainerWidth; // No longer used in the Conceptual 
+  // design for HornA, October/November 2016. 
+  G4double fTargetFinExtraWidth;// same... 
   G4double fTargetFinHeight;
   G4double fTargetFinLength; // 
   G4int fTargetNumFins;
@@ -1216,9 +1239,9 @@ private:
   //
   // June 2016 : LBNF Optimize, Conceptual Design. 
   //
-  inline bool GetUseLBNFOptimConceptDesignHornA() { return fUseLBNFOptimConceptDesignHornA; }
-  inline bool GetUseLBNFOptimConceptDesignHornB() { return fUseLBNFOptimConceptDesignHornB; }
-  inline bool GetUseLBNFOptimConceptDesignHornC() { return fUseLBNFOptimConceptDesignHornC; }
+  inline bool GetUseLBNFOptimConceptDesignHornA() const { return fUseLBNFOptimConceptDesignHornA; }
+  inline bool GetUseLBNFOptimConceptDesignHornB() const { return fUseLBNFOptimConceptDesignHornB; }
+  inline bool GetUseLBNFOptimConceptDesignHornC() const { return fUseLBNFOptimConceptDesignHornC; }
   inline double GetZShiftConceptHornAStartIC() { return fZShiftConceptHornAStartIC; } 
   inline double GetZHallHorn1ToHorn1PolyM1() { return fZHallHorn1ToHorn1PolyM1; }
   inline void SetUseLBNFOptimConceptDesignHornA(bool f) { fUseLBNFOptimConceptDesignHornA = f; }
