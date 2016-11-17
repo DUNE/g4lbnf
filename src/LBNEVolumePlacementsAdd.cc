@@ -583,7 +583,7 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
 			- widthCentralPlate*heightCentralPlate 
 			+ 4.0*CLHEP::mm*CLHEP::mm*(2.0*2.0)*(1.0-M_PI/4.);
 			// the last term is the rounded edges of the extruded plate. 
-     const double radHRingInside = 19.5*CLHEP::mm; // to include the segment container volume. 
+     const double radHRingInside = 21.75*CLHEP::mm; // to include the segment container volume. 
      const double SEffRing = StotRing - M_PI*(radHRingInside*radHRingInside);
      const double lengthHRing = 6.0*CLHEP::mm * (SRealRing/SEffRing);		
      std::cerr << " Installation of holding ring. Check: SRealRing " <<  SRealRing 
@@ -596,8 +596,7 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
        new G4LogicalVolume(aHRingTub, G4Material::GetMaterial(std::string("Aluminum")), aHRingName);
      const unsigned int numHRing = 7; 
      const double zHRSpacing = (zLastSegment - zCoordTmp - 15*CLHEP::mm)/(numHRing-1); // 15 mm made up. 
-     // skip the first one, need to check it's size.. 
-     for (size_t kHR=1; kHR!= 7; kHR++) {
+     for (size_t kHR=0; kHR!= 7; kHR++) {
        const double zzHR = zCoordTmp + kHR*zHRSpacing + 7.5*CLHEP::mm;
        G4ThreeVector posHR(0., 0., zzHR); 
        new G4PVPlacement((G4RotationMatrix *) 0, posHR, aHRingVolLG,
