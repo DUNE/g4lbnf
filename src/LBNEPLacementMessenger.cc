@@ -138,6 +138,16 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      SetMyUnitsAndConditions(fTargetFinWidth, value);
    }
    {
+     fTargetNumFinsWithWings = new G4UIcmdWithAnInteger("/LBNF/det/GraphiteTargetNumWings", this);
+     G4String guidance("Number of upstream fins with wings.\n  ");
+     guidance += std::string(" For details, see talk with Jim H., Alberto M., Nikolai M. etc... " ); 
+     fTargetNumFinsWithWings->SetGuidance(guidance);
+     fTargetNumFinsWithWings->SetParameterName("GraphiteTargetNumWings",true);
+     int value = static_cast<unsigned int>(volP->GetTargetNumFinsWithWings()); //  
+     fTargetNumFinsWithWings->SetDefaultValue (value);
+     fTargetNumFinsWithWings->AvailableForStates(G4State_PreInit);
+   }
+   {
      fTargetMaterial = new G4UIcmdWithAString("/LBNE/det/TargetMaterial", this);
      G4String guidance("Material for the target \n  ");
      guidance += std::string(" Note: Only Beryllium, Graphite and Aluminum accepted for now..   \n");
@@ -1029,6 +1039,10 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetTargetFinWidth(cmdWD->GetNewDoubleValue(newValue));
      volP->SegmentTarget();
    }
+   if (command == fTargetNumFinsWithWings) {
+     G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+     volP->SetTargetNumFinsWithWings(static_cast<unsigned int>(cmdWD->GetNewIntValue(newValue)));
+   }
    if (command == fTargetDensity) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetTargetDensity(cmdWD->GetNewDoubleValue(newValue));
@@ -1558,55 +1572,69 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 //     volP->SetUseHornsPolyNumInnerPts(1, 8);
 // So we simplify. We remove the bulge at the downstream end. 
 //
-     volP->SetUseHorn1PolyNumInnerPts(9);
-     volP->SetUseHornsPolyNumInnerPts(1, 9);
+     volP->SetUseHorn1PolyNumInnerPts(10);
+     volP->SetUseHornsPolyNumInnerPts(1, 10);
      // Dimension are based on the NX tool . 
-     const double outRadMax = 450.; // Drawing F10058662.  
-                                          // The upstream out flange has an outer radius of 446. mm , 4 mm clearance
-     const double outLengthMax = 2928.; // Drawing 10058960. Includes the upstream and downstream Inner to Outer radius. 
-      // Nore we will have to shift the mother volume by 73.125 mm, the distance between the most upstream point 
+     const double outRadMax = 220.52; // Drawing F10068454.  The inner radius of the OC, some 47 mm from the start of the target. 
+                                          // The upstream out flange has an outer radius of 665. mm , 1 mm clearance
+     const double outLengthMax = 2277. + 25.; // Drawing 10068454. Includes the Upstr and downstream Inner to Outer radius. 
+      // Nore we will have to shift the mother volume by ~50.00 mm, the distance between the most upstream point 
       // of the I/O piece of the upstream I/O transition and the start of the inner conductor. 
-      // Also add ~5 mm for the Outer I/O transition. Approximate
+      // Also add ~2 mm for the Outer I/O transition. Approximate
    // for the geometry with the bulge for downstream I/O section.
-   // August 12 2016.. A bit more accurate measurements...  Actual length is 2915.43, total length 
-   // but keep as is..    
+   // Oct 13 2016 
      
-     G4ThreeVector v1(outRadMax, 2.500,  0.00);
+     G4ThreeVector v1(outRadMax, 1.2500,  0.00);
      volP->SetHorn1PolyInnerThreeVect(0, v1);
      volP->SetHornsPolyInnerThreeVect(1, 0, v1);
-     const double inRadMin = 34.0; // Inner Inner radius.  Exact, Clearance of 150 microns or so in Horn1PolyM1  
-      //  declaration...    See Drawing F10058628
-     G4ThreeVector v2(inRadMin -0.1,  2.500,  1.00);
+     const double inRadMinCyl = 43.0; // Inner Inner radius. for the cylindrical pieces
+      //  Exact, Clearance of 150 microns or so in Horn1PolyM1  
+      //  declaration...    See Drawing F10068382
+     //
+     // Tracking difficulty, the HornPolyM1 volume is too close to the IC.  we try to put more than 100 microns.. 
+     // rare bug geomNav0003 problem. 
+     G4ThreeVector v2(inRadMinCyl -3.0,  2.000,  1.00);
      volP->SetHorn1PolyInnerThreeVect(1, v2);
-     volP->SetHornsPolyInnerThreeVect(1, 1, v2); 
-     const double endOfIC = 1806. + 73.125 + 1.;
-     G4ThreeVector v3(inRadMin - 0.1,  2.500,  endOfIC); // Inner Rad starts increasing. 100 microns 
+     volP->SetHornsPolyInnerThreeVect(1, 1, v2);
+     const double endOfCylIC = 1170.5 + 25. + 25.; // include the thick piece of Al at a radius of 43 + 2 + 25. 
+     
+     G4ThreeVector v3(inRadMinCyl - 3.0,  2.000, endOfCylIC ); // Inner Rad starts decreasing . 100 microns
+     // This is the tapered version.  
      volP->SetHorn1PolyInnerThreeVect(2, v3);
      volP->SetHornsPolyInnerThreeVect(1, 2, v3);
-     G4ThreeVector v4(37.16 - 0.1,  2.250,  endOfIC + 51.8); // It has curvature... Maintainance headache, 
-     // duplicate constants wit those in PlaceFinalLBNFConceptHornA
+    // Now the conical section.  
+     const double endOfIC = 2188. + 25.0 + 1.; // 25. to include the thickness of 
+     // the bulk cylinder upstr of IC, from R 43+50 to R ~220 
+     const double inRadMin = 33.0; 
+     G4ThreeVector v4(inRadMin - 3.0,  2.000,  endOfIC); //  
      volP->SetHorn1PolyInnerThreeVect(3, v4);
      volP->SetHornsPolyInnerThreeVect(1, 3, v4);
-     G4ThreeVector v5(44.21 - 0.1,  2.000,  endOfIC + 118. ); // Intermediate point.. Radius is now nominally 2.0 mm 
-     volP->SetHorn1PolyInnerThreeVect(4, v5);
-     volP->SetHornsPolyInnerThreeVect(1, 4, v5);     
-     G4ThreeVector v6(47.5 - 0.1,  2.00, endOfIC + 148.3); // 2nd Intermediate point.. 
-     volP->SetHorn1PolyInnerThreeVect(5, v6);
-     volP->SetHornsPolyInnerThreeVect(1, 5, v6);     
-     G4ThreeVector v7(138.25 - 0.1,  2.00, endOfIC + 948.4 ); // End of IC 
-     volP->SetHorn1PolyInnerThreeVect(6, v7);
-     volP->SetHornsPolyInnerThreeVect(1, 6, v7);     
-     G4ThreeVector v8(138.25 - 0.1 + 10.,  2.000, 2920. ); // Radius approximate.. We assume a slope of 0.113,  
-     // and we extend up to the downstream end of IOC, which has a length of 90 mm    
-     volP->SetHorn1PolyInnerThreeVect(7, v8);
-     volP->SetHornsPolyInnerThreeVect(1, 7, v8);
+     const double radOutIOC = 86.2;
+     for (int kTheta = 1; kTheta != 6; kTheta++) {
+       const double thetaIOC = kTheta*M_PI/10.; 
+       
+       G4ThreeVector vkTH(inRadMin - 0.1 + radOutIOC*(1.0-std::cos(thetaIOC)), 
+                         2. + 5.*std::sin(thetaIOC),  
+			 endOfIC + radOutIOC*std::sin(thetaIOC) + 2.0*CLHEP::mm); 
+			 // It has curvature... 2 mm clearance... Maintainance headache, 
+     // duplicate constants wit those in PlaceFinalLBNFConceptHornA
+        volP->SetHorn1PolyInnerThreeVect(3+kTheta, vkTH);
+        volP->SetHornsPolyInnerThreeVect(1, 3+kTheta, vkTH);
+     }
     //
-     G4ThreeVector v9(outRadMax,  0.020, outLengthMax+0.001); // Thickness is virtual
-     volP->SetHorn1PolyInnerThreeVect(8, v9);
-     volP->SetHornsPolyInnerThreeVect(1, 8, v9);
+     G4ThreeVector v10(outRadMax,  0.020, outLengthMax+0.001 + 3.0*CLHEP::mm); // Thickness is virtual
+     volP->SetHorn1PolyInnerThreeVect(9, v10);
+     volP->SetHornsPolyInnerThreeVect(1, 9, v10);
     
-     volP->SetHorn1PolyOuterRadius(outRadMax); 
-     volP->SetHornsPolyOuterRadius(1, outRadMax);
+     volP->SetHorn1PolyOuterRadius(670.); 
+     volP->SetHornsPolyOuterRadius(1, 670.);
+     
+     // We also adapt the target for this configuration. 
+     
+//     volP->configureTargetForConceptHornARev2();
+// This is now alsways called, but we allow for an eventual re-definition of the target fin width. 
+//
+     
    }
 
    if (command == fUseLBNFOptimConceptDesignHornB ) {
