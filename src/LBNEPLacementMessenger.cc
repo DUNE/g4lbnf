@@ -983,6 +983,18 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      bool value = volP->GetInstallUpstreamHorizontalTarget(); //  
      fInstallUpstreamHorizontalTarget->SetDefaultValue(value);
    }
+   //
+   // December 12 2016: allow for the removal of the downstream target support, to gauge the cost. 
+   //
+    { 
+     fInstallDownstTargetSupport = new G4UIcmdWithABool("/LBNE/det/InstallDownstTargetSupport", this);
+     G4String guidance(
+      "If true (default) install the downstream target support, to leviate the cantilever problem for the 2m long target. \n  ");
+     fInstallDownstTargetSupport->SetGuidance(guidance);
+     fInstallDownstTargetSupport->SetParameterName("InstallUpstreamHorizontalTarget",true);
+     bool value = volP->GetInstallUpstreamHorizontalTarget(); //  
+     fInstallDownstTargetSupport->SetDefaultValue(value);
+   }
  
 }
 // Just to avoid code bloat.. 
@@ -1646,40 +1658,57 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
         std::cout << " Other data cards must be used to defined Horn2  \n";
 	return;
      }
-     
+     // Version Rev 2, November 22 2016. Drawing NX9 F10071359 
      volP->SetUseLBNFOptimConceptDesignHornB(val);
-     volP->SetUseHornsPolyNumInnerPts(2, 8);
-     const double outRadMax = (519.0 + 2.0); // Drawing F10060435.  with 2 mm clearance 
+     volP->SetUseHornsPolyNumInnerPts(2, 11);
+     const double outRadMax = (811.5 + 2.0); // set by the Downstream OC current equalizer section connection pads  
      // Includes the upstream and downstream Inner to Outer transition. 
      // Also (the ~ 2 cm ) the thickness of the downstream flange, and the upstream few cm length of the 
      // current transition sections.  does not includes the downstream section of these. 
-     const double distUpstreamToBeginIC = 108.0;      
+     const double distUpstreamToBeginIC = 242.25;      
      G4ThreeVector v1(outRadMax, 0.05,  0.00);
      volP->SetHornsPolyInnerThreeVect(2, 0, v1);
-     const double inRadMin = 191.0; // Inner Inner radius.  Exact, Clearance of 150 microns or so in Horn1PolyM1  
-      //  declaration...    See Drawing F10058628
+     const double inRadMin = 159.0; // Inner Inner radius.  Exact, Clearance of 150 microns or so in Horn1PolyM1  
+      //  declaration...    See Drawing F10071359
      G4ThreeVector v2(inRadMin,  3.000,  1.00);
      volP->SetHornsPolyInnerThreeVect(2, 1, v2);
-     double zzTmp = 544.75 + distUpstreamToBeginIC; 
+     double zzTmp = 1090. + distUpstreamToBeginIC; // We take the downstream edge.  
      G4ThreeVector v3(inRadMin,  3.0,  zzTmp); // Inner Rad starts increasing. 
      volP->SetHornsPolyInnerThreeVect(2, 2, v3);
-     zzTmp += 740.7;
-     G4ThreeVector v4(47.0,  2.000, zzTmp); 
+     zzTmp += 878.67;
+     G4ThreeVector v4(81.0,  2.000, zzTmp); 
      volP->SetHornsPolyInnerThreeVect(2, 3, v4);
-     zzTmp += 20.3;
-     G4ThreeVector v5(47.0,  3.0, zzTmp); // Also approximate. Not essential
+     zzTmp += 62.368;
+     G4ThreeVector v5(81.0,  3.0, zzTmp); //
      volP->SetHornsPolyInnerThreeVect(2, 4, v5);
-     zzTmp += 738.5 ;
-     G4ThreeVector v6(204.,  3.0, zzTmp); // Also approximate. Not essential
+     zzTmp += 22.31;
+     G4ThreeVector v6(83.6,  3.0, zzTmp); // This in reality a curve transition, but will be approximate as a straight cone. 
      volP->SetHornsPolyInnerThreeVect(2, 5, v6);
-     zzTmp += 1159.4 + 0.5; // clearance.. nea the end. 
-     G4ThreeVector v7(204.,  1.5, zzTmp); // Also approximate. Not essential
+     zzTmp += 640.38 ;
+     G4ThreeVector v7(223.,  3.0, zzTmp); // Took the middle of a 2nd curve transtition, to the downstream cylindrical 
      volP->SetHornsPolyInnerThreeVect(2, 6, v7);
-     zzTmp += 0.5; // clearance.. nea the end. 
-     G4ThreeVector v8(outRadMax,  0.05, zzTmp); // Also approximate. Not essential
+     zzTmp += 1042.8 + 0.5; // the end of the last IC cylindrical section. 500 microns added. 
+     G4ThreeVector v8(225.,  3.0, zzTmp); // Also approximate. Not essential
      volP->SetHornsPolyInnerThreeVect(2, 7, v8);
+     // We add now the downstream Inner to Outer transition section,  
+     zzTmp += 150. + 1.0; // the end of the last of this transition
+     G4ThreeVector v9(225.,  3.0, zzTmp); // Also approximate. Not essential
+     volP->SetHornsPolyInnerThreeVect(2, 8, v9);
+     zzTmp += 975. - 151.; // the end current equlizer section.   
+     G4ThreeVector v10(630.,  3.0, zzTmp); // Also approximate. Not essential
+     volP->SetHornsPolyInnerThreeVect(2, 9, v10);
+     zzTmp += 0.5; // clearance.. near the end. 
+     G4ThreeVector v11(outRadMax,  0.05, zzTmp);
+     volP->SetHornsPolyInnerThreeVect(2, 10, v11);
          
      volP->SetHornsPolyOuterRadius(2, outRadMax);
+     const double zStartHorn2Set = volP->GetHornsPolyZStartPos(2);
+     volP->SetHornsPolyZStartPos(2, (zStartHorn2Set - 0.5*distUpstreamToBeginIC));
+      //Place it such that the start of the effective field region is 1/2 way between the start of 
+      // of the upstream IO trnasition, and the beginning of the IC at the same location as 
+     std::cerr << " Shifting start of Horn2 magnetic field region from " << zStartHorn2Set 
+               << " by " << -1.*distUpstreamToBeginIC << " to take into account I/O transition. " << std::endl;
+     // for simplified (idealistic) horn) . Accurate to a ~ cm 
    }
    if (command == fUseLBNFOptimConceptDesignHornC ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
@@ -1706,6 +1735,11 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);    
      volP->SetInstallUpstreamHorizontalTarget(val);
+   }
+   if (command == fInstallDownstTargetSupport ) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     const bool val =   cmdWD->GetNewBoolValue(newValue);    
+     volP->SetInstallDownstTargetSupport(val);
    }
    
 
