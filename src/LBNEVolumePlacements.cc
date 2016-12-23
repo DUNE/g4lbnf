@@ -414,6 +414,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   // well as realistic ones. 
   //
   fInstallUpstreamHorizontalTarget = false;
+  // Complicated (helium cooled) downstream target support... 
+  fInstallDownstTargetSupport = true;
   
    
 }
@@ -671,9 +673,12 @@ LBNEVolumePlacementData*
 						    // the want the target insterted a bit more into the horn. 
 						    // Move Horn1 a bit upstream, -15 cm.  
 	// We also have to shift the field map.. 
-	fHornsPolyZStartPos[0] = (-152. - 73.125)*CLHEP::mm; // Hardcoded. Minor correction to the -150., established 
-	                                                     // by looking at geantinos... Next time the geometry changes, 
-							     // need to straight this out.. 					    				     
+	fHornsPolyZStartPos[0] = -150.88*CLHEP::mm; // Hardcoded. Minor correction to the -150., established 
+	                                                     // by looking at geantinos... This is the start of 
+							     // of the IC conductor, with respect to the start of the 
+							     // Horn1PolyM1, the mother volume of the IC, in global coordinates. 
+							     // This is not expected to change, it is the definition of our 
+							     // global coordinates, unless the geometry of HornA changes. 					    				     
     }					         
       std::cerr << " Placing TargetHallAndHorn1 at " << info.fPosition[2] << "  length " <<  info.fParams[2]
     	      << " as upst off " << distHorn1UpstrToZ0 << std::endl << " ...... H1 Length " << fHorn1Length
@@ -1973,7 +1978,8 @@ LBNEVolumePlacementData*
 	// Assume the tunnel center is at Z = 0., G4 world coordinate.. 
 	info.fPosition[2] =  fHornsPolyZStartPos[iH] + info.fParams[2]/2.;
 	std::cerr << " .... Placing Mother volume " << volumeName << " r min " <<  info.fParams[0] 
-	          << " rMax " << info.fParams[1] << " Length " << info.fParams[2] << " At Z = " << info.fPosition[2] << std::endl;
+	          << " rMax " << info.fParams[1] << " Length " 
+		  << info.fParams[2] << " At Z = " << info.fPosition[2] << std::endl;
   }
   if (name.find("DecayPipe") == 0) {
     if (name == G4String("DecayPipeHall")) { // Surveyable, for ease of convenience, let us do it at this level. 
