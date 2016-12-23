@@ -187,6 +187,10 @@ private:
  //
  G4UIcmdWithABool* fInstallBaffle;
  G4UIcmdWithABool* fInstallUpstreamHorizontalTarget;
+ //
+ // December 2016, install a cmd card to remove entirely the downstream target support. 
+ //
+ G4UIcmdWithABool* fInstallDownstTargetSupport;
  
 };
 #endif
