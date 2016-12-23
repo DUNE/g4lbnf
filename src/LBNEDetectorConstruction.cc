@@ -622,7 +622,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 //	   fieldHorn->TestDivergence(1);  
 //	   fieldHorn->TestDivergence(2); 
 //	} 
-//	fieldHorn->dumpField();
+       if (iH == 0) {
+	  std::cerr << " Generating field map Horn A " << std::endl;
+	  fieldHorn->dumpField();
+	 }
       }
     }
    // we forgot the baffle. So we install it now, that's O.K., but only conditonally. 
