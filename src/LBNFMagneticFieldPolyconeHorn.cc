@@ -60,20 +60,65 @@ fShiftSlope(2,0.)
       fRadsOuterC.push_back(rOut);
     } 
   } else {
-    for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHornsPolyNumInnerPts(hornNumber + 1)); k++) {
-      const double zzz = aPlacementHandler->GetHornsPolyInnerConductorZCoord(hornNumber + 1, k) + fZShiftDrawingCoordinate;
-      zzMinTmp = std::min(zzMinTmp, zzz);      
-      zzMaxTmp = std::max(zzMaxTmp, zzz);
-      fZDCBegin.push_back(zzz);
-      double rIn = 0.;
-      if ((hornNumber == 0) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornA()) {
-        rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadiusHornARev2(k);	  
-      } else {
-        rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadius(hornNumber + 1, k);	  
-      }
-      double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
-      fRadsInnerC.push_back(rIn);
-      fRadsOuterC.push_back(rOut);
+    if ((hornNumber == 0) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornA()) {
+     fZDCBegin = aPlacementHandler->GetHornsPolyInnerConductorZsHornARev2();
+     // We shift in global coordinate.. 
+     std::cerr << "LBNFMagneticFieldPolyconeHorn::LBNFMagneticFieldPolyconeHorn, CD HornA, fZShiftDrawingCoordinate " 
+               << fZShiftDrawingCoordinate << std::endl;
+     for (size_t k=0; k !=fZDCBegin.size(); k++) { fZDCBegin[k] += fZShiftDrawingCoordinate; }
+     fRadsInnerC = aPlacementHandler->GetHornsPolyInnerConductorRadiiHornARev2();
+     fRadsOuterC = fRadsInnerC;
+     for (size_t k=0; k != fRadsInnerC.size(); k++) { fRadsOuterC[k] += aPlacementHandler->GetThickICDRevisedHornA(); }
+     std::cerr << " ....    /Rin/Rout map, global coordinate system " << std::endl;
+     for (size_t k=0; k !=fZDCBegin.size(); k++) 
+       std::cerr << " " << k << "  " 
+                 << fZDCBegin[k] << " " << fRadsInnerC[k] << " " << fRadsOuterC[k] << std::endl;
+     zzMinTmp = fZDCBegin[0];
+     zzMaxTmp = fZDCBegin[fZDCBegin.size()-1];
+     	 
+    } else if ((hornNumber == 1) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornB()) {
+     fZDCBegin = aPlacementHandler->GetHornsPolyInnerConductorZsHornBRev2();
+     // We shift in global coordinate.. 
+     std::cerr << "LBNFMagneticFieldPolyconeHorn::LBNFMagneticFieldPolyconeHorn, CD HornB, fZShiftDrawingCoordinate " 
+               << fZShiftDrawingCoordinate << std::endl;
+     for (size_t k=0; k !=fZDCBegin.size(); k++) { fZDCBegin[k] += fZShiftDrawingCoordinate; }
+     fRadsInnerC = aPlacementHandler->GetHornsPolyInnerConductorRadiiHornBRev2();
+     fRadsOuterC = fRadsInnerC;
+     for (size_t k=0; k != fRadsInnerC.size(); k++) { fRadsOuterC[k] += aPlacementHandler->GetThickICDRevisedHornB(); }
+     std::cerr << " ....    /Rin/Rout map, global coordinate system " << std::endl;
+     for (size_t k=0; k !=fZDCBegin.size(); k++) 
+       std::cerr << " " << k << "  " 
+                 << fZDCBegin[k] << " " << fRadsInnerC[k] << " " << fRadsOuterC[k] << std::endl;
+     
+     zzMinTmp = fZDCBegin[0];
+     zzMaxTmp = fZDCBegin[fZDCBegin.size()-1];
+    } else if ((hornNumber == 2) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornC()) {
+     fZDCBegin = aPlacementHandler->GetHornsPolyInnerConductorZsHornCRev2();
+     // We shift in global coordinate.. 
+     std::cerr << "LBNFMagneticFieldPolyconeHorn::LBNFMagneticFieldPolyconeHorn, CD HornC, fZShiftDrawingCoordinate " 
+               << fZShiftDrawingCoordinate << std::endl;
+     for (size_t k=0; k !=fZDCBegin.size(); k++) { fZDCBegin[k] += fZShiftDrawingCoordinate; }
+     fRadsInnerC = aPlacementHandler->GetHornsPolyInnerConductorRadiiHornCRev2();
+     fRadsOuterC = fRadsInnerC;
+     for (size_t k=0; k != fRadsInnerC.size(); k++) { fRadsOuterC[k] += aPlacementHandler->GetThickICDRevisedHornC(); }
+     std::cerr << " ....    /Rin/Rout map, global coordinate system " << std::endl;
+     for (size_t k=0; k !=fZDCBegin.size(); k++) 
+       std::cerr << " " << k << "  " 
+                 << fZDCBegin[k] << " " << fRadsInnerC[k] << " " << fRadsOuterC[k] << std::endl;
+     
+     zzMinTmp = fZDCBegin[0];
+     zzMaxTmp = fZDCBegin[fZDCBegin.size()-1];
+    } else { // simplified geometry for the horns.
+      for (size_t k=0; k!= static_cast<size_t>(aPlacementHandler->GetUseHornsPolyNumInnerPts(hornNumber + 1)); k++) {
+        const double zzz = aPlacementHandler->GetHornsPolyInnerConductorZCoord(hornNumber + 1, k) + fZShiftDrawingCoordinate;
+        zzMinTmp = std::min(zzMinTmp, zzz);      
+        zzMaxTmp = std::max(zzMaxTmp, zzz);
+        fZDCBegin.push_back(zzz);
+        double rIn =  aPlacementHandler->GetHornsPolyInnerConductorRadius(hornNumber + 1, k);	  
+        double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
+        fRadsInnerC.push_back(rIn);
+        fRadsOuterC.push_back(rOut);
+     }
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
    }
   }
@@ -332,15 +377,16 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
   std::string fName(fNameStr.str());
   std::ofstream fOut(fName.c_str());
   const double zStart = fZShiftDrawingCoordinate;
-  const double zEnd = zStart + fEffectiveLength;
+  const double zEnd = zStart + fEffectiveLength + 1000. ;
   std::cerr << "LBNFMagneticFieldPolyconeHorn::dumpField .. fZShiftDrawingCoordinate " 
-            << fZShiftDrawingCoordinate << " length " << fEffectiveLength << std::endl;
+            << fZShiftDrawingCoordinate << " length " << fEffectiveLength 
+	    << " Z start/end " << zStart << "/" << zEnd << std::endl;
   if ((std::abs(fDeltaEllipticityI) < 1.0e-20) && (std::abs(fDeltaEccentricityIO) < 1.0e-20) ) {
     fOut << " z zd r bphi br  " << std::endl;
     double rMax = fOuterRadius + 5.0*CLHEP::mm;
 //  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
 //  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
-    const int numZStep = 100;
+    const int numZStep = 200;
     const int numRStep= 200;
     const double zStep = (zEnd-zStart)/numZStep;
     const double rStep = rMax/numRStep;
@@ -353,7 +399,7 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
       this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
       double r = radIC - 0.25*CLHEP::mm;
     // inside the conductor... 
-      while (r < rMax)  {
+      while (r < rMax/2.)  {
         const double phi = 2.0*M_PI*G4RandFlat::shoot();
         point[0] = r*std::cos(phi);
         point[1] = r*std::sin(phi);
