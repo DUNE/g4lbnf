@@ -369,6 +369,30 @@ public:
   std::vector<bool>  fPolyconeHornsAreParabolic;  // October 2015: LoSecco, Horns can be parabolic.... 
   bool fPolyconeHorn1IsParabolic; // for consistency with the old Horn1 Optimization.
   //
+  // November/December 2016:  Improve the accuracy of the magnetic field calculation.
+  // We record the position of the inner conductor, as we build in the "PlaceFinalxxx" method. 
+  // These will transfered to magnetic field methods, if the "ConceptualDesign, realistic" version of 
+  // the horns are selected (on a horn by horn basis....) 
+  // The coordinate system is the one from the LBNFSimpleHornxContainer, 
+  // where x = 1,2,3 for Horn A, B, C respectively.  For sake of convenience, the Z coordinates are global,
+  // returning from PlaceFinalLBNFConceptHornx.  
+  //
+  // The raddi are in local coordinate system. The LBNFSimpleHornxContainer volumes are surveyed, 
+  // the rotation are taken out in the Magnetic field routines. It is implicitely assume that Z-translation effects 
+  // are very small. 
+  //
+  std::vector<double>  fZCoordCDRevisedHornA;
+  std::vector<double>  fRInCoordCDRevisedHornA;
+  double fThickICDRevisedHornA;
+  std::vector<double>  fZCoordCDRevisedHornB;
+  std::vector<double>  fRInCoordCDRevisedHornB;
+  double fThickICDRevisedHornB;
+   std::vector<double>  fZCoordCDRevisedHornC;
+  std::vector<double>  fRInCoordCDRevisedHornC;
+  double fThickICDRevisedHornC;
+ 
+  
+  //
   LBNEVolumePlacementData* CreateHorn1TopLevelUpstr();
   
   const LBNEVolumePlacementData* Find(const G4String &name, const char *motherName, const char *method) const ;
@@ -391,15 +415,27 @@ public:
   inline void SetUseRoundedTargetFins(bool t) { fUseRoundedTargetFins = t; }
   void adaptTargetFor1p2MW();
   void configureTargetForConceptHornARev2();
-  // 
-  // The IC seems to too close to Horn1 volume boundary, 
-  // leading to track ing problems (GeomNav0003 exception).
-  // set the Horn A a bit looser, but then we need a customized version of the method that returns 
-  // the inner radius of IC... 
-  // 
-  double GetHornsPolyInnerConductorRadiusHornARev2(size_t numPts) const; 
-  
+  //
+  // Accessor of the accurate RZ map, as built.  
+  //
+  inline std::vector<double> GetHornsPolyInnerConductorRadiiHornARev2() const {return  fRInCoordCDRevisedHornA;} 
+  // Inefficient, but done once per detector construction, per horn 
+  inline std::vector<double> GetHornsPolyInnerConductorZsHornARev2() const {return  fZCoordCDRevisedHornA;} 
+  inline double GetThickICDRevisedHornA() const { return fThickICDRevisedHornA; }
+ 
+  // Same for Horn B. We will also add the point from the IO transition. 
+  //
+  inline std::vector<double> GetHornsPolyInnerConductorRadiiHornBRev2() const {return  fRInCoordCDRevisedHornB;} 
+  inline std::vector<double> GetHornsPolyInnerConductorZsHornBRev2() const {return  fZCoordCDRevisedHornB;} 
+  // Thickness is almost constant... Not true in I/O region, where field map very inaccurate, anyhow.. 
+  inline double GetThickICDRevisedHornB() const { return fThickICDRevisedHornB; }
 //
+  // Same for Horn C. We will also add the point from the IO transition. 
+  //
+  inline std::vector<double> GetHornsPolyInnerConductorRadiiHornCRev2() const {return  fRInCoordCDRevisedHornC;} 
+  inline std::vector<double> GetHornsPolyInnerConductorZsHornCRev2() const {return  fZCoordCDRevisedHornC;} 
+  // Thickness is almost constant... Not true in I/O region, where field map very inaccurate, anyhow.. 
+  inline double GetThickICDRevisedHornC() const { return fThickICDRevisedHornC; }
 // August 2014, add arbitrary shaped Polycone. 
 // 
   inline bool GetUseHorn1Polycone() const { return fUseHorn1Polycone; }
@@ -937,7 +973,8 @@ private:
   //
   G4double fLengthCurrEqICInMotherHorn2, fRadInnerICCurrEqHorn2, fRadOuterICCurrEqHorn2;
   G4double fLengthCurrEqOCInMotherHorn2, fRadInnerOCCurrEqHorn2, fRadOuterOCCurrEqHorn2;
-  G4RotationMatrix* fRotHornBStrpLineConnFlat[4];
+  G4RotationMatrix* fRotHornBStrpLineConnFlatB[4];
+  G4RotationMatrix* fRotHornBStrpLineConnFlatC[4];
   G4RotationMatrix* fRotHornBStrpLineRotY;
   
 // To be used in the coordinate transform for computing the magnetic field 
@@ -1063,6 +1100,7 @@ private:
   double fZHallHorn1ToHorn1PolyM1;
   bool fInstallBaffle;
   bool fInstallUpstreamHorizontalTarget;
+  bool fInstallDownstTargetSupport;
   size_t fLBNFOptimConceptDesignHornCNumStepIC[10]; // number of major subsections of of the inner conductor. 
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
@@ -1256,10 +1294,12 @@ private:
   void PreparePolyconForConceptHornC(); 
   void PlaceFinalLBNFConceptStripLinesConnectHornC(); 
   // August 2016: give the option to remove the baffle and the horizontal target. 
-  inline bool GetInstallBaffle() { return fInstallBaffle; } 
-  inline bool GetInstallUpstreamHorizontalTarget() { return fInstallUpstreamHorizontalTarget; }
+  inline bool GetInstallBaffle() const { return fInstallBaffle; } 
+  inline bool GetInstallUpstreamHorizontalTarget() const { return fInstallUpstreamHorizontalTarget; }
   inline void SetInstallBaffle(bool f) { fInstallBaffle=f;}
   inline void SetInstallUpstreamHorizontalTarget(bool f) { fInstallUpstreamHorizontalTarget=f;}
+  inline bool GetInstallDownstTargetSupport() const { return fInstallDownstTargetSupport; }
+  inline void SetInstallDownstTargetSupport(bool t) { fInstallDownstTargetSupport = t; }
   
 };
 
