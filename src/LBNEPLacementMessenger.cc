@@ -629,6 +629,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    {
       fUseNumberOfHornsPoly = new G4UIcmdWithAnInteger("/LBNE/det/NumberOfHornsPolycone", this);
       G4String guidance("Number of simplified Horns, type Polycones. See documentation on the g4lbne wiki for usage.    \n  ");
+      guidance += std::string("..  Also used in defining the number of realistic horns, Conceptual Design, Dec. 2016 \n"); 
       fUseNumberOfHornsPoly->SetGuidance(guidance);
       fUseNumberOfHornsPoly->SetParameterName("NumberOfHornsPolycone",true);
       fUseNumberOfHornsPoly->SetDefaultValue(0);
@@ -942,7 +943,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
   // for now. 
   { 
      fUseLBNFOptimConceptDesignHornA = new G4UIcmdWithABool("/LBNE/det/LBNFOptimConceptDesignHornA", this);
-     G4String guidance("If true, we will be using the Horn A LBNF Optimized, Conceptual Design, F.Y. 2016.  \n  ");
+     G4String guidance("If true, we will be using the Horn A LBNF Optimized, Conceptual Design, F.Y. 2016/2017  \n  ");
      fUseLBNFOptimConceptDesignHornA->SetGuidance(guidance);
      fUseLBNFOptimConceptDesignHornA->SetParameterName("LBNFOptimConceptDesignHorn1",true);
      bool value = volP->GetUseLBNFOptimConceptDesignHornA(); //defined in LBNEVolumePlacements.hh     
@@ -950,7 +951,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    }
    { 
      fUseLBNFOptimConceptDesignHornB = new G4UIcmdWithABool("/LBNE/det/LBNFOptimConceptDesignHornB", this);
-     G4String guidance("If true, we will be using the Horn B LBNF Optimized, Conceptual Design, F.Y. 2016.  \n  ");
+     G4String guidance("If true, we will be using the Horn B LBNF Optimized, Conceptual Design, F.Y. 2016/2017  \n  ");
      fUseLBNFOptimConceptDesignHornB->SetGuidance(guidance);
      fUseLBNFOptimConceptDesignHornB->SetParameterName("LBNFOptimConceptDesignHorn2",true);
      bool value = volP->GetUseLBNFOptimConceptDesignHornB(); //defined in LBNEVolumePlacements.hh     
@@ -958,7 +959,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    }
    { 
      fUseLBNFOptimConceptDesignHornC = new G4UIcmdWithABool("/LBNE/det/LBNFOptimConceptDesignHornC", this);
-     G4String guidance("If true, we will be using the Horn C LBNF Optimized, Conceptual Design, F.Y. 2016.  \n  ");
+     G4String guidance("If true, we will be using the Horn C LBNF Optimized, Conceptual Design, F.Y. 2016/2017  \n  ");
      fUseLBNFOptimConceptDesignHornC->SetGuidance(guidance);
      fUseLBNFOptimConceptDesignHornC->SetParameterName("LBNFOptimConceptDesignHorn3",true);
      bool value = volP->GetUseLBNFOptimConceptDesignHornC(); //defined in LBNEVolumePlacements.hh     
@@ -1567,6 +1568,14 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
     volP->SetHorn3AllConductorMaterial(newValue);
    }
    if (command == fUseLBNFOptimConceptDesignHornA ) {
+     if (volP->GetNumberOfHornsPolycone() < 1) {
+       std::string msg0(
+        " You haven't defined the number of Polycone Horns. \n");
+       msg0 += std::string(
+       " Please use the infamous data card /LBNE/det/NumberOfHornsPolycone prior to set the horn style \n");
+       std::cerr << msg0 << std::endl; 
+       G4Exception("LBNEPlacementMessenger::SetNewValue ", " ", FatalErrorInArgument, msg0.c_str());
+     }
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);    
      if (val) std::cout << " We are using the LBNF, optimized, Conceptual Design F.Y. 2016, for Horn A  \n";
@@ -1650,6 +1659,14 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    }
 
    if (command == fUseLBNFOptimConceptDesignHornB ) {
+     if (volP->GetNumberOfHornsPolycone() < 2) {
+       std::string msg0(
+        " The number of Polycone Horns is less than 2.. I am confused....  \n");
+       msg0 += std::string(
+       " Please use the infamous data card /LBNE/det/NumberOfHornsPolycone prior to set the horn style \n");
+       std::cerr << msg0 << std::endl; 
+       G4Exception("LBNEPlacementMessenger::SetNewValue ", " ", FatalErrorInArgument, msg0.c_str());
+     }
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);    
      if (val) std::cout << " We are using the LBNF, optimized, Conceptual Design F.Y. 2016, for Horn B  \n";
@@ -1711,6 +1728,14 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      // for simplified (idealistic) horn) . Accurate to a ~ cm 
    }
    if (command == fUseLBNFOptimConceptDesignHornC ) {
+     if (volP->GetNumberOfHornsPolycone() < 3) {
+       std::string msg0(
+        " The number of Polycone Horns is less than 3.. I am confused....  \n");
+       msg0 += std::string(
+       " Please use the infamous data card /LBNE/det/NumberOfHornsPolycone prior to set the horn style \n");
+       std::cerr << msg0 << std::endl; 
+       G4Exception("LBNEPlacementMessenger::SetNewValue ", " ", FatalErrorInArgument, msg0.c_str());
+     }
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);    
      if (val) std::cout << " We are using the LBNF, optimized, Conceptual Design F.Y. 2016, for Horn C  \n";
