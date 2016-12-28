@@ -580,9 +580,15 @@ public:
     if ((n < 1) || (n > 5)) {
          G4Exception("SetNumberOfHornsPolycone",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
     }
+    G4String msg0(
+    " We hereby declaring the number of horns used in the simulation, either simple Polycone, Realistic \n"); 
+    std::cout << msg0 << std::endl;
+    std::cerr << msg0 << std::endl;
     if (n == 1) {
-      std::cout << " We will be using one and only one simple Horn, Polycone style.  Assume it is Horn1 " << std::endl;
-     std::cerr << " We will be using one and only one simple Horn, Polycone style.  Assume it is Horn1 " << std::endl;
+      G4String msg1(" We will be using one and only one  Horn, Mother is Polycone style. \n ");
+      msg1 += std::string(" We assume it is the first horn. \n");
+      std::cout << msg1 << std::endl;
+     std::cerr << msg1 << std::endl;
     }
     fUseHorn1Polycone = false; // we will use the generic Placement even for Horn1, more consistent this way
     fUseHornsPolycone = true; // not a typo, indicating new mode for defining the geometry. 
