@@ -572,6 +572,14 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUse1p2MW->SetDefaultValue(value);
    }
    { 
+     fUse1p2MWSmallTgt = new G4UIcmdWithABool("/LBNE/det/Use1p2MWSmallTgt", this);
+     G4String guidance("If true, the NUMI-style target will be adapted for 1.2 MW operation, prelimnary design.   \n  ");
+     guidance += std::string("   \n ");
+     fUse1p2MWSmallTgt->SetGuidance(guidance);
+     fUse1p2MWSmallTgt->SetParameterName("Use1p2MWSmallTgT",true);
+     fUse1p2MWSmallTgt->SetDefaultValue(false);
+   }
+   { 
      fUseRoundedTargetFins = new G4UIcmdWithABool("/LBNE/det/UseRoundedTargetFins", this);
      G4String guidance("If true, the vertical fins will rounded. Only implemented for 1.2 MW option. Default is true.    \n  ");
      guidance += std::string(" See IHEP target documentation, serial number 3, received on March 26 from J. Hylen  \n ");
@@ -1302,15 +1310,25 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetPlugLength(cmdWD->GetNewDoubleValue(newValue));
    }
-   // 1.2 MW option. 
+   // 1.2 MW options. 
    if (command == fUse1p2MW) {
       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
       volP->SetUse1p2MW(cmdB->GetNewBoolValue(newValue.c_str()));
-      std::cout << " You are now using the 1.2 MW design, first version, Feb. 2014. " << std::endl;
-      std::cout << " See LBNE-doc-8639-v1 " << std::endl;
+      std::cout << " You are now using the 1.2 MW design, new version, Nov. 2016 " << std::endl;
+      std::cout << " Adapted from J. Hylen by Cory Crowley, Nov. 2016. " << std::endl;
+      std::cout << " See also option Use1p2MWSmallTgt, circa Feb 2014  " << std::endl;
       if (volP->GetUse1p2MW()) {
           volP->adaptTargetFor1p2MW();
 	  volP->SegmentTarget();
+      }
+   }
+   if (command == fUse1p2MWSmallTgt) {
+      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+      volP->SetUse1p2MWSmallTgt(cmdB->GetNewBoolValue(newValue.c_str()));
+      std::cout << " You are now using the 1.2 MW design, first version, circa Feb 2014 " << std::endl;
+      if (volP->GetUse1p2MWSmallTgt()) {
+          volP->adaptTargetFor1p2MWSmallTgt();
+	  volP->SegmentTargetSmallTgt();
       }
    }
    if (command == fUseRoundedTargetFins) {
