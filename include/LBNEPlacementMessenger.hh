@@ -116,6 +116,7 @@ private:
 // February 2014: 1.2 MW option. 
 // 
   G4UIcmdWithABool* fUse1p2MW; 
+  G4UIcmdWithABool* fUse1p2MWSmallTgt; 
 //
 // March 2014: implementing round corners.  Only for the 1.2 MW target.  
 //
