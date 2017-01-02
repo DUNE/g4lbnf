@@ -63,7 +63,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
    fCheckVolumeOverLapWC = true;
    fUse1p2MW = false; // We will make this true at some point.. 
-   fUse1p2MW = true; // We do make it true, August/September 2014. 
+   fUse1p2MW = true; // We do make it true, August/September 2014.
+   fUse1p2MWSmallTgt = false; // by default, we will use the long target.. 
    fUsePseudoNova = false;
    fConstructPlug = false;
    fConstructPlugInHorn1 = false;
@@ -1110,7 +1111,8 @@ LBNEVolumePlacementData*
 	           << info.fPosition[2] << std::endl;					 
        } else {
           if (name == G4String("TargetNoSplitHeContainer")) { // 
-            const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetNoSplitM1"), G4String("Create"));
+            const LBNEVolumePlacementData *plInfoM = 
+	                Find(name, G4String("TargetNoSplitM1"), G4String("Create"));
             info.fParams[0] = 0.; 
             info.fParams[1] = fTargetHeContTubeInnerRadius + fTargetHeContTubeThickness; 
             info.fParams[2] = plInfoM->fParams[2]- .005*CLHEP::mm;
@@ -1123,8 +1125,9 @@ LBNEVolumePlacementData*
 //	    G4Material *myMatTube = G4Material::GetMaterial(std::string("Beryllium"));
             info.fCurrent = new G4LogicalVolume(aTube,myMatTube , volumeName); 
 	    std::cerr << " Defined TargetNoSplitHeContainer, " << myMatTube->GetName() << ", with inner radius "  
-	              << fTargetHeContTubeInnerRadius << " Thickness " << fTargetHeContTubeThickness 
-		      << " Length " << plInfoM->fParams[2] << std::endl; 
+	              << fTargetHeContTubeInnerRadius << " Thickness " << fTargetHeContTubeThickness << std::endl; 
+            std::cerr << " Length Mother " << plInfoM->fParams[2] 
+	              << " Inner Radius " << plInfoM->fParams[0] << " Outer Radius " << plInfoM->fParams[1] << std::endl; 
          }
           if (name == G4String("TargetNoSplitHelium")) { // 
             const LBNEVolumePlacementData *plInfoM = Find(name, G4String("TargetNoSplitHeContainer"), G4String("Create"));
@@ -2216,8 +2219,16 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
 //
 void LBNEVolumePlacements::PlaceFinalUpstrTarget(G4PVPlacement *mother) {
 //
-// We no longer support the 700 kW option, nor the implementation of the split target.. 			       
-     this->PlaceFinalUpstrTarget1p2MW(mother);
+// We no longer support the 700 kW option, nor the implementation of the split target.. 
+// However, the type of NuMI target we have to use depends on its length... 
+//  The 2m. long target require larger diameter cooling tubes, taller fins => bigger Helium container 
+// containment vessel. 
+//
+     if (fUse1p2MWSmallTgt) {
+       this->PlaceFinalSmallTarget1p2MW(mother);
+     } else { 		       
+       this->PlaceFinalUpstrTarget1p2MW(mother);
+     }
 }
 
 
