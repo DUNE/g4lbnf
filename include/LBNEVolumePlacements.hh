@@ -337,6 +337,7 @@ public:
   inline bool GetDoInstallShield() const { return fDoInstallShield;} 
   inline void SetDoInstallShield( bool v) { fDoInstallShield=v;}
   void SegmentTarget(); // Check the target segmentation. Assume fixed Fin size. 
+  void SegmentTargetSmallTgt(); // Check the target segmentation. Assume fixed Fin size. 
 // 
   //Additional Functions to ppfx..... Amit Bashyal 05/27/2016
   inline std::vector<G4String> GetHorn1ICList() const {return fHorn1IC;}
@@ -406,14 +407,18 @@ public:
      return fHorn2Equations[eqn].GetVal(zD);
   }
 //
-// 1.2 MW, Feb 2014
+// 1.2 MW, Feb 2014, November-December 2016. 
 // 
   inline bool GetUse1p2MW() const { return fUse1p2MW; }
   inline void SetUse1p2MW(bool t) { fUse1p2MW = t; }
+  
+  inline bool GetUse1p2MWSmallTgt() const { return fUse1p2MWSmallTgt; }
+  inline void SetUse1p2MWSmallTgt(bool t) { fUse1p2MWSmallTgt = t; }
 //
   inline bool GetUseRoundedTargetFins() const { return fUseRoundedTargetFins; }
   inline void SetUseRoundedTargetFins(bool t) { fUseRoundedTargetFins = t; }
   void adaptTargetFor1p2MW();
+  void adaptTargetFor1p2MWSmallTgt();
   void configureTargetForConceptHornARev2();
   //
   // Accessor of the accurate RZ map, as built.  
@@ -1037,9 +1042,11 @@ private:
 // Other dimensions in PlaceFinalDecayPipeSnout
 //
 //
-// 1.2 MW option, February 
+// 1.2 MW option, February 2014 to December 2016 
 //
    G4bool fUse1p2MW;
+   G4bool fUse1p2MWSmallTgt;  // Used in conjunction with the NuMI horns 
+   // degsign, Feb. 2014 
 //
 // Improve accuracy of volumes in target, rounded fins, March 2014
 //
@@ -1134,6 +1141,7 @@ private:
   // 
   void PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother);
   void PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother);
+  void PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother);
 // 
 // Simple target implementation.. 
 // 
