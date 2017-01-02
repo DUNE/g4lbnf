@@ -297,14 +297,14 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   //set the filename prefix for saving histogram plots 
   //
-  string start_index_string;
-  string end_index_string;
+  std::string start_index_string;
+  std::string end_index_string;
   
-  ostringstream start_convert;
+  std::ostringstream start_convert;
   start_convert << start_index;
   start_index_string = start_convert.str();
  
-  ostringstream end_convert;
+  std::ostringstream end_convert;
   end_convert << start_index + n_files;
   end_index_string = end_convert.str();
   
@@ -454,9 +454,9 @@ void eventRates::Init(TTree *tree)
    else {
      dk2nu = new bsim::Dk2Nu;
      fChain->SetBranchAddress("dk2nu",&dk2nu);
-     cout<<"dk2nu"<<*dk2nu<<endl;
+     std::cout<<"dk2nu"<<*dk2nu<< std::endl;
      fChain->GetEntry(0);
-     cout<<"dk2nu"<<*dk2nu<<endl;
+     std::cout<<"dk2nu"<<*dk2nu<< std::endl;
    }
    Notify();
 }
