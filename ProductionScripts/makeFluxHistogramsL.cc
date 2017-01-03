@@ -24,7 +24,6 @@ int main(int argc, char* argv[]) {
    std::cout << argv[0];
    for (int i = 1; i < argc; i++) { 
       std::string tmpStr = std::string(argv[i]);
-      if (i + 1 != argc) // Check that we haven't finished parsing already
          if (tmpStr.find("--user=") == 0) {
 	                //01234567
 	     user = tmpStr.substr(7);
@@ -72,14 +71,13 @@ int main(int argc, char* argv[]) {
 	     if ((log_dk2nu == std::string("false")) || (log_dk2nu == std::string("False"))) dk2nu=false;
 	     if ((log_dk2nu == std::string("true")) || (log_dk2nu == std::string("True"))) dk2nu=true;
 	 } else {
-             std::cout << " Unrecognized argument .\n" << tmpStr << " Fatal, exit here " << std::endl;
+             std::cout << " Unrecognized argument .\n" << tmpStr << " Fatal, exit here! \n " << std::endl;
 	     exit(2); 
         }
    }
    std::string G4LBNEWORKDIR = getenv("G4LBNEWORKDIR");
    std::string DK2NU = getenv("DK2NU");
    
-
   eventRates t(user, version, macro, current, location, physics_list, n_files, start_index, 
 			pot_per_file, on_grid, user_position_x, 
 			user_position_y, user_position_z, dk2nu);
@@ -101,7 +99,7 @@ int main(int argc, char* argv[]) {
   std::cout << " user_position_y " <<  user_position_y << std::endl;
   std::cout << " user_position_z " <<  user_position_z << std::endl; 
   if (dk2nu) std::cout << " We are using Dk2nu .. " << std::endl; 
-  else  std::cout << " We areusing the old NuMI style Ntuple .. " << std::endl;
+  else  std::cout << " We are using the old NuMI style Ntuple .. " << std::endl;
   
   t.Loop(); 
 
