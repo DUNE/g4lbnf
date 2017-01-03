@@ -178,8 +178,11 @@ public :
    TBranch        *b_data_tptype;   //!
    TBranch        *b_data_tgen;   //!
 
-   eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files, int start_index, double pot_per_file, bool on_grid, double
-	      user_position_x, double user_position_y, double user_position_z,bool dk2nu);
+   eventRates(std::string input_user, std::string version, std::string macro, 
+              std::string current, std::string location, std::string physics_list, 
+	      int n_files, int start_index, double pot_per_file, bool on_grid, double
+	      user_position_x, double user_position_y, double user_position_z,
+	      bool dk2nu);
 
    virtual ~eventRates();
    virtual Int_t    Cut(Long64_t entry);
