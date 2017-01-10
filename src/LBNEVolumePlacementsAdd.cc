@@ -88,7 +88,9 @@ void LBNEVolumePlacements::adaptTargetFor1p2MWSmallTgt() {
 //
 // taken from release v3r2p6, December 2016. A re-adaptation.. Note the change in fTargetHeContTubeInnerRadius
 //
-    std::cerr << " Adapting for the NuMI target, short version " << std::endl;
+    fTargetSLengthGraphite= 953.8*CLHEP::mm; 
+    std::cerr << " Adapting for the NuMI target, short version length of graphite " 
+              << fTargetSLengthGraphite << std::endl;
     fTargetHeContTubeInnerRadius = 35.2*CLHEP::mm/2.; // LBNE Docdb 8639-v1
     fTargetCTubeOuterRadius = 3.0*CLHEP::mm;
     fTargetCTubeInnerRadius = 5.2*CLHEP::mm/2.;
@@ -107,6 +109,7 @@ void LBNEVolumePlacements::adaptTargetFor1p2MWSmallTgt() {
     // 
 //    fTargetLengthIntoHorn = fTargetSLengthGraphite - 500.*mm + 25.3; //  Integration drawing 8875.000-ME-363028
     fTargetLengthIntoHorn = fTargetSLengthGraphite - 450.*CLHEP::mm + 25.3*CLHEP::mm; //  Integration drawing 8875.000-ME-363028
+    // The above is subject to change/// 
     fHorn1RadialSafetyMargin = 0.25*CLHEP::mm;
     fRotVertical.set(CLHEP::HepRotationX(-90.0*CLHEP::deg));
     fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
@@ -1924,39 +1927,20 @@ void LBNEVolumePlacements::SegmentTargetSmallTgt() {
   double deltaNumFins =  targetNumFinsNominal - (double) fTargetNumFins; 
   if (deltaNumFins > 0.5) fTargetNumFins++;
   if (deltaNumFins < -0.5) fTargetNumFins--;
-//  std::cerr << " LBNEVolumePlacements::SegmentTarget, total number of segments " << fTargetNumFins << 
-//               " Delta Num fins " << deltaNumFins << std::endl;
-//  std::cerr << " fTargetSLength " << fTargetSLength << " fTargetLengthOutsideHorn " << 	fTargetLengthOutsideHorn << std::endl;     
+  std::cerr << " LBNEVolumePlacements::SegmentTargetSmallTgt, total number of segments " << fTargetNumFins << 
+               " Delta Num fins " << deltaNumFins << std::endl;
+  std::cerr << " fTargetSLength " << fTargetSLength 
+              << " fTargetLengthOutsideHorn " << 	fTargetLengthOutsideHorn << std::endl;     
   const double oldLength = fTargetSLengthGraphite;
   fTargetSLengthGraphite = fTargetNumFins*fTargetFinLength + (fTargetNumFins-1)*fTargetFinSpacingLength; 
   fTargetFinSpacingLength = (fTargetSLengthGraphite  - fTargetNumFins*fTargetFinLength)/(fTargetNumFins - 1); //   
   if (std::abs(oldLength - fTargetSLengthGraphite) > 0.001*fTargetSLengthGraphite)
-     std::cout << " LBNEVolumePlacements::segmentTarget: Warning: re-adjust the target length from " <<
+     std::cout << " LBNEVolumePlacements::SegmentTargetSmallTgt: Warning: re-adjust the target length from " <<
         oldLength <<  " to " << fTargetSLengthGraphite << " to get  an integer number of 2 cm long segments " << std::endl;
   // Compute the number of fins upstream and dowsntream of the break between target and horn1.
    
   double tempNFins = (fTargetLengthOutsideHorn - fTargetFinSpacingLength) /(fTargetFinLength + fTargetFinSpacingLength);
-  fTargetNumFinsUpstr = (int) tempNFins;
-  fTargetNumFinsInHorn = fTargetNumFins - fTargetNumFinsUpstr; //Note one fin will be split...  	
-//  std::cerr << "  Num Fins Ups /Downstr " << fTargetNumFinsUpstr << " / " << fTargetNumFinsInHorn << std::endl;
-  fTargetFinLengthSplitUpstr = fTargetLengthOutsideHorn - fTargetFinSpacingLength - 
-                               fTargetNumFinsUpstr*(fTargetFinLength + fTargetFinSpacingLength);
-  fTargetFinLengthSplitDwnstr = fTargetFinLength - fTargetFinLengthSplitUpstr;
-  if ((	fTargetFinLengthSplitDwnstr < 0.) ||
-      (	fTargetFinLengthSplitDwnstr > (fTargetFinSpacingLength + fTargetFinLength)) ||
-      (fTargetFinLengthSplitUpstr < 0.) || 
-      (fTargetFinLengthSplitUpstr > (fTargetFinSpacingLength + fTargetFinLength))) {
-        // split occurs in a spacing. Set this length to 0., we will not install this target segment
-        std::ostringstream mStrStr; 
-	mStrStr << " Odd length for the splitted fin ..." << fTargetFinLengthSplitUpstr << " Downstr " << 	
-        fTargetFinLengthSplitDwnstr << " tempNFins = " << tempNFins << std::endl;
-	G4String mStr(mStrStr.str());
-        G4Exception("LBNEVolumePlacements::SegmentTarget", " ", JustWarning, mStr.c_str()); 
-	if (fTargetFinLengthSplitUpstr > fTargetFinLength) fTargetFinLengthSplitUpstr = fTargetFinLength;
-	if (fTargetFinLengthSplitDwnstr > fTargetFinLength) fTargetFinLengthSplitDwnstr = fTargetFinLength;
-	// if lengths are negative, skip the placement
-	
-  }
+  fTargetNumFinsUpstr = (int) tempNFins; // Obsolete.. kept to confuse the chinese... 
   // more deduced variables.. 		       
 //  fTargetHeContTubeLengthInHorn = fTargetLengthIntoHorn + fTargetSLengthDownstrEnd;
   fTargetHeContTubeLengthInHorn = fTargetLengthIntoHorn + 0.025*CLHEP::mm;
@@ -1970,29 +1954,43 @@ void LBNEVolumePlacements::SegmentTargetSmallTgt() {
   fTargetZ0Downstr = fTargetLengthIntoHorn/2. ;
   fTargetAlignRingSpacing *= fTargetSLengthGraphite/953.8*CLHEP::mm; // must fit 5 rings within the prescribed space. 
 //  std::cerr << " Target after segmentation " <<  fTargetSLengthGraphite << std::endl;
+  fTargetHeContTubeLengthUpstr = 2.0*in + fTargetCanLength  + fTargetDownstrCanFlangeThick + 
+                                 fTargetFlangeThick + fTargetDistFlangeToTargetStart;
+				 // Approximate... 
+  fTargetAndBaffleLengthApprox = fBaffleLength + fTargetUpstrUpstrMargin  + fTargetUpstrPlateThick + fTargetCanLength 
+	                   + fTargetDownstrCanFlangeThick + fTargetFlangeThick + 0.2*CLHEP::mm + 44.18*in + fTargetLengthOutsideExtra +
+			   fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetLengthOutsideHorn + 2.0*CLHEP::mm;
+			    // NUMI Drawing 8875.000-ME-363028 with 2 mm margin of error. 
+  std::cerr << " Lengths,  fTargetUpstrDwnstrMargin " << fTargetUpstrDwnstrMargin 
+            << " fTargetDistFlangeToTargetStart " << fTargetDistFlangeToTargetStart  
+	    << " fTargetSLength  " << fTargetSLength << std::endl;
+  std::cerr << " End of LBNEVolumePlacements::SegmentTargetSmallTgt " << std::endl;
 }
 void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
 
  //  Code to be picked up from Release v3r2p6, December 2016/ January 2017. 
-  
-    Create("TargetUpstrMTop");
-    std::cout << " Installing the short (~ 1 m. long ) target, circa Feb. 2014 " << std::endl;
-    G4PVPlacement *vMTop = PlaceFinal(std::string("TargetUpstrMTop"), mother);
-//    std::cerr << " TargetUpstrMTop  created and placed ... " << std::endl;
-    LBNEVolumePlacementData *plM0 = Create("TargetUpstrM0");
-//    std::cerr << " TargetUpstrM0  created ... " << std::endl;
-// This volume is upstream of the start of the target, de, facto, don't bother. Has a small overlap. 
-//    LBNEVolumePlacementData *plM1 = Create("TargetUpstrM1");
-//    std::cerr << " TargetUpstrM1  created ... " << std::endl;
-    G4PVPlacement *vM0 = PlaceFinal(std::string("TargetUpstrM0"), vMTop);
-//    std::cerr << " TargetUpstrM0  placed ... " << std::endl;
-//    G4PVPlacement *vM1 = PlaceFinal(std::string("TargetUpstrM1"), vMTop);
-    std::string targetTopStr("TargetNoSplitM1");
+    const G4LogicalVolume *lVolMother = mother->GetLogicalVolume();
+    std::cerr << " Installing the short (~ 1 m. long ) target, circa Feb. 2014 in mother " 
+              << lVolMother->GetName() <<  std::endl;
+    const G4LogicalVolume *lVolMotherForTargetNoSPlitM1 = fTargetHorn1HallPhysPtr->GetLogicalVolume();
+    std::cerr << " Installing TargetNoSplitM1  in " 
+              << lVolMotherForTargetNoSPlitM1->GetName() <<  std::endl;
+    std::string targetTopStr("TargetUpstrMTop");
+    // We us an overly deep volume hierarchy here... To be consistency with previous version 
+    // of this code. To be cleaned up at a later stage. 
     Create(targetTopStr);
-    G4PVPlacement *vM1 = PlaceFinal(targetTopStr, fTargetHorn1HallPhysPtr);
+    G4PVPlacement *vMTop = PlaceFinal(targetTopStr, mother);
+    std::string targetTopStrM0("TargetUpstrM0");
+    LBNEVolumePlacementData *plM0 = Create(targetTopStrM0);
+    G4PVPlacement *vM0 = PlaceFinal(targetTopStrM0, vMTop);
     std::cerr << " .. " <<  targetTopStr 
+    	      << " is now placed in.... " << lVolMother->GetName() << std::endl;
+    G4String targetNSStr = std::string("TargetNoSplitM1");
+    LBNEVolumePlacementData *plM1 = Create(targetNSStr);
+    G4PVPlacement *vM1 = PlaceFinal(targetNSStr, fTargetHorn1HallPhysPtr);
+    std::cerr << " .. " <<  targetNSStr 
     	      << " is now placed in PlaceFinalUpstrTarget1p2MW...in fTargetHorn1HallPhysPtr " << std::endl;
-    std::string tUpUp("TargetUpstrUpstr");
+     std::string tUpUp("TargetUpstrUpstr");
     Create(tUpUp + std::string("Plate"));
     Create(tUpUp + std::string("Can"));
     Create(tUpUp + std::string("CanEndPlate"));
@@ -2075,187 +2073,264 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
     // Done with the target canister..Now assemble the upstream part of the target it self. (Upstream of the horn1)  
     // Or, since we use this in the context of noSplitHorn1, for the entire target, we have: 
     std::string tUpDown("TargetNoSplit"); 
-    LBNEVolumePlacementData *plM1 = Create(tUpDown + std::string("HeContainer")); 
+    Create(tUpDown + std::string("HeContainer")); 
     G4PVPlacement *vHeTube = PlaceFinal(tUpDown + std::string("HeContainer"), vM1); // Surveyable 
-    LBNEVolumePlacementData *plHelium = Create(tUpDown + std::string("Helium")); 
+//    LBNEVolumePlacementData *plHelium = Create(tUpDown + std::string("Helium")); 
+    Create(tUpDown + std::string("Helium")); 
     G4PVPlacement *vHelium = PlaceFinal(tUpDown + std::string("Helium"), vHeTube); // Fixed 
     
-    // First alignment ring, locate flush with the end plate (within 1 mm ) , left and right      
-    LBNEVolumePlacementData *infoTmpRLeft = Create(G4String("TargetAlignmentRingLeft"));
-    LBNEVolumePlacementData *infoTmpRRight = Create(G4String("TargetAlignmentRingRight"));
-    std::cerr << " Placing target alignment rings..... up to " << plM0->fParams[2]/2.0 << std::endl;
-    posTmp[0] = 0.; // The alignment rings are always centered.. 
-    posTmp[1] = 0.;
-    posTmp[2] = -1.0*plHelium->fParams[2]/2.0 + infoTmpRLeft->fParams[2]/2. + 1.0*CLHEP::mm; // 1 mm spacing Left and right have the same thickness. 
-    int copyNumber = 0;
-    while (true) {
-      std::ostringstream cNumStrStr; cNumStrStr << "_P" << copyNumber;
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-				  posTmp, infoTmpRLeft->fCurrent, G4String("TargetAlignmentRingLeft")+cNumStrStr.str(), 
-					vHelium->GetLogicalVolume(), false, copyNumber, fCheckVolumeOverLapWC);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-				posTmp, infoTmpRRight->fCurrent, G4String("TargetAlignmentRingRight")+ cNumStrStr.str(), 
-				      vHelium->GetLogicalVolume(), false, copyNumber, fCheckVolumeOverLapWC);
-      posTmp[2] += fTargetAlignRingSpacing;      
-      copyNumber++;
-      std::cerr << " Placed target alignment ring  at  " << posTmp[2] << std::endl;
-      if ( posTmp[2] > (plM0->fParams[2]/2.0 - 1.0*CLHEP::mm)) break;
-    }
+    // First alignment ring, locate flush with the end plate (within 1 mm ) , left and right  
+    // Take them off, as in v3r2p6..     
+//    LBNEVolumePlacementData *infoTmpRLeft = Create(G4String("TargetAlignmentRingLeft"));
+//    LBNEVolumePlacementData *infoTmpRRight = Create(G4String("TargetAlignmentRingRight"));
+//    std::cerr << " Placing target alignment rings..... up to " << plM0->fParams[2]/2.0 << std::endl;
+//    posTmp[0] = 0.; // The alignment rings are always centered.. 
+//    posTmp[1] = 0.;
+//    posTmp[2] = -1.0*plHelium->fParams[2]/2.0 + infoTmpRLeft->fParams[2]/2. + 1.0*CLHEP::mm; // 1 mm spacing Left and right have the same thickness. 
+//    int copyNumber = 0;
+//    while (true) {
+//      std::ostringstream cNumStrStr; cNumStrStr << "_P" << copyNumber;
+//      new G4PVPlacement((G4RotationMatrix *) 0, 
+//				  posTmp, infoTmpRLeft->fCurrent, G4String("TargetAlignmentRingLeft")+cNumStrStr.str(), 
+//					vHelium->GetLogicalVolume(), false, copyNumber, fCheckVolumeOverLapWC);
+//      new G4PVPlacement((G4RotationMatrix *) 0, 
+//				posTmp, infoTmpRRight->fCurrent, G4String("TargetAlignmentRingRight")+ cNumStrStr.str(), 
+//				      vHelium->GetLogicalVolume(), false, copyNumber, fCheckVolumeOverLapWC);
+//      posTmp[2] += fTargetAlignRingSpacing;      
+//      copyNumber++;
+//      std::cerr << " Placed target alignment ring  at  " << posTmp[2] << std::endl;
+//      if ( posTmp[2] > (plM0->fParams[2]/2.0 - 1.0*CLHEP::mm)) break;
+//    }
     //
-    // Define the 3 elementry volumes in a given 
     LBNEVolumePlacementData *plTargetCoolingTube = Create(G4String("TargetUpstrDownstrCoolingTube"));    
     LBNEVolumePlacementData  *plTargetCoolingTubeWater = Create(G4String("TargetUpstrDownstrCoolingTubeWater"));
-    LBNEVolumePlacementData *plTargetFin = Create(G4String("TargetFinVert"));
-    LBNEVolumePlacementData *plTargetFinCorUpLeft = Create(G4String("TargetFinVertCornerUpLeft"));
-    LBNEVolumePlacementData *plTargetFinCorUpRight = Create(G4String("TargetFinVertCornerUpRight"));
-    LBNEVolumePlacementData *plTargetFinCorDwnLeft = Create(G4String("TargetFinVertCornerDwnLeft"));
-    LBNEVolumePlacementData *plTargetFinCorDwnRight = Create(G4String("TargetFinVertCornerDwnRight"));
-    G4String nameTgtUpDownSeg("TargetUpstrDownstrSegment");
-    LBNEVolumePlacementData *plTargetUpstrDownstrSegment = Create(nameTgtUpDownSeg);
-    G4PVPlacement *vSeg = 0;
-//    const double zCoordTmp = -1.0*plM0->fParams[2]/2.0 + fTargetZOffsetStart;
-    const double zCoordTmp = -1.0*plM1->fParams[2]/2.0 + 0.050*CLHEP::mm;
-    std::cerr << " Number of target segment to place " << fTargetNumFins << std::endl;
-    for (int iSeg=0; iSeg != fTargetNumFins-1; iSeg++) { // Place with no misalignment,  The last segment is placed below  
-      posTmp[0] = 0.; posTmp[1] = 0.;
+//    LBNEVolumePlacementData *plTargetFin = Create(G4String("TargetFinVert"));
+    G4String nameTgtUpDownSegLeft("TargetUpstrDownstrSegmentLeft");    
+    LBNEVolumePlacementData *plTargetUpstrDownstrSegmentLeft = Create(nameTgtUpDownSegLeft);
+    G4String nameTgtUpDownSegRight("TargetUpstrDownstrSegmentRight");    
+    std::vector< std::string > namesSegment(2,"");
+    namesSegment[0] = nameTgtUpDownSegLeft;
+    namesSegment[1] = nameTgtUpDownSegRight;
+    LBNEVolumePlacementData *plTargetUpstrDownstrSegmentRight = Create(nameTgtUpDownSegRight);
+    std::cerr << "LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW,  fTargetFinExtraWidth " 
+              << fTargetFinExtraWidth << " central width " << fTargetFinWidth << std::endl;
+    LBNEVolumePlacementData *plTargetFinExtra = (fTargetFinExtraWidth > 0.) ? 
+                                                 Create(G4String("TargetFinVertExtra")) :  0;						 
+    LBNEVolumePlacementData *plTargetFinHeSide = (fTargetFinExtraWidth < 0.) ? 
+                                                 Create(G4String("TargetFinVertHeliumSide")) :  0;
+    LBNEVolumePlacementData *plTargetRoundCornerUpstrLeft = (fUseRoundedTargetFins) ?
+                                                           Create(G4String("TargetFinVertHeliumRoundedUpstrLeft")) :  0;	 					 
+    LBNEVolumePlacementData *plTargetRoundCornerUpstrRight = (fUseRoundedTargetFins) ?
+                                                           Create(G4String("TargetFinVertHeliumRoundedUpstrRight")) :  0;
+    LBNEVolumePlacementData *plTargetRoundCornerDownstrLeft = (fUseRoundedTargetFins) ?
+                                                           Create(G4String("TargetFinVertHeliumRoundedDownstrLeft")) :  0;	 					 
+    LBNEVolumePlacementData *plTargetRoundCornerDownstrRight = (fUseRoundedTargetFins) ?
+                                                           Create(G4String("TargetFinVertHeliumRoundedDownstrRight")) :  0;
+    G4PVPlacement *vSeg[2];
+    const double zCoordTmp = -1.0*plM1->fParams[2]/2.0 + 0.0075*CLHEP::mm;
+    int copyNumberT = 0;
+    for (int iSeg=0; iSeg != fTargetNumFins; iSeg++) { // Place with no misalignment,  The last segment is placed below  
+      posTmp[0] = -0.5*fTargetFinContainerWidth - 0.023*CLHEP::mm; posTmp[1] = 0.;      
       posTmp[2] =  zCoordTmp
-                  + plTargetUpstrDownstrSegment->fParams[2]/2. + iSeg*(fTargetFinLength + fTargetFinSpacingLength);
-      std::ostringstream cNumStrStr; cNumStrStr << "_P" << iSeg;
-      vSeg = new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetUpstrDownstrSegment->fCurrent, 
-				      nameTgtUpDownSeg+cNumStrStr.str(), 
-				          vHelium->GetLogicalVolume(), false, copyNumber, fCheckVolumeOverLapWC);
-//      std::cerr << " Placing target segment at Zs " << 	posTmp[2] << std::endl;			  
+                  + plTargetUpstrDownstrSegmentLeft->fParams[2]/2. + iSeg*(fTargetFinLength + fTargetFinSpacingLength);
+//      std::cerr << " Placing target segments...  At Z = " << posTmp[2] << std::endl;	  
+      std::ostringstream cNumStrStrL; cNumStrStrL << "_PLeft" << iSeg;
+      vSeg[0] = new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetUpstrDownstrSegmentLeft->fCurrent, 
+				      nameTgtUpDownSegLeft+cNumStrStrL.str(), 
+				          vHelium->GetLogicalVolume(), false, copyNumberT, fCheckVolumeOverLapWC);
+      copyNumberT ++;
+      posTmp[0] *= -1.0;
+      std::ostringstream cNumStrStrR; cNumStrStrR << "_PRight" << iSeg;
+      vSeg[1] = new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetUpstrDownstrSegmentRight->fCurrent, 
+				      nameTgtUpDownSegRight+cNumStrStrR.str(), 
+				          vHelium->GetLogicalVolume(), false, copyNumberT, fCheckVolumeOverLapWC);
+
+       if (plTargetFinExtra != 0) {
+         posTmp[0] = -1.0*fTargetFinContainerWidth  - 0.5*fTargetFinExtraWidth -0.040*CLHEP::mm;
+	 new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetFinExtra->fCurrent, 
+				      namesSegment[0] + std::string("Extra")+cNumStrStrL.str(), 
+				          vHelium->GetLogicalVolume(), false, copyNumberT, fCheckVolumeOverLapWC); 
+         posTmp[0] *= -1.0;
+	 new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetFinExtra->fCurrent, 
+				    namesSegment[1] + std::string("Extra")+cNumStrStrR.str(), 
+				          vHelium->GetLogicalVolume(), false, copyNumberT, fCheckVolumeOverLapWC); 
+       
+       }      				  
+//      std::cerr << " Placing target at Zs " << 	posTmp[2] << std::endl;			  
     }
-    posTmp[0] = 0.; posTmp[1] = fTargetFinHeight/2.; posTmp[2] =	0.;			  
-    G4PVPlacement *vTubeUp =  new G4PVPlacement((G4RotationMatrix *) 0, 
+    std::cerr << " Placing Cooling tube at height " << posTmp[1] << std::endl;
+    	
+    for (size_t kLeftRight=0; kLeftRight !=2; kLeftRight++) {
+      posTmp[0] = 0.; posTmp[1] = fTargetFinHeight/2. + fTargetCTubeOuterRadius - 0.005*CLHEP::mm; posTmp[2] =	0.;
+      std::cerr <<  " Height of the cooling tube Up... .. " << posTmp[1] <<std::endl;
+      G4PVPlacement *vTubeUp =  new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, plTargetCoolingTube->fCurrent, 
-				      nameTgtUpDownSeg+G4String("CoolingTubeUp_PTop"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+				      namesSegment[kLeftRight]+G4String("CoolingTubeUp_PTop"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
 					  
-    posTmp[1] = -1.0*fTargetFinHeight/2.;			  
-    new G4PVPlacement((G4RotationMatrix *) 0, 
+      posTmp[1] *= -1.0;			  
+      std::cerr <<  " Height of the cooling tube Down... .. "<< posTmp[1] << std::endl;
+      G4PVPlacement *vTubeDwn = new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, plTargetCoolingTube->fCurrent,
-				     nameTgtUpDownSeg+ G4String("CoolingTubeUp_PBottom"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-    posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = 0.;			  
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTubeWater->fCurrent,
-				    nameTgtUpDownSeg+ G4String("CoolingTubeWater_P"), 
-				          vTubeUp->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      
-    new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFin->fCurrent, nameTgtUpDownSeg+G4String("TargetFinVert_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-					  
-    // for the generic (neither first nor last, not the fin which is split, we add the corners
-    // Oct 29 2013.. For sake of being complete, add also these corners for the last segments 
-    // Overzealous, but makes the picture more pretty...  
-    // Start with the one in the upper left corner
-    posTmp[0] = -fTargetFinWidth/4.; posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm;
-    posTmp[2] = 0.;
-    //
-    // This cause problems with the small cooling tube. reason unknow.. Skip for now 
-    //
-    std::cerr << " Cutt-off (Rounded target corner) Not implemented in this version " << std::endl;
-    if (!fUse1p2MWSmallTgt) {    
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorUpLeft->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpLeft_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm;
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorUpRight->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpRight_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-					  
-      posTmp[0] = -fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorDwnLeft->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerDwnLeft_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorDwnRight->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerDwnRight_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-    }				  
-    // Repeat the last few mantra for the last segments 
-    if (fTargetFinLengthSplitUpstr > 0.3*CLHEP::mm) {
-      LBNEVolumePlacementData *plTargetCoolingTubeLast = Create(G4String("TargetUpstrDownstrCoolingTubeLast"));    
-      LBNEVolumePlacementData *plTargetCoolingTubeWaterLast = Create(G4String("TargetUpstrDownstrCoolingTubeLastWater"));
-      LBNEVolumePlacementData *plTargetFinLast = Create(G4String("TargetFinVertUpstrLast"));
-      G4String nameTgtUpDownSegLast("TargetUpstrDownstrSegmentLast");
-      LBNEVolumePlacementData *plTargetUpstrDownstrSegmentLast = Create(nameTgtUpDownSegLast);
-      posTmp[0] = 0.; posTmp[1] = 0.;
-    
-      posTmp[2] = zCoordTmp + plTargetUpstrDownstrSegmentLast->fParams[2]/2. + 
-		  (fTargetNumFinsUpstr-1)*(fTargetFinLength + fTargetFinSpacingLength);
-      vSeg = new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetUpstrDownstrSegmentLast->fCurrent, 
-				      G4String("TargetUpstrDowstrSegmentLast"),
-				          vHelium->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = 0.; posTmp[1] = fTargetFinHeight/2.; posTmp[2] = 0.;			  
-      vTubeUp =  new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTubeLast->fCurrent, 
-				    G4String("TargetUpstrDownstrCoolingTubeUpLast_PTop"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-					  
-      posTmp[1] = -1.0*fTargetFinHeight/2.;			  
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTubeLast->fCurrent, 
-				    G4String("TargetUpstrDownstrCoolingTubeUpLast_PBottom"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+				     namesSegment[kLeftRight]+ G4String("CoolingTubeUp_PBottom"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
       posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = 0.;			  
       new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetCoolingTubeWaterLast->fCurrent, 
-				    nameTgtUpDownSeg+G4String("CoolingTubeWater_P"), 
+	                            posTmp, plTargetCoolingTubeWater->fCurrent,
+				    namesSegment[kLeftRight]+ G4String("CoolingTubeWater_PUp"), 
 				          vTubeUp->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+
       new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinLast->fCurrent, G4String("TargetFinVertLast_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);    
-     if (!fUse1p2MWSmallTgt) return;    
-
-
+	                            posTmp, plTargetCoolingTubeWater->fCurrent,
+				    namesSegment[kLeftRight]+ G4String("CoolingTubeWater_PDwn"), 
+				          vTubeDwn->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+      
 //
-// Oct. 29 2013 : add the 4 corners as well (overzealous, too much complexity already.. 
-// 
-      LBNEVolumePlacementData *plTargetFinCorULUpLeft = 
-        Create(G4String("TargetFinVertCornerUpstrLastUpLeft"));
-      LBNEVolumePlacementData *plTargetFinCorULUpRight = 
-        Create(G4String("TargetFinVertCornerUpstrLastUpRight"));
-      LBNEVolumePlacementData *plTargetFinCorULDwnLeft = 
-       Create(G4String("TargetFinVertCornerUpstrLastDwnLeft"));
-      LBNEVolumePlacementData *plTargetFinCorULDwnRight = 
-      Create(G4String("TargetFinVertCornerUpstrLastDwnRight"));
-   
-      posTmp[0] = -fTargetFinWidth/4.; 
-      posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm;
-      posTmp[2] = 0.;    
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorULUpLeft->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpstrLastUpLeft_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm;
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorULUpRight->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpstrLastUpRight_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+// This is no longer really needed, as we the container is graphite.. but keep it, for 
+// debugging the geometry.. 
+//      posTmp[0] = (kLeftRight == 0) ?  -1.0*( fTargetFinContainerWidth - fTargetFinWidth)/2. -0.010:
+//                                      ( fTargetFinContainerWidth - fTargetFinWidth)/2. + 0.010;
+//      std::cerr << " TargetFin Horizontal shift " <<  posTmp[0] 
+//                << " Container width " << fTargetFinContainerWidth << " TargetFin Width " << fTargetFinWidth << std::endl;
+//      posTmp[1] = 0.;				      
+//      new G4PVPlacement((G4RotationMatrix *) 0, 
+//	                            posTmp, plTargetFin->fCurrent, 
+//				          namesSegment[kLeftRight]+G4String("TargetFinVert_P"), 
+//				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+//
+//   Put back some helium into the container.. 
+//
+      if (plTargetFinHeSide != 0) {
+        const double heThick = plTargetFinHeSide->fParams[0];
+	const double heThickShift =  -0.5*fTargetFinContainerWidth + 0.5*heThick + 0.0175*CLHEP::mm;
+	std::cerr << " Helium back fill.. width " << heThick 
+	          << " Container width " << fTargetFinContainerWidth << " shift " << heThickShift << std::endl;
+        posTmp[0] = (kLeftRight == 0) ? heThickShift : -1.0*heThickShift;
+        posTmp[1] = 0.;				      
+        new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetFinHeSide->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertHeSide_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+      }
+      if (fUseRoundedTargetFins) {
+	 posTmp[0] = 0.;
+	 posTmp[1] = 0.;
+	 if (kLeftRight == 0) {
+	   posTmp[2] = plTargetUpstrDownstrSegmentLeft->fParams[2]/2. - plTargetRoundCornerDownstrLeft->fParams[1]/2. - 0.001*CLHEP::mm;
+	   std::cerr << " Z shift for round cornres .. DownstrLeft " << posTmp[2] << " half length Target " << 
+	              plTargetUpstrDownstrSegmentLeft->fParams[2]/2. << " cuboid width " << 
+		      plTargetRoundCornerDownstrLeft->fParams[0]/2. << std::endl;
+           new G4PVPlacement(&fRotVertical, posTmp, 
+	                       plTargetRoundCornerDownstrLeft->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertRoundCornerDL_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+	   posTmp[2] *= -1.0;		       
+           new G4PVPlacement(&fRotVertical, posTmp, 
+	                       plTargetRoundCornerUpstrLeft->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertRoundCornerUL_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+	  } else {
+	   posTmp[2] = plTargetUpstrDownstrSegmentRight->fParams[2]/2. - plTargetRoundCornerDownstrRight->fParams[1]/2. - 0.001*CLHEP::mm;
+           new G4PVPlacement(&fRotVertical, posTmp, 
+	                       plTargetRoundCornerDownstrRight->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertRoundCornerDR_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+	   posTmp[2] *= -1.0;		       
+           new G4PVPlacement(&fRotVertical, posTmp, 
+	                       plTargetRoundCornerUpstrRight->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertRoundCornerUR_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+	 }
 					  
-      posTmp[0] = -fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorULDwnLeft->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpstrLastDwnLeft_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-      posTmp[0] = fTargetFinWidth/4.; posTmp[1] = -1.0*(fTargetFinHeight/2. -  fTargetCTubeOuterRadius/2. + 0.125*CLHEP::mm);
-      new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, plTargetFinCorULDwnRight->fCurrent, 
-				          nameTgtUpDownSeg+G4String("TargetFinVertCornerUpstrLastDwnRight_P"), 
-				          vSeg->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-
+      }					  
+//      				  
+    }					  
+    // Repeat the last few mantra for the last segment ... But we skip the round corner.. 
+    if (fTargetFinLengthSplitUpstr > 0.3*CLHEP::mm) {
+       std::cerr << " Installing the last target segment upstream of Horn1 .. " << std::endl; 
+      LBNEVolumePlacementData *plTargetCoolingTubeLast = Create(G4String("TargetUpstrDownstrCoolingTubeLast"));    
+      LBNEVolumePlacementData *plTargetCoolingTubeWaterLast = Create(G4String("TargetUpstrDownstrCoolingTubeLastWater"));
+//      LBNEVolumePlacementData *plTargetFinLast = Create(G4String("TargetFinVertUpstrLast"));
+      G4String nameTgtUpDownSegLastLeft("TargetUpstrDownstrSegmentLastLeft");
+      LBNEVolumePlacementData *plTargetUpstrDownstrSegmentLastLeft = Create(nameTgtUpDownSegLastLeft);
+      G4String nameTgtUpDownSegLastRight("TargetUpstrDownstrSegmentLastRight");
+      LBNEVolumePlacementData *plTargetUpstrDownstrSegmentLastRight = Create(nameTgtUpDownSegLastRight);
+      LBNEVolumePlacementData *plTargetFinExtraLast = (fTargetFinExtraWidth > 0.) ?
+                                                 Create(G4String("TargetFinVertExtraLast")) :  0;
+      namesSegment[0] = nameTgtUpDownSegLastLeft;
+      namesSegment[1] = nameTgtUpDownSegLastRight;
+      LBNEVolumePlacementData *plTargetFinHeSideLast = (fTargetCTubeOuterRadius > fTargetFinWidth) ? 
+                                                 Create(G4String("TargetFinVertLastHeliumSide")) :  0;
+      posTmp[0] = -0.5*fTargetFinContainerWidth - 0.023*CLHEP::mm; posTmp[1] = 0.;
+      posTmp[2] = zCoordTmp + plTargetUpstrDownstrSegmentLastLeft->fParams[2]/2. + 
+		  (fTargetNumFinsUpstr-1)*(fTargetFinLength + fTargetFinSpacingLength);
+      vSeg[0] = new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetUpstrDownstrSegmentLastLeft->fCurrent, 
+				      G4String("TargetUpstrDowstrSegmentLastLeft"),
+				          vHelium->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+      posTmp[0] *= -1.0;				  
+      vSeg[1] = new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetUpstrDownstrSegmentLastRight->fCurrent, 
+				      G4String("TargetUpstrDowstrSegmentLastRight"),
+				          vHelium->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+       if (plTargetFinExtraLast != 0) {
+         posTmp[0] = -1.0*fTargetFinContainerWidth  - 0.5*fTargetFinExtraWidth - 0.040*CLHEP::mm;
+	 new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetFinExtraLast->fCurrent, 
+				      std::string("TargetUpstrDowstrSegmentLastExtraFinLeft"), 
+				          vHelium->GetLogicalVolume(), false, copyNumberT, fCheckVolumeOverLapWC); 
+         posTmp[0] *= -1.0;
+	 new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetFinExtraLast->fCurrent, 
+				      std::string("TargetUpstrDowstrSegmentLastExtraFinRight"), 
+				          vHelium->GetLogicalVolume(), false, copyNumberT, fCheckVolumeOverLapWC); 
+       
+       }      				  
+      for (size_t kLeftRight=0; kLeftRight !=2; kLeftRight++) { 				  
+        posTmp[0] = 0.; posTmp[1] = fTargetFinHeight/2. + fTargetCTubeOuterRadius - 0.005*CLHEP::mm; posTmp[2] = 0.;			  
+        G4PVPlacement *vTubeUp =  new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetCoolingTubeLast->fCurrent, 
+				    G4String("TargetUpstrDownstrCoolingTubeUpLast_PTop"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+					  
+        posTmp[1] *= -1.0;			  
+         G4PVPlacement *vTubeDwn =  new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetCoolingTubeLast->fCurrent, 
+				    G4String("TargetUpstrDownstrCoolingTubeUpLast_PBottom"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+        posTmp[0] = 0.; posTmp[1] = 0.; posTmp[2] = 0.;			  
+        new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetCoolingTubeWaterLast->fCurrent, 
+				    namesSegment[kLeftRight]+G4String("CoolingTubeWater_P"), 
+				          vTubeUp->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+        new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetCoolingTubeWaterLast->fCurrent, 
+				    namesSegment[kLeftRight]+G4String("CoolingTubeWater_P"), 
+				          vTubeDwn->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+					  
+//         posTmp[0] = (kLeftRight == 0) ?  -1.0*( fTargetFinContainerWidth - fTargetFinWidth)/2. -0.010:
+//                                      ( fTargetFinContainerWidth - fTargetFinWidth)/2. + 0.010;
+//         posTmp[1] = 0.;				      
+//         new G4PVPlacement((G4RotationMatrix *) 0, 
+//	                            posTmp, plTargetFinLast->fCurrent, G4String("TargetFinVertLast_P"), 
+//				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+//
+//   Put back some helium into the container.. 
+//
+        if (plTargetFinHeSideLast != 0) {
+           const double heThick = plTargetFinHeSideLast->fParams[0];
+	   const double heThickShift =  -0.5*fTargetFinContainerWidth + 0.5*heThick + 0.0175*CLHEP::mm;
+           posTmp[0] = (kLeftRight == 0) ? heThickShift : -1.0*heThickShift;
+           posTmp[1] = 0.;				      
+           new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, plTargetFinHeSideLast->fCurrent, 
+				          namesSegment[kLeftRight]+G4String("TargetFinVertHeSide_P"), 
+				          vSeg[kLeftRight]->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+        }					  
+     } // Left right/segment of the dual fins (physically one one volume, split for reason of programming convenience. )
    }					  				  
-    // End for the segment of the target which is outside Horn1
-     			       
-    //Start by defining the top level of the target container volume, which includes the canister (TargetUpstrM0) 
-   // and the target section which is outside Horn1 (TargetUpstrM1)
 }
