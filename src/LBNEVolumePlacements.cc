@@ -427,7 +427,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //  
 
 void LBNEVolumePlacements::SegmentTarget() {
-
+  
+  if (fUse1p2MWSmallTgt) return; // we should not do the segmentation again, random calls from G4UI call-backs
+  std::cerr << " LBNEVolumePlacements::SegmentTarget, NuMI style, long tgt, 1p2 MW " << std::endl; 
   const G4double in = 2.54*CLHEP::cm;
   // simplify the geometry if we have a simple target. No front can, all target related dimensions, including He Comtainment vessel, 
   // have no materail to speak off .. 
@@ -999,7 +1001,9 @@ LBNEVolumePlacementData*
             info.fParams[0] = fTargetFinContainerWidth + 0.025*CLHEP::mm; 
             info.fParams[1] = fTargetFinHeight + 2.0*fTargetCTubeOuterRadius + 0.025*CLHEP::mm; 
 	    // To avoid having to place bits of graphit in the corner, extend the segment upwards/downwards 
-	    // to completely encompass the cooling tubes. 
+	    // to completely encompass the cooling tubes
+	    // Valid only for the old (circa 2014 NuMI short target ) (Jan 5 2017)  
+	    if (fUse1p2MWSmallTgt) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
 	    if (fUse1p2MW && (name == G4String("TargetConceptHeliumBoxSegment"))) { // New NuMI-stlye target, but LBNF design.
 	        // 
 	        // October/November 2016.  
@@ -1015,15 +1019,23 @@ LBNEVolumePlacementData*
 	    }
             info.fParams[2] = fTargetFinLength+ 0.95*fTargetFinSpacingLength ;
 	    std::cerr << " Create Volume " << name << " fParams " << info.fParams[0] << " / " 
-	                                   << info.fParams[1] << " / " << info.fParams[2] << std::endl;
+	                                   << info.fParams[1] << " / " << info.fParams[2] 
+					   << " fin height " << fTargetFinHeight << std::endl;
 	    if (name == G4String("TargetConceptHeliumTubWWings")) { 
               info.fTypeName = G4String("Box");
               G4Tubs* aTubs = new G4Tubs(volumeName, 0., info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree);
               info.fCurrent = new G4LogicalVolume(aTubs, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
 	    } else {
+              std::cerr << " Creation of TargetUpstrDownstrSegment, sizes " 
+	              << info.fParams[0] << " " << info.fParams[1] << " " << info.fParams[2] << std::endl;
+	    
               info.fTypeName = G4String("Box");
               G4Box* aBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2.);
-              info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
+	      if (fUse1p2MWSmallTgt) 
+                info.fCurrent = new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("Target")), volumeName); 
+	      else  
+                info.fCurrent = 
+		  new G4LogicalVolume(aBox, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
 	    }
          }
           if (name == G4String("TargetUpstrDownstrCoolingTubeLast")) { // 
@@ -1073,21 +1085,41 @@ LBNEVolumePlacementData*
          const LBNEDetectorConstruction *pDetTmp = 
 	    static_cast<const LBNEDetectorConstruction*> (pRunManager->GetUserDetectorConstruction());
 	 pDetTmp->SetRCoordOutOfTarget(fTargetHeContTubeInnerRadius); // mutable here, casting away constness... 
+	 // Now position in the mother... Mother name(s) hardcoded here. 
+	 // Target configuration dependent.. Quite messy. 
          info.fParams[2] = 
-	  fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetSLength + 0.01*CLHEP::mm;
+	       fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetSLength + 0.01*CLHEP::mm;
+         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
+         info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
+         double lengthMotherNow = 0.; 
+	 if (fUse1p2MWSmallTgt) {
+	   //special code for the retro fitted target, if need be... 
+	   // for now, cloned from 1.2 MW, long target. 
+	   const LBNEVolumePlacementData *plInfo = 
+	       Find(name, G4String("TargetHallAndHorn1"), G4String("Create")); 
+	   const LBNEVolumePlacementData *plInfoUp = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
+	   lengthMotherNow  =  plInfo->fParams[2];
+//
+// We attached the real part of the target the upstream segment .
+// 
+	   info.fPosition[2] = -plInfo->fParams[2]/2. + plInfoUp->fParams[2] + 1.0*CLHEP::cm + info.fParams[2]/2.; 
+
+           info.fPosition[2] += fTargetLengthOutsideExtra;
+	   // easier to start from the downstream end . 
+	 } else { 
 //	  if (fUseLBNFOptimConceptDesignHornA) info.fParams[2] += 196.2*CLHEP::mm;
         //  Note:  fTargetHeContTubeLengthInHorn = 2243.0*CLHEP::mm; 
 	//Approximate.. Taken indirectly with measurement tool. Drawing F10068454 
 	// This is to extend the helium cooling tube to connect to the target containment vessel 
 	// to the dowsntream support. 
 	
-         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
-         info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
-         const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrMTop"), G4String("Create"));
-         info.fPosition[2] = plInfo->fParams[2]/2. - info.fParams[2]/2. - 0.005*CLHEP::mm; // in TargetUpstrMTop To be checked, Aug - Sept 2014.  
+           const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrMTop"), G4String("Create"));
+           info.fPosition[2] = plInfo->fParams[2]/2. - info.fParams[2]/2. - 0.005*CLHEP::mm; // in TargetUpstrMTop To be checked, Aug - Sept 2014.  
 	  // August 2014: the mother has to be the TargetHallAndHorn1, such that it can be instered in Horn1 
-	 plInfo = Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
-	 const LBNEVolumePlacementData *plInfoUp = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
+	  // to get the Z=0. at fTargetLengthOutsideHorn, start if the Horn A IC. 
+	   plInfo = Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
+	   lengthMotherNow  =  plInfo->fParams[2];
+	   const LBNEVolumePlacementData *plInfoUp = Find(name, G4String("UpstreamTargetAssembly"), G4String("Create"));
 //
 // We attached the real part of the target the upstream segment .
 // 
@@ -1102,12 +1134,14 @@ LBNEVolumePlacementData*
 // Adjusted in HornA is conceptual design, revision 2. 
 //
 
-         info.fPosition[2] += fTargetLengthOutsideExtra;
-         if (fUseLBNFOptimConceptDesignHornA) info.fPosition[2] += 0.01*CLHEP::mm; // To be adjusted, if target length changes. 		      
+           info.fPosition[2] += fTargetLengthOutsideExtra;
+           if (fUseLBNFOptimConceptDesignHornA) info.fPosition[2] += 0.01*CLHEP::mm; // To be adjusted, if target length changes. 		      
          // or the position of the downstream support. 
+	 }
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
-	           << plInfo->fParams[2] << " length here " << info.fParams[2] << std::endl
-		   << " ...... Length of Graphite " << fTargetSLengthGraphite << " Zoffset  "  
+	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[2] << std::endl
+		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
+		   << std::endl << " ............. Z pos relative to mother  "  
 	           << info.fPosition[2] << std::endl;					 
        } else {
           if (name == G4String("TargetNoSplitHeContainer")) { // 
