@@ -1053,7 +1053,8 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetTargetSLengthGraphite(cmdWD->GetNewDoubleValue(newValue));
      volP->SetSimpleTargetLength(cmdWD->GetNewDoubleValue(newValue)); // Used only if Simple target used.
      volP->SetMultiSphereTargetLength(cmdWD->GetNewDoubleValue(newValue));//Quynh. real target.(4). should i delete the above line?
-     volP->SegmentTarget();
+     if (fUse1p2MWSmallTgt) volP->SegmentTargetSmallTgt();
+     else volP->SegmentTarget();
    }
    if (command == fTargetFinWidth) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
