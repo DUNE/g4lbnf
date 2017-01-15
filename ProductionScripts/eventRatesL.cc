@@ -14,7 +14,7 @@
 #include <assert.h>
 #include <TGaxis.h>
 #include <TParameter.h>
-
+ 
 #ifndef __CINT__ // hide header stuff from CINT, assume load_dk2nu.C run first
 #include "dk2nu/tree/dk2nu.h"
 #include "dk2nu/tree/dkmeta.h"	
@@ -496,7 +496,6 @@ void eventRates::Loop()
       if(isDk2nu)
 	Nimpwt = dk2nu->decay.nimpwt;
       double fluxwghtsomedet = (detectorwghtatsomedet*Nimpwt/3.1415)*(refpot/fTotalPOT);
-
       // Multiply flux weights by cross sections to get event rate weights
 
       std::string current_string = "CC";
@@ -1123,7 +1122,7 @@ double eventRates::GetWeight(const std::vector<double> xdet,
    std::cout<<"m_Ntype "<<m_Ntype<<std::endl;
    std::cout<<"parent mass "<<m_parent_mass<<std::endl;
    */
-
+   
    double parent_energy = sqrt(m_pdPx*m_pdPx +
 			       m_pdPy*m_pdPy +
 			       m_pdPz*m_pdPz + 
@@ -1237,6 +1236,7 @@ double eventRates::GetWeight(const std::vector<double> xdet,
   
 //   if(iread > 60000)
 //      std::cout << " end iread = " << iread << std::endl;
+
   return nu_wght;
 }
 
