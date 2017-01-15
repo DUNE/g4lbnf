@@ -5,7 +5,7 @@
 
 #ifndef LBNEANALYSIS_HH
 #define LBNEANALYSIS_HH
-
+#include <fstream>
 #include "globals.hh"
 #include "G4Trajectory.hh"
 #include "G4TrajectoryPoint.hh"
@@ -302,6 +302,13 @@ private:
    vstring_t VolAbsName;
    vstring_t VolVintName;
    vstring_t GenAbsName;
+   bool doPPFx;
+   std::ofstream fOutDBGDk2nu_; // Backdoor ASCII Ntuple to understand relative rates
+                                // Missing pion in the Revisited NuMI Small Tgt. 
+   int numEntFillNTu_;
+   int numEntFillNTuPzR_;
+   int numEntFillNTuDk2nuPzR_;
+   
    
    void setDetectorPositions(); // Obsollete if read from Dk2Nu file, as per Robert (Robert, not Rob), Hatcher, Sept 2014. 
 
