@@ -84,7 +84,7 @@ if options.output_dir.find("$USER")>=0:
 # Determine G4LBNE Version
 #
 ###################################################
-version="v3r5"
+version="v3r5c"
 
 
 ###################################################
@@ -115,7 +115,7 @@ if not os.path.exists(macro_template):
     print "ERROR: I can't find a macro at "+macro_template
     sys.exit()
 
-histomaker_macro=options.g4lbne_dir+"/ProductionScripts/makeFluxHistograms.C";
+histomaker_macro=options.g4lbne_dir+"/ProductionScripts/makeFluxHistogramsL";
 if not os.path.exists(histomaker_macro):
     print "ERROR: I can't find a histogram macro at "+histomaker_macro
     sys.exit()
@@ -253,15 +253,15 @@ for i in range(int(options.first_job),int(options.last_job)+1):
 
 	newmac.close()
 
-#	if options.osg:
-	if os.path.exists(new_macro_filename2):
-		os.system("ifdh rm "+new_macro_filename2)
-	macros_to_pnfs += new_macro_filename+" "
+	if options.osg:
+		if os.path.exists(new_macro_filename2):
+			os.system("ifdh rm "+new_macro_filename2)
+		macros_to_pnfs += new_macro_filename+" "
 
 # If running on osg, the macros need to be on pnfs, so copy them
-#if options.osg:
-print "Copying to",os.path.dirname(new_macro_filename2)
-os.system("cp "+macros_to_pnfs+" "+os.path.dirname(new_macro_filename2))
+if options.osg:
+	print "Copying to",os.path.dirname(new_macro_filename2)
+	os.system("ifdh cp -D "+macros_to_pnfs+" "+os.path.dirname(new_macro_filename2))
 
 # Write the script that will run on the grid
 if 1>0:
@@ -288,11 +288,11 @@ if 1>0:
     if options.interactive:
 	    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
     else:
-#	    if options.osg:
-	    wrapper.write("ifdh cp "+ new_macro_filename2+" "+local_macro_path+" \n\n")
-#	    else:
+	    if options.osg:
+		    wrapper.write("ifdh cp "+ new_macro_filename2+" "+local_macro_path+" \n\n")
+	    else:
 
-#		    wrapper.write("ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n\n")
+		    wrapper.write("ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n\n")
 	    wrapper.write("if [ -f "+local_macro_path+" ];\n")
 	    wrapper.write("then\n")
 	    wrapper.write("   "+g4lbne_executable+" --physicslist "+physics_list+" "+local_macro_path+'\n')
@@ -335,9 +335,9 @@ if 1>0:
 
 
     # make histograms
-    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"LBNEND\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"${run_number}\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
-    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"LBNEFD\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"${run_number}\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
-    wrapper.write('root -q -b '+histomaker_macro+'\\(\\\"'+os.getenv("USER")+'\\\",\\\"'+version+'\\\",\\\"'+options.macro+'\\\",\\\"'+str(options.mode)+'\\\",\\\"USER0\\\",\\\"'+physics_list+'\\\",\\\"1\\\",\\\"${run_number}\\\",\\\"'+str(options.n_events)+'\\\",\\\"'+on_grid+'\\\"\\)\n\n');
+    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file=100000 --on_grid='+on_grid+'\n')
+    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEFD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file=100000 --on_grid='+on_grid+'\n')
+    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=USER0 --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file=100000 --on_grid='+on_grid+'\n')
 
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
 
@@ -386,12 +386,11 @@ if 1>0:
 	    print "type "+script_filename+" to execute"
     elif options.osg:
 #	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
-	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=BNL,Clemson,Hyak_CE,Michigan,NotreDame,Omaha,UCSD,MWT2,Wisconsin,FNAL,Clemson,Cornell,Caltech --expected-lifetime 4h --group=dune  -L "+logfile+" file:///"+script_filename);
-#	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Caltech --expected-lifetime 4h --group=dune  -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Wisconsin,FNAL,MWT2,Clemson,Cornell --expected-lifetime 4h --group=dune -L "+logfile+" file:///"+script_filename);
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:
-	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 16h --OS=SL6 --group=dune -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 4h --OS=SL6 --group=dune -L "+logfile+" file:///"+script_filename);
 
     print "DONE"
     
