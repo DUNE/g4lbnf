@@ -82,20 +82,20 @@
 # --- Use this section to create a line drawing "worm plot" of the geometry
 # Unit direction vectors specifying the "x" and "y" plot axes
 # Here, we want to create a z-y geometry projection
-/vis/wormPlot/xAxis 0.0 0.0 1.0
-/vis/wormPlot/yAxis 0.0 1.0 0.0
+#/vis/wormPlot/xAxis 0.0 0.0 1.0
+#/vis/wormPlot/yAxis 0.0 1.0 0.0
 # Plot "x" axis unit direction vector, min,max limits and units
-/vis/wormPlot/xMin -20.0 cm
-/vis/wormPlot/xMax 250.0 cm
+#/vis/wormPlot/xMin -20.0 cm
+#/vis/wormPlot/xMax 250.0 cm
 # Plot "y" axis min,max limits and units
-/vis/wormPlot/yMin -10.0 cm
-/vis/wormPlot/yMax 10.0 cm
+#/vis/wormPlot/yMin -10.0 cm
+#/vis/wormPlot/yMax 10.0 cm
 # Names of the axes
-/vis/wormPlot/xName "z(cm)"
-/vis/wormPlot/yName "y(cm)"
+#/vis/wormPlot/xName "z(cm)"
+#/vis/wormPlot/yName "y(cm)"
 # Create the plot using ROOT. Prints to the given file name
-/vis/wormPlot/createPlot geomZY.png
-exit
+#/vis/wormPlot/createPlot geomZY.png
+#exit
 
 # --- Use this to create an HepRep geometry file
 #/vis/open HepRepFile
