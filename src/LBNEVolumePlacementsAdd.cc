@@ -183,8 +183,10 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
 
     // Place the target module, e.g. the spherical array target (SAT) setup
     std::cout<<"fUseTargetModule = "<<(int)fUseTargetModule<<std::endl;
+    std::cout<<"fUseTarget2Module = "<<(int)fUseTarget2Module<<std::endl;
     if (fUseTargetModule) {
-	PlaceTargetModule();
+	PlaceTargetModule(1);
+	if (fUseTarget2Module) {PlaceTargetModule(2);}
 	return;
     }
 

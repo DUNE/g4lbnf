@@ -393,12 +393,22 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fUseTargetModule = false; // default, overwrite with /LBNE/det/UseTargetModule
    fTargetRadius = 8.5*CLHEP::mm;
    fTargetLength = 953.8*CLHEP::mm;
-   // Specify the target module type: SAT, Cylinder (also TwoCylinder?)
+   // Specify the target module type: SAT, Cylinder
    fTargetModuleType = LBNEVolumePlacements::SAT; // overwrite with /LBNE/det/TargetModuleType
    // The fractional length of the full target outside the horn
    fTargetFracOutHornL = -1.0; // overwrite with /LBNE/det/TargetFracOutHornL
    // The number of interaction lengths for the target object. If =-1, use fTargetLength instead
    fTargetNLambda = -1.0; // overwrite with /LBNE/det/TargetNLambda
+
+   // John Back, Jan 2017 for 2nd target module option
+   fUseTarget2Module = false; // default, overwrite with /LBNE/det/UseTargetModule
+   fTarget2Radius = 8.5*CLHEP::mm;
+   fTarget2Length = 953.8*CLHEP::mm;
+   // Specify the target module type: SAT, Cylinder
+   fTarget2ModuleType = LBNEVolumePlacements::SAT; // overwrite with /LBNE/det/TargetModuleType
+   // The number of interaction lengths for the 2nd target object. If =-1, use fTarget2Length instead
+   fTarget2NLambda = -1.0; // overwrite with /LBNE/det/TargetNLambda
+
 //
 // June 2016 Installation of detailed Horns, conceptual design. 
 //
@@ -625,6 +635,10 @@ LBNEVolumePlacementData*
     if (fUseTargetModule) {
 	std::cout << "We are going to use the Target Module set-up" << std::endl;
 	this->InitTargetModule();
+	if (fUseTarget2Module) {
+	    std::cout << "We are also going to use a 2nd mirror image target module" << std::endl;
+	    this->InitTarget2Module();
+	}
     }
 
     const LBNEVolumePlacementData *plInfo = Find(name, "Tunnel", "Create");
@@ -708,9 +722,11 @@ LBNEVolumePlacementData*
     info.fPosition[2] =-plInfo->fParams[2]/2. + info.fParams[2]/2. + 0.5*CLHEP::mm;
 
     bool check1 = (!fUseHorn1Polycone) && (!fUseHornsPolycone);
+    // Checks for the target module z alignment
     bool check2 = fUseTargetModule && fUseHorn1Polycone;
+    bool check3 = fUseTargetModule && fUseLBNFOptimConceptDesignHornA;
 
-    if (check1 || check2) {info.fPosition[2] += fTargetLengthOutsideExtra;}
+    if (check1 || check2 || check3) {info.fPosition[2] += fTargetLengthOutsideExtra;}
 
     std::cerr << " Correcting..  UpstreamTargetAssembly with transv. size " 
     	      << info.fParams[0] << " fTotalLengthUpstreamAssembly "  

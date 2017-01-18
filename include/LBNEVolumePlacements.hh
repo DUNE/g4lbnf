@@ -1193,46 +1193,64 @@ private:
   inline double GetChaseWidthForLBNF() const { return fChaseWidthForLBNF;}
 
   // John Back, March 2016, target module options, which includes the SAT
+  // Also added mirror image 2nd target module options: Jan 2017
   bool fUseTargetModule;
   inline void SetUseTargetModule(bool t) {fUseTargetModule = t;}
   inline bool GetUseTargetModule() const { return fUseTargetModule;}
+  bool fUseTarget2Module;
+  inline void SetUseTarget2Module(bool t) {fUseTarget2Module = t;}
+  inline bool GetUseTarget2Module() const { return fUseTarget2Module;}
 
   // The target module type
-  enum TargetType {SAT = 0, Cylinder = 1, TwoCylinder = 2};
+  enum TargetType {SAT = 0, Cylinder = 1};
+
   int fTargetModuleType;
   void SetTargetModuleType(int i) {fTargetModuleType = i;}
   inline int GetTargetModuleType() const {return fTargetModuleType;}
+  int fTarget2ModuleType;
+  void SetTarget2ModuleType(int i) {fTarget2ModuleType = i;}
+  inline int GetTarget2ModuleType() const {return fTarget2ModuleType;}
 
-  // Initialise the geometrical parameters for the target module
+  // Initialise the geometrical parameters for the target module(s)
   void InitTargetModule();
+  void InitTarget2Module();
 
-  // Create and place the target module
-  void PlaceTargetModule();
+  // Create and place the target modules
+  void PlaceTargetModule(int number = 1);
 
   // Create the individual target module volumes
-  LBNEVolumePlacementData* CreateTargetVol(const G4String &volName);
+  LBNEVolumePlacementData* CreateTargetVol(const G4String &volName, int number = 1);
 
-  // Place the outer canister of the target module
-  void PlaceTargetOuterCan();
+  // Place the outer canister of the target module(s)
+  void PlaceTargetOuterCan(int number = 1);
 
-  // Place the inner canister of the target module
-  void PlaceTargetInnerCan();
+  // Place the inner canister of the target module(s)
+  void PlaceTargetInnerCan(int number = 1);
 
-  // Place the inner support rods of the target module
-  void PlaceTargetSupport();
+  // Place the inner support rods of the target module(s)
+  void PlaceTargetSupport(int number = 1);
 
-  // Place the actual target, e.g. cylinder or spheres
-  void PlaceTargetObject();
+  // Place the actual targets, e.g. cylinder or spheres
+  void PlaceTargetObject(int number = 1);
 
-  // The radius of the target object
+  // The radius of the target object(s)
   G4double fTargetRadius;
   inline void SetTargetRadius (double r) {fTargetRadius = r;}
   inline double GetTargetRadius() const {return fTargetRadius;}
+  G4double fTarget2Radius;
+  inline void SetTarget2Radius (double r) {fTarget2Radius = r;}
+  inline double GetTarget2Radius() const {return fTarget2Radius;}
 
   // The length of the target object
   G4double fTargetLength;
   inline void SetTargetLength (double l) {fTargetLength = l;}
   inline double GetTargetLength() const {return fTargetLength;}    
+  G4double fTarget2Length;
+  inline void SetTarget2Length (double l) {fTarget2Length = l;}
+  inline double GetTarget2Length() const {return fTarget2Length;}    
+
+  // Both target modules will use the same supporting structure dimensions:
+  // only the target object(s) radius, length and/or material will differ
 
   // The diameter thickness of the supporting rods holding the target object
   G4double fTargetSupportD;
@@ -1246,12 +1264,15 @@ private:
   G4double fTargetHeGap;
   // The inner radius of the outer casing
   G4double fTargetOutCaseInnerR;
+  G4double fTarget2OutCaseInnerR;
 
   // The integer number of target objects (cylinder = 1, spheres = N)
   int fNumTargetObjects;
+  int fNumTarget2Objects;
 
   // The length of the inner canister holding the spheres
   G4double fTargetInCaseL;
+  G4double fTarget2InCaseL;
 
   // The length of the upstream start of the inner target canister
   G4double fTargetInCaseUpL;
@@ -1265,11 +1286,14 @@ private:
 
   // The length of the outer target canister
   G4double fTargetOutCaseL;
+  G4double fTarget2OutCaseL;
 
   // The total length of the target module, including the end bulb of the outer canister
   G4double fTargetModuleTotL;
+  G4double fTarget2ModuleTotL;
 
-  // The fractional length of the target module outside Horn
+  // The fractional length of the first target module outside Horn1. The second module
+  // is always placed with respect to the first one
   G4double fTargetFracOutHornL;
   inline void SetTargetFracOutHornL(double l) {fTargetFracOutHornL = l;}
   inline G4double GetTargetFracOutHornL() const {return fTargetFracOutHornL;}
@@ -1278,6 +1302,9 @@ private:
   G4double fTargetNLambda;
   inline void SetTargetNLambda(double N) {fTargetNLambda = N;}
   inline G4double GetTargetNLambda() const {return fTargetNLambda;}
+  G4double fTarget2NLambda;
+  inline void SetTarget2NLambda(double N) {fTarget2NLambda = N;}
+  inline G4double GetTarget2NLambda() const {return fTarget2NLambda;}
 
   // May need to set the extra outside length depending on Horn1 set-up, for example
   // if UseHorn1Polycone = false (default)
@@ -1287,7 +1314,26 @@ private:
   // Helper function to find the number of spheres in the SAT given 
   // the required number of interaction lengths, taking into account
   // the finite size of the Gaussian beam
-  G4double FindNTargetSpheres() const;
+  G4double FindNTargetSpheres(int number = 1) const;
+
+  // For the second module target material, which can be different from the first module
+  G4double fTarget2Density; // Density of the target
+  G4double fTarget2SpecificLambda; // Specific nuclear interaction length of the target material
+  G4String fTarget2MaterialName;
+  inline double GetTarget2Density() const { return fTarget2Density; }
+  inline void SetTarget2Density(double l) { fTarget2Density = l; }
+
+  inline double GetTarget2SpecificLambda() const {return fTarget2SpecificLambda;}
+  inline void SetTarget2SpecificLambda(double l) {fTarget2SpecificLambda = l;}
+
+  inline G4String GetTarget2MaterialName() const { return fTarget2MaterialName; }
+  inline void SetTarget2MaterialName(G4String &aName) { fTarget2MaterialName = aName; }
+
+  // Rotation matrix for the 2nd module
+  G4RotationMatrix* fMirrorRotation;
+  // Displacement of the 2nd module along z: depends on length of 1st module
+  G4double fZModuleShift;
+
   //
   // June 2016 : LBNF Optimize, Conceptual Design. 
   //

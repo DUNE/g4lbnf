@@ -281,10 +281,15 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   inconelMat->AddElement( elCo,  0.01);
  
    
- graphiteBaffle = new G4Material( "GraphiteBaffle", 1.78*CLHEP::g/CLHEP::cm3, 3 ); //Carbon, air (Nitrogen and oxigen) 
+  graphiteBaffle = new G4Material( "GraphiteBaffle", 1.78*CLHEP::g/CLHEP::cm3, 3 ); //Carbon, air (Nitrogen and oxygen)
   graphiteBaffle->AddElement( elC,  0.99); // 
   graphiteBaffle->AddElement( elN,  0.007); //  
   graphiteBaffle->AddElement( elO,  0.003); // 
+ 
+  G4Material* graphite = new G4Material( "Graphite", 1.78*CLHEP::g/CLHEP::cm3, 3 ); //Carbon, air (Nitrogen and oxygen)
+  graphite->AddElement( elC,  0.99); // 
+  graphite->AddElement( elN,  0.007); //  
+  graphite->AddElement( elO,  0.003); // 
   
   new G4Material("Beryllium", 4, 9.0122*CLHEP::g/CLHEP::mole, 1.85*CLHEP::g/CLHEP::cm3); 
   
@@ -364,6 +369,102 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
     myFerrite->AddElement(elFe, 12);
   }
   
+  // For the 1st and possibly 2nd target modules. These are separated from the previous target
+  // material definitions so that the other target definitions are left unchanged. This repeats
+  // earlier code but allows us to define materials that won't interfere with the other target setups
+  
+  if (fPlacementHandler->GetUseTargetModule()) {
+
+      G4String matName = fPlacementHandler->GetTargetMaterialName();
+      matName.toLower();
+
+      // Define the Target1 material: elements, density, interaction lengths
+      // Allow graphite, beryllium, aluminium (low-Z)
+      if (matName == G4String("graphite")) {
+
+	  // Carbon, air (Nitrogen and oxygen), assume density of POCO ZXF-5Q 
+	  G4Material* target1 = new G4Material("Target1", 1.78*CLHEP::g/CLHEP::cm3, 3);
+	  target1->AddElement(elC, 0.99);
+	  target1->AddElement(elN, 0.007); 
+	  target1->AddElement(elO, 0.003);
+	  fPlacementHandler->SetTargetSpecificLambda(85.8*CLHEP::g/CLHEP::cm2);
+	  fPlacementHandler->SetTargetDensity(1.78*CLHEP::g/CLHEP::cm3);
+
+      } else if (matName == G4String("beryllium")) {
+
+	  new G4Material("Target1", 4, 9.0122*CLHEP::g/CLHEP::mole, 1.85*CLHEP::g/CLHEP::cm3); 
+	  // Set new specific nuclear interaction length
+	  fPlacementHandler->SetTargetSpecificLambda(77.8*CLHEP::g/CLHEP::cm2);
+	  // Let the placement handler know about the new target density
+	  fPlacementHandler->SetTargetDensity(1.85*CLHEP::g/CLHEP::cm3);
+
+      } else if (matName == G4String("aluminium")) {
+
+	  new G4Material("Target1", 13, 26.98*CLHEP::g/CLHEP::mole, 2.7*CLHEP::g/CLHEP::cm3);
+	  // Set new specific nuclear interaction length
+	  fPlacementHandler->SetTargetSpecificLambda(107.2*CLHEP::g/CLHEP::cm2);
+	  // Let the placement handler know about the new target density
+	  fPlacementHandler->SetTargetDensity(2.7*CLHEP::g/CLHEP::cm3);
+
+      }
+
+  }
+
+  if (fPlacementHandler->GetUseTarget2Module()) {
+
+      // Define the Target2 material. Allow either low or high Z:
+      // graphite, beryllium, aluminium, tungsten, tantalum, ...
+
+      G4String matName = fPlacementHandler->GetTarget2MaterialName();
+      matName.toLower();
+      if (matName == G4String("graphite")) {
+
+	  // Carbon, air (Nitrogen and oxygen), assume density of POCO ZXF-5Q 
+	  G4Material* target2 = new G4Material("Target2", 1.78*CLHEP::g/CLHEP::cm3, 3);
+	  target2->AddElement(elC, 0.99);
+	  target2->AddElement(elN, 0.007); 
+	  target2->AddElement(elO, 0.003);
+	  fPlacementHandler->SetTarget2SpecificLambda(85.8*CLHEP::g/CLHEP::cm2);
+	  fPlacementHandler->SetTarget2Density(1.78*CLHEP::g/CLHEP::cm3);
+
+      } else if (matName == G4String("beryllium")) {
+
+	  new G4Material("Target2", 4, 9.0122*CLHEP::g/CLHEP::mole, 1.85*CLHEP::g/CLHEP::cm3); 
+	  // Set new specific nuclear interaction length
+	  fPlacementHandler->SetTarget2SpecificLambda(77.8*CLHEP::g/CLHEP::cm2);
+	  // Let the placement handler know about the new target density
+	  fPlacementHandler->SetTarget2Density(1.85*CLHEP::g/CLHEP::cm3);
+
+      } else if (matName == G4String("aluminium")) {
+
+	  new G4Material("Target2", 13, 26.98*CLHEP::g/CLHEP::mole, 2.7*CLHEP::g/CLHEP::cm3);
+	  // Set new specific nuclear interaction length
+	  fPlacementHandler->SetTarget2SpecificLambda(107.2*CLHEP::g/CLHEP::cm2);
+	  // Let the placement handler know about the new target density
+	  fPlacementHandler->SetTarget2Density(2.7*CLHEP::g/CLHEP::cm3);
+
+      } else if (matName == G4String("tantalum")) {
+
+	  new G4Material("Target2", 73, 180.94788*CLHEP::g/CLHEP::mole, 16.65*CLHEP::g/CLHEP::cm3);
+	  // Nuclear interaction length
+	  fPlacementHandler->SetTarget2SpecificLambda(191.0*CLHEP::g/CLHEP::cm2);
+	  // Target density
+	  fPlacementHandler->SetTarget2Density(16.65*CLHEP::g/CLHEP::cm3);
+
+      } else if (matName == G4String("tungsten")) {
+
+	  new G4Material("Target2", 74, 183.84*CLHEP::g/CLHEP::mole, 19.3*CLHEP::g/CLHEP::cm3);
+	  // Nuclear interaction length
+	  fPlacementHandler->SetTarget2SpecificLambda(191.9*CLHEP::g/CLHEP::cm2);
+	  // Target density
+	  fPlacementHandler->SetTarget2Density(19.3*CLHEP::g/CLHEP::cm3);
+
+      } 
+
+
+
+  }
+
 }
 G4VisAttributes* LBNEDetectorConstruction::GetMaterialVisAttrib(G4String mName){
   G4VisAttributes* visAtt;
