@@ -335,9 +335,9 @@ if 1>0:
 
 
     # make histograms
-    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file=100000 --on_grid='+on_grid+'\n')
-    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEFD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file=100000 --on_grid='+on_grid+'\n')
-    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=USER0 --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file=100000 --on_grid='+on_grid+'\n')
+    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
+    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEFD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
+    wrapper.write(histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=USER0 --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
 
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
 

@@ -274,7 +274,7 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   std::vector<std::string> fFileVec;
 
   
-  for(int i = start_index+1; i< start_index+n_files+1; i++) {
+  for(int i = start_index; i< start_index+n_files; i++) {
     
     // convert index into zero-padded string
     std::ostringstream ss;
@@ -304,7 +304,7 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   std::string end_index_string;
   
   std::ostringstream start_convert;
-  start_convert << (start_index+1);
+  start_convert << start_index;
   start_index_string = start_convert.str();
  
   std::ostringstream end_convert;

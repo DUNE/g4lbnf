@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
 	     n_files = atoi((tmpStr.substr(10)).c_str());
          } else if (tmpStr.find("--start_index=") == 0) {
 	                       //012345678910123456789
-	     start_index = atoi((tmpStr.substr(13)).c_str());
+	     start_index = atoi((tmpStr.substr(14)).c_str());
          } else if (tmpStr.find("--pot_per_file=") == 0) {
 	                       //012345678910123456789
 	   std::cout<<"pot_per_file1 "<<pot_per_file<<std::endl;
