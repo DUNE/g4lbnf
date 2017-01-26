@@ -194,6 +194,7 @@ fShiftSlope(2,0.)
 
 void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *Bfield) const
 {
+//   std::cerr << " LBNFMagneticFieldPolyconeHorn::GetFieldValue, z = " << Point[2] << std::endl;
    for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
    const double zGlobal = Point[2];
    // Intialization of the coordinate transform. 
@@ -229,7 +230,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
    const double r = std::sqrt(ptTrans[0]*ptTrans[0] + ptTrans[1]*ptTrans[1]); 
    const double phi = std::atan2(Point[1], Point[0]);
    if (r > fOuterRadius) return;
-   if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm 
+//   if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm No longer valid if Eccentricity 
 
    double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
    // Implement the azimuthal anisotropy due to imperfection of the current equalizer section.
@@ -269,25 +270,14 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
    if (r < radIC && (fDeltaEccentricityIO < 1.0e-20)) {
        return; // zero field region (Amps law). 
     }
-       // Unless the Inner conductor is displaced, off center.. 
-       // However, this will only take effect if the volume to whic hthis field is attached 
-       // contains the cylinder.  For LBNF, Polycone this is *not* the case!. 
-       // This is ineffective code... P.L., April 13 
-       // 
-   if (r < radIC && ((std::abs(fDeltaEccentricityIO) > 1.0e-20) || (std::abs(fDeltaEllipticityI) > 1.0e-20))) {
-       const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
-                              ptTrans[1]*ptTrans[1]);
-       const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
-           (fEffectiveOuterRad*fEffectiveOuterRad - fEffectiveInnerRad*fEffectiveInnerRad);
-       double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
-       double magFieldREc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::sin(phi);
-       const double deltaMagFieldPhiEl = magBField * r12Fact * fEffectiveInnerRad * 
-                                          (fDeltaEllipticityI /(r*r)) * std::cos(2.0*phi);
-       const double magFieldREl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r * r)) * std::sin(2.0*phi);
-       const double magFieldPhi = magBField - deltaMagFieldPhiEc - deltaMagFieldPhiEl;
-       const double magFieldR = magFieldREl + magFieldREc;
-       Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
-       Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
+    // We assume that the eccentricity is along the X axis.  The resulting dipole will then be vertical.  It does not depend on r 
+    // ( the variable magField goes like 1/r ) 
+    // Ref: NuMI note # 710, December 14 2000. 
+    //
+   if (r < radIC && (std::abs(fDeltaEccentricityIO) > 1.0e-20)) {
+       Bfield[0] = 0.; 
+       Bfield[1] = magBField*r*fDeltaEccentricityIO/(radOC*radOC - radIC*radIC);
+       // We skip the eventual additional complexity of the mis-aligned horn.. 
        return; 
      }
 //     const double deltaRIC = radOC - radIC;
@@ -301,6 +291,9 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 //     }
 // Version from Zarko's thesis. ( (MINOS Document 5694-v1) ) 
 // 
+     double magFieldPhi = magBField;
+     double magFieldR = 0.;
+     
      if ((r > radIC) && (r < radOC)) {
         const double surfCyl = radOC*radOC - radIC*radIC;
         const double deltaRSq = (r*r - radIC*radIC);
@@ -308,9 +301,9 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 	fEffectiveSkinDepthFact = factR;
        if (fSkinDepthInnerRad > 10.*CLHEP::mm) { // default assume very large skin depth, assume constant current 
                                       // current density .
-         magBField *= factR; // Assume uniform current density and apply Amps law. 
+         magFieldPhi *= factR; // Assume uniform current density and apply Amps law. 
        } else { // Realistic skin depth. 
-         magBField *= factR*getNormCurrDensityInnerC((r-radIC), (radOC-radIC))
+         magFieldPhi *= factR*getNormCurrDensityInnerC((r-radIC), (radOC-radIC))
 	                    /getNormCurrDensityInnerC((radOC-radIC), (radOC-radIC));
        }
      }
@@ -320,25 +313,8 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 // See informal document given to Alberto M and Laura F. regarding the solution of 
 // divergence equation, for the multipole expansion. Sept 29, 2016. 
 //
-     const double kOfPhiEQ = (doCurrentEqualizerCorr) ? 
-//	    (-1.0) * ( 2.0*fCurrentEqualizerQuadAmpl*std::cos(2.0*phi) + 
-//	                         4.0*fCurrentEqualizerOctAmpl*std::cos(4.0*phi)) * std::log(r/radIC): 0.; 
-	    (+1.0) * ( 2.0*fCurrentEqualizerQuadAmpl*std::cos(2.0*phi) + 
-	                         4.0*fCurrentEqualizerOctAmpl*std::cos(4.0*phi)) * std::log(r/radIC): 0.; 
-				 // See 2-page solution
-				 // The sign has been flipped, because the sign of magBField has been flipped 
-				 //for the main component.. 
-				 // Based on the arrow plot, and the divergence test. 
-     if (std::abs(fDeltaEllipticityI) < 1.0e-20) { 
-       Bfield[0] = -magBField*ptTrans[1]/r;
-       Bfield[1] = magBField*ptTrans[0]/r;
-       if (doCurrentEqualizerCorr) {
-				 
-         Bfield[0] += (magBField*ptTrans[0]/r) * kOfPhiEQ; 
-         Bfield[1] += (magBField*ptTrans[1]/r) * kOfPhiEQ; 
-       }
-     } else {
-       // We assume here the conductor which is elliptical is inner one.. 
+     if ((std::abs(fDeltaEllipticityI) > 1.0e-20) || (std::abs(fDeltaEccentricityIO) > 1.0e-20)) { 
+       // NuMi note 0710 and/or NuMI 0471 
        const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
                               ptTrans[1]*ptTrans[1]);
        const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
@@ -347,14 +323,22 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
        double magFieldREc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::sin(phi);
        double deltaMagFieldPhiEl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r*r)) * std::cos(2.0*phi);
        double magFieldREl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r * r)) * std::sin(2.0*phi);
-       double magFieldPhi = magBField - deltaMagFieldPhiEl - deltaMagFieldPhiEc;
-       const double magFieldR = magFieldREl + magFieldREc;
-       Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
-       Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
-       if (doCurrentEqualizerCorr) { 
-         Bfield[0] += (magBField*ptTrans[0]/r) * kOfPhiEQ;
-         Bfield[1] += (magBField*ptTrans[1]/r) * kOfPhiEQ; 
-       }
+       magFieldPhi = magBField - deltaMagFieldPhiEl - deltaMagFieldPhiEc;
+       magFieldR = magFieldREl + magFieldREc;
+     }
+     Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
+     Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
+     if (doCurrentEqualizerCorr) { 
+        const double kOfPhiEQ = 
+	    (+1.0) * ( 2.0*fCurrentEqualizerQuadAmpl*std::cos(2.0*phi) + 
+	                         4.0*fCurrentEqualizerOctAmpl*std::cos(4.0*phi)) * std::log(r/radIC); 
+				 // See 2-page solution
+				 // The sign has been flipped, because the sign of magBField has been flipped 
+				 //for the main component.. 
+				 // Based on the arrow plot, and the divergence test. 
+         Bfield[0] += (magFieldPhi*ptTrans[0]/r) * kOfPhiEQ;
+         Bfield[1] += (magFieldPhi*ptTrans[1]/r) * kOfPhiEQ; 
+	 // We don't bother iwth the dadial componenent, too small.. 
      }
 //
 // Important correction.. May 27 2017... ( a bug from a long time ago !?)
