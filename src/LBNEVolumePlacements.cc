@@ -62,9 +62,8 @@ LBNEVolumePlacements *LBNEVolumePlacements::Instance() {
 LBNEVolumePlacements::LBNEVolumePlacements() {
 
    fCheckVolumeOverLapWC = true;
-   fUse1p2MW = false; // We will make this true at some point.. 
    fUse1p2MW = true; // We do make it true, August/September 2014.
-   fUse1p2MWSmallTgt = false; // by default, we will use the long target.. 
+   fUse1p2MWSmallTgt = true; // by default, we will use the short target.. Jan 2017  
    fUsePseudoNova = false;
    fConstructPlug = false;
    fConstructPlugInHorn1 = false;
@@ -306,8 +305,16 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 // Now configure the target.  Note: this method can be called from the messenger callback, should the 
 // the users decide to run with non-standard target. 
 //
-   if (fUse1p2MW) this->adaptTargetFor1p2MW();
    this->setEntireTargetDims();  // See below, first coded up August 18 2014. 
+   if (fUse1p2MW) {
+       if (fUse1p2MWSmallTgt)  {
+          this->adaptTargetFor1p2MWSmallTgt();
+	  this->SegmentTargetSmallTgt();
+        } else { 
+          this->adaptTargetFor1p2MW();
+	  this->SegmentTarget();
+	}
+   }  
    this->DeclareHorn1Dims();  // See in file LBNEDownstrVolPlacements.cc 
    this->setMotherVolumeForHorn1(); // We do not want top do this for the multiHorn Polygone, but it should not hurt... 
    
@@ -372,7 +379,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    
    std::cout << "Using absorber gdml file here: " << fAbsorberGDMLFilename <<std::endl;
 
-   fDoInstallShield = true;
+//   fDoInstallShield = true;
+   fDoInstallShield = false ;  // Jan 2017 Now the default for the extend Chase.  To be reviewed when 
+                             // more info available from AD engineers  
    
 //   std::cerr << " Removing the shields until the position of Horn1 is confirmed !!! " << std::endl;
 //   fDoInstallShield = false;
@@ -417,8 +426,12 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fInstallUpstreamHorizontalTarget = false;
   // Complicated (helium cooled) downstream target support... 
   fInstallDownstTargetSupport = true;
-  
-   
+  //
+  // Lastly, we set again the hysterical, historical variable that sets the position of the horn, only we are using the 
+  // NuMI horns, default position. 
+  // This variable has been overwritten by Segment target, a call-back to pre-existing G4UI data cards. 
+  //
+  if (fUse1p2MWSmallTgt) fTargetLengthOutsideHorn = 45.0*CLHEP::cm; 
 }
 //
 // Compute the number of segments and adjust the overall length, and the spacing such that 
@@ -652,11 +665,18 @@ LBNEVolumePlacementData*
      			fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart; 
     info.fParams[2] = fHorn1Length + 1.0*CLHEP::cm + fTargetLengthOutsideHorn + 
     		      fTotalLengthUpstreamAssembly ; //To be adjusted..
+   std::cerr << 
+           " Defining length for mother of Horn1 and Target , fHorn1DownstreamPlateLength " 
+	    << fHorn1DownstreamPlateLength << std::endl;
+   std::cerr << " ............. fHorn1Length " << fHorn1Length	
+             << " fTargetLengthOutsideHorn " << fTargetLengthOutsideHorn
+             << " fTotalLengthUpstreamAssembly " <<   fTotalLengthUpstreamAssembly << std::endl;
 //
 // We now need room for the downstream target support structure. 
 //		      
     if (fUseLBNFOptimConceptDesignHornA) info.fParams[2] += 400.0*CLHEP::mm; // within a few cm.  		      
     fTotalLengthTargetAndHorn1Hall = info.fParams[2];
+    std::cerr << " ....... Final fTotalLengthTargetAndHorn1Hall " << fTotalLengthTargetAndHorn1Hall << std::endl;
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
     info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName); 
     info.fPosition[2] = (info.fParams[2]/2 - totalLengthUpstr + 0.5*CLHEP::cm); // Defining MCZERO, Drawing 8875. 112-MD-363097, annotated by jim Hylen
