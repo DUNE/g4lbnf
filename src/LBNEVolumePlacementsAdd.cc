@@ -83,6 +83,7 @@ void LBNEVolumePlacements::adaptTargetFor1p2MW() {
     fTargetFinWWingRadius = 12.0*CLHEP::mm;
     fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
     fTargetNumFinsWithWings = 0; // We had no wings for the idealistic version of the "optimized" sequence. 
+
 }
 void LBNEVolumePlacements::adaptTargetFor1p2MWSmallTgt() {
 //
@@ -116,6 +117,8 @@ void LBNEVolumePlacements::adaptTargetFor1p2MWSmallTgt() {
 }
 void LBNEVolumePlacements::configureTargetForConceptHornARev2() {
 
+      std::cerr << "  Adapting for the NuMI target, long version, as Optimized horns are requested. " << std::endl;
+
       fTargetCTubeOuterRadius = 4.0*CLHEP::mm;
       fTargetCTubeInnerRadius = fTargetCTubeOuterRadius - 0.5*CLHEP::mm;
       fTargetHeContTubeThickness = 1.0*CLHEP::mm;
@@ -135,6 +138,8 @@ void LBNEVolumePlacements::configureTargetForConceptHornARev2() {
       fTargetNumFins = 100; // 100 fins 20 mm length
       fTargetFinWWingRadius = 13.0*CLHEP::mm; 
       fUseRoundedTargetFins = true; // for checking the geometry of the fins, avoiding complication for now..  
+      std::cerr << " .... done target for HornA Rev2, fTargetLengthIntoHorn " 
+                << fTargetLengthIntoHorn << " fTargetLengthOutsideHorn " << fTargetLengthOutsideHorn << std::endl;
 }
 //
 // Clone of v3r0p12 PlaceFinalUpstrTarget.
