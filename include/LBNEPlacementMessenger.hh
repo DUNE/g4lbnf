@@ -192,6 +192,11 @@ private:
  // December 2016, install a cmd card to remove entirely the downstream target support. 
  //
  G4UIcmdWithABool* fInstallDownstTargetSupport;
+ //
+ // January 2017, install a convenience data cards that configure the whole thing for the Conceptual Design, 
+ // Optimized version, Realistic (or engineered) version, Rev 2. 
+ //
+ G4UIcmdWithABool* fUseConceptDesignOptimEngineered;
  
 };
 #endif
