@@ -888,11 +888,37 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
        fUseTargetModule->SetDefaultValue(value);
    }
    {
+       fUseTarget2Module = new G4UIcmdWithABool("/LBNE/det/UseTarget2Module", this);
+       G4String guidance("If true, the NuMI target is replaced by a 2nd Target Module\n");
+       fUseTarget2Module->SetGuidance(guidance);
+       fUseTarget2Module->SetParameterName("UseTarget2Module", true);
+       bool value = volP->GetUseTarget2Module(); //defined in LBNEVolumePlacements.hh
+       fUseTarget2Module->SetDefaultValue(value);
+   }
+   {
        fTargetModuleType = new G4UIcmdWithAnInteger("/LBNE/det/TargetModuleType", this);
-       G4String guidance("Set the type for the target module: SAT = 0, Cylinder = 1, TwoCylinder = 2\n");
+       G4String guidance("Set the type for the first target module: SAT = 0, Cylinder = 1\n");
        fTargetModuleType->SetGuidance(guidance);
        fTargetModuleType->SetParameterName("TargetModuleType", true);
        fTargetModuleType->SetDefaultValue(0);
+   }
+   {
+       fTarget2ModuleType = new G4UIcmdWithAnInteger("/LBNE/det/Target2ModuleType", this);
+       G4String guidance("Set the type for the 2nd target module: SAT = 0, Cylinder = 1\n");
+       fTarget2ModuleType->SetGuidance(guidance);
+       fTarget2ModuleType->SetParameterName("Target2ModuleType", true);
+       fTarget2ModuleType->SetDefaultValue(0);
+   }
+   {
+       fTarget2Material = new G4UIcmdWithAString("/LBNE/det/Target2Material", this);
+       G4String guidance("Material for the 2nd target \n  ");
+       //guidance += std::string(" Note: Only Beryllium, Graphite and Aluminum accepted for now..   \n");
+       guidance += std::string(" The physical length of the target is left unchanged upon use of this data card. \n  " );
+       guidance += std::string(" Default value: graphite \n  " );      
+       fTarget2Material->SetGuidance(guidance);
+       fTarget2Material->SetParameterName("Target2Material",true);
+       G4String value = volP->GetTargetMaterialName(); //  
+       fTarget2Material->SetDefaultValue(value);
    }
    {
        fTargetRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/TargetRadius", this);
@@ -906,6 +932,17 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
        SetMyUnitsAndConditions(fTargetRadius, value);
    }
    {
+       fTarget2Radius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/Target2Radius", this);
+       G4String guidance("Target 2 object radius\n  ");
+       guidance += std::string(" Should the option Target2Radius be selected (UseTarget2Module=true), \n ");
+       guidance += std::string(" this command sets the radius of each target object. \n");
+       guidance += std::string(" No FNAL Drawing number referenced  " ); 
+       fTarget2Radius->SetGuidance(guidance);
+       fTarget2Radius->SetParameterName("Target2Radius",true);
+       double value = volP->GetTarget2Radius(); //  
+       SetMyUnitsAndConditions(fTarget2Radius, value);
+   }
+   {
        fTargetLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/TargetLength", this);
        G4String guidance("The length of the target object\n  ");
        guidance += std::string(" Should the option TargetLength be selected (UseTargetModule=true), \n ");
@@ -917,6 +954,17 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
        SetMyUnitsAndConditions(fTargetLength, value);
    }
    {
+       fTarget2Length = new G4UIcmdWithADoubleAndUnit("/LBNE/det/Target2Length", this);
+       G4String guidance("The length of the target 2 object\n  ");
+       guidance += std::string(" Should the option TargetLength be selected (UseTarget2Module=true), \n ");
+       guidance += std::string(" this command sets the length of the target object.\n");
+       guidance += std::string(" No FNAL Drawing number referenced  " ); 
+       fTarget2Length->SetGuidance(guidance);
+       fTarget2Length->SetParameterName("Target2Length",true);
+       double value = volP->GetTarget2Length(); //  
+       SetMyUnitsAndConditions(fTarget2Length, value);
+   }
+   {
        fTargetNLambda = new G4UIcmdWithADouble("/LBNE/det/TargetNLambda", this);
        G4String guidance("Specify the target object length using nuclear interaction length lambda\n  ");
        guidance += std::string(" Should the option TargetNLambda be selected (UseTargetModule=true), \n ");
@@ -926,6 +974,17 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
        fTargetNLambda->SetParameterName("TargetNLambda",true);
        double value = volP->GetTargetNLambda();
        fTargetNLambda->SetDefaultValue(value);
+   }
+   {
+       fTarget2NLambda = new G4UIcmdWithADouble("/LBNE/det/Target2NLambda", this);
+       G4String guidance("Specify the target 2 object length using nuclear interaction length lambda\n  ");
+       guidance += std::string(" Should the option Target2NLambda be selected (UseTarget2Module=true), \n ");
+       guidance += std::string(" this command sets the length of the target object.\n");
+       guidance += std::string(" No FNAL Drawing number referenced  " ); 
+       fTarget2NLambda->SetGuidance(guidance);
+       fTarget2NLambda->SetParameterName("Target2NLambda",true);
+       double value = volP->GetTarget2NLambda();
+       fTarget2NLambda->SetDefaultValue(value);
    }
    {
        fTargetFracOutHornL = new G4UIcmdWithADouble("/LBNE/det/TargetFracOutHornL", this);
@@ -1533,9 +1592,24 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetTargetLengthOutsideExtra(0.0);
    }
 
+   if (command == fUseTarget2Module) {
+       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+       volP->SetUseTarget2Module(cmdB->GetNewBoolValue(newValue.c_str()));
+   }
+
    if (command == fTargetModuleType) {
        G4UIcmdWithAnInteger* cmdB = dynamic_cast<G4UIcmdWithAnInteger*> (command);
        volP->SetTargetModuleType(cmdB->GetNewIntValue(newValue.c_str()));
+   }
+
+   if (command == fTarget2ModuleType) {
+       G4UIcmdWithAnInteger* cmdB = dynamic_cast<G4UIcmdWithAnInteger*> (command);
+       volP->SetTarget2ModuleType(cmdB->GetNewIntValue(newValue.c_str()));
+   }
+
+   if (command == fTarget2Material) {
+     std::cout << " !!! You have chosen to use " << newValue << " as the 2nd target material " << std::endl;
+     volP->SetTarget2MaterialName(newValue);
    }
 
    if (command == fTargetRadius) {
@@ -1547,6 +1621,18 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 	   std::cout << " Setting new target module object radius to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
        } 
        volP->SetTargetRadius(cmdWD->GetNewDoubleValue(newValue)); 
+
+   }
+
+   if (command == fTarget2Radius) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       if (!volP->GetUseTarget2Module()) {
+	   std::cerr << " !!! You are changing target object radius for the 2nd target module, \n, but the " <<  
+	       " NUMI-style target is still installed. Consider using first the GUI command UseTarget2Module. \n";
+       } else {
+	   std::cout << " Setting new 2nd target module object radius to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+       } 
+       volP->SetTarget2Radius(cmdWD->GetNewDoubleValue(newValue));
 
    }
 
@@ -1562,6 +1648,18 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 
    }
 
+   if (command == fTarget2Length) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+       if (!volP->GetUseTarget2Module()) {
+	   std::cerr << " !!! You are changing the total length of the 2nd target module (object), \n, but the " <<  
+	       " NUMI-style target is still installed. Consider using first the GUI command UseTarget2Module. \n";
+       } else {
+	   std::cout << " Setting new 2nd target module object length to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+       } 
+       volP->SetTarget2Length(cmdWD->GetNewDoubleValue(newValue));
+
+   }
+
    if (command == fTargetNLambda) {
        G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
        if (!volP->GetUseTargetModule()) {
@@ -1571,6 +1669,18 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 	   std::cout << " Setting number of interaction lengths to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
        } 
        volP->SetTargetNLambda(cmdWD->GetNewDoubleValue(newValue));
+
+   }
+
+   if (command == fTarget2NLambda) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+       if (!volP->GetUseTarget2Module()) {
+	   std::cerr << " !!! You are specifying the number of interaction lengths for the 2nd target module (object), \n, but the " <<  
+	       " NUMI-style target is still installed. Consider using first the GUI command UseTarget2Module. \n";
+       } else {
+	   std::cout << " Setting number of interaction lengths for 2nd module to " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
+       } 
+       volP->SetTarget2NLambda(cmdWD->GetNewDoubleValue(newValue));
 
    }
 

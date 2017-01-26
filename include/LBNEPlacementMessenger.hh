@@ -174,6 +174,13 @@ private:
   G4UIcmdWithADouble* fTargetNLambda; // Target object length via nucl int length
   G4UIcmdWithADouble* fTargetFracOutHornL; // Target module length fraction outside Horn1
   G4UIcmdWithADoubleAndUnit* fTargetLengthOutsideExtra; // Target module z shift
+  // Second target module options
+  G4UIcmdWithABool* fUseTarget2Module;
+  G4UIcmdWithAnInteger* fTarget2ModuleType; // The target module type
+  G4UIcmdWithADoubleAndUnit* fTarget2Radius; // Target object radius
+  G4UIcmdWithADoubleAndUnit* fTarget2Length; // Target object length
+  G4UIcmdWithADouble* fTarget2NLambda; // Target object length via nucl int length
+  G4UIcmdWithAString* fTarget2Material; // Material name
 
  // June 2016: Starting on the detailed representation of the 3 Horns for LBNF, optimized and conceptual engineering. 
  //

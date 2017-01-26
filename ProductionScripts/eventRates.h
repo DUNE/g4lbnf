@@ -314,7 +314,8 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   // if someone is making files from someone else's flux files
   // he/she probably wants to write to his own directory
   // instead of someone else's
-  std::string output_flux_dir = input_flux_dir+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  std::string output_user = getenv("USER");
+  std::string output_flux_dir = "/dune/data/users/"+output_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
   if(on_grid)
     output_flux_dir = input_flux_dir;
   system(("mkdir -p "+output_flux_dir).c_str());
