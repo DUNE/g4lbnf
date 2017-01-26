@@ -2443,6 +2443,125 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
      } 
     return;
 }
+ void LBNEVolumePlacements::PreparePolyconForConceptHornA() {
+ 
+ // So we simplify. We remove the bulge at the downstream end. 
+//
+     SetUseHorn1PolyNumInnerPts(10);
+     SetUseHornsPolyNumInnerPts(1, 10);
+     // Dimension are based on the NX tool . 
+     const double outRadMax = 220.52; // Drawing F10068454.  The inner radius of the OC, some 47 mm from the start of the target. 
+                                          // The upstream out flange has an outer radius of 665. mm , 1 mm clearance
+     const double outLengthMax = 2277. + 25.; // Drawing 10068454. Includes the Upstr and downstream Inner to Outer radius. 
+      // Nore we will have to shift the mother volume by ~50.00 mm, the distance between the most upstream point 
+      // of the I/O piece of the upstream I/O transition and the start of the inner conductor. 
+      // Also add ~2 mm for the Outer I/O transition. Approximate
+   // for the geometry with the bulge for downstream I/O section.
+   // Oct 13 2016 
+     
+     G4ThreeVector v1(outRadMax, 1.2500,  0.00);
+     SetHorn1PolyInnerThreeVect(0, v1);
+     SetHornsPolyInnerThreeVect(1, 0, v1);
+     const double inRadMinCyl = 43.0; // Inner Inner radius. for the cylindrical pieces
+      //  Exact, Clearance of 150 microns or so in Horn1PolyM1  
+      //  declaration...    See Drawing F10068382
+     //
+     // Tracking difficulty, the HornPolyM1 volume is too close to the IC.  we try to put more than 100 microns.. 
+     // rare bug geomNav0003 problem. 
+     G4ThreeVector v2(inRadMinCyl -3.0,  2.000,  1.00);
+     SetHorn1PolyInnerThreeVect(1, v2);
+     SetHornsPolyInnerThreeVect(1, 1, v2);
+     const double endOfCylIC = 1170.5 + 25. + 25.; // include the thick piece of Al at a radius of 43 + 2 + 25. 
+     
+     G4ThreeVector v3(inRadMinCyl - 3.0,  2.000, endOfCylIC ); // Inner Rad starts decreasing . 100 microns
+     // This is the tapered version.  
+     SetHorn1PolyInnerThreeVect(2, v3);
+     SetHornsPolyInnerThreeVect(1, 2, v3);
+    // Now the conical section.  
+     const double endOfIC = 2188. + 25.0 + 1.; // 25. to include the thickness of 
+     // the bulk cylinder upstr of IC, from R 43+50 to R ~220 
+     const double inRadMin = 33.0; 
+     G4ThreeVector v4(inRadMin - 3.0,  2.000,  endOfIC); //  
+     SetHorn1PolyInnerThreeVect(3, v4);
+     SetHornsPolyInnerThreeVect(1, 3, v4);
+     const double radOutIOC = 86.2;
+     for (int kTheta = 1; kTheta != 6; kTheta++) {
+       const double thetaIOC = kTheta*M_PI/10.; 
+       
+       G4ThreeVector vkTH(inRadMin - 0.1 + radOutIOC*(1.0-std::cos(thetaIOC)), 
+                         2. + 5.*std::sin(thetaIOC),  
+			 endOfIC + radOutIOC*std::sin(thetaIOC) + 2.0*CLHEP::mm); 
+			 // It has curvature... 2 mm clearance... Maintainance headache, 
+     // duplicate constants wit those in PlaceFinalLBNFConceptHornA
+        SetHorn1PolyInnerThreeVect(3+kTheta, vkTH);
+        SetHornsPolyInnerThreeVect(1, 3+kTheta, vkTH);
+     }
+    //
+     G4ThreeVector v10(outRadMax,  0.020, outLengthMax+0.001 + 3.0*CLHEP::mm); // Thickness is virtual
+     SetHorn1PolyInnerThreeVect(9, v10);
+     SetHornsPolyInnerThreeVect(1, 9, v10);
+    
+     SetHorn1PolyOuterRadius(670.); 
+     SetHornsPolyOuterRadius(1, 670.);
+     
+
+}
+ void LBNEVolumePlacements::PreparePolyconForConceptHornB() {
+ 
+     SetUseHornsPolyNumInnerPts(2, 11);
+     const double outRadMax = (811.5 + 2.0); // set by the Downstream OC current equalizer section connection pads  
+     // Includes the upstream and downstream Inner to Outer transition. 
+     // Also (the ~ 2 cm ) the thickness of the downstream flange, and the upstream few cm length of the 
+     // current transition sections.  does not includes the downstream section of these. 
+     const double distUpstreamToBeginIC = 242.25;      
+     G4ThreeVector v1(outRadMax, 0.05,  0.00);
+     SetHornsPolyInnerThreeVect(2, 0, v1);
+     const double inRadMin = 159.0; // Inner Inner radius.  Exact, Clearance of 150 microns or so in Horn1PolyM1  
+      //  declaration...    See Drawing F10071359
+     G4ThreeVector v2(inRadMin,  3.000,  1.00);
+     SetHornsPolyInnerThreeVect(2, 1, v2);
+     double zzTmp = 1090. + distUpstreamToBeginIC; // We take the downstream edge.  
+     G4ThreeVector v3(inRadMin,  3.0,  zzTmp); // Inner Rad starts increasing. 
+     SetHornsPolyInnerThreeVect(2, 2, v3);
+     zzTmp += 878.67;
+     G4ThreeVector v4(81.0,  2.000, zzTmp); 
+     SetHornsPolyInnerThreeVect(2, 3, v4);
+     zzTmp += 62.368;
+     G4ThreeVector v5(81.0,  3.0, zzTmp); //
+     SetHornsPolyInnerThreeVect(2, 4, v5);
+     zzTmp += 22.31;
+     G4ThreeVector v6(83.6,  3.0, zzTmp); // This in reality a curve transition, but will be approximate as a straight cone. 
+     SetHornsPolyInnerThreeVect(2, 5, v6);
+     zzTmp += 640.38 ;
+     G4ThreeVector v7(223.,  3.0, zzTmp); // Took the middle of a 2nd curve transtition, to the downstream cylindrical 
+     SetHornsPolyInnerThreeVect(2, 6, v7);
+     zzTmp += 1042.8 + 0.5; // the end of the last IC cylindrical section. 500 microns added. 
+     G4ThreeVector v8(225.,  3.0, zzTmp); // Also approximate. Not essential
+     SetHornsPolyInnerThreeVect(2, 7, v8);
+     // We add now the downstream Inner to Outer transition section,  
+     zzTmp += 150. + 1.0; // the end of the last of this transition
+     G4ThreeVector v9(225.,  3.0, zzTmp); // Also approximate. Not essential
+     SetHornsPolyInnerThreeVect(2, 8, v9);
+     zzTmp += 975. - 151.; // the end current equlizer section.   
+     G4ThreeVector v10(630.,  3.0, zzTmp); // Also approximate. Not essential
+     SetHornsPolyInnerThreeVect(2, 9, v10);
+     zzTmp += 0.5; // clearance.. near the end. 
+     G4ThreeVector v11(outRadMax,  0.05, zzTmp);
+     SetHornsPolyInnerThreeVect(2, 10, v11);
+         
+     SetHornsPolyOuterRadius(2, outRadMax);
+     const double zStartHorn2Set = GetHornsPolyZStartPos(2);
+     SetHornsPolyZStartPos(2, (zStartHorn2Set - 0.5*distUpstreamToBeginIC));
+      //Place it such that the start of the effective field region is 1/2 way between the start of 
+      // of the upstream IO trnasition, and the beginning of the IC at the same location as 
+     std::cerr << " Shifting start of Horn2 magnetic field region from " << zStartHorn2Set 
+               << " by " << -1.*distUpstreamToBeginIC << " to take into account I/O transition. " << std::endl;
+     // for simplified (idealistic) horn) . Accurate to a ~ cm 
+ 
+ 
+}
+//
+
 void LBNEVolumePlacements::PreparePolyconForConceptHornC() {
 //
 // The current magnetic field map used the optimized, simple, polycone representation of the 
