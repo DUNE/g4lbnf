@@ -109,6 +109,7 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
    fInstallLBNFNanoMagnetDwnstr = false;
    fInstallLBNFNanoCerenkov = false;
    fInstallLBNFNanoCalorimeter = false;
+      
 }
 
 
@@ -570,6 +571,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
       const LBNEVolumePlacementData *plH1Dat =
                  fPlacementHandler->Find("FieldHorn1", "Horn1PolyM1", "DetectorConstruction");
        plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+       fieldHorn1->dumpField();
     }
     this->ConstructLBNEHorn1TrackingPlane(tunnel); //CAll the Horn1TrackingPlane Amit Bashyal
     
@@ -611,9 +613,19 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
         G4FieldManager* aFieldMgr = new G4FieldManager(fieldHorn); //create a local field		 
         aFieldMgr->SetDetectorField(fieldHorn); //set the field 
         aFieldMgr->CreateChordFinder(fieldHorn); //create the objects which calculate the trajectory
-        vHornsAfterHornX[iH]->GetLogicalVolume()->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
-        std::cerr << " Magnetic field attached to volume " << 
+	//
+	// If the Inner conductors are a bit elliptical, then one expect a small dipole field in the so-called field-free region,
+	// inside the the voume comprised by the inner-inner conductor shape. 
+	//
+	if ((iH == 0) && ((std::abs(fDeltaEllipticityI[iH]) > 1.0e-6) || std::abs(fDeltaEccentricityIO[iH] > 1.0e-6)) ) {
+	   targethorn1Phys->GetLogicalVolume()->SetFieldManager(aFieldMgr,true);
+           std::cerr << " Magnetic field attached to volume " << 
+	    targethorn1Phys->GetLogicalVolume()->GetName() << " Expecting field inside inner inner conductor " << std::endl;
+	} else {
+          vHornsAfterHornX[iH]->GetLogicalVolume()->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
+          std::cerr << " Magnetic field attached to volume " << 
 	    vHornsAfterHornX[iH]->GetLogicalVolume()->GetName() << std::endl;
+	}
 	 //
 	 // Some testing.. Now the horn current is turned on and eventual correction term are uploaded. 
 	 //
@@ -622,10 +634,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 //	   fieldHorn->TestDivergence(1);  
 //	   fieldHorn->TestDivergence(2); 
 //	} 
-       if (iH == 0) {
-	  std::cerr << " Generating field map Horn A " << std::endl;
-	  fieldHorn->dumpField();
-	 }
+//       if (iH == 0) {
+//	  std::cerr << " Generating field map Horn A " << std::endl;
+//	  fieldHorn->dumpField();
+//	 }
       }
     }
    // we forgot the baffle. So we install it now, that's O.K., but only conditonally. 
