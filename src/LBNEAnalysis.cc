@@ -443,11 +443,15 @@ void LBNEAnalysis::fillDkMeta() {
   for(G4int ii=0;ii<nVolAbs;ii++){
     VolAbsName.push_back(name_vol[ii]);
   }
-  char namevar[50];
+//  char namevar[50];
   for(int ii=0; ii<nVolAbs; ii++){
     for(int jj=0; jj<nGenAbs; jj++){
-      sprintf(namevar,"Material_%s_%s",VolAbsName[ii].c_str(),GenAbsName[jj].c_str());
-      VolVdblName.push_back(G4String(namevar));
+//      sprintf(namevar,"Material_%s_%s",VolAbsName[ii].c_str(),GenAbsName[jj].c_str());
+//      VolVdblName.push_back(G4String(namevar));
+//       recoding this in C++, potential overwrite with fix C-style arrays. 
+         std::ostringstream nameVarStrStr; nameVarStrStr << "Material_" << VolAbsName[ii] << "_" << GenAbsName[jj];
+	 const std::string nameVarStr(nameVarStrStr.str());
+	 VolVdblName.push_back(nameVarStr); 
     }
   }
   nVdblTot = int(VolVdblName.size());
