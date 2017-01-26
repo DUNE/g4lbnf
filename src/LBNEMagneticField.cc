@@ -411,7 +411,8 @@ void LBNEMagneticFieldHorn::GetFieldValue(const double Point[3],double *Bfield) 
 }
 void LBNEMagneticFieldHorn::dumpField() const {
 
-  std::string fName = (amHorn1) ? std::string("./FieldMapHorn1.txt") : std::string("./FieldMapHorn2.txt");
+  std::string fName = (amHorn1) ? std::string("./FieldMapNuMIHorn1.txt") : 
+                                  std::string("./FieldMapNuMIHorn2.txt");
   std::ofstream fOut(fName.c_str());
   fOut << " z zd r bphi " << std::endl;
   double zStart = -500.;
@@ -420,8 +421,8 @@ void LBNEMagneticFieldHorn::dumpField() const {
 //  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
 //  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
   if (!amHorn1) { zStart = 6000.; zEnd = 11000.; }
-  const int numZStep = 1000;
-  const int numRStep= 200;
+  const int numZStep = 100;
+  const int numRStep= 2000;
   const double zStep = (zEnd-zStart)/numZStep;
   const double rStep = rMax/numRStep;
   double point[3];
@@ -442,7 +443,7 @@ void LBNEMagneticFieldHorn::dumpField() const {
 //       radIC = (amHorn1) ? aPlacementHandler->GetConductorRadiusHorn1(zLocD,fEqnIndicesInner[kSelZ] ) : 
 //                        aPlacementHandler->GetConductorRadiusHorn2(zLocD, fEqnIndicesInner[kSelZ]);
 //    }
-    double r = radIC - 0.25*CLHEP::mm;
+    double r = std::max(0., (radIC - 5.*CLHEP::mm)); // make sure we cover the Horn1Poly volume
     // inside the conductor... 
     while (r < rMax)  {
       const double phi = 2.0*M_PI*G4RandFlat::shoot();
