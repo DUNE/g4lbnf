@@ -520,6 +520,7 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
     const double dPhi = 2.0*M_PI*G4RandFlat::shoot();
 //      const double dPhi = 0.;
 //    const double dPhi = -M_PI/2. + 0.07893; // Shooting in a fixed direction.. Temporary 
+//    const double dPhi = -M_PI/2.; // Shooting in a fixed direction.. Temporary 
     double dx = dr*std::cos(dPhi);
 //    if (dx < 0.) dx *=-1.0; // Studying the right side (x > 0.);
     double dy = dr*std::sin(dPhi);
@@ -535,7 +536,8 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 //    const double y =  G4RandGauss::shoot(0.0, 1.3);  
 // Back door to study tile of Horn1 via magentic effect. Take a point source at = 0.
     double x =  G4RandGauss::shoot(0.0, 1.3e-10);  
-    double y =  G4RandGauss::shoot(0.0, 1.3e-10);  
+    double y =  G4RandGauss::shoot(0.0, 1.3e-10);
+//    x  = 1.5; y = 0.; // off center, to study the height     
 // Back door to study effect of overlap
 //    const double dPhiPos = 2.0*M_PI*G4RandFlat::shoot();
 //    const double x =  G4RandGauss::shoot(0.0, 0.00001) + 26.0 * std::sin(dPhiPos);  
@@ -579,7 +581,10 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
     fParticleGun->SetParticleMomentumDirection(direction);
 //    std::cerr << " Muon Vertex " << G4ThreeVector(x, y, z) << " direction " << direction << std::endl;
     if (fUseMuonGeantino || fUseChargedGeantino) {
-         fParticleGun->SetParticleEnergy(fProtonMomentumMag -  (105.658*CLHEP::MeV));
+         if (fUseChargedGeantino) 
+	   fParticleGun->SetParticleEnergy(fProtonMomentumMag);
+	 else 
+	   fParticleGun->SetParticleEnergy(fProtonMomentumMag -  (105.658*CLHEP::MeV));
 //	 std::cerr << " I am indeed calling for muon .. and quit " << std::endl; exit(2);
     }
      // back door use of the proton momentum data card.,
