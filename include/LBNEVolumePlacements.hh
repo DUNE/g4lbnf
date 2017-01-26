@@ -586,7 +586,7 @@ public:
          G4Exception("SetNumberOfHornsPolycone",  " ", FatalErrorInArgument, "Valid Number are 1, 2, 3, 4 or 5 ");
     }
     G4String msg0(
-    " We hereby declaring the number of horns used in the simulation, either simple Polycone, Realistic \n"); 
+    " We hereby declaring the number of horns used in the simulation, either simple Polycone, or engineered \n"); 
     std::cout << msg0 << std::endl;
     std::cerr << msg0 << std::endl;
     if (n == 1) {
@@ -1305,6 +1305,8 @@ private:
   void PlaceFinalLBNFConceptHornB(); 
   void PlaceFinalLBNFConceptStripLinesConnectHornB(); 
   void PlaceFinalLBNFConceptHornC(); 
+  void PreparePolyconForConceptHornA(); 
+  void PreparePolyconForConceptHornB(); 
   void PreparePolyconForConceptHornC(); 
   void PlaceFinalLBNFConceptStripLinesConnectHornC(); 
   // August 2016: give the option to remove the baffle and the horizontal target. 
