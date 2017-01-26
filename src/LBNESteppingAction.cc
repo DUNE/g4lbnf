@@ -727,7 +727,7 @@ void LBNESteppingAction::OpenAscii(const char *fname) {
    } else if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) {
      fOutStudy << " ik r z nCr  " << std::endl;
    } else if (doStudyParticleThroughHorns) {
-     fOutStudy << " evt id sNum x y z px py pz " << std::endl;
+     fOutStudy << " evt tr id sNum x y z px py pz w " << std::endl;
    }
    fOutStudy.flush();
    std::cerr << " LBNESteppingAction::OpenAscii " << std::string(fname) << std::endl;
@@ -1188,6 +1188,7 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
    //
    // Simplified version for animation with muons...
    //
+   /*
    if (theTrack->GetPosition()[2] > 15000.) return;
    G4ThreeVector direction = theTrack->GetMomentumDirection();
    const double eTot = theTrack->GetTotalEnergy();
@@ -1209,7 +1210,7 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
    for (int k=0; k != 3; k++) fOutStudy << " " << 0.001*pTot*direction[k];
    fOutStudy <<  std::endl;   
    return;
-
+   */
    G4StepPoint* prePtr = theStep->GetPreStepPoint();
    G4StepPoint* postPtr = theStep->GetPostStepPoint();
    if (prePtr->GetPhysicalVolume() == 0) return;
@@ -1222,19 +1223,30 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
    std::string volNamePre(volPre->GetName());
    bool ofInterest = false;
    // Entering the corridor 
-   if ((volNamePre == std::string("Tunnel")) && 
-       (volNamePost == std::string("Horn1ToHorn2Corridor"))) ofInterest=true;
    if ((volNamePost == std::string("Tunnel")) && 
-       (volNamePre == std::string("Horn1ToHorn2Corridor"))) ofInterest=true;
+       (volNamePre.find("Horn1") != std::string::npos )) ofInterest=true;
    if ((volNamePre.find("Horn2") != std::string::npos) && 
        (volNamePost == std::string("Tunnel"))) ofInterest=true;
+   if ((volNamePre == std::string("Tunnel")) && 
+       (volNamePost == std::string("DecayPipeHall"))) ofInterest=true;
    if (!ofInterest) return;
-   if (pTot < 1.*CLHEP::GeV) return;
+   const double eTot = theTrack->GetTotalEnergy();
+   const double mass= theTrack->GetParticleDefinition()->GetPDGMass();
+   const double pTot = std::sqrt(eTot*eTot - mass*mass);
+   if (pTot < 0.1*CLHEP::GeV) return;
    if (pTot > 50.*CLHEP::GeV) return;
-   fOutStudy << " " << pRunManager->GetCurrentEvent()->GetEventID(); 
-   fOutStudy << " " << theTrack->GetParticleDefinition()->GetPDGEncoding();
+   int pdgInfo = theTrack->GetParticleDefinition()->GetPDGEncoding();
+   // check only the muons for now. 
+   if (std::abs(pdgInfo) != 211) return;
+   fOutStudy << " " << pRunManager->GetCurrentEvent()->GetEventID();
+   fOutStudy << " " <<  theTrack->GetTrackID(); 
+   const int stepNum = theTrack->GetCurrentStepNumber();
+   fOutStudy  << " " << pdgInfo << " " << stepNum;
    for (int k=0; k != 3; k++) fOutStudy << " " << postPtr->GetPosition()[k];
+   G4ThreeVector direction = theTrack->GetMomentumDirection();
    for (int k=0; k != 3; k++) fOutStudy << " " << 0.001*pTot*direction[k];
+   LBNETrackInformation* info = reinterpret_cast<LBNETrackInformation*>(theTrack->GetUserInformation());
+   fOutStudy << " "  <<  info->GetNImpWt();  // Importance weight
    fOutStudy << std::endl;
 
 }
