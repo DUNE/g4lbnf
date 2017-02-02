@@ -200,10 +200,16 @@ private:
  //
  G4UIcmdWithABool* fInstallDownstTargetSupport;
  //
- // January 2017, install a convenience data cards that configure the whole thing for the Conceptual Design, 
+ // January 2017, install a convenience data cards that configures the whole thing for the Conceptual Design, 
  // Optimized version, Realistic (or engineered) version, Rev 2. 
  //
  G4UIcmdWithABool* fUseConceptDesignOptimEngineered;
+ //
+ // February 2017, install a convenience data cards that configure the horns as it was in the CDR2015, optimized 
+ // version. Since we re-configure the code, using either NuMI, or a set of Polycones horns, more specific 
+ // if statements need to be put in place.  
+ //
+ G4UIcmdWithABool* fUseCDR2015Optimized;
  
 };
 #endif
