@@ -8,9 +8,8 @@
 #
 # For 1.2 MW operation: 
 # 
-/LBNE/det/Use1p2MW True
 /LBNE/det/RemoveDecayPipeSnout True
-
+#
 #
 #Horn1ICRadius1 37.6344926204 mm
 #Horn1ICRadius2 162.078109065 mm
@@ -24,6 +23,7 @@
 #Horn1ICLength5 140.007585023 mm
 #Horn1ICLength6 524.936848102 mm
 #Horn1ICLength7 996.900062508 mm
+/LBNE/det/UseCDR2015Optimized True
 /LBNE/det/Horn2LongRescale 1.31919412653 
 /LBNE/det/Horn2RadialRescale 1.78151983631 
 /LBNE/det/Horn2RadialRescaleCst 7.6117422006 mm
@@ -31,7 +31,8 @@
 /LBNE/det/GraphiteTargetLength 2.37192032343 m
 /LBNE/det/GraphiteTargetFinWidth 9.73599470301 mm
 /LBNE/det/seHornCurrent 297.921036197 kA
-/LBNE/det/UseHorn1Polycone True 
+/LBNE/det/NumberOfHornsPolycone 1 
+#/LBNE/det/UseHorn1Polycone True 
 /LBNE/det/NumInnerPtsHorn1Polycone 10 
 /LBNE/det/Horn1PolyPt0RinThickZ 670.030836572  2.000  0.00 mm
 /LBNE/det/Horn1PolyPt1RinThickZ 37.6344926204  2.000  1.00 mm
@@ -65,6 +66,7 @@
 # Allows the RunID, which is included in the
 # output file name(s), to be set at runtime.
 #
+/LBNE/run/SetSelectionByImportanceWeight False
 /LBNE/run/setRunID 11
 /LBNE/rndm/setRndmSeed 11
 #
