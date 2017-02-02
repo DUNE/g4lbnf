@@ -594,7 +594,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     else vHornsAfterHornX.push_back(vHorn1);
     LBNEVolumePlacementData *plH2Dat = 0;
     G4PVPlacement *vHorn2  = 0;
-    if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
+    if (fPlacementHandler->GetUseCDR2015Optimized() || (!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
          std::cerr << " Old Horn2 installation... " << std::endl;
         plH2Dat = fPlacementHandler->Create(G4String("Horn2Hall"));
     
