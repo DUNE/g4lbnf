@@ -31,6 +31,7 @@
 # Allows the RunID, which is included in the
 # output file name(s), to be set at runtime.
 #
+/LBNE/run/SetSelectionByImportanceWeight False
 /LBNE/run/setRunID 11
 /LBNE/rndm/setRndmSeed 11
 #
