@@ -1109,6 +1109,7 @@ private:
   bool fUseLBNFOptimConceptDesignHornA;
   bool fUseLBNFOptimConceptDesignHornB;
   bool fUseLBNFOptimConceptDesignHornC;
+  bool fUseCDR2015Optimized;
   double fZShiftConceptHornAStartIC;
   double fZHallHorn1ToHorn1PolyM1;
   bool fInstallBaffle;
@@ -1340,11 +1341,13 @@ private:
   inline bool GetUseLBNFOptimConceptDesignHornA() const { return fUseLBNFOptimConceptDesignHornA; }
   inline bool GetUseLBNFOptimConceptDesignHornB() const { return fUseLBNFOptimConceptDesignHornB; }
   inline bool GetUseLBNFOptimConceptDesignHornC() const { return fUseLBNFOptimConceptDesignHornC; }
+  inline bool GetUseCDR2015Optimized() const { return fUseCDR2015Optimized; }
   inline double GetZShiftConceptHornAStartIC() { return fZShiftConceptHornAStartIC; } 
   inline double GetZHallHorn1ToHorn1PolyM1() { return fZHallHorn1ToHorn1PolyM1; }
   inline void SetUseLBNFOptimConceptDesignHornA(bool f) { fUseLBNFOptimConceptDesignHornA = f; }
   inline void SetUseLBNFOptimConceptDesignHornB(bool f) { fUseLBNFOptimConceptDesignHornB = f; }
   inline void SetUseLBNFOptimConceptDesignHornC(bool f) { fUseLBNFOptimConceptDesignHornC = f; }
+  inline void SetUseCDR2015Optimized(bool f) { fUseCDR2015Optimized = f; }
   inline void SetZHallHorn1ToHorn1PolyM1(double d) { fZHallHorn1ToHorn1PolyM1 = d; }
   void PlaceFinalLBNFConceptHornA(); 
   void PlaceFinalLBNFConceptTgtSupport(); 
