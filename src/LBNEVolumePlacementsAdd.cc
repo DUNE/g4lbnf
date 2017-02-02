@@ -56,6 +56,8 @@ void LBNEVolumePlacements::adaptTargetFor1p2MW() {
     * discard this implementation, we now move to the NuMI style target, Rev 2, with a bigger 
     * Helium cont. vessel. 
     */
+    if (fUseCDR2015Optimized) return; // We don't do this if we document the small cooling pipe 1.2 MW target.. 
+    //
     this->configureTargetForConceptHornARev2();
     return;
     fTargetHeContTubeInnerRadius = 35.2*CLHEP::mm/2.; // LBNE Docdb 8639-v1
@@ -1974,6 +1976,13 @@ void LBNEVolumePlacements::SegmentTargetSmallTgt() {
   std::cerr << " End of LBNEVolumePlacements::SegmentTargetSmallTgt " << std::endl;
 }
 void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
+   
+     //
+     // Start with an ugly patch: restore the value of this bool, as it might have been overwritten 
+     // when the Horn1 is set to Optimized Polycone. The logical flow has been corrected in the DetectorConstruciton.  
+     
+     fUse1p2MWSmallTgt = true;
+
 
  //  Code to be picked up from Release v3r2p6, December 2016/ January 2017. 
     const G4LogicalVolume *lVolMother = mother->GetLogicalVolume();
@@ -2119,7 +2128,7 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
     namesSegment[0] = nameTgtUpDownSegLeft;
     namesSegment[1] = nameTgtUpDownSegRight;
     LBNEVolumePlacementData *plTargetUpstrDownstrSegmentRight = Create(nameTgtUpDownSegRight);
-    std::cerr << "LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW,  fTargetFinExtraWidth " 
+    std::cerr << "LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW,  fTargetFinExtraWidth " 
               << fTargetFinExtraWidth << " central width " << fTargetFinWidth << std::endl;
     LBNEVolumePlacementData *plTargetFinExtra = (fTargetFinExtraWidth > 0.) ? 
                                                  Create(G4String("TargetFinVertExtra")) :  0;						 
@@ -2169,11 +2178,14 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
        }      				  
 //      std::cerr << " Placing target at Zs " << 	posTmp[2] << std::endl;			  
     }
-    std::cerr << " Placing Cooling tube at height " << posTmp[1] << std::endl;
     	
     for (size_t kLeftRight=0; kLeftRight !=2; kLeftRight++) {
       posTmp[0] = 0.; posTmp[1] = fTargetFinHeight/2. + fTargetCTubeOuterRadius - 0.005*CLHEP::mm; posTmp[2] =	0.;
       std::cerr <<  " Height of the cooling tube Up... .. " << posTmp[1] <<std::endl;
+      std::cerr << " Placing cooling tube in " << vSeg[kLeftRight]->GetLogicalVolume()->GetName() << 
+                   " Fin height " << fTargetFinHeight << " Outer tube radius " << fTargetCTubeOuterRadius
+		    << " pos H. " << posTmp[1] <<  std::endl;
+       
       G4PVPlacement *vTubeUp =  new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, plTargetCoolingTube->fCurrent, 
 				      namesSegment[kLeftRight]+G4String("CoolingTubeUp_PTop"), 
@@ -2255,9 +2267,12 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
 					  
       }					  
 //      				  
-    }					  
+    }
+    // 					  
     // Repeat the last few mantra for the last segment ... But we skip the round corner.. 
-    if (fTargetFinLengthSplitUpstr > 0.3*CLHEP::mm) {
+    // And we skip this for the CDR Optimized case... February 2017.. 
+    //
+    if ((!fUseCDR2015Optimized) && (fTargetFinLengthSplitUpstr > 0.3*CLHEP::mm)) {
        std::cerr << " Installing the last target segment upstream of Horn1 .. " << std::endl; 
       LBNEVolumePlacementData *plTargetCoolingTubeLast = Create(G4String("TargetUpstrDownstrCoolingTubeLast"));    
       LBNEVolumePlacementData *plTargetCoolingTubeWaterLast = Create(G4String("TargetUpstrDownstrCoolingTubeLastWater"));
