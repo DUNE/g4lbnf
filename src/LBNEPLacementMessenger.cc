@@ -1067,12 +1067,26 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    // January 2017: Define one data card that defines the Optimized Horns, engineered (or "realistic") 
    //  CD - rev2,  This is a summary card. 
    //
-   fUseConceptDesignOptimEngineered  = new G4UIcmdWithABool("/LBNE/det/UseConceptDesignOptimEngineered", this);
+   {
+     fUseConceptDesignOptimEngineered  = new G4UIcmdWithABool("/LBNE/det/UseConceptDesignOptimEngineered", this);
      G4String guidance(
       "If true, we will be using the 3-horn system, optimized, engineered, Rev 2  \n  ");
-   fUseConceptDesignOptimEngineered->SetGuidance(guidance);
-   fUseConceptDesignOptimEngineered->SetParameterName("UseConceptualDesignOptimizeEngineeredRev2",true);
-   fUseConceptDesignOptimEngineered->SetDefaultValue(false);
+     fUseConceptDesignOptimEngineered->SetGuidance(guidance);
+     fUseConceptDesignOptimEngineered->SetParameterName("UseConceptualDesignOptimizeEngineeredRev2",true);
+     fUseConceptDesignOptimEngineered->SetDefaultValue(false);
+   }
+   //
+   // February 2017: Define one data card that defines the CDR Opyimized horns, which had only one 
+   // Polycorn horn and Horn2, rescale. 
+   //
+   {
+     fUseCDR2015Optimized  = new G4UIcmdWithABool("/LBNE/det/UseCDR2015Optimized", this);
+     G4String guidance(
+      "If true, we will be using the CDR 2015 optimized configuration (only 2 horns)   \n  ");
+     fUseCDR2015Optimized->SetGuidance(guidance);
+     fUseCDR2015Optimized->SetParameterName("UseConceptualDesignOptimizeEngineeredRev2",true);
+     fUseCDR2015Optimized->SetDefaultValue(false);
+   } 
    
 }
 // Just to avoid code bloat.. 
@@ -1119,6 +1133,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
     
    if (command == fTargetSLengthGraphite) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     std::cerr << " Extending the target to L = " << cmdWD->GetNewDoubleValue(newValue) << std::endl;
      volP->SetTargetSLengthGraphite(cmdWD->GetNewDoubleValue(newValue));
      volP->SetSimpleTargetLength(cmdWD->GetNewDoubleValue(newValue)); // Used only if Simple target used.
      volP->SetMultiSphereTargetLength(cmdWD->GetNewDoubleValue(newValue));//Quynh. real target.(4). should i delete the above line?
@@ -1829,6 +1844,13 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->PreparePolyconForConceptHornC();	     
        volP->SetTargetLengthOutsideHorn(0.);
      }
+   }
+   if (command == fUseCDR2015Optimized ) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     const bool val =   cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseCDR2015Optimized(val);    
+     volP->SetUse1p2MWSmallTgt(true);
+     volP->adaptTargetFor1p2MWSmallTgt();
    }
    
 
