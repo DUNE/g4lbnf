@@ -84,6 +84,12 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fHorn1RadiusBigEnough = false; // To fully contain (~ 1 m. long) the target.  October 2014: a rather stale command...
                                   // No longer recommended for use. 
 
+   //
+   // Ferbuary 2017:  Alberto would like to re-run the CDR Optim 2015 case.  We install a new switch, in principle, 
+   // not needed, but to make sure we have the re-scale horn2 running..
+   //
+   fUseCDR2015Optimized = false;
+
    fArbitraryOffsetHystericalOne = 25.3*CLHEP::mm;
    const G4double in = 2.54*CLHEP::cm;
     // declaration of some constant which should not impact the physics at all, 
@@ -1039,7 +1045,7 @@ LBNEVolumePlacementData*
 	    // To avoid having to place bits of graphit in the corner, extend the segment upwards/downwards 
 	    // to completely encompass the cooling tubes
 	    // Valid only for the old (circa 2014 NuMI short target ) (Jan 5 2017)  
-	    if (fUse1p2MWSmallTgt) info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
+	    if (fUse1p2MWSmallTgt)  info.fParams[1] += 2.0*fTargetCTubeOuterRadius;
 	    if (fUse1p2MW && (name == G4String("TargetConceptHeliumBoxSegment"))) { // New NuMI-stlye target, but LBNF design.
 	        // 
 	        // October/November 2016.  
@@ -2294,9 +2300,11 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget(G4PVPlacement *mother) {
 //  The 2m. long target require larger diameter cooling tubes, taller fins => bigger Helium container 
 // containment vessel. 
 //
-     if (fUse1p2MWSmallTgt) {
+     if (fUse1p2MWSmallTgt || fUseCDR2015Optimized) {
+       std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, small NuMI tgt selected " << std::endl;
        this->PlaceFinalSmallTarget1p2MW(mother);
-     } else { 		       
+     } else {
+       std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, NuMI target, 4mm cooling tube, November 2016.  " << std::endl;        		       
        this->PlaceFinalUpstrTarget1p2MW(mother);
      }
 }
