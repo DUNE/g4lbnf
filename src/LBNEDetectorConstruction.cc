@@ -594,7 +594,8 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     else vHornsAfterHornX.push_back(vHorn1);
     LBNEVolumePlacementData *plH2Dat = 0;
     G4PVPlacement *vHorn2  = 0;
-    if (fPlacementHandler->GetUseCDR2015Optimized() || (!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
+    if (fPlacementHandler->GetUseCDR2015Optimized() || (!useHornsPolycone) 
+        || (fPlacementHandler->GetUseHorn1Polycone())) { 
          std::cerr << " Old Horn2 installation... " << std::endl;
         plH2Dat = fPlacementHandler->Create(G4String("Horn2Hall"));
     
@@ -675,8 +676,11 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
        fieldHorn1->dumpField();
     }
     this->ConstructLBNEHorn1TrackingPlane(tunnel); //CAll the Horn1TrackingPlane Amit Bashyal
-    
-    if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) { 
+    // Horn2 
+    if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone()) 
+                            || (fPlacementHandler->GetUseCDR2015Optimized())) { 
+	// UseHorn1Polycone was a flag that preceeded the use useHornsPolycones (plural) 
+	// and the re-vamped UseCDR2015Optimized.. Convoluted.. 		    
       LBNEMagneticFieldHorn *fieldHorn2 = new LBNEMagneticFieldHorn(false);
       fieldHorn2->SetHornCurrent(fHornCurrent);
       fieldHorn2->SetSkinDepthInnerRad(fSkinDepthInnerRad);
@@ -686,7 +690,14 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
       plH2Dat->fCurrent->SetFieldManager(aFieldMgr2,true); //attach the local field to logical volume
     
       this->ConstructLBNEHorn2TrackingPlane(tunnel);  //Call the Horn2TrackingPlane Amit Bashyal
-    } else {
+    } 
+    //
+    // Convoluted logic here...See above... 
+    // 
+    // variable numbers of horn1.. Typically, from 1 to 3. Horn2 already installed if UseCDR2015Optimized
+    //
+    if ((fPlacementHandler->GetUseCDR2015Optimized()) || 
+        (useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) {
       std::cerr << " Defining Polycone Mag field, usedNumberOfHornsPoly " << usedNumberOfHornsPoly << std::endl;
       for (size_t iH=0; iH != usedNumberOfHornsPoly; iH++) {
         if (implementHorn1AsLBNEHorn) continue;
