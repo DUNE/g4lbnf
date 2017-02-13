@@ -952,8 +952,6 @@ void LBNEVolumePlacements::RescaleHorn2Radially() {
 //              << "fHorn2RadialRescaleCst " << fHorn2RadialRescaleCst << std::endl;
     for (size_t i=0; i!= fHorn2PartsRadii.size(); i++) {
        fHorn2PartsRadii[i] *= fHorn2RadialRescale; 
-//       std::cerr << " LBNEVolumePlacements::RescaleHorn2Radially Old Rad " << oldRad 
-//                 << " New " << fHorn2PartsRadii[i] << std::endl;
     }      
     fHorn2OuterTubeOuterRad *= fHorn2RadialRescale;
     fHorn2OuterTubeOuterRadMax *= fHorn2RadialRescale;
@@ -971,7 +969,7 @@ void LBNEVolumePlacements::RescaleHorn2Radially() {
 
   for (std::vector<LBNEHornRadialEquation>::iterator it=fHorn2Equations.begin();
         it != fHorn2Equations.end(); it++) it->SetRadialRescaleFactor(fHorn2RadialRescale);
-      
+
 }
 
 void LBNEVolumePlacements::ShiftHorn2Radially() {
