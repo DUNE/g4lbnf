@@ -2271,8 +2271,11 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
     // 					  
     // Repeat the last few mantra for the last segment ... But we skip the round corner.. 
     // And we skip this for the CDR Optimized case... February 2017.. 
+    // We also skip this if the length of the target has been res-scaled. 
     //
-    if ((!fUseCDR2015Optimized) && (fTargetFinLengthSplitUpstr > 0.3*CLHEP::mm)) {
+    if ((!fUseCDR2015Optimized) && 
+        (fTargetFinLengthSplitUpstr > 0.3*CLHEP::mm) && 
+	(std::abs(fTargetSLengthGraphite - 953.8) < 5.0*CLHEP::mm)) {
        std::cerr << " Installing the last target segment upstream of Horn1 .. " << std::endl; 
       LBNEVolumePlacementData *plTargetCoolingTubeLast = Create(G4String("TargetUpstrDownstrCoolingTubeLast"));    
       LBNEVolumePlacementData *plTargetCoolingTubeWaterLast = Create(G4String("TargetUpstrDownstrCoolingTubeLastWater"));
