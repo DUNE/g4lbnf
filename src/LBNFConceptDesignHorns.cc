@@ -416,7 +416,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
 void LBNEVolumePlacements::PlaceFinalLBNFConceptTgtSupport() {
     
     if (!fInstallDownstTargetSupport) return;
-    
+    if (fUse1p2MWSmallTgt) return; // In case we want to go back the target with small cooling pipe. 
     std::cerr << " LBNEVolumePlacements::PlaceFinalLBNFConceptTgtSupport  " <<std::endl;
     const LBNEVolumePlacementData *plDatMother = this->Find(G4String("LBNFConceptTgtSupport"), 
                      "TargetHallAndHorn1", 
