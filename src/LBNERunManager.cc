@@ -58,6 +58,8 @@ fVerboseLevel(1)
 
 //:primaryGeneratorAction(0)
 {
+     fCreateAlcoveTrackingOutput = false;
+     
    if(fVerboseLevel > 0)
    {
       std::cout << "LBNERunManager Constructor Called." << std::endl;
