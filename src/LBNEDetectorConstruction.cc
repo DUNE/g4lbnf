@@ -2406,6 +2406,8 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
        volP->SetHorn1AllConductorMaterial(matAir);
        volP->SetHorn2InnerConductorMaterial(matAir);
        volP->SetHorn2AllConductorMaterial(matAir);
+     } else if (val > 22499.*CLHEP::mm) {
+       std::cout << " You have chosen a near perfect focus entering the decay channel at Z =  " << val << std::endl;
      }
    }
    /*
