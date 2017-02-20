@@ -448,6 +448,14 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   // This variable has been overwritten by Segment target, a call-back to pre-existing G4UI data cards. 
   //
   if (fUse1p2MWSmallTgt) fTargetLengthOutsideHorn = 45.0*CLHEP::cm; 
+  //
+  // To avoid valgrind complains, we initialized some variable that may not be used, by default, 
+  // or will be set by the logic of the code.  
+  //
+  fHorn1PolyOuterRadius = 0.; // an illicit value.
+  fHorn1NeckInnerRadius = 0.; // will be redefined in PlaceFinalNoSplitHorn1 
+  fHorn2NeckInnerRadius = 0.; // will be redefined in PlaceFinalHorn2
+  
 }
 //
 // Compute the number of segments and adjust the overall length, and the spacing such that 
@@ -2242,11 +2250,15 @@ G4PVPlacement* LBNEVolumePlacements::PlaceFinal(const G4String &name, G4VPhysica
 	        	    (fHorn1TopUpstrLength + fHorn1TopDownstrLength/2.) ;
 	      } 
            } else { //generic surveyed volume .
+//	       std::cerr << " Valgrind unhappy, LBNEVolumePlacements, line 2251, k " << 
+//	                k << " deltas " << deltaUpstr[k] << " " << deltaDownstr[k] << std::endl;
+// Valgrind too picky.  Things are properly initialized in std::vector constructor. 
 	      info.fPosition[k] += 0.5*(deltaUpstr[k] + deltaDownstr[k]);
               deltaSlopes[k] = (deltaDownstr[k] - deltaUpstr[k])/info.fParams[2]; 
 	   }
 	 }
       }
+// Valgrind too picky.  Things are properly initialized in std::vector constructor. 
       if ((std::abs(deltaSlopes[0]) > 2.0e-9) || (std::abs(deltaSlopes[1]) > 2.0e-9)) { 
         info.fRotationIsUnitMatrix = false;
         info.fRotation.rotateY(-1.0*deltaSlopes[0]); // change sign?????? 	
