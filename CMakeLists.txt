@@ -63,14 +63,27 @@ add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/g4lbnfCint.cc COMMAND rootcint -
                    ${PROJECT_SOURCE_DIR}/g4lbnfCint.cc -c
 		   ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh ${PROJECT_SOURCE_DIR}/include/LBNEDataNtp_t.hh 
 		   ${PROJECT_SOURCE_DIR}/Linkdef.h)
-#		   
+		   
+add_executable(generateVersionAndContext  generateVersionAndContext.cc )
+#
+#
+add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/VersionAndContext.cc COMMAND generateVersionAndContext 
+                   ${PROJECT_SOURCE_DIR} DEPENDS ${sources} ${headers} ${hheaders} ${physics} )
+
 add_library(g4lbnfDict SHARED ${PROJECT_SOURCE_DIR}/g4lbnfCint.cc
             ${PROJECT_SOURCE_DIR}/src/TrackPoint_t.cc 
 	    ${PROJECT_SOURCE_DIR}/src/LBNEDataNtp_t.cc )
 #	    
+add_library(myVersion SHARED ${PROJECT_SOURCE_DIR}/VersionAndContext.cc )
+#	    
 add_executable(g4lbnf  g4lbnf.cc ${sources} ${headers} ${hheaders} ${physics} )
+#		   
+add_custom_command(OUTPUT ALL COMMAND generateVersionAndContext 
+                   ${PROJECT_SOURCE_DIR} 
+		   DEPENDS generateVersionAndContext.cc ${sources} ${headers} ${hheaders} ${physics} )
 
-target_link_libraries(g4lbnf g4lbnfDict ${Geant4_LIBRARIES} libdk2nuTree.so ${root_LIBRARIES} )
+
+target_link_libraries(g4lbnf myVersion g4lbnfDict ${Geant4_LIBRARIES} libdk2nuTree.so ${root_LIBRARIES} )
 #target_link_libraries(g4lbnf  ${CLHEPLIBDIR}/libCLHEP.so )
 				  
 #----------------------------------------------------------------------------
