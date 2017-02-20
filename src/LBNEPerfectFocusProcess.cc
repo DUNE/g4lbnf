@@ -35,6 +35,7 @@ LBNEPerfectFocusProcess::~LBNEPerfectFocusProcess() {; }
 
 LBNEPerfectFocusParticleChange* LBNEPerfectFocusProcess::PostStepDoIt (const G4Track &aTrack, const G4Step &stepData) {
 
+
    delete fParticleChange; // start by deleting the previous instance of the particle change.. 
    fParticleChange = 0;
    const G4DynamicParticle *pDef = aTrack.GetDynamicParticle();
@@ -76,9 +77,9 @@ LBNEPerfectFocusParticleChange* LBNEPerfectFocusProcess::PostStepDoIt (const G4T
    // Check the flag.. 
    // 
 //   std::cerr << " LBNEPerfectFocusProcess::PostStepDoIt .. Total P " << totalP 
-//             << " Position " << aNewPos << " old Tr ID  " << aTrack.GetTrackID() 
-//	     << " New Id " << aNewTrack->GetTrackID() 
-//	     << " zAttrigger " << zAtTrigger << " rAttrigger " << std::sqrt(rAtTriggerSq) << std::endl;
+//	     << " Position " << aNewPos << " old Tr ID  " << aTrack.GetTrackID() 
+//	   << " New Id " << aNewTrack->GetTrackID() 
+//	   << " zAttrigger " << fZAtTrigger << " rAttrigger " << std::sqrt(fRAtTriggerSq) << std::endl;
 //   const LBNETrackInformation *newTrInfoCheck = reinterpret_cast<const LBNETrackInformation*>(aNewTrack->GetUserInformation());
 //   std::cerr << " Pointer for Tr User Info " <<  newTrInfoCheck << " New track PFFlag " << newTrInfoCheck->GetPFFlag() << std::endl;
    return fParticleChange;
