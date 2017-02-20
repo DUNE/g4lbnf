@@ -34,6 +34,7 @@
 #include "G4Run.hh"
 #include "G4Version.hh"
 #include "G4VProcess.hh"
+#include "VersionAndContext.hh"
 
 //g4numi -> g4lbne.. 
 #include "LBNEDataNtp_t.hh"
@@ -375,21 +376,29 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 
 void LBNEAnalysis::fillDkMeta() {
 
+   VersionAndContext* versionContext = VersionAndContext::Instance();
+
    LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
    if (!theRunManager->GetCreateDk2NuOutput()) return;
    
    fDkMeta->job = theRunManager->GetCurrentRun()->GetRunID();
    fDkMeta->pots = theRunManager->GetNumberOfEventsLBNE();
-   fDkMeta->beamsim = std::string("g4lbne/v3");
+   fDkMeta->beamsim = std::string("g4lbnf-");
+   fDkMeta->beamsim += versionContext->GetGitDescription();
+   fDkMeta->beamsim += std::string (", builddir=") + 
+                        versionContext->GetG4lbnfDir();
+   fDkMeta->beamsim += std::string (", on") + 
+                        versionContext->GetBuildTimeStamp();   
    fDkMeta->physics = G4Version;
    fDkMeta->physcuts = theRunManager->GetPhysicsListName();
+   fDkMeta->tgtcfg = versionContext->GetMacroFileName();
+   
    {
      std::ostringstream oStrStr; 
-     oStrStr << theRunManager->GetLBNESteppingManager()->GetKillTrackingThreshold()/CLHEP::GeV <<"CLHEP::GeV";
+     oStrStr << " --Kine Cut " << theRunManager->GetLBNESteppingManager()->GetKillTrackingThreshold()/CLHEP::GeV <<"CLHEP::GeV";
      fDkMeta->physcuts += oStrStr.str();
    }
    
-   //fDkMeta->tgtcfg = std::string("NuMi-");
    LBNEVolumePlacements *plManager = LBNEVolumePlacements::Instance();
    {
      //if (plManager->GetUse1p2MW()) fDkMeta->tgtcfg += std::string("1p2MW");
@@ -400,8 +409,7 @@ void LBNEAnalysis::fillDkMeta() {
      oStrStr << "-Pos" << (plManager->GetTargetSLengthGraphite() - 
                            plManager->GetTargetLengthIntoHorn() + 25.3*CLHEP::mm)/CLHEP::cm;
      oStrStr << "cm";
-     fDkMeta->tgtcfg = std::string("le000z_du"); //The target is not usually shifted from its original position
-     						//but if it is shifted then it should be updated.
+     fDkMeta->tgtcfg = versionContext->GetMacroFileName();
    }
    {
      std::ostringstream oStrStr;
