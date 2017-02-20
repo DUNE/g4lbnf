@@ -9,10 +9,10 @@
 #
 # For 1.2 MW operation: 
 # 
-/LBNE/det/Use1p2MW True
+#/LBNE/det/Use1p2MW True
 
 #
-/LBNE/det/seHornCurrent 200 kA
+/LBNE/det/seHornCurrent 230 kA
 #
 /LBNE/det/construct
 #
@@ -37,15 +37,14 @@
 # with past neutrino ntuples each run uses 500000 or 100000 protons
 #
 /LBNE/run/NEvents 5000
-/LBNE/output/OutputNtpFileName testDk2Nuv2c_xxx
+
 /LBNE/output/CreateDk2NuOutput True
-/LBNE/output/OutputDk2NuFileName testDk2Nuv2c_xxx
-#/LBNE/run/DetectorPositionFileName /lbne/app/users/lebrun/work2/dev2/repo/myNearDetectors.txt
+/LBNE/output/OutputDk2NuFileName AA_Dk2nu
 #
 #/LBNE/output/DoComputeEDepInGraphite true
 # This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
 #
-/tracking/verbose 0
+#/tracking/verbose 0
 /run/beamOn 
 #
 exit
