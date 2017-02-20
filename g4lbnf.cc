@@ -38,7 +38,7 @@
 #include "LBNESurveyor.hh"
 #include "LBNEVolumePlacements.hh"
 #include "LBNEPlacementMessenger.hh"
-
+#include "VersionAndContext.hh"
 
 #ifdef G4VIS_USE
 #include "LBNEVisManager.hh"
@@ -69,6 +69,8 @@ int main(int argc,char** argv)
   G4String macroFileName = "";
   G4String inputFileName = "";
   G4String physListName = "QGSP_BERT"; // default
+  
+  VersionAndContext* versionContext = VersionAndContext::Instance();
   
   // Parse Arguments
   int c;
@@ -112,7 +114,11 @@ int main(int argc,char** argv)
     G4cout << "Setting macroFile to " << argv[argc-1] << G4endl;
     macroFileName = argv[argc-1];
   }
-
+  std::string aNameTmp(macroFileName);
+  versionContext->SetMacroFileName(aNameTmp);
+  std::string aNameTmp2(physListName);
+  versionContext->SetPhysicsList(aNameTmp2);
+  
   // Invoke both the Surveoyr class and the Volume placement 
   // such the internal variable are define and the messenger are set 
   // prior to declare a run 
