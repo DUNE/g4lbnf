@@ -32,10 +32,20 @@ def merge_histos(filevec,outfile):
         print "merge_hitsograms.py, mergehistos(): No files to merge."
         return;
 
+    # Temporary staging area
+    #temppath = "/dune/data2/users/"+os.getenv("USER")+"/scratch/"
+    #if not os.path.exists(temppath):
+    #    os.makedirs(temppath)
+
+    #for i in range (0,len(filevec)):
+    #    tempfile = temppath + "/" +os.path.basename(filevec[i])
+    #    shutil.copyfile(filevec[i],tempfile)
+
     # find first good file
     first_file_index = -1
     
     for i in range(0,len(filevec)):
+        #tempfile = temppath + "/" +os.path.basename(filevec[i])
         in_tfile = ROOT.TFile(filevec[i]);
         if is_good_histo_file(in_tfile):
             first_file_index = i
@@ -52,19 +62,13 @@ def merge_histos(filevec,outfile):
         if key.ReadObj().IsA().InheritsFrom("TH1"):
             output_histos.append(in_tfile.Get(key.GetName()).Clone())
 
-    temppath = "/dune/data2/users/"+os.getenv("USER")+"/scratch/"
-    if not os.path.exists(temppath):
-        os.makedirs(temppath)
-
     for i in range(first_file_index+1,len(filevec)):
         if i%50 == 0: 
             now = datetime.datetime.now()
             print "Merging file number",i,"; time to merge last 50 files:",now-last_time
             last_time = now
             
-            
-        tempfile = temppath + "/" +os.path.basename(filevec[i])
-        shutil.copyfile(filevec[i],tempfile)
+        #tempfile = temppath + "/" +os.path.basename(filevec[i])
         next_tfile = ROOT.TFile(filevec[i])
         if is_good_histo_file(next_tfile):
             n_files = n_files + 1
@@ -72,7 +76,7 @@ def merge_histos(filevec,outfile):
                 temphist = next_tfile.Get(hist.GetName())
                 hist.Add(temphist)
         next_tfile.Close()
-        os.remove(tempfile)
+        #os.remove(tempfile)
     out_tfile = ROOT.TFile(outfile,"RECREATE");
     print "writing to "+outfile
     scale_factor = 1.0/n_files;
