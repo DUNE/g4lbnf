@@ -51,8 +51,8 @@ def merge_histos(filevec,outfile):
     for key in in_tfile.GetListOfKeys():
         if key.ReadObj().IsA().InheritsFrom("TH1"):
             output_histos.append(in_tfile.Get(key.GetName()).Clone())
-    
-    temppath = "/scratch/dune/"+os.getenv("USER")
+
+    temppath = "/dune/data2/users/"+os.getenv("USER")+"/scratch/"
     if not os.path.exists(temppath):
         os.makedirs(temppath)
 
@@ -65,7 +65,7 @@ def merge_histos(filevec,outfile):
             
         tempfile = temppath + "/" +os.path.basename(filevec[i])
         shutil.copyfile(filevec[i],tempfile)
-        next_tfile = ROOT.TFile(tempfile)
+        next_tfile = ROOT.TFile(filevec[i])
         if is_good_histo_file(next_tfile):
             n_files = n_files + 1
             for hist in output_histos:
@@ -95,9 +95,9 @@ def merge_globes(filevec,outfile):
     for i in range(501):
         total_flux.append([0,0,0,0,0,0,0])
 
-    temppath = "/scratch/dune/"+os.getenv("USER")
-    if not os.path.exists(temppath):
-        os.makedirs(temppath)
+    #temppath = "/scratch/dune/"+os.getenv("USER")
+    #if not os.path.exists(temppath):
+    #    os.makedirs(temppath)
 
     print "merging",len(filevec),"globes files"
     last_time = datetime.datetime.now() 
@@ -107,12 +107,12 @@ def merge_globes(filevec,outfile):
             print "Merging file number",i,"; time since last print:",now-last_time
             last_time = now
 
-        tempfile = temppath+"/"+os.path.basename(filevec[i])
-        shutil.copyfile(filevec[i],tempfile)
-        next_file = open(tempfile)
+        #tempfile = temppath+"/"+os.path.basename(filevec[i])
+        #shutil.copyfile(filevec[i],tempfile)
+        next_file = open(filevec[i])
         lines = next_file.readlines()
         next_file.close()
-        os.remove(tempfile)
+        #os.remove(tempfile)
 
         flux = []
         problem_found = (len(lines)!=501)
@@ -182,7 +182,7 @@ parser.add_option("-i", "--input_dir", dest="input_dir",
 parser.add_option("-o", "--output_dir", dest="output_dir",
                   help="Input directory", default="/dune/data/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-l","--location",dest="location",help="detector location",default="LBNEFD")
-parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r5p1")
+parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r5p1b")
 
 (options, args) = parser.parse_args()
 
