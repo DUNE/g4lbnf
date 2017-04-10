@@ -67,7 +67,31 @@ LBNESteppingAction::LBNESteppingAction()
  fGenerateVoxelsRMax = 2000.0;
  fGenerateVoxelsIRKMax = fGenerateVoxelsRScale*std::log(fGenerateVoxelsRMax);
  fOutMuonSculptedAbsorberFilename="MuonFluxAtSculptedAbsorber";
- 
+ // 
+ // April 2017 study for MARS, cmpare meson rate.. 
+ //
+ bool doSergeiStriganovApr2017 = false;
+ if (doSergeiStriganovApr2017) { 
+   std::string dirNameTmp("/dune/data/users/lebrun/LBNFMARSApril2017/");
+   std::string fNameTgt(dirNameTmp); fNameTgt += std::string("DumpOptimizedEngineered_Tgt.txt");
+   std::ofstream *fOutTargetSergei = new std::ofstream(fNameTgt.c_str());
+   fOutPtrsForMarsCmpApr2017.push_back(fOutTargetSergei);
+   //
+   std::string fNameHornA(dirNameTmp); fNameHornA += std::string("DumpOptimizedEngineered_HornA.txt");
+   std::ofstream *fOutHornASergei = new std::ofstream(fNameHornA.c_str());
+   fOutPtrsForMarsCmpApr2017.push_back(fOutHornASergei);
+   //
+   std::string fNameHornB(dirNameTmp); fNameHornB += std::string("DumpOptimizedEngineered_HornB.txt");
+   std::ofstream *fOutHornBSergei = new std::ofstream(fNameHornB.c_str());
+   fOutPtrsForMarsCmpApr2017.push_back(fOutHornBSergei);
+   //
+   std::string fNameHornC(dirNameTmp); fNameHornC += std::string("DumpOptimizedEngineered_HornC.txt");
+   std::ofstream *fOutHornCSergei = new std::ofstream(fNameHornC.c_str());
+   fOutPtrsForMarsCmpApr2017.push_back(fOutHornCSergei);
+   for (size_t k=0; k!= fOutPtrsForMarsCmpApr2017.size(); k++) {
+     (*fOutPtrsForMarsCmpApr2017[k]) << " evt trId pdg x y z px py pz ek " << std::endl;
+   }
+ }
 }
 //----------------------------------------------------------------------
 LBNESteppingAction::~LBNESteppingAction()
@@ -96,6 +120,12 @@ LBNESteppingAction::~LBNESteppingAction()
  
  delete pMessenger;
  // delete 
+ //
+   for (size_t k=0; k!= fOutPtrsForMarsCmpApr2017.size(); k++) {
+     fOutPtrsForMarsCmpApr2017[k]->close();
+     delete fOutPtrsForMarsCmpApr2017[k];
+   }
+   
 }
 
 //----------------------------------------------------------------------
@@ -152,9 +182,12 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 //    const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
 //    runAct->CheckMemoryUsage(1000000);
   }
- 
-   // Debugging the bad neutrons in 4.9.6.p02 
+  //
+  // Code bloat, April 2017.. 
+  //
+    if (fOutPtrsForMarsCmpApr2017.size() > 0) this->CheckHadronsMarsCmpApr2017(theStep);
 
+   // Debugging the bad neutrons in 4.9.6.p02 
 //   G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
 
 //   if (evtno == 32135) {
@@ -1172,8 +1205,13 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
    double pos[3]; for (size_t k=0; k!= 3; ++k) pos[k] = postPtr->GetPosition()[k];
    double bf[3];
    if (myField != 0) myField->GetFieldValue(pos, &bf[0]);
-   if (myFieldPH != 0) myFieldPH->GetFieldValue(pos, &bf[0]);
-   if((myField == 0) && (myFieldPH == 0)) aField->GetFieldValue(pos, &bf[0]);
+   if (myFieldPH != 0) {
+         myFieldPH->GetFieldValue(pos, &bf[0]); // We repeat the checks on effective radii.. 
+         effInnerRad =myFieldPH->GetEffectiveInnerRad(); 
+         effOuterRad = myFieldPH->GetEffectiveOuterRad();
+         effSkinD = myFieldPH->GetEffectiveSkinDepthFact();
+  } 
+  if((myField == 0) && (myFieldPH == 0)) aField->GetFieldValue(pos, &bf[0]);
    fOutStepStudy << " " << std::sqrt(bf[0]*bf[0] + bf[1]*bf[1])/CLHEP::tesla;
    fOutStepStudy << " " << bf[2]/CLHEP::tesla;
    fOutStepStudy << " " << effInnerRad << " " << effOuterRad << " " << effSkinD; 
@@ -1358,7 +1396,7 @@ G4VTrajectory* currTrajectory = 0;
 void LBNESteppingAction::CheckInTrackingDetectorH1Plane(const G4Step *theStep)
 {
   //  std::cout << "I am here" << std::endl;
-G4Track * theTrack = theStep->GetTrack();
+//  G4Track * theTrack = theStep->GetTrack();
 
   if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
@@ -1557,4 +1595,40 @@ void LBNESteppingAction::StudyMuonSculptedAbsorberFlux(const G4Step* aStep) {
    if (fThisParticleGotToHAFront) fOutMuonSculptedAbsorber << " 1";
    else fOutMuonSculptedAbsorber << " 0";
    fOutMuonSculptedAbsorber << std::endl;
+}
+void LBNESteppingAction::CheckHadronsMarsCmpApr2017(const G4Step* aStep) {
+
+   size_t kSelOut = 99;
+   const G4StepPoint *prePt = aStep->GetPreStepPoint(); 
+   if (prePt == 0) return;
+   if (prePt->GetPhysicalVolume() == 0) return;
+   const G4StepPoint *postPt = aStep->GetPostStepPoint(); 
+   if (postPt == 0) return;
+   if (postPt->GetPhysicalVolume() == 0) return;
+   G4LogicalVolume *volPost = postPt->GetPhysicalVolume()->GetLogicalVolume();
+   G4LogicalVolume *volPre = prePt->GetPhysicalVolume()->GetLogicalVolume();
+   std::string volNamePost(volPost->GetName());
+   std::string volNamePre(volPre->GetName());
+   if ((volNamePre == std::string("TargetNoSplitHeContainer")) && 
+       (volNamePost == std::string("TargetNoSplitM1"))) kSelOut = 0;
+   else if ((volNamePre == std::string("Horn1PolyM1")) && 
+       (volNamePost == std::string("TargetHallAndHorn1"))) kSelOut = 1;
+   else if ((volNamePre == std::string("LBNFSimpleHorn2Container")) && 
+       (volNamePost == std::string("Tunnel"))) kSelOut = 2;
+   else if ((volNamePre == std::string("LBNFSimpleHorn3Container")) && 
+       (volNamePost == std::string("Tunnel"))) kSelOut = 3;
+    
+   if (kSelOut == 99) return;  
+   G4Track* aTrack = aStep->GetTrack();
+  int pdg = aTrack->GetDynamicParticle()->GetDefinition()->GetPDGEncoding();
+   bool isMeson = (std::abs(pdg) == 211) || (std::abs(pdg) == 321);
+   if (!isMeson) return;
+   G4ThreeVector xyz = postPt->GetPosition();
+   G4ThreeVector pMom = postPt->GetMomentum();
+   G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
+   (*fOutPtrsForMarsCmpApr2017[kSelOut]) << " " << evtno << " " << aTrack->GetTrackID() << " "  << pdg << " " 
+                                         << xyz[0]/10. << " " << xyz[1]/10. << " " << xyz[2]/10. << " " 
+					 << pMom[0]/1000. << " " << pMom[1]/1000. << " " << pMom[2]/1000. << " "
+					 << postPt->GetKineticEnergy()/1000. << std::endl;
+   if (kSelOut == 3) aTrack->SetTrackStatus(fStopAndKill);
 }
