@@ -44,8 +44,6 @@ fShiftSlope(2,0.)
   double zzMaxTmp = -1.0e20;
   fOuterRadius = aPlacementHandler->GetHornsPolyOuterRadius(hornNumber + 1);
   fZShiftDrawingCoordinate = aPlacementHandler->GetHornsPolyZStartPos(hornNumber + 1);
-     std::cerr << " Check coordinates Horn" << hornNumber +1 << " Polycone inner conductor... " <<  fZShiftDrawingCoordinate 
-               << " fOuterRadius " << fOuterRadius << std::endl;
   if (aPlacementHandler->IsHornPnParabolic(hornNumber + 1)) {
     size_t nPts = aPlacementHandler->GetHornParabolicNumInnerPts(iH);
     const double epsil = 0.050*CLHEP::mm; // from LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum
@@ -62,6 +60,7 @@ fShiftSlope(2,0.)
   } else {
     if ((hornNumber == 0) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornA()) {
      fZDCBegin = aPlacementHandler->GetHornsPolyInnerConductorZsHornARev2();
+     std::cerr << " First fZDCBegin for horn A " << fZDCBegin[0]+ fZShiftDrawingCoordinate << std::endl;
      // We shift in global coordinate.. 
      std::cerr << "LBNFMagneticFieldPolyconeHorn::LBNFMagneticFieldPolyconeHorn, CD HornA, fZShiftDrawingCoordinate " 
                << fZShiftDrawingCoordinate << std::endl;
@@ -75,7 +74,6 @@ fShiftSlope(2,0.)
                  << fZDCBegin[k] << " " << fRadsInnerC[k] << " " << fRadsOuterC[k] << std::endl;
      zzMinTmp = fZDCBegin[0];
      zzMaxTmp = fZDCBegin[fZDCBegin.size()-1];
-     	 
     } else if ((hornNumber == 1) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornB()) {
      fZDCBegin = aPlacementHandler->GetHornsPolyInnerConductorZsHornBRev2();
      // We shift in global coordinate.. 
@@ -260,7 +258,14 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
    double radIC=0.;
    double radOC=0.;   
    this->fillHornPolygonRadii(zGlobal, &radIC, &radOC);
-   if (std::abs(radIC) > 1.0e6) return;
+   if (std::abs(radIC) > 1.0e6) {
+      fEffectiveInnerRad = -1.0;
+      fEffectiveOuterRad = -1.0;
+//      std::cerr << " No effective radius at z " << zGlobal << std::endl;
+      return;
+   } else {
+//      std::cerr << " At zGlobal " << zGlobal << " radIC " << radIC <<  std::endl; 
+   } 
    fEffectiveInnerRad = radIC;
    fEffectiveOuterRad = radOC;
    fEffectiveSkinDepthFact = 1.0;
@@ -328,6 +333,8 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
      }
      Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
      Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
+//     std::cerr << " Bfield .. " << Bfield[0]/CLHEP::tesla << " / " << Bfield[1]/CLHEP::tesla  
+//               << " r " << r << " radIC " << radIC << " radIC-eff " << fEffectiveInnerRad << std::endl;
      if (doCurrentEqualizerCorr) { 
         const double kOfPhiEQ = 
 	    (+1.0) * ( 2.0*fCurrentEqualizerQuadAmpl*std::cos(2.0*phi) + 
