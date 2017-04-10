@@ -100,6 +100,10 @@ private:
    G4String fKeyVolumeForOutput;
    G4String fKeyVolumeForOutputTo;
    int fEvtIdPrevious; 
+   //
+   // More code bloat, quick study for Sergei Striganov, April 3 - 2017
+   //
+   mutable std::vector<std::ofstream*> fOutPtrsForMarsCmpApr2017; 
   
    mutable double fEnergyDepInGraphite; 
    mutable double fEnergyDepInArgonGasHorn1; 
@@ -161,6 +165,10 @@ public:
    void CloseSculptedAbsorberTrackingFlux();
    inline void ResetFlagParticleGotToHAFront () const {fThisParticleGotToHAFront=false; } // pseudo const, for HA muon 
    // contamination studies.
+   
+ private:
+   void CheckHadronsMarsCmpApr2017(const G4Step *theStep);
+    
 };
 
 #endif
