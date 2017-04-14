@@ -71,7 +71,6 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     // Out is now dfefined by the most upstream surface segment of the IO . 
     const double radInnerInnerCyl = 43.0*CLHEP::mm;
     const double thickInner = 2.0*CLHEP::mm;
-    fRadInnerInnerCylHornA = radInnerInnerCyl; 
     fThickICDRevisedHornA =  thickInner; // For the magnetic field map.   
     std::vector<double> zTmps(30, 0.); std::vector<double> rTmps(30, 0.); // more room for later
     G4ThreeVector zeroC(0., 0., 0.);
@@ -142,9 +141,6 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
                                                 volMother, false, 1, true);
     fZCoordCDRevisedHornA.push_back(posTmp[2] - 0.5*lengthICCyl);
     fRInCoordCDRevisedHornA.push_back(radInnerInnerCyl);
-    std::cerr << " At fZCoord.. " << fZCoordCDRevisedHornA.size() 
-              << " Z " << fZCoordCDRevisedHornA[fZCoordCDRevisedHornA.size()-1] 
-	      <<  " R " << fRInCoordCDRevisedHornA[fZCoordCDRevisedHornA.size()-1] << std::endl; 					
     // 
     // The Inner concical section around the target, so-called tapered section
     //
@@ -165,9 +161,6 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
                                                 volMother, false, 1, true);    
     fZCoordCDRevisedHornA.push_back(posTmp[2] - 0.5*lengthTaperedIC1);
     fRInCoordCDRevisedHornA.push_back(rTmps[0]);					
-    std::cerr << " At fZCoord.. " << fZCoordCDRevisedHornA.size() 
-              << " Z " << fZCoordCDRevisedHornA[fZCoordCDRevisedHornA.size()-1] 
-	      <<  " R " << fRInCoordCDRevisedHornA[fZCoordCDRevisedHornA.size()-1] << std::endl;
 //
 // A holding ring, presumably for the spider support.  Spider support itself not included
 //
