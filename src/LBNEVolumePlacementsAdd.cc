@@ -45,7 +45,7 @@
 #include "LBNEPlacementMessenger.hh"
 #include "LBNESurveyor.hh"
 #include "LBNERunManager.hh"
-
+#include <cmath>
 //---------------------------------------------------------------------------// 
 // Additional code for placing the volume and supporting multiple options
 // We start here with the 1.2 MW plan, as of February 2014. 
@@ -117,6 +117,41 @@ void LBNEVolumePlacements::adaptTargetFor1p2MWSmallTgt() {
     fRotVertical.set(CLHEP::HepRotationX(-90.0*CLHEP::deg));
     fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
 }
+
+void LBNEVolumePlacements::adaptRALTGTv1() {
+//
+// taken from release v3r2p6, December 2016. A re-adaptation.. Note the change in fTargetHeContTubeInnerRadius
+//
+    fTargetSLengthGraphite= 2192.*CLHEP::mm; 
+    std::cerr << " Adapting for the RAL target, length of graphite " 
+              << fTargetSLengthGraphite << std::endl;
+    fUseSimpleTargetCylinder = true;
+    fTargetHeContTubeInnerRadius = 15*CLHEP::mm; // LBNE Docdb 8639-v1
+    fTargetHeContTubeOuterRadius = 37.5*CLHEP::mm; // LBNE Docdb 8639-v1
+    fTargetCTubeOuterRadius = 15*CLHEP::mm;
+    fTargetCTubeInnerRadius = 8*CLHEP::mm;
+    fTargetFinHeight = NAN; //2.0*(15 - 8 + 0.005)*CLHEP::mm; // This excludes the cooling tubes.
+    fTargetFinWidth = NAN;//10*CLHEP::mm; // // ajustable via G4 UI data card. 
+   // fTargetFinWidth /= 2; // we divide by 2:We will place two of them, side by side, center offset of fTargetFinWidth/2. 
+    fTargetFinWidthRequired =  fTargetFinWidth;
+   // fTargetFinContainerWidth = 2.0*fTargetCTubeOuterRadius + 0.010*CLHEP::mm;
+   // fTargetFinExtraWidth = -1.0*CLHEP::mm; // No additional piece on the side, by defaul 
+    fBaffleInnerRadius = 8.5*CLHEP::mm;
+    // 
+    // The longitudinal segmentation of the target will be unchanged. 
+    // April 11 2014 : set the default the target length outside Horn1 to 450 mm.  
+    // I put it to 500 mm originally because of the presumed need for more tolerance  
+    // near the neck, but 450 mm. is good enough after revision of the Horn1 geometry.. 
+    // 
+//    fTargetLengthIntoHorn = 55. ; //  Integration drawing 8875.000-ME-363028
+    fTargetLengthIntoHorn = 55.*CLHEP::mm; //+ 25.3*CLHEP::mm; //  Integration drawing 8875.000-ME-363028
+    // The above is subject to change
+    fHorn1RadialSafetyMargin = 0.25*CLHEP::mm;
+    fRotVertical.set(CLHEP::HepRotationX(-90.0*CLHEP::deg));
+//    fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
+}
+
+
 void LBNEVolumePlacements::configureTargetForConceptHornARev2() {
 
       std::cerr << "  Adapting for the NuMI target, long version, as Optimized horns are requested. " << std::endl;
@@ -171,8 +206,10 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
     if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
       Create("TargetNoSplitM1");
       G4PVPlacement *vMt1 = PlaceFinal(std::string("TargetNoSplitM1"),  fTargetHorn1HallPhysPtr);
+
       Create("TargetNoSplitHeContainer");
       G4PVPlacement *vMt2 = PlaceFinal(std::string("TargetNoSplitHeContainer"), vMt1);
+
       if (fUseSimpleTargetCylinder) {
         PlaceFinalUpstrTargetSimpleCylinder(vMt2);
       } else {
@@ -180,7 +217,7 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother) {
       }
       return;
    }
-    
+   
 //    std::cerr << " TargetUpstrMTop  created and placed ... " << std::endl;
     LBNEVolumePlacementData *plM0 = Create("TargetUpstrM0");
 //    std::cerr << " TargetUpstrM0  created ... " << std::endl;
@@ -842,8 +879,7 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
     PlaceFinal("Horn1TargetDownstrHeContainerCap", vMHe);					  				  
 }
 void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mother) {
-//     std::cerr << " Entering LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder ...radius  " 
-//               << fSimpleTargetRadius <<  std::endl;
+     std::cerr << "Dear Rowan, here is your target"	 <<  std::endl;
      // 
      // Straight G4 coding.  No alignment needed. Simple is Simple 
      //
@@ -865,6 +901,7 @@ void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleBox(G4PVPlacement *mother)
      // 
      // Straight G4 coding.  No alignment needed. Simple is Simple 
      //
+
      std::vector<double> fParams(3,0.);
      fParams[0] = fSimpleTargetWidth; 
      fParams[1] = fSimpleTargetHeight; 
@@ -1742,7 +1779,7 @@ void LBNEVolumePlacements::DumpAllHornsPolyconeParameters() {
   }
 }
 void LBNEVolumePlacements::PlaceFinalSimpleHornPolyNumber(size_t iH, G4PVPlacement *mother) {
-//
+
 // Place the inner conductor. A G4Polycone, fitting inside the mother G4Polycone, or the tube. 
 // Note that we create a few temporary arrrays, first for the outer raddi of the inner conducter itself 
 // second, for the water layer (inside the inner conductor, to make the volume tree logical hierachy more vertical) 
@@ -1975,8 +2012,46 @@ void LBNEVolumePlacements::SegmentTargetSmallTgt() {
 	    << " fTargetSLength  " << fTargetSLength << std::endl;
   std::cerr << " End of LBNEVolumePlacements::SegmentTargetSmallTgt " << std::endl;
 }
+
+void LBNEVolumePlacements::PlaceRALTGTv1(G4PVPlacement *mother){
+     fUseRALTGTv1 = true;
+     fUse1p2MWSmallTgt = false;
+     fUseSimpleTargetCylinder = true;
+     const G4LogicalVolume *lVolMother = mother->GetLogicalVolume();
+     std::cerr << " Installing the RAL target version 1 " 
+               << lVolMother->GetName() <<  std::endl;
+
+     const G4LogicalVolume *lVolMotherForTargetNoSPlitM1 = fTargetHorn1HallPhysPtr->GetLogicalVolume();
+     std::cerr << " Installing TargetNoSplitM1  in " 
+               << lVolMotherForTargetNoSPlitM1->GetName() <<  std::endl;
+     
+     
+     std::string targetTopStr("TargetUpstrMTop");
+     Create(targetTopStr);
+     G4PVPlacement *vMTop = PlaceFinal(targetTopStr, mother);
+     
+     
+     std::string targetTopStrM0("TargetUpstrM0");
+     Create(targetTopStrM0);
+     PlaceFinal(targetTopStrM0, vMTop);       
+     //LBNEVolumePlacementData *plM0 = Create(targetTopStrM0);
+     //G4PVPlacement *vM0 = PlaceFinal(targetTopStrM0, vMTop);  
+       
+       
+     std::cerr << " hhi " << " is now placed in PlaceFinalUpstrTarget1p2MW...in fTargetHorn1HallPhysPtr " << std::endl;
+ 
+     G4String targetNSStr = std::string("TargetNoSplitM1");
+     Create(targetNSStr);
+ //    LBNEVolumePlacementData *plM1 = Create(targetNSStr);
+     G4PVPlacement *vMt2 = PlaceFinal(targetNSStr, fTargetHorn1HallPhysPtr);
+    // G4PVPlacement *vM1 = PlaceFinal(targetNSStr, fTargetHorn1HallPhysPtr);
+     std::cerr << " .. " <<  targetNSStr 
+    	       << " is now placed in PlaceFinalUpstrTarget1p2MW...in fTargetHorn1HallPhysPtr " << std::endl;
+     if (fUseSimpleTargetCylinder) {
+        PlaceFinalUpstrTargetSimpleCylinder(vMt2);
+      }
+}    
 void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
-   
      //
      // Start with an ugly patch: restore the value of this bool, as it might have been overwritten 
      // when the Horn1 is set to Optimized Polycone. The logical flow has been corrected in the DetectorConstruciton.  
@@ -2006,6 +2081,15 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
     G4PVPlacement *vM1 = PlaceFinal(targetNSStr, fTargetHorn1HallPhysPtr);
     std::cerr << " .. " <<  targetNSStr 
     	      << " is now placed in PlaceFinalUpstrTarget1p2MW...in fTargetHorn1HallPhysPtr " << std::endl;
+    
+    
+    
+    
+    
+    // ALL RELATED TO BAFFLE AND UPSTREAM TARGET ASSEMBLY!!!!!!!!!!!
+    
+    
+    
      std::string tUpUp("TargetUpstrUpstr");
     Create(tUpUp + std::string("Plate"));
     Create(tUpUp + std::string("Can"));
@@ -2025,6 +2109,16 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
     // Cooling tubes: two copies. This breaks the Placement data model. Never mind, assume here that misalignment 
     // of these cooling tube has negligible effect on the physics. 
     
+    
+    
+    // ALL RELATED TO BAFFLE AND UPSTREAM TARGET ASSEMBLY!!!!!!!!!!!
+
+    
+    
+    
+    // Cooling tubes: two copies. This breaks the Placement data model. Never mind, assume here that misalignment 
+    // of these cooling tube has negligible effect on the physics. 
+    
     G4String nameTmp5(tUpUp + std::string("CoolingTube"));
     std::map<G4String, LBNEVolumePlacementData>::iterator itTmp = fSubVolumes.find(nameTmp5);
     LBNEVolumePlacementData &infoTmp = itTmp->second;
@@ -2034,6 +2128,12 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
     posTmp[2] = -1.0*plM0->fParams[2]/2.0 + fTargetUpstrUpstrMargin +
 	                         fTargetUpstrPlateThick + fTargetCanLength + 
 				 fTargetDownstrCanFlangeThick + fTargetFlangeThick - infoTmp.fParams[2]/2 - 1.0*CLHEP::mm;
+				 
+				 
+    // Cooling tubes: two copies. This breaks the Placement data model. Never mind, assume here that misalignment 
+    // of these cooling tube has negligible effect on the physics. 
+    
+    
     G4String vpNameTmp5(nameTmp5);				 			 
 //    std::cerr << " Position for " << vpNameTmp5+G4String("_PTop") << " X = " 
 //                                  << posTmp[0] << " Y " << posTmp[1] << " Z " << posTmp[2] << std::endl;  
@@ -2044,6 +2144,12 @@ void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
     G4PVPlacement *vCoolingTubeBottom = new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, infoTmp.fCurrent, vpNameTmp5+std::string("_PBottom"),
 				     vM0->GetLogicalVolume(), false, 1, fCheckVolumeOverLapWC);
+				     
+				     
+				     
+    // Cooling tubes: two copies. This breaks the Placement data model. Never mind, assume here that misalignment 
+    // of these cooling tube has negligible effect on the physics. 
+    
     
     PlaceFinal(tUpUp + std::string("CoolingTubeWater"), vCoolingTubeTop);
     PlaceFinal(tUpUp + std::string("CoolingTubeWater"), vCoolingTubeBottom);

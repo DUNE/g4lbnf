@@ -579,6 +579,16 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUse1p2MWSmallTgt->SetParameterName("Use1p2MWSmallTgT",true);
      fUse1p2MWSmallTgt->SetDefaultValue(false);
    }
+   
+   { 
+     fUseRALTGTv1 = new G4UIcmdWithABool("/LBNE/det/UseRALTGTv1", this);
+     G4String guidance("If true, the Rutherford accelerator lab target will be adapted for 1.2 MW operation, preliminary design.   \n  ");
+     guidance += std::string("   \n ");
+     fUseRALTGTv1->SetGuidance(guidance);
+     fUseRALTGTv1->SetParameterName("UseRALTGTv1",true);
+     fUseRALTGTv1->SetDefaultValue(false);
+   }
+   
    { 
      fUseRoundedTargetFins = new G4UIcmdWithABool("/LBNE/det/UseRoundedTargetFins", this);
      G4String guidance("If true, the vertical fins will rounded. Only implemented for 1.2 MW option. Default is true.    \n  ");
@@ -1407,6 +1417,19 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 	  volP->SegmentTarget();
       }
    }
+   
+   if (command == fUseRALTGTv1) {
+   G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+   volP->SetUseRALTGTv1(cmdB->GetNewBoolValue(newValue.c_str()));
+   std::cout << " You are now using the Rutherford accelerator laboratory design, first version, circa May 2017 " << std::endl;
+      if (volP->GetUseRALTGTv1()) {
+          volP->adaptRALTGTv1();
+//	  volP->SegmentRALTGTv1();
+      }
+   }
+   
+   
+   
    if (command == fUse1p2MWSmallTgt) {
       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
       volP->SetUse1p2MWSmallTgt(cmdB->GetNewBoolValue(newValue.c_str()));
