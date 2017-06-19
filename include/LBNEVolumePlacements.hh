@@ -338,6 +338,7 @@ public:
   inline void SetDoInstallShield( bool v) { fDoInstallShield=v;}
   void SegmentTarget(); // Check the target segmentation. Assume fixed Fin size. 
   void SegmentTargetSmallTgt(); // Check the target segmentation. Assume fixed Fin size. 
+  void SegmentRALTGTv1();
 // 
   //Additional Functions to ppfx..... Amit Bashyal 05/27/2016
   inline std::vector<G4String> GetHorn1ICList() const {return fHorn1IC;}
@@ -414,11 +415,16 @@ public:
   
   inline bool GetUse1p2MWSmallTgt() const { return fUse1p2MWSmallTgt; }
   inline void SetUse1p2MWSmallTgt(bool t) { fUse1p2MWSmallTgt = t; }
+  
+  inline bool GetUseRALTGTv1() const { return fUseRALTGTv1; }
+  inline void SetUseRALTGTv1(bool t) { fUseRALTGTv1 = t; }
+  
 //
   inline bool GetUseRoundedTargetFins() const { return fUseRoundedTargetFins; }
   inline void SetUseRoundedTargetFins(bool t) { fUseRoundedTargetFins = t; }
   void adaptTargetFor1p2MW();
   void adaptTargetFor1p2MWSmallTgt();
+  void adaptRALTGTv1();
   void configureTargetForConceptHornARev2();
   //
   // Accessor of the accurate RZ map, as built.  
@@ -803,6 +809,7 @@ private:
   G4double fTargetCTubeReturnLengthUstr;
   G4double fTargetCTubeReturnLengthUpstrEnd;
   G4double fTargetDistFlangeToTargetStart;
+  G4double fTargetDistToStartOfFlange;
   G4double fTargetAlignRingThick;
   G4double fTargetAlignRingInnerRadius;
   G4double fTargetAlignRingOuterRadius;
@@ -816,10 +823,11 @@ private:
   G4double fTargetBerylUpstrWindowRadius;
   G4double fTargetHeContTubeThickness;
   G4double fTargetHeContTubeInnerRadius;
+  G4double fTargetHeContTubeOuterRadius;
   G4double fTargetHeContTubeLengthUpstr;
   G4double fTargetHeContTubeLengthInHorn;
   G4double fTargetHeContTubeLength; // New August/Sept 2014. 
-  //
+  G4double fThicknessWall;
   // derived quantities
   G4double fTargetZ0; // offset with respecto MCZERO 
   G4double fTargetZ0Upstr; // For the two sections of the target. 
@@ -928,6 +936,7 @@ private:
   //
   // For the Nova-like  option, different volume hierarchy. 
   // 
+  G4VPhysicalVolume* fTargetNoSplitM1;
   G4VPhysicalVolume* fTargetHorn1HallPhysPtr;
   G4PVPlacement* fHorn1HallPhysPtr;
   //
@@ -1046,6 +1055,7 @@ private:
 //
    G4bool fUse1p2MW;
    G4bool fUse1p2MWSmallTgt;  // Used in conjunction with the NuMI horns 
+   G4bool fUseRALTGTv1;
    // degsign, Feb. 2014 
 //
 // Improve accuracy of volumes in target, rounded fins, March 2014
@@ -1143,6 +1153,8 @@ private:
   void PlaceFinalUpstrTarget1p2MW(G4PVPlacement *mother);
   void PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother);
   void PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother);
+  void PlaceRALTGTv1(G4PVPlacement *mother);
+
 // 
 // Simple target implementation.. 
 // 
@@ -1164,6 +1176,7 @@ private:
   //
   inline void SetUsePseudoNova(bool t) {fUsePseudoNova = t;}
   inline bool GetUsePseudoNova() const {return fUsePseudoNova;}
+  inline void SetTargetNoSplitM1(G4VPhysicalVolume *p) { fTargetNoSplitM1 = p;}
   inline void SetTargetHorn1HallPhysPtr(G4VPhysicalVolume *p) { fTargetHorn1HallPhysPtr = p;}
   inline void SetHorn1HallPhysPtr(G4PVPlacement *p) { fHorn1HallPhysPtr = p;}
   //

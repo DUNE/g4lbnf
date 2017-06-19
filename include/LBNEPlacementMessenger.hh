@@ -117,7 +117,7 @@ private:
 // 
   G4UIcmdWithABool* fUse1p2MW; 
   G4UIcmdWithABool* fUse1p2MWSmallTgt; 
-//
+  G4UIcmdWithABool* fUseRALTGTv1; 
 // March 2014: implementing round corners.  Only for the 1.2 MW target.  
 //
    G4UIcmdWithABool* fUseRoundedTargetFins; 
