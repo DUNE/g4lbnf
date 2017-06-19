@@ -298,71 +298,81 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
 // 
 // The ring is already defined above. 
 //The connecting piece ring to the hangers.. There are three of them, at 120 degrees from each other. 
-//  
-  const std::string nameStrH("LBNFConceptHornASpSupp");
-  G4String nameStr2(nameStrH); nameStr2 += G4String("Riser");
-  const double heightRiser = 0.333*in - 0.020*CLHEP::mm;
-  const double widthH = 1.5*in; // See drawing 8875.112-MD 363115
-  const double thickH = 0.184*2*in; 
-  G4Box *aBoxRiser = new G4Box(nameStr2, widthH/2., heightRiser/2.0, thickH/2.0);  
-  G4LogicalVolume *pCurrentRiser = 
-    new G4LogicalVolume(aBoxRiser, myAlumOC, nameStr2);
+//
+// Optiminally, skip the spider support for study of the phi symmetry breaking terms in the magnetic field
+// This speider support is intrinsically phy asymmetric, so, we skip it to study poins/neutrino distribution 
+// due to the presence of magnetic defect. 
+//
+// P.L. June 19 2017. 
+// 
+  bool installSpiderSupport = true;
+  if (installSpiderSupport) { 
+  
+    const std::string nameStrH("LBNFConceptHornASpSupp");
+    G4String nameStr2(nameStrH); nameStr2 += G4String("Riser");
+    const double heightRiser = 0.333*in - 0.020*CLHEP::mm;
+    const double widthH = 1.5*in; // See drawing 8875.112-MD 363115
+    const double thickH = 0.184*2*in; 
+    G4Box *aBoxRiser = new G4Box(nameStr2, widthH/2., heightRiser/2.0, thickH/2.0);  
+    G4LogicalVolume *pCurrentRiser = 
+      new G4LogicalVolume(aBoxRiser, myAlumOC, nameStr2);
     
-  G4String nameStr3(nameStrH); nameStr3 += G4String("Hanger");
-  const double heightH = radInnerOC - radRingSpiderSuppICOuter - 1.0*CLHEP::mm - heightRiser;
-  const double widthH2 = 1.0*in; // 363115 Note: we collapsed both hanger along the horizontal, transverse 
+    G4String nameStr3(nameStrH); nameStr3 += G4String("Hanger");
+    const double heightH = radInnerOC - radRingSpiderSuppICOuter - 1.0*CLHEP::mm - heightRiser;
+    const double widthH2 = 1.0*in; // 363115 Note: we collapsed both hanger along the horizontal, transverse 
                                 // direction. 
-  const double thickH2 = 0.031*in; 
-  G4Box *aBoxHanger = new G4Box(nameStr3, widthH2/2., heightH/2.0, thickH2/2.0);  
-  G4LogicalVolume *pCurrentHanger = 
-    new G4LogicalVolume(aBoxHanger, myAlumOC, nameStr3);
+    const double thickH2 = 0.031*in; 
+    G4Box *aBoxHanger = new G4Box(nameStr3, widthH2/2., heightH/2.0, thickH2/2.0);  
+    G4LogicalVolume *pCurrentHanger = 
+      new G4LogicalVolume(aBoxHanger, myAlumOC, nameStr3);
   
-  posTmp[2] = zSpiderSupport;
+    posTmp[2] = zSpiderSupport;
   
-  for (int iRot=0; iRot != 3; iRot++) {
-    std::ostringstream rnStrStr; rnStrStr << "_" << (iRot+1);
-    G4String rnStr(rnStrStr.str());
+    for (int iRot=0; iRot != 3; iRot++) {
+      std::ostringstream rnStrStr; rnStrStr << "_" << (iRot+1);
+      G4String rnStr(rnStrStr.str());
   // Same Z position as above... 
-    G4RotationMatrix * rMatPr = 0;
-     if (iRot == 1) {
-      rMatPr = new G4RotationMatrix; 
-      rMatPr->rotateZ(2.0*M_PI/3.);
-    } else if (iRot == 2) {
-      rMatPr = new G4RotationMatrix; 
-      rMatPr->rotateZ(-2.0*M_PI/3.);
-    }
-    
-    const double dHRiser = radRingSpiderSuppICOuter + 0.010*CLHEP::mm + heightRiser/2.;
-    posTmp[0] = 0.;  posTmp[1] = dHRiser;
-    if (iRot != 0) {
-      posTmp[0] = dHRiser*rMatPr->xy();
-      posTmp[1] = dHRiser*rMatPr->yy();
-    }
-    if (iRot == 0) { 
-       new G4PVPlacement(rMatPr, posTmp, pCurrentRiser, nameStr2 + std::string("_P") + rnStr, 
+      G4RotationMatrix * rMatPr = 0;
+       if (iRot == 1) {
+         rMatPr = new G4RotationMatrix; 
+         rMatPr->rotateZ(2.0*M_PI/3.);
+       } else if (iRot == 2) {
+         rMatPr = new G4RotationMatrix; 
+        rMatPr->rotateZ(-2.0*M_PI/3.);
+      }
+     
+      const double dHRiser = radRingSpiderSuppICOuter + 0.010*CLHEP::mm + heightRiser/2.;
+      posTmp[0] = 0.;  posTmp[1] = dHRiser;
+      if (iRot != 0) {
+        posTmp[0] = dHRiser*rMatPr->xy();
+        posTmp[1] = dHRiser*rMatPr->yy();
+      }
+      if (iRot == 0) { 
+         new G4PVPlacement(rMatPr, posTmp, pCurrentRiser, nameStr2 + std::string("_P") + rnStr, 
   		     volMother, false, iRot, fCheckVolumeOverLapWC);
-    } else {
-       new G4PVPlacement(G4Transform3D(*rMatPr, posTmp), pCurrentRiser, nameStr2 + std::string("_P") + rnStr, 
+      } else {
+         new G4PVPlacement(G4Transform3D(*rMatPr, posTmp), pCurrentRiser, nameStr2 + std::string("_P") + rnStr, 
   		     volMother, false, iRot, true);
-    }
+       }
 // Now the hanger it self 
     
-    const double dHHanger = radRingSpiderSuppICOuter + 0.010*CLHEP::mm + 0.5*CLHEP::mm + heightRiser + heightH/2.;
-    posTmp[0] = 0.;  posTmp[1] = dHHanger;
-    if (iRot != 0) {
-      posTmp[0] = dHHanger*rMatPr->xy();
-      posTmp[1] = dHHanger*rMatPr->yy();
-    }
+      const double dHHanger = radRingSpiderSuppICOuter + 0.010*CLHEP::mm + 0.5*CLHEP::mm + heightRiser + heightH/2.;
+      posTmp[0] = 0.;  posTmp[1] = dHHanger;
+      if (iRot != 0) {
+        posTmp[0] = dHHanger*rMatPr->xy();
+        posTmp[1] = dHHanger*rMatPr->yy();
+      }
   // Same Z position as above... 
-    if (iRot == 0) { 
-       new G4PVPlacement(rMatPr, posTmp, pCurrentHanger, nameStr3 + std::string("_P") + rnStr, 
-  		     volMother, false, iRot, fCheckVolumeOverLapWC);    
-     } else {
-       new G4PVPlacement(G4Transform3D(*rMatPr, posTmp), pCurrentHanger, nameStr3 + std::string("_P") + rnStr, 
+      if (iRot == 0) { 
+         new G4PVPlacement(rMatPr, posTmp, pCurrentHanger, nameStr3 + std::string("_P") + rnStr, 
+  	 	     volMother, false, iRot, fCheckVolumeOverLapWC);    
+       } else {
+         new G4PVPlacement(G4Transform3D(*rMatPr, posTmp), pCurrentHanger, nameStr3 + std::string("_P") + rnStr, 
   		     volMother, false, iRot, true);
-     } 
- } // on the 120 degree symmetry point.
+       } 
+   } // on the 120 degree symmetry point.
 //
+}
  // 
  // Finally, the water layer..
  //
