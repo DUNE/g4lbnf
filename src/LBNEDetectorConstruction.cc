@@ -182,6 +182,7 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   G4Element* elMo = new G4Element("Molybdenum"  ,"Mo" , 42., 95.96*CLHEP::g/CLHEP::mole); 
   G4Element* elNiob = new G4Element("Niobium"  ,"Nb" , 41., 92.90637*CLHEP::g/CLHEP::mole); 
   G4Element* elCo = new G4Element("Cobalt"  ,"Nb" , 27., 58.9932*CLHEP::g/CLHEP::mole); 
+  G4Element* elV = new G4Element("Vanadium"  ,"V" , 23, 50.9415*CLHEP::g/CLHEP::mole); 
 
 
   Air = new G4Material("Air"  , 1.290*CLHEP::mg/CLHEP::cm3, 2);
@@ -213,6 +214,11 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   Steel316->AddElement(elFe, 0.6716); 
   
   Titanium = new G4Material("Titanium", 22, 47.867*CLHEP::g/CLHEP::mole, 4.506*CLHEP::g/CLHEP::cm3);
+  
+  TitaniumG5 = new G4Material("TitaniumG5", 4.42*CLHEP::g/CLHEP::cm3, 3);
+  TitaniumG5->AddElement(elAl, 0.06);
+  TitaniumG5->AddElement(elV, 0.04);
+  TitaniumG5->AddElement(elTi, 0.9);
   
  // ASTM836 steel
   Slab_Stl = new G4Material("Slab_Stl", 7.8416*CLHEP::g/CLHEP::cm3, 6);

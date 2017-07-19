@@ -824,6 +824,28 @@ private:
   G4double fTargetHeContTubeThickness;
   G4double fTargetHeContTubeInnerRadius;
   G4double fTargetHeContTubeOuterRadius;
+  G4double fTargetOutHeContTubeInnerRadius;
+  G4double fTargetOutHeContTubeOuterRadius;
+  G4double fTargetCTubeLength;
+  G4double fTargetHeContTubeSmallConeLength;
+  G4double fTargetHeContTubeSmallCylLength;
+  G4double fTargetHeContTubeSmallConeInnerRad;
+  G4double fTargetHeContTubeSmallConeOuterRad;
+  
+  G4double fTargetHeContTubeLargeConeInnerRad; 
+  G4double fTargetHeContTubeLargeConeOuterRad; 
+  G4double fTargetHeContTubeLargeConeLength;
+  G4double fTargetHeContTubeBaffletLength;
+  G4double fTargetBaffletOutRadius;
+  G4double fTargetBaffletLengthNoFlange;
+  G4double fTargetBaffletFlangeLength;
+  G4double fTargetHeContTubeColdHeCurvature;
+  G4double fTargetOutHeContTubeInnerRadiusTapered;
+  G4double fTargetOutHeContTubeOuterRadiusTapered;
+  G4double fTargetOutHeContTubeTaperedLength;
+  G4double fTargetOutHeContTubeStraightLength;
+  G4double fTargetOutHeContTubeOuterSphericalEndCap;
+  G4double fTargetOutHeContTubeInnerSphericalEndCap;
   G4double fTargetHeContTubeLengthUpstr;
   G4double fTargetHeContTubeLengthInHorn;
   G4double fTargetHeContTubeLength; // New August/Sept 2014. 
@@ -852,6 +874,9 @@ private:
   G4bool fConstructPlugInHorn1; 
   G4bool fUseSimpleTargetCylinder;  
   G4double fSimpleTargetLength;
+  G4double fSimpleTargetRALLength;
+  G4double fRALTargetRing;
+  G4double fThicknessBafflet;
   G4double fSimpleTargetRadius; // not used if box. 
   G4double fSimpleTargetHeight; // not used if cylinder 
   G4double fSimpleTargetWidth; // not used if cylinder 
@@ -1123,6 +1148,7 @@ private:
   double fZShiftConceptHornAStartIC;
   double fZHallHorn1ToHorn1PolyM1;
   bool fInstallBaffle;
+  bool fRemoveRALBafflet;
   bool fInstallUpstreamHorizontalTarget;
   bool fInstallDownstTargetSupport;
   size_t fLBNFOptimConceptDesignHornCNumStepIC[10]; // number of major subsections of of the inner conductor. 
@@ -1378,7 +1404,8 @@ private:
   inline void SetInstallUpstreamHorizontalTarget(bool f) { fInstallUpstreamHorizontalTarget=f;}
   inline bool GetInstallDownstTargetSupport() const { return fInstallDownstTargetSupport; }
   inline void SetInstallDownstTargetSupport(bool t) { fInstallDownstTargetSupport = t; }
-  
+  inline bool GetRemoveRALBafflet() const {return fRemoveRALBafflet; }
+  inline void SetRemoveRALBafflet(bool f) {fRemoveRALBafflet=f;}
 };
 
 #endif

@@ -1052,6 +1052,14 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      bool value = volP->GetInstallBaffle(); //  
      fInstallBaffle->SetDefaultValue(value);
    }
+   { 
+     fRemoveRALBafflet = new G4UIcmdWithABool("/LBNE/det/RemoveRALBafflet", this);
+     G4String guidance("If true (default) remove the RAL bafflet that protect the horn and target agains excessive beam deflections. \n  ");
+     fRemoveRALBafflet->SetGuidance(guidance);
+     fRemoveRALBafflet->SetParameterName("InstallBaffleUsptream of target ", true);
+     bool value = volP->GetRemoveRALBafflet(); //  
+     fRemoveRALBafflet->SetDefaultValue(value);
+   }
     { 
      fInstallUpstreamHorizontalTarget = new G4UIcmdWithABool("/LBNE/det/InstallUpstreamHorizontalTarget", this);
      G4String guidance(
@@ -1834,7 +1842,11 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      const bool val =   cmdWD->GetNewBoolValue(newValue);    
      volP->SetInstallBaffle(val);
    }
-   
+   if (command == fRemoveRALBafflet ) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     const bool val =   cmdWD->GetNewBoolValue(newValue);    
+     volP->SetRemoveRALBafflet(val);
+   }
    if (command == fInstallUpstreamHorizontalTarget ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);    

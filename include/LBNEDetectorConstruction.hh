@@ -226,6 +226,7 @@ private:
   G4Material* Fe;
   G4Material* CT852;
   G4Material* Steel316;
+  G4Material* TitaniumG5;
   G4Material* Titanium;
   G4Material* Concrete;
   G4Material* Shotcrete;
