@@ -256,6 +256,12 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   CreateAlcoveTrackingOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
  
   //
+  // June 2017: MARS dedx comapre 
+  DoComputeEDepInHornsMARSCmp = new G4UIcmdWithABool("/LBNE/output/DoComputeEDepInHornsMARSCmp",this);
+  DoComputeEDepInHornsMARSCmp->SetGuidance("Tally energy deposition in Horns, to compare with MARS  ");
+  DoComputeEDepInHornsMARSCmp->SetParameterName("DoComputeEDepInHornsMARSCmp",true);
+  DoComputeEDepInHornsMARSCmp->SetDefaultValue(false);
+  DoComputeEDepInHornsMARSCmp->AvailableForStates(G4State_PreInit,G4State_Idle);
 
 
 }
@@ -305,6 +311,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         DoComputeEDepInGraphite;
    delete         DoComputeEDepInArgonGasHorns;
    delete         CreateAlcoveTrackingOutput;
+   delete         DoComputeEDepInHornsMARSCmp;
 
 }
 
@@ -515,6 +522,10 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    {
      runManager->SetCreateAlcoveTrackingOutput(CreateAlcoveTrackingOutput->GetNewBoolValue(newValues));
 
+   }
+   if (command == DoComputeEDepInHornsMARSCmp) {
+      const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
+     ra->SetDoComputeEDepInHorns(DoComputeEDepInHornsMARSCmp->GetNewBoolValue(newValues));
    }
   
 }
