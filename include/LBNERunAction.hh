@@ -11,6 +11,7 @@
 
 class G4Run;
 class LBNERunActionMessenger;
+class LBNFDeDxMap;
 
 class LBNERunAction : public G4UserRunAction
 {
@@ -37,6 +38,8 @@ private:
    mutable double fRMSEDepInArgonGasHorn1;
    mutable double fMeanEDepInArgonGasHorn2;
    mutable double fRMSEDepInArgonGasHorn2;
+   mutable bool fDoComputeEDepInHorns;
+   mutable LBNFDeDxMap* fG4MARSDeDxMap;
    
 public:
    inline void SetDebugLevel(bool t) { fVerboseLevel = t; }  
@@ -55,6 +58,9 @@ public:
       fMeanEDepInArgonGasHorn2 += edepH2;
       fRMSEDepInArgonGasHorn2 += edepH2*edepH2;
    }
+   inline void SetDoComputeEDepInHorns(bool t) const { fDoComputeEDepInHorns = t;}
+   inline bool GetDoComputeEDepInHorns() const { return fDoComputeEDepInHorns;}
+   inline LBNFDeDxMap* GetG4MARSDeDxMap() const {return fG4MARSDeDxMap;}
 };
 
 #endif
