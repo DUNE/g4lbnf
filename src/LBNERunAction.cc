@@ -22,6 +22,8 @@
 #include "G4ProcessTable.hh"
 #include "G4ExceptionSeverity.hh"
 #include "LBNEQuickPiToNu.hh"
+#include "LBNFDeDxMap.hh"
+
 //------------------------------------------------------------------------------
 LBNERunAction::LBNERunAction():
 fVerboseLevel(1),
@@ -32,7 +34,9 @@ fRMSEDepInGraphite(0.),
 fMeanEDepInArgonGasHorn1(0.),
 fRMSEDepInArgonGasHorn1(0.),
 fMeanEDepInArgonGasHorn2(0.),
-fRMSEDepInArgonGasHorn2(0.)
+fRMSEDepInArgonGasHorn2(0.),
+fDoComputeEDepInHorns(false),
+fG4MARSDeDxMap(0)
 {
    
    if(fVerboseLevel > 0)
@@ -185,6 +189,11 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
       LBNEQuickPiToNuVect::Instance()->open(fName);
    }                                     // if usefull 
 
+   if (fDoComputeEDepInHorns) {
+      std::string aNameHH("HornAConceptDesignJan2017");
+      fG4MARSDeDxMap = new LBNFDeDxMap(aNameHH);
+   }
+
    std::cout << "LBNERunAction::BeginOfRunAction() - ...completed run initialization. " << std::endl;
    std::cout << std::endl;
 
@@ -272,6 +281,16 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
      fRMSEDepInArgonGasHorn2 = (std::sqrt(aa - fMeanEDepInArgonGasHorn2*fMeanEDepInArgonGasHorn2*numEvts)/(numEvts - 1));
      std::cout << "LBNERunAction::EndOfRunAction .. Average energy deposition in Argon Gas Horn2 [MeV]  " 
               << fMeanEDepInArgonGasHorn2/CLHEP::MeV << " +- " << fRMSEDepInArgonGasHorn2/CLHEP::MeV << std::endl;
+   }
+
+   if (fDoComputeEDepInHorns) {
+     std::string aDir("./");
+     const char* aDirGG = getenv("_CONDOR_SCRATCH_DIR");
+     if (aDirGG != 0) aDir = std::string(aDirGG);
+     fG4MARSDeDxMap->dumpASCII(aDir, aRun->GetNumberOfEvent());
+     std::cerr << " Before deleting fG4MARSDeDxMap " << std::endl;
+//          delete(fG4MARSDeDxMap);
+//     std::cerr << " After deleting fG4MARSDeDxMap " << std::endl; 
    }
 
    std::cout << "LBNERunAction::EndOfRunAction() - ...completed run termination. " << std::endl;
