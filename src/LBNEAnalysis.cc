@@ -635,6 +635,9 @@ std::vector<G4VTrajectory*>& history)
 
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+   const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(pRunManager->GetUserRunAction());
+   
+   if (runUserAction->GetDoComputeEDepInHorns()) return;
  
  if (pRunManager->GetVerboseLevel() > 3) 
    { G4cout << "LBNEAnalysis::FillNeutrinoNtuple() called." << G4endl;}
