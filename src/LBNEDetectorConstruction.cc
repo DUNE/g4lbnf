@@ -719,11 +719,11 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	fieldHorn->SetEffectiveLength(plHxPolyDat->fParams[2]); // only used to produce the field map.
         fieldHorn->SetHornCurrent(fCurrentMultiplier[iH]*fHornCurrent);
         fieldHorn->SetSkinDepthInnerRad(fSkinDepthInnerRad);
-	if (std::abs(fDeltaEccentricityIO[iH]) > 1.0e-6) fieldHorn->SetDeltaEccentricityIO(fDeltaEccentricityIO[iH]);
-	if (std::abs(fDeltaEllipticityI[iH]) > 1.0e-6) fieldHorn->SetDeltaEllipticityI(fDeltaEllipticityI[iH]);
-	if (std::abs(fCurrentEqualizerQuadAmpl[iH]) > 1.0e-6)
+	if (std::abs(fDeltaEccentricityIO[iH]) > 1.0e-20) fieldHorn->SetDeltaEccentricityIO(fDeltaEccentricityIO[iH]);
+	if (std::abs(fDeltaEllipticityI[iH]) > 1.0e-20) fieldHorn->SetDeltaEllipticityI(fDeltaEllipticityI[iH]);
+	if (std::abs(fCurrentEqualizerQuadAmpl[iH]) > 1.0e-20)
 	  fieldHorn->SetCurrentEqualizerQuadAmpl(fCurrentEqualizerQuadAmpl[iH]);
-	if (std::abs(fCurrentEqualizerOctAmpl[iH]) > 1.0e-6)
+	if (std::abs(fCurrentEqualizerOctAmpl[iH]) > 1.0e-20)
 	  fieldHorn->SetCurrentEqualizerOctAmpl(fCurrentEqualizerOctAmpl[iH]);	  
 	fieldHorn->SetCurrentEqualizerLongAbsLength(fCurrentEqualizerLongAbsLength[iH]);
 	if (fFileNameFieldMapForCE[iH] != std::string("?")) 
@@ -1522,17 +1522,29 @@ void LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume
    const LBNEVolumePlacementData *plH2 = 
          fPlacementHandler->Find(G4String("Horn2TrackingPlane"), G4String("Horn2Hall"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
-   const double z = plH2->fPosition[2] + plH2->fParams[2]/2.0 + 2*CLHEP::cm; //2cm after the end of Horn 2
-
+   const size_t usedNumberOfHornsPoly = static_cast<size_t>(fPlacementHandler->GetNumberOfHornsPolycone());
+   //
+   // Re-install Tracking 2, after HornB. It's position is Horn Geometry dependent.
+   //
+   double z = 1.0e20;
+   if (usedNumberOfHornsPoly > 1) {
+      std::cerr << " .. Using Conceptual Design 2015, fixed position of the HornBtracking place at z = 7500. mm " << std::endl;
+      z = 75000*CLHEP::mm;
+   } else {
+      const LBNEVolumePlacementData *plH2 = 
+         fPlacementHandler->Find(G4String("Horn2TrackingPlane"), G4String("Horn2Hall"), 
+	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
+        z = plH2->fPosition[2] + plH2->fParams[2]/2.0 + 2*CLHEP::cm; //2cm after the end of Horn 2
+  }
    const double widthTop = 400*CLHEP::cm; //
    const double heightTop =400*CLHEP::cm;
 //   G4String topNameBetween = G4String("Horn2TrackingPlane");
    G4Box *topBox = new G4Box("Horn2TrackingPlane", widthTop/2., heightTop/2.,0.5*CLHEP::mm);
    TrackingPlaneH2Logical = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")),"Horn2TrackingPlaneLogical"); 
    G4ThreeVector posTopLevel (0., 0., z);
-std::cerr
+    std::cerr
       <<"The value of Z in Horn2Plane is:" << z<<"   "<< plH2->fPosition[2]<<"   "<<plH2->fParams[2]<<std::endl;
-std::cerr
+    std::cerr
      <<"Width of Horn2TrackingPlane is:" <<widthTop/2<<" Height of Horn2TrackingPlane is: "<<heightTop/2<<std::endl;
     new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
                                                 TrackingPlaneH2Logical,"Horn2TrackingPlane_P",
