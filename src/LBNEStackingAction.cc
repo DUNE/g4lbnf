@@ -131,7 +131,7 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
   G4ParticleDefinition * particleType = aTrack->GetDefinition();
 
    int verboseLevel = G4EventManager::GetEventManager()->GetTrackingManager()->GetVerboseLevel();
-  if(verboseLevel > 2)
+  if(verboseLevel > 0)
   {
      G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
      std::cout << "Event " << evtno << ": LBNEStackingAction::ClassifyNewTrack for Particle " 
@@ -244,6 +244,9 @@ void LBNEStackingAction::UnKillMuonAlcoveParticles(G4ClassificationOfNewTrack &c
 void LBNEStackingAction::KillEMParticles(G4ClassificationOfNewTrack &classification, 
 					 const G4Track * aTrack)
 {
+    const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
+    if (runAct->GetDoComputeEDepInHorns() || runAct->GetDoComputeEDepInGraphite ()
+                                          || runAct->GetDoComputeEDepInArgonGas()) return;
    G4ParticleDefinition * particleType = aTrack->GetDefinition();
    // Discard Gammas, Electrons, ...
    if ( (particleType==G4Gamma::GammaDefinition()       ||
@@ -259,6 +262,7 @@ void LBNEStackingAction::KillltZeroPzParticles(G4ClassificationOfNewTrack& class
 					     const G4Track * aTrack)
 {
    const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(G4RunManager::GetRunManager()->GetUserRunAction());
+   if (runUserAction->GetDoComputeEDepInHorns()) return;
    if (runUserAction->GetDoComputeEDepInGraphite() && (aTrack->GetMaterial() != 0)) {
      const std::string tgt("Target");
      const std::string tg = aTrack->GetMaterial()->GetName();
@@ -273,8 +277,13 @@ void LBNEStackingAction::KillltZeroPzParticles(G4ClassificationOfNewTrack& class
 //----------------------------------------------------------------------------------
 void LBNEStackingAction::KillThresholdParticles(G4ClassificationOfNewTrack& classification, 
 						const G4Track * aTrack)
+
 {
-   G4ParticleDefinition * particleType = aTrack->GetDefinition();
+
+    const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
+    if (runAct->GetDoComputeEDepInHorns() || runAct->GetDoComputeEDepInGraphite ()
+                                          || runAct->GetDoComputeEDepInArgonGas()) return;
+    G4ParticleDefinition * particleType = aTrack->GetDefinition();
    //Discard particles with kinetic energy < KillTracking Threshold.GeV (that are not neutrinos)
    if ((particleType!=G4NeutrinoE::NeutrinoEDefinition())&&
        (particleType!=G4NeutrinoMu::NeutrinoMuDefinition())&&
@@ -328,8 +337,11 @@ void LBNEStackingAction::KillOutOfWorldParticles(G4ClassificationOfNewTrack& cla
 void LBNEStackingAction::KillUnimportantParticles(G4ClassificationOfNewTrack& classification, 
 						  const G4Track * aTrack)
 {
-  //If importance weighting might be on:
-  if ((classification != fKill))
+      const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
+    if (runAct->GetDoComputeEDepInHorns() || runAct->GetDoComputeEDepInGraphite ()
+                                          || runAct->GetDoComputeEDepInArgonGas()) return;
+ //If importance weighting might be on:
+ if ((classification != fKill))
   {
     LBNETrackInformation* trackInfo=(LBNETrackInformation*)(aTrack->GetUserInformation());  
     if (doImportanceWeightSelection) { 
