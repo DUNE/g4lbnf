@@ -67,7 +67,10 @@ private:
    G4UIcmdWithABool*           TrackingPlaneDecayPipeOutput;
    G4UIcmdWithABool*           ParticlefromTargetOutput;
    G4UIcmdWithABool*           ParticlefromTargetOutputASCII;
-
+   //
+   // June 2017, P.Lebrun with input from Diane Reitzner
+   //
+   G4UIcmdWithABool*           DoComputeEDepInHornsMARSCmp;
 
    // 
    // To compare unweighted fluxes of pions off the target.. 
