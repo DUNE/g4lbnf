@@ -64,6 +64,7 @@ fShiftSlope(2,0.)
      // We shift in global coordinate.. 
      std::cerr << "LBNFMagneticFieldPolyconeHorn::LBNFMagneticFieldPolyconeHorn, CD HornA, fZShiftDrawingCoordinate " 
                << fZShiftDrawingCoordinate << std::endl;
+//	       std::cerr << " And quit after Horn A " << std::endl; exit(2);
      for (size_t k=0; k !=fZDCBegin.size(); k++) { fZDCBegin[k] += fZShiftDrawingCoordinate; }
      fRadsInnerC = aPlacementHandler->GetHornsPolyInnerConductorRadiiHornARev2();
      fRadsOuterC = fRadsInnerC;
@@ -264,7 +265,8 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 //      std::cerr << " No effective radius at z " << zGlobal << std::endl;
       return;
    } else {
-//      std::cerr << " At zGlobal " << zGlobal << " radIC " << radIC <<  std::endl; 
+//      std::cerr << " At zGlobal " << zGlobal << " zLocal " << ptTrans[2] << " radIC " 
+//                << radIC << " radOC " << radOC <<  std::endl; 
    } 
    fEffectiveInnerRad = radIC;
    fEffectiveOuterRad = radOC;
@@ -279,12 +281,22 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
     // ( the variable magField goes like 1/r ) 
     // Ref: NuMI note # 710, December 14 2000. 
     //
-   if (r < radIC && (std::abs(fDeltaEccentricityIO) > 1.0e-20)) {
+    double dipoleAtInnerInner = 0.;
+    if (std::abs(fDeltaEccentricityIO) > 1.0e-20) { 
+    // Add a cos dependence We need to check again the Russian formulas 
+//      dipoleAtInnerInner  = std::abs(std::cos(phi))*(-1.0)*magBField*r*fDeltaEccentricityIO/(radOC*radOC - radIC*radIC);
+//  To be checked. Take the highest, to be conservative.
+       // July 22 2017: flip this sign.  
+      dipoleAtInnerInner  = (-1.0)*magBField*r*fDeltaEccentricityIO/(radOC*radOC - radIC*radIC);
+      if (r < radIC && (std::abs(fDeltaEccentricityIO) > 1.0e-20)) {
        Bfield[0] = 0.; 
-       Bfield[1] = magBField*r*fDeltaEccentricityIO/(radOC*radOC - radIC*radIC);
+       Bfield[1] = dipoleAtInnerInner; // Is this realy indepedent of phi? Or an approximation
        // We skip the eventual additional complexity of the mis-aligned horn.. 
        return; 
      }
+    } else {
+      if (r < radIC) return;
+    }
 //     const double deltaRIC = radOC - radIC;
 // Version from Dec 18-19 2013.      
 //     radIC += deltaRIC*std::min(0.99, fSkinDepthCorrInnerRad); 
@@ -294,45 +306,75 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 //      const double deltaRSq = (r*r - radIC*radIC);
 //      magBField *= deltaRSq/surfCyl; // Assume uniform current density and apply Amps law. 
 //     }
-// Version from Zarko's thesis. ( (MINOS Document 5694-v1) ) 
+// Skin Depth effect, current disctribution in the conductor itself, 
+//  and Version from Zarko's thesis. ( (MINOS Document 5694-v1) ) 
 // 
      double magFieldPhi = magBField;
      double magFieldR = 0.;
      
+     double factRInAlum = 1.0;	
      if ((r > radIC) && (r < radOC)) {
         const double surfCyl = radOC*radOC - radIC*radIC;
         const double deltaRSq = (r*r - radIC*radIC);
-	const double factR = deltaRSq/surfCyl;     
-	fEffectiveSkinDepthFact = factR;
+        factRInAlum = deltaRSq/surfCyl; // Inside the alumimum	
+	fEffectiveSkinDepthFact = factRInAlum;
        if (fSkinDepthInnerRad > 10.*CLHEP::mm) { // default assume very large skin depth, assume constant current 
                                       // current density .
-         magFieldPhi *= factR; // Assume uniform current density and apply Amps law. 
+         magFieldPhi *= factRInAlum; // Assume uniform current density and apply Amps law. 
        } else { // Realistic skin depth. 
-         magFieldPhi *= factR*getNormCurrDensityInnerC((r-radIC), (radOC-radIC))
+         magFieldPhi *= factRInAlum*getNormCurrDensityInnerC((r-radIC), (radOC-radIC))
 	                    /getNormCurrDensityInnerC((radOC-radIC), (radOC-radIC));
        }
-     }
+     } 
 // Sin and cos factor bphi -> bx, by 
-
+//     std::cerr << " ....check r " << r << " magFieldPhi " 
+//               << magFieldPhi << " magBField " << magBField << std::endl;
 // 
 // See informal document given to Alberto M and Laura F. regarding the solution of 
 // divergence equation, for the multipole expansion. Sept 29, 2016. 
 //
-     if ((std::abs(fDeltaEllipticityI) > 1.0e-20) || (std::abs(fDeltaEccentricityIO) > 1.0e-20)) { 
+     double r12Fact = 1.0;
+     if (std::abs(fDeltaEllipticityI) > 1.0e-20) { 
        // NuMi note 0710 and/or NuMI 0471 
        const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
                               ptTrans[1]*ptTrans[1]);
-       const double r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
+       r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
            (fEffectiveOuterRad*fEffectiveOuterRad - fEffectiveInnerRad*fEffectiveInnerRad);
        double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
        double magFieldREc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::sin(phi);
        double deltaMagFieldPhiEl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r*r)) * std::cos(2.0*phi);
        double magFieldREl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r * r)) * std::sin(2.0*phi);
-       magFieldPhi = magBField - deltaMagFieldPhiEl - deltaMagFieldPhiEc;
-       magFieldR = magFieldREl + magFieldREc;
+       // Reintroduce the bug, by setting 
+//       factRInAlum = 1.;
+       magFieldPhi = factRInAlum*(magBField - deltaMagFieldPhiEl - deltaMagFieldPhiEc);
+       magFieldR = factRInAlum*(magFieldREl + magFieldREc);       
+//       magFieldPhi = (magBField - deltaMagFieldPhiEl - deltaMagFieldPhiEc);
+//       magFieldR = (magFieldREl + magFieldREc); 
+ // To be checked for ellipticity.       
      }
      Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
      Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
+     //
+     // Analytical calculation, in cartesian coordinate, for the eccentricity. 
+     //
+     if (std::abs(fDeltaEccentricityIO) > 1.0e-20)  {
+        // Two Cartesian coordinate system, the first one, centered on Outer surface of the IC 
+	// The second one, translated by delta, say to the left, and with critical radius radIn 
+	const double ITot = magBField * r; // Up to a constant.. 
+	const double JTot = ITot/(radOC*radOC - radIC*radIC);
+	const double BField1Phi = (r < radOC) ? ( JTot * r) : (JTot * radOC*radOC/ r);
+	const double BField1X = -1.0*BField1Phi*std::sin(phi); 
+	const double BField1Y = BField1Phi*std::cos(phi);
+	const double h1 = r * std::sin(phi);
+	const double l2 = fDeltaEccentricityIO + r*std::cos(phi);
+	const double r2 = std::sqrt(l2*l2 + h1*h1); // with respect to the displaced inner radius. 
+	const double phi2 = std::atan2(h1, l2);
+	const double BField2Phi = (r2 < radIC) ? ( JTot * r2) : (JTot * radIC*radIC/ r2);
+	const double BField2X = -1.0*BField2Phi*std::sin(phi2); 
+	const double BField2Y = BField2Phi*std::cos(phi2);
+        Bfield[0] = BField1X - BField2X;
+        Bfield[1] = BField1Y - BField2Y;
+     }
 //     std::cerr << " Bfield .. " << Bfield[0]/CLHEP::tesla << " / " << Bfield[1]/CLHEP::tesla  
 //               << " r " << r << " radIC " << radIC << " radIC-eff " << fEffectiveInnerRad << std::endl;
      if (doCurrentEqualizerCorr) { 
@@ -363,16 +405,25 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 }
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
 
-  fDebugIsOn = false;
-  std::ostringstream fNameStr;  fNameStr << "./FieldMapHorn" << (hornNumber +1) << ".txt";
+  fDebugIsOn = true;
+  std::ostringstream fNameStr;  fNameStr << "./FieldMapHornBig19L" << (hornNumber +1);
+  if (std::abs(fDeltaEccentricityIO) > 1.0e-20) fNameStr << "Ecc.txt";
+  else fNameStr << ".txt";
   std::string fName(fNameStr.str());
   std::ofstream fOut(fName.c_str());
-  const double zStart = fZShiftDrawingCoordinate;
-  const double zEnd = zStart + fEffectiveLength + 1000. ;
+//  const double zStart = fZShiftDrawingCoordinate;
+//  const double zEnd = zStart + fEffectiveLength + 1000. ;
+//  Study Horn A only.
+  const double zStart = 1900.;  
+//  const double zEnd = 2200.0000001;  
+  const double zEnd = 2500.0000001;  
   std::cerr << "LBNFMagneticFieldPolyconeHorn::dumpField .. fZShiftDrawingCoordinate " 
             << fZShiftDrawingCoordinate << " length " << fEffectiveLength 
 	    << " Z start/end " << zStart << "/" << zEnd << std::endl;
-  if ((std::abs(fDeltaEllipticityI) < 1.0e-20) && (std::abs(fDeltaEccentricityIO) < 1.0e-20) ) {
+//  if ((std::abs(fDeltaEllipticityI) < 1.0e-20) && (std::abs(fDeltaEccentricityIO) < 1.0e-20) ) {
+// Splitting this method in two parts was a bad idea, as it prevented us to make maps with the exactly the same grid,
+// but different option.. I'll leave the code there for now, in case we want to generate simple maps, but disable it..  
+   if (std::abs(zEnd) < -1.e10) { // to ensure the same map. 
     fOut << " z zd r bphi br  " << std::endl;
     double rMax = fOuterRadius + 5.0*CLHEP::mm;
 //  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
@@ -408,21 +459,25 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
     fOut << " z zd x y r bphi br bx by " << std::endl;
 //  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
 //  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
-    const int numZStep = 100;
-    const int numRStep= 20;
-    const int numPhiStep= 20;
+//    const int numZStep = 200;
+    const int numZStep = 200;
+    const int numRStep= 200;
+    const int numPhiStep= 6;
     const double zStep = (zEnd-zStart)/numZStep;
     double point[3];
+    const double rInit = 20.;
+//    const double rMax = radIC + 10.0*CLHEP::mm;
+    const double rMax = 50.0*CLHEP::mm;
+//    const double rMax = radIC - 0.1*CLHEP::mm;
+      const double rStep = (rMax - rInit)/numRStep;
     for (int iZ=0; iZ !=numZStep; iZ++) { 
       double z = zStart +  iZ*zStep;
       point[2] = z;
       const double zLocD = point[2];
       double radIC = 0.; double radOC = 0.;
       this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
-      double r = 0.001;
-      const double rMax = radIC + 10.0*CLHEP::mm;
-      const double rStep = rMax/numRStep;
     // inside the conductor... 
+      double r = rInit;
       while (r < rMax)  {
         for (size_t kPhi=0; kPhi!= (numPhiStep+1); kPhi++) { 
           const double phi = (2.0*M_PI*kPhi)/numPhiStep;
@@ -440,7 +495,7 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
       }
     }
   }  
-   
+   std::cerr << " And quit for now... " << std::endl; exit(2);
   fOut.close();
   //
   // Provide the arrow plot to visualize the correction to the Current equalizer section.. 
