@@ -34,7 +34,7 @@
 #include "LBNEVolumePlacements.hh"
 #include "LBNEQuickPiToNu.hh"
 #include "LBNEDetectorConstruction.hh"
-
+#include "LBNFDeDxMap.hh"
 #include "TFile.h"
 #include "TTree.h"
 
@@ -182,6 +182,18 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 //    const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
 //    runAct->CheckMemoryUsage(1000000);
   }
+  //
+  // June 2017: we were asked to provide dedx in the horns. 
+  //
+  const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
+  if (runAct->GetDoComputeEDepInHorns()) { 
+     LBNFDeDxMap *aMapDedX = runAct->GetG4MARSDeDxMap();
+     if (aMapDedX != 0) aMapDedX->fill(theStep);
+     G4StepPoint *postPtr = theStep->GetPreStepPoint();
+     // We don't track past the horns, not interested in neutrino spectrum in this slow tedious mode.. 
+     // Assume extended chase. In fact, I am asked to do it only for horn A 
+     if (postPtr->GetPosition()[2] > 3000.)  theStep->GetTrack()->SetTrackStatus(fStopAndKill);
+  }   
   //
   // Code bloat, April 2017.. 
   //
@@ -450,6 +462,7 @@ void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
 {
 
    const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction*>(G4RunManager::GetRunManager()->GetUserRunAction());
+   if (runUserAction->GetDoComputeEDepInHorns()) return; 
    if (runUserAction->GetDoComputeEDepInGraphite()) { 
      const std::string tgt("Target");
      const std::string tg = theStep->GetTrack()->GetMaterial()->GetName();
