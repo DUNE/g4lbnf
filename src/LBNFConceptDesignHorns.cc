@@ -224,6 +224,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
       if (!installDownstreamIOTransition) continue; 
       G4GenericPolycone *aVolGP = new G4GenericPolycone(aNStr, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
       G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlumIC, aNStr);
+      std::cerr << " Volume for volume " << aNStr << " is " << aVolG->GetSolid()->GetCubicVolume()
+                << " at  Y = " << 0.25*(rTmps[0] + rTmps[1] + rTmps[2] + rTmps[3]) << std::endl;
       new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolG, aNStr + std::string("_P"),
                                                 volMother, false, 1, true);
       if (kPhi < nSegDownstrIO/2) {
