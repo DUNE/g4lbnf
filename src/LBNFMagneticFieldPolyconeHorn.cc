@@ -406,7 +406,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
 
   fDebugIsOn = true;
-  std::ostringstream fNameStr;  fNameStr << "./FieldMapHornBig19L" << (hornNumber +1);
+  std::ostringstream fNameStr;  fNameStr << "./FieldMapHornTmpV2" << (hornNumber +1);
   if (std::abs(fDeltaEccentricityIO) > 1.0e-20) fNameStr << "Ecc.txt";
   else fNameStr << ".txt";
   std::string fName(fNameStr.str());
