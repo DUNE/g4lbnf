@@ -194,6 +194,7 @@ private:
  // To facilitate the comparison, we give the option to remove both. 
  //
  G4UIcmdWithABool* fInstallBaffle;
+ G4UIcmdWithABool* fRemoveRALBafflet;
  G4UIcmdWithABool* fInstallUpstreamHorizontalTarget;
  //
  // December 2016, install a cmd card to remove entirely the downstream target support. 
