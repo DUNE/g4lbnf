@@ -404,7 +404,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
     }
 }
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
-
+  this->TestEccentricityBerkeley();
   fDebugIsOn = true;
   std::ostringstream fNameStr;  fNameStr << "./FieldMapHornTmpV2" << (hornNumber +1);
   if (std::abs(fDeltaEccentricityIO) > 1.0e-20) fNameStr << "Ecc.txt";
@@ -1113,7 +1113,91 @@ void LBNFMagneticFieldPolyconeHorn::readFieldMapCurrentEqualizer() const {
    std::cerr << " And quit !. " << std::endl; exit(2);
    
 } 
+void LBNFMagneticFieldPolyconeHorn::TestEccentricityBerkeley() const {
+//
+// July 25 2017.. 
+//
+// Alberto M.  suggested the following exercise: Let us take the algorithm in the GetFieldValue method, 
+// fill in the radOC and radIC value such that it corresponds to the problem ??? (needs reference )
+//
+  std::vector<double> Bfield(2, 0.);
+  std::vector<double> BfieldB(2, 0.);
+  const double radOC = 6.0*CLHEP::mm;
+  const double radIC = 2.0*CLHEP::mm;
+  const double aBer = radIC;
+  const double deltaE = radIC;
+  std::ofstream fOut("./TestEccentricityBerkelyV1.txt");
+  fOut << " x y Bx By BxB ByB " << std::endl;
+  const int numStepY = 50;
+  const double stepY = 2*(radIC - 0.01)/numStepY; 
+  const int numStepX = 200;
+  const double stepX = 3*radOC/numStepX;
+  G4double current = fHornCurrent/CLHEP::ampere/1000.;
+  const double magBField = current / (5./CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG 
+//   double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG ..
+// from GetFieldValue
+  const double magBFieldB = 2.0*M_PI*magBField; // adjusted.. Pretty sure the constant above is correct!. 
+  for (int iy =0; iy != numStepY+1; iy++) {
+    const double y = (iy == numStepY) ? 0. : -radIC + 0.5*stepY + iy*stepY;
+    // last loop around is for the test along the X axis 
+    for (int ix =0; ix != numStepX; ix++) {
+      const double x = -1.5*radOC + 0.5*stepX + ix*stepX;
+      const double r = std::sqrt(x*x + y*y);
+      const double phi = std::atan2(y, x);
+      // cloned from GetFieldValue.. 
+      
+          // Two Cartesian coordinate system, the first one, centered on Outer surface of the IC 
+	// The second one, translated by delta, say to the left, and with critical radius radIn 
+//	const double ITot = magBField * r; // Up to a constant.. We don't multiply by r, see above the 
+	const double ITot = magBField; // Up to a constant.. We don't multiply by r, see above the 
+	// definition of constant magBField.. 
+	const double JTot = ITot/(radOC*radOC - radIC*radIC);
+	const double BField1Phi = (r < radOC) ? ( JTot * r) : (JTot * radOC*radOC/ r);
+	const double BField1X = -1.0*BField1Phi*std::sin(phi); 
+	const double BField1Y = BField1Phi*std::cos(phi);
+	const double h1 = r * std::sin(phi);
+//	const double l2 = fDeltaEccentricityIO + r*std::cos(phi);
+	const double l2 = (-1.0*deltaE) + r*std::cos(phi); // sign convention on delta change..
+	const double r2 = std::sqrt(l2*l2 + h1*h1); // with respect to the displaced inner radius. 
+	const double phi2 = std::atan2(h1, l2);
+	const double BField2Phi = (r2 < radIC) ? ( JTot * r2) : (JTot * radIC*radIC/ r2);
+	const double BField2X = -1.0*BField2Phi*std::sin(phi2); 
+	const double BField2Y = BField2Phi*std::cos(phi2);
+        Bfield[0] = BField1X - BField2X;
+        Bfield[1] = BField1Y - BField2Y;
+      
+      // Now the BerKeley soution.. 
+      BfieldB[0] = 0.;
+      BfieldB[1] = 0.;
+      const double r1 = r2; // notation in the Berkeley book 
+      if (r1 < radIC) {
+        BfieldB[1] = magBFieldB/ (16.0*M_PI*aBer); 
+      } else {
+        // valid only along the X - axis 
+	if (iy == numStepY) {
+	   if (std::abs(x) > radOC) {
+	     BfieldB[1] = (8.0*x - 9.0*aBer)*magBFieldB/(16.0*M_PI*x*(x - aBer));
+	   } else if ((((2.0*aBer <= x) && (x <= radOC))) || (((-radOC <= x) && (x <= 0)))) {
+	     BfieldB[1] = (x*x -aBer*x -aBer*aBer)*magBFieldB/(16.0*M_PI*aBer*aBer*(x - aBer));
+	   } else {
+	     std::cerr << " Unexpected case in LBNFMagneticFieldPolyconeHorn::TestEccentricityBerkeley " << 
+	                  " x " << x << " y " << y << " r1 " << r1 << " iy " << iy<< std::endl;
+			  exit(2);
+	   }
+	}
+      }
+     fOut << " " << x << " " << y << " " 
+          << Bfield[0] << " " << Bfield[1] << " " << BfieldB[0] << " " << BfieldB[1] << std::endl;
+    }  
+  }
+  fOut.close();
+  std::cerr << " And quit for now.. " << std::endl; exit(2);
+
+}
+
 LBNFMagneticFieldPolyconeHorn::~LBNFMagneticFieldPolyconeHorn() {
    std::cerr << " Closing Output Trajectory file in LBNFMagneticFieldPolyconeHorn " << std::endl;
    if (fOutTraj.is_open()) fOutTraj.close();
 }
+
+
