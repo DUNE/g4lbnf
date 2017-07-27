@@ -137,7 +137,9 @@ void LBNEVolumePlacements::adaptRALTGTv1() {
     fTargetOutHeContTubeStraightLength = 1170.51*CLHEP::mm;
     fTargetOutHeContTubeInnerSphericalEndCap = 26.82*CLHEP::mm;
     fTargetOutHeContTubeOuterSphericalEndCap = 27.32*CLHEP::mm;
-
+    fTargetDistFlangeToTargetStart = 55*CLHEP::mm;
+    fSimpleTargetRadius = 8*CLHEP::mm; // not used if box. 
+   
     //Smaller helium containment tube housing the target
     fTargetCTubeInnerRadius = 15*CLHEP::mm;
     fTargetCTubeOuterRadius = 15.5*CLHEP::mm;
@@ -915,7 +917,9 @@ void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mo
      // Straight G4 coding.  No alignment needed. Simple is Simple 
      //
      std::vector<double> fParams(3,0.);
-     
+     if(fUseRALTGTv1){
+     fSimpleTargetRadius = 8.0*CLHEP::mm;
+     }
      fParams[1] = fSimpleTargetRadius ; 
      fParams[2] = fSimpleTargetLength;
 

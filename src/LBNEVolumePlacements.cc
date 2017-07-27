@@ -63,7 +63,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
    fCheckVolumeOverLapWC = true;
    fUse1p2MW = true; // We do make it true, August/September 2014.
-   fUse1p2MWSmallTgt = false; // by default, we will use the short target.. Jan 2017  
+   fUse1p2MWSmallTgt = true; // by default, we will use the short target.. Jan 2017  
    fUsePseudoNova = false;
    fConstructPlug = false;
    fConstructPlugInHorn1 = false;
@@ -208,7 +208,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //               " Water " << fTargetCTubeReturnDownstrThickWater << std::endl;
  
   // A small correction for the tilt angle 
-  fTargetDistFlangeToTargetStart = 55*CLHEP::mm;
+  fTargetDistFlangeToTargetStart = 32.2*CLHEP::mm;
   fTargetDistToStartOfFlange = 1180.51*CLHEP::mm;
   fTargetCTubeReturnLengthUpstr = fTargetDistFlangeToTargetStart + 10.25*in; // from the upstream end of target to 
                                  // Upstr bend return 
@@ -237,7 +237,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fRemoveTargetAlltogether = false;
   fSimpleTargetRALLength = 2194.66*CLHEP::mm; 
   fSimpleTargetLength = fTargetSLengthGraphite; // default should be what NUMI used, respecting traditions. 
-  fSimpleTargetRadius = 8*CLHEP::mm; // not used if box. 
+  fSimpleTargetRadius = 7.4*CLHEP::mm; // not used if box. 
   fThicknessBafflet = 1*CLHEP::mm;
   fSimpleTargetHeight = 20.0*CLHEP::mm; // not used if cylinder
   fTargetNumFinsWithWings = 3;
