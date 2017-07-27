@@ -876,6 +876,7 @@ private:
   G4double fSimpleTargetLength;
   G4double fSimpleTargetRALLength;
   G4double fRALTargetRing;
+  G4double fRALTargetRadius;
   G4double fThicknessBafflet;
   G4double fSimpleTargetRadius; // not used if box. 
   G4double fSimpleTargetHeight; // not used if cylinder 
@@ -1184,6 +1185,7 @@ private:
 // 
 // Simple target implementation.. 
 // 
+  void PlaceFinalRALTarget(G4PVPlacement *mother);
   void PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mother);  
   void PlaceFinalUpstrTargetSimpleBox(G4PVPlacement *mother);  
   void declareTargetFinVertCorners(LBNEVolumePlacementData &info);

@@ -122,7 +122,6 @@ void LBNEVolumePlacements::adaptRALTGTv1() {
 //
 // taken from release v3r2p6, December 2016. A re-adaptation.. Note the change in fTargetHeContTubeInnerRadius
 //
-    fTargetSLengthGraphite= 2192.*CLHEP::mm; 
     std::cerr << " Adapting for the RAL target, length of graphite " 
               << fTargetSLengthGraphite << std::endl;
     fUseSimpleTargetCylinder = true;
@@ -911,47 +910,49 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
     Create("Horn1TargetDownstrHeContainerCap");
     PlaceFinal("Horn1TargetDownstrHeContainerCap", vMHe);					  				  
 }
+
+void LBNEVolumePlacements::PlaceFinalRALTarget(G4PVPlacement *mother) {
+
+	std::vector<double> fParams(3,0.);
+	
+	fParams[1] = fRALTargetRadius;
+	fParams[2] = fSimpleTargetRALLength;
+	
+	std::string volumeName("RAL-Target");
+	
+	G4Tubs* aTube = new G4Tubs(volumeName, fParams[0], fParams[1], fParams[2]/2., 0., 360.*CLHEP::deg);
+
+        G4LogicalVolume* fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial("Target"), volumeName); 
+	
+        G4ThreeVector posTmp; posTmp[1] = 0.;  posTmp[1] = 0.;  
+	posTmp[2] = + 777.35*CLHEP::mm - 1152.55*CLHEP::mm + fParams[2]/2. + fRALTargetRing 
+		    + fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength+ 0.04*CLHEP::mm; 
+	
+	new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, fCurrent, 
+				    G4String("TargetSimpleCylinder_P"), 
+				    fTargetHorn1HallPhysPtr->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+				    
+				    } 
+	
 void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mother) {
 
      // 
      // Straight G4 coding.  No alignment needed. Simple is Simple 
      //
      std::vector<double> fParams(3,0.);
-     if(fUseRALTGTv1){
-     fSimpleTargetRadius = 8.0*CLHEP::mm;
-     }
-     fParams[1] = fSimpleTargetRadius ; 
+     fParams[1] = fSimpleTargetRadius; 
      fParams[2] = fSimpleTargetLength;
-
      std::string volumeName("TargetUsptreamSimpleCylinder");
-     
-     if (fUseRALTGTv1) {fParams[2] = fSimpleTargetRALLength;
-     			std::string volumeName("TargetSimpleCylinder");
-			}
-
-     
-     G4Tubs* aTube = new G4Tubs(volumeName, fParams[0], fParams[1], fParams[2]/2., 0., 360.*CLHEP::deg);
-     
+     G4Tubs* aTube = new G4Tubs(volumeName, fParams[0], fParams[1], fParams[2]/2., 0., 360.*CLHEP::deg);   
      G4LogicalVolume* fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial("Target"), volumeName); 
-     
-     
-     G4ThreeVector posTmp; posTmp[1] = 0.;  posTmp[1] = 0.;  posTmp[2] = 0.; 
-     if (fUseRALTGTv1) {posTmp[2] = + 777.35*CLHEP::mm - 1152.55*CLHEP::mm + fParams[2]/2. + fRALTargetRing + 
-     				                                          fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength+ 0.04*CLHEP::mm;}
+     G4ThreeVector posTmp; posTmp[1] = 0.;  posTmp[1] = 0.;  posTmp[2] = 0.; 		   
+     new G4PVPlacement((G4RotationMatrix *) 0, 
+	                            posTmp, fCurrent, 
+				    G4String("TargetUsptreamSimpleCylinder_P"), 
+				    mother->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);			
+}	
 
-     new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, fCurrent, 
-				    G4String("TargetUsptreamSimpleCylinder_P"), 
-				    fTargetHorn1HallPhysPtr->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-     
-     if (!fUseRALTGTv1) {			   
-     new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, fCurrent, 
-				    G4String("TargetUsptreamSimpleCylinder_P"), 
-				    mother->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
-			}
-			
-}
 void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleBox(G4PVPlacement *mother) {
 //     std::cerr << " Entering LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder ...radius  " 
 //               << fSimpleTargetRadius <<  std::endl;
@@ -2117,7 +2118,7 @@ void LBNEVolumePlacements::PlaceRALTGTv1(G4PVPlacement *mother){
      	       
 //Construction of the simple cylindrical graphite target
      
-     if (fUseSimpleTargetCylinder) {PlaceFinalUpstrTargetSimpleCylinder(vMt2);}
+     PlaceFinalRALTarget(vMt2);
       
 //Construction of the cylindrical helium containment tube that will house the bafflet
 

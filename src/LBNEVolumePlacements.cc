@@ -177,6 +177,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fTargetCTubeMaterial = std::string("Titanium"); 
   fTargetCTubeOuterRadius = (3. + 0.2)*CLHEP::mm ; // Doc db 6100 
   fRALTargetRing = 10.*CLHEP::mm;
+  fRALTargetRadius = 8.*CLHEP::mm;
   fTargetCTubeInnerRadius = 3.0*CLHEP::mm;
   fTargetCTubeUpstrLength = 9.621*in; // Length from the upstream bend to the fron the steel drawnstream flange  
   fTargetCTubeUpstrOffset = 2.32*in; // from the beam line tp to the center of the cooling tube. 
