@@ -144,6 +144,7 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
   
    void dumpField() const;
    void TestDivergence(int opt) const;
+   void TestEccentricityBerkeley() const;
    void writeFieldMapCurrentEqualizer() const;
    void readFieldMapCurrentEqualizer() const; // not really, evidently.. 
 };
