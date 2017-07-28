@@ -404,9 +404,9 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
     }
 }
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
-  this->TestEccentricityBerkeley();
+//  this->TestEccentricityBerkeley();
   fDebugIsOn = true;
-  std::ostringstream fNameStr;  fNameStr << "./FieldMapHornTmpV2" << (hornNumber +1);
+  std::ostringstream fNameStr;  fNameStr << "./FieldMapHornTmpV3" << (hornNumber +1);
   if (std::abs(fDeltaEccentricityIO) > 1.0e-20) fNameStr << "Ecc.txt";
   else fNameStr << ".txt";
   std::string fName(fNameStr.str());
@@ -414,9 +414,9 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
 //  const double zStart = fZShiftDrawingCoordinate;
 //  const double zEnd = zStart + fEffectiveLength + 1000. ;
 //  Study Horn A only.
-  const double zStart = 1900.;  
+  const double zStart = 2219.;  
 //  const double zEnd = 2200.0000001;  
-  const double zEnd = 2500.0000001;  
+  const double zEnd = 2219.0000001;  
   std::cerr << "LBNFMagneticFieldPolyconeHorn::dumpField .. fZShiftDrawingCoordinate " 
             << fZShiftDrawingCoordinate << " length " << fEffectiveLength 
 	    << " Z start/end " << zStart << "/" << zEnd << std::endl;
@@ -460,9 +460,9 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
 //  if (amHorn1) std::cerr << " Horn1, Dumpfield, r Max = " << rMax << std::endl;
 //  else std::cerr << " Horn2, Dumpfield, r Max = " << rMax << std::endl;
 //    const int numZStep = 200;
-    const int numZStep = 200;
+    const int numZStep = 1;
     const int numRStep= 200;
-    const int numPhiStep= 6;
+    const int numPhiStep= 100;
     const double zStep = (zEnd-zStart)/numZStep;
     double point[3];
     const double rInit = 20.;
@@ -479,7 +479,7 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
     // inside the conductor... 
       double r = rInit;
       while (r < rMax)  {
-        for (size_t kPhi=0; kPhi!= (numPhiStep+1); kPhi++) { 
+        for (size_t kPhi=0; kPhi!= (numPhiStep); kPhi++) { 
           const double phi = (2.0*M_PI*kPhi)/numPhiStep;
           point[0] = r*std::cos(phi);
           point[1] = r*std::sin(phi);
