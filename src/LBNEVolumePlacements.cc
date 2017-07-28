@@ -1165,10 +1165,14 @@ LBNEVolumePlacementData*
 	    static_cast<const LBNEDetectorConstruction*> (pRunManager->GetUserDetectorConstruction());
 	 pDetTmp->SetRCoordOutOfTarget(fTargetHeContTubeInnerRadius); // mutable here, casting away constness... 
 	 // Now position in the mother... Mother name(s) hardcoded here. 
-	 // Target configuration dependent.. Quite messy. 
-         info.fParams[2] = 
+	 // Target configuration dependent.. Quite messy
+	 if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {
+	   info.fParams[2] = fTargetSLength + 0.2*CLHEP::mm;
+	 } else {  
+           info.fParams[2] = 
 	       fTargetUpstrDwnstrMargin  +  fTargetDistFlangeToTargetStart + fTargetSLength + 0.01*CLHEP::mm;
-         G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
+         }
+	 G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
          info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Air")), volumeName); 
          double lengthMotherNow = 0.; 
 	 if (fUse1p2MWSmallTgt) {
@@ -1221,7 +1225,7 @@ LBNEVolumePlacementData*
 	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[2] << std::endl
 		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
 		   << std::endl << " ............. Z pos relative to mother  "  
-	           << info.fPosition[2] << std::endl;					 
+	           << info.fPosition[2] << std::endl;
        } else {
           if (name == G4String("TargetNoSplitHeContainer")) { // 
             const LBNEVolumePlacementData *plInfoM = 
@@ -1384,7 +1388,7 @@ LBNEVolumePlacementData*
 	   info.fPosition[2] = -plInfo->fParams[2]/2. + plInfoUp->fParams[2] + 1.0*CLHEP::cm + info.fParams[2]/2.; 
 
            info.fPosition[2] += fTargetLengthOutsideExtra;
-	 
+
 	 } else { 
 	 
 	   const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrMTop"), G4String("Create"));
@@ -1400,7 +1404,7 @@ LBNEVolumePlacementData*
 	   // To be adjusted, if target length changes. 
 	   }
 	   
-	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
+	 std::cerr << " ...............Done Creating TargetNoSplitM1, to host RAL target, length of mother " 
 	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[4] +
 		   fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeOuterSphericalEndCap << std::endl
 		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
