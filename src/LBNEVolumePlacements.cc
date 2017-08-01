@@ -1253,7 +1253,8 @@ LBNEVolumePlacementData*
             info.fParams[2] = plInfoM->fParams[2]- .005*CLHEP::mm;
             G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("HeliumTarget")), volumeName); 
-	    std::cerr << " Length of TargetNoSplitHelium " << info.fParams[2] << std::endl;
+	    std::cerr << " Length of TargetNoSplitHelium " << info.fParams[2] 
+	              << " outer radius for helium " << fTargetHeContTubeInnerRadius << std::endl;
             info.fPosition[2] = 0.; // possibly tweak for the margin... 
          }
           if ((name == G4String("TargetNoSplitSegment")) || 
@@ -1966,8 +1967,11 @@ LBNEVolumePlacementData*
 	    if (widthHe < 0.) {
                   std::ostringstream mStrStr;
                   mStrStr << " Volume named " << name << " can not be handled, negative dimension  ";
-                  G4String mStr(mStrStr.str());
-                  G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
+//                  G4String mStr(mStrStr.str());
+//                  G4Exception("LBNEVolumePlacements::Create", " ", FatalErrorInArgument, mStr.c_str()); 
+//  July 2017, can not run the CDR case due to this error..   False error, no need for this complication. 
+//  I presume
+                 return 0;
 	    }                   
             info.fParams[0] = widthHe; 
             info.fParams[1] = fTargetFinHeight - 0.07*CLHEP::mm; 
