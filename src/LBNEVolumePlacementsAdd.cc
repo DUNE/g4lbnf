@@ -58,8 +58,12 @@ void LBNEVolumePlacements::adaptTargetFor1p2MW() {
     */
     if (fUseCDR2015Optimized) return; // We don't do this if we document the small cooling pipe 1.2 MW target.. 
     //
-    this->configureTargetForConceptHornARev2();
-    return;
+    if (fUseNumberOfHornsPoly != 0) {
+       this->configureTargetForConceptHornARev2();
+       return;
+    } else {
+      return; // July 31 2017: assume here that we deal with the old reference design.. 
+    }
     fTargetHeContTubeInnerRadius = 35.2*CLHEP::mm/2.; // LBNE Docdb 8639-v1
     fTargetCTubeOuterRadius = 3.0*CLHEP::mm;
     fTargetCTubeInnerRadius = 5.2*CLHEP::mm/2.;
