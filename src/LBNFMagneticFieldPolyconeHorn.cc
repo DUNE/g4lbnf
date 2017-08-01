@@ -283,9 +283,6 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
     //
     double dipoleAtInnerInner = 0.;
     if (std::abs(fDeltaEccentricityIO) > 1.0e-20) { 
-    // Add a cos dependence We need to check again the Russian formulas 
-//      dipoleAtInnerInner  = std::abs(std::cos(phi))*(-1.0)*magBField*r*fDeltaEccentricityIO/(radOC*radOC - radIC*radIC);
-//  To be checked. Take the highest, to be conservative.
        // July 22 2017: flip this sign.  
       dipoleAtInnerInner  = (-1.0)*magBField*r*fDeltaEccentricityIO/(radOC*radOC - radIC*radIC);
       if (r < radIC && (std::abs(fDeltaEccentricityIO) > 1.0e-20)) {
