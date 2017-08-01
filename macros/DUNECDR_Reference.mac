@@ -39,8 +39,10 @@
 # with past neutrino ntuples each run uses 500000 or 100000 protons
 #
 #/LBNE/run/NEvents 100000
+/LBNE/run/SetSelectionByImportanceWeight False
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName AA_Dk2nu
 /LBNE/run/NEvents 1000
-/LBNE/output/OutputNtpFileName test2_100k_B
 #
 # This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
 #
