@@ -1864,10 +1864,10 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      if (val) {       
        volP->SetUse1p2MW(true);
        volP->SetUse1p2MWSmallTgt(false);
+       volP->SetNumberOfHornsPolycone(3);
        volP->adaptTargetFor1p2MW();
 //       volP->configureTargetForConceptHornARev2();  Now called from the above.
        volP->SegmentTarget();
-       volP->SetNumberOfHornsPolycone(3);
        volP->SetHornsPolyZStartPos(1, 0.*CLHEP::mm);
        volP->SetHornsPolyZStartPos(2, 2956.51*CLHEP::mm);
        volP->SetHornsPolyZStartPos(3, 17806.949*CLHEP::mm);
