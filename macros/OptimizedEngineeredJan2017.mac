@@ -31,7 +31,7 @@
 # Allows the RunID, which is included in the
 # output file name(s), to be set at runtime.
 #
-/LBNE/run/SetSelectionByImportanceWeight False
+/LBNE/run/SetSelectionByImportanceWeight True
 /LBNE/run/setRunID 11
 /LBNE/rndm/setRndmSeed 11
 #
@@ -41,6 +41,7 @@
 #
 /LBNE/run/NEvents 5000
 
+/LBNE/output/OutputNtpFileName test2_100k_B
 /LBNE/output/CreateDk2NuOutput True
 /LBNE/output/OutputDk2NuFileName AA_Dk2nu
 #

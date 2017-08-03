@@ -66,7 +66,7 @@
 # Allows the RunID, which is included in the
 # output file name(s), to be set at runtime.
 #
-/LBNE/run/SetSelectionByImportanceWeight False
+/LBNE/run/SetSelectionByImportanceWeight True
 /LBNE/run/setRunID 11
 /LBNE/rndm/setRndmSeed 11
 #
@@ -75,6 +75,7 @@
 # with past neutrino ntuples each run uses 500000 or 100000 protons
 #
 /LBNE/run/NEvents 10 
+/LBNE/output/OutputNtpFileName test2_100k_B
 /LBNE/output/CreateDk2NuOutput True
 /LBNE/output/OutputDk2NuFileName AA_Dk2nu
 #
