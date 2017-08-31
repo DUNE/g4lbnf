@@ -252,6 +252,7 @@ void LBNEDetectorConstruction::InitializeMaterials() {
                           300*CLHEP::kelvin, CLHEP::atmosphere);
   new G4Material("Lead", 82, 207.19*CLHEP::g/CLHEP::mole, 11.35*CLHEP::g/CLHEP::cm3);
   new G4Material("Iron", 26, 55.85*CLHEP::g/CLHEP::mole, 7.86999*CLHEP::g/CLHEP::cm3);
+  new G4Material("Uranium", 92, 238.028*CLHEP::g/CLHEP::mole, 19.1*CLHEP::g/CLHEP::cm3);
 
   Concrete = new G4Material("Concrete", 2.03*CLHEP::g/CLHEP::cm3, 10);
   Concrete->AddElement( elH,  0.01);

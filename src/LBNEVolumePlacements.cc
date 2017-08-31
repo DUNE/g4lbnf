@@ -236,7 +236,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 //
   fUseSimpleTargetBox = false;  
   fRemoveTargetAlltogether = false;
-  fSimpleTargetRALLength = 2194.66*CLHEP::mm; 
+  fRALSimpleTargetLength = 2197.33*CLHEP::mm;
   fSimpleTargetLength = fTargetSLengthGraphite; // default should be what NUMI used, respecting traditions. 
   fSimpleTargetRadius = 7.4*CLHEP::mm; // not used if box. 
   fThicknessBafflet = 1*CLHEP::mm;
@@ -1322,18 +1322,25 @@ LBNEVolumePlacementData*
 
 
       if (name.find("TargetNoSplit") != std::string::npos) {
+      
+      	    if(fInstallRALShortTarget){
+   		 fTargetOutHeContTubeStraightLength = 1001*CLHEP::mm;
+    		 fTargetOutHeContTubeTaperedLength = 500*CLHEP::mm;
+    		 fTargetCTubeLength = 1500*CLHEP::mm;
+		 }
 
             std::cerr << " Using RAL configuration for the target and target cooling systems" << std::endl;
             
-	    if (name == G4String("TargetNoSplitM1")){// && (fUseRALTGTv1)) {
+	    if (name == G4String("TargetNoSplitM1")){
+	    
             std::cerr << "TargetNoSplitM1...: Defines the outermost helium containment vessel" << std::endl;
 
-
     //Defining the parameters that describe the tapered section of the Outer He Cont tube.
+    		
 	 	info.fParams.resize(5);
-	 	info.fParams[0] =  fTargetOutHeContTubeInnerRadius;   
+		info.fParams[0] =  0*CLHEP::mm;
 		info.fParams[1] =  fTargetOutHeContTubeOuterRadius;
-		info.fParams[2] =  fTargetOutHeContTubeInnerRadiusTapered;
+		info.fParams[2] =  0*CLHEP::mm;
 		info.fParams[3] =  fTargetOutHeContTubeOuterRadiusTapered;
 		info.fParams[4] =  fTargetOutHeContTubeTaperedLength; 
 	 
@@ -1347,10 +1354,11 @@ LBNEVolumePlacementData*
 	 
 	 
     //Defining the parameters that describe the straight cylindrical section of the Outer He Cont tube.
-    
-	   G4Tubs* aTube = new G4Tubs("section1", fTargetOutHeContTubeInnerRadius, fTargetOutHeContTubeOuterRadius,
+
+	   G4Tubs* aTube = new G4Tubs("section1", 0*CLHEP::mm, fTargetOutHeContTubeOuterRadius,
 	  		 fTargetOutHeContTubeStraightLength/2., 0., 360.*CLHEP::degree);
-	   G4ThreeVector zTrans(0., 0., fTargetOutHeContTubeTaperedLength/2. + fTargetOutHeContTubeStraightLength/2. - 0.01*CLHEP::mm); 
+			 
+	   G4ThreeVector zTrans(0., 0., fTargetOutHeContTubeTaperedLength/2. + fTargetOutHeContTubeStraightLength/2.); 
 	   G4Material *myMatTube = G4Material::GetMaterial(std::string("TitaniumG5"));	
 	 
 	   
@@ -1358,14 +1366,11 @@ LBNEVolumePlacementData*
     
 	 G4UnionSolid* unionMoved = new G4UnionSolid("totaloutersurface", aTube, Outersurface, 0, zTrans);
 	 
-	 
     //Defining the volume that describes the half spherical tip of the Outer He Cont tube.
     
-	 G4Sphere* Sphere = new G4Sphere("Sphere", fTargetOutHeContTubeInnerSphericalEndCap,
-	                    fTargetOutHeContTubeOuterSphericalEndCap, 0*CLHEP::degree,
+	 G4Sphere* Sphere = new G4Sphere("Sphere", 0*CLHEP::mm, fTargetOutHeContTubeOuterSphericalEndCap, 0*CLHEP::degree,
 	                    360*CLHEP::degree, 0*CLHEP::degree, 90*CLHEP::degree);
-	
-	 
+
     //Defining the displacement zTrans2 of the half spherical volume w.r.t. the Outer He Cont tube.
 	 
 	 G4ThreeVector zTrans2(0., 0., fTargetOutHeContTubeTaperedLength + fTargetOutHeContTubeStraightLength/2.);
@@ -1389,23 +1394,23 @@ LBNEVolumePlacementData*
 	   info.fPosition[2] = -plInfo->fParams[2]/2. + plInfoUp->fParams[2] + 1.0*CLHEP::cm + info.fParams[2]/2.; 
 
            info.fPosition[2] += fTargetLengthOutsideExtra;
-
+	 
 	 } else { 
 	 
 	   const LBNEVolumePlacementData *plInfo = Find(name, G4String("TargetUpstrMTop"), G4String("Create"));
           
 	   plInfo = Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
 	   lengthMotherNow  =  plInfo->fParams[2];
-
-	   info.fPosition[2] = -plInfo->fParams[2]/2. + 1855.91*CLHEP::mm + 1.0*CLHEP::cm +
-	   		       fTargetOutHeContTubeStraightLength/2. + fTargetLengthOutsideExtra + fRALTargetRing +
-			       0.82*CLHEP::mm; 
-	              
-	   if (fUseLBNFOptimConceptDesignHornA) info.fPosition[2] += 0.01*CLHEP::mm; 
-	   // To be adjusted, if target length changes. 
-	   }
 	   
-	 std::cerr << " ...............Done Creating TargetNoSplitM1, to host RAL target, length of mother " 
+	   const LBNEVolumePlacementData *plInfoHorn = 
+	             Find(name, G4String("Horn1PolyM1"), G4String("Create")); 
+   
+	  	       
+	   info.fPosition[2] = -plInfoHorn->fParams[2]/2. + plInfoHorn->fPosition[2] + fTargetOutHeContTubeStraightLength/2. + fTargetHeContTubeSmallConeLength +
+	    			fTargetHeContTubeSmallCylLength + fRALTargetRing;
+	              	   }
+	   
+	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[4] +
 		   fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeOuterSphericalEndCap << std::endl
 		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
@@ -1416,18 +1421,7 @@ LBNEVolumePlacementData*
 	 else {
 	      if (name == G4String("TargetNoSplitHeContainer")) { 
 	// Looking for mother volumes that define the Z position of the inner helium container
-	      
-	//Horn A
-	      const LBNEVolumePlacementData *plInfoM1 = 
-	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
-		     
-		
-	//Target Hall     
-              const LBNEVolumePlacementData *plInfoM = 
-	      //Find(name, G4String("TargetHallAndHorn1"), G4String("Create"));
-	             Find(name, G4String("TargetNoSplitM1"), G4String("Create"));
-		     
-		
+
         //Defining the parameters that will describe the inner helium tube	 
 	      	info.fParams.resize(3);
               	info.fParams[0] = fTargetCTubeInnerRadius;
@@ -1441,19 +1435,15 @@ LBNEVolumePlacementData*
 	     
 	//Determines the position of the TargetNoSplitHeContainer inner radius of the outer helium containment tube       
        
+	      info.fPosition[2] = - fTargetOutHeContTubeStraightLength/2. + fTargetCTubeLength/2.;
 	      
-	      info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + info.fParams[2]/2. +
-	      			fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength + fRALTargetRing;
- 	      
 	      G4Material *myMatTube = G4Material::GetMaterial(std::string("TitaniumG5"));
 	      
               info.fCurrent = new G4LogicalVolume(InnerHeliumTube ,myMatTube , volumeName); 
 	      
 	      std::cerr << " Defined TargetNoSplitHeContainer, " << myMatTube->GetName() << ", with inner radius "  
 	                << fTargetCTubeInnerRadius << " Outer radius " << fTargetHeContTubeInnerRadius << std::endl; 
-              std::cerr << " Length Mother " << plInfoM->fParams[2] 
-	                << " Inner Radius " << plInfoM->fParams[0] << " Outer Radius " << plInfoM->fParams[1] << std::endl; 
-         
+                       
 	 }
 	 
    // The TitaniumG5 ring between the helium containment tube and the simple target	 
@@ -1486,59 +1476,19 @@ LBNEVolumePlacementData*
 			              0.*CLHEP::degree, 360.0*CLHEP::degree);
     
     
-	    G4ThreeVector zTrans(0., 0., info.fParams[2]/2. + info.fParams[5]/2. - 1 * CLHEP::nm);
+	    G4ThreeVector zTrans(0., 0., info.fParams[2]/2. + info.fParams[5]/2.);
 
 	    G4UnionSolid* HeSection = new G4UnionSolid("Helium Tube Conical", SmallCone, SmallCyl, 0, zTrans); 
 	    
    //Define the position of the this section within the mother volume TargetNoSplitLargeCone
             
-	    info.fPosition[2]  = plInfoM2->fParams[4]/2. - info.fParams[5]/2. - info.fParams[2] - fRALTargetRing +
-	    200*CLHEP::nm;
+	    info.fPosition[2]  = plInfoM2->fParams[4]/2. - info.fParams[5]/2. - info.fParams[2] - fRALTargetRing;
 
 
 	    info.fCurrent      = new G4LogicalVolume(HeSection, G4Material::GetMaterial(std::string("TitaniumG5")),
 	    		         volumeName); 
 
 	  }  
-	  
-	   /* if (name == G4String("TargetNoSplitCoolingHelium")) { 
-	    const LBNEVolumePlacementData *plInfoM1 = 
-	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
-	 	
-		
-	    const LBNEVolumePlacementData *plInfoM2 = 
-	             Find(name, G4String("TargetNoSplitLargeConeHe"), G4String("Create")); 		
-		
-		
-	    info.fParams.resize(5);
-		
-	    info.fParams[0] = 0.; 
-            info.fParams[1] = fSimpleTargetRadius - 0.1*CLHEP::mm; 
-            info.fParams[2] = fTargetHeContTubeSmallConeInnerRad - 0.1*CLHEP::mm;
-	    info.fParams[3] = fTargetHeContTubeSmallConeLength;
-	    info.fParams[4] = fTargetHeContTubeSmallCylLength;
-
-    //Redefining all the separate parts that build up the section between bafflet and target and shrinking it by a
-    //small amount in order to fill it with helium.	    
-	
-            G4Tubs* Tube    = new G4Tubs("Hetubebafflet", info.fParams[0], info.fParams[1], info.fParams[4]/2., 
-	    		   	         0.*CLHEP::degree, 360.*CLHEP::degree);
-            //G4Cons* Cone    = new G4Cons("ConicalSectHeTube", 0.*CLHEP::mm, info.fParams[2],
-	    //		      0.*CLHEP::mm, info.fParams[1], info.fParams[3]/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);
-    
-    			G4ThreeVector zTrans(0., 0., info.fParams[4]/2. + info.fParams[3]/2. - 0.05*CLHEP::mm);
-
-	    //G4UnionSolid* UnionHelium = new G4UnionSolid("Helium Tube Conical", Cone, Tube, 0, zTrans); 
-	    
-	    //info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. +
-	    //			fTargetHeContTubeSmallConeLength/2. + 0.05*CLHEP::mm; 
-	    info.fPosition[2]  = fTargetHeContTubeSmallConeLength/2. + fTargetHeContTubeSmallCylLength/2. -
-	    50*CLHEP::mm;
-	    	
-	    info.fCurrent     = new G4LogicalVolume(Tube, G4Material::GetMaterial(std::string("Helium")), 
-		                    volumeName); 
-
-	  }   */
 	  
 	  if (name == G4String("TargetNoSplitLargeCone")) { 
 	  
@@ -1554,22 +1504,33 @@ LBNEVolumePlacementData*
 	    
    //Defining the parameters of the large conical section upstream of the helium cooling tube 
 	       
-	    info.fParams[0]   = fTargetHeContTubeLargeConeInnerRad;
+	    info.fParams[0]   = 0.;
             info.fParams[1]   = fTargetHeContTubeLargeConeOuterRad;
-            info.fParams[2]   = plInfoM->fParams[1]; 
-	    info.fParams[3]   = plInfoM->fParams[1] + fThicknessWall; 
+            info.fParams[2]   = 0.;plInfoM->fParams[0];
+	    info.fParams[3]   = plInfoM->fParams[1]; 
 	    info.fParams[4]   = fTargetHeContTubeLargeConeLength;
 	    
             G4Cons* LargeCone = new G4Cons("LargeCone", info.fParams[0], info.fParams[1], 
-	    			info.fParams[2] + fThicknessWall, info.fParams[3], info.fParams[4]/2., 
+	    			info.fParams[2], info.fParams[3], info.fParams[4]/2., 
 				0.*CLHEP::degree, 360.0*CLHEP::degree);
+				
+				
+	    G4Tubs* bafflet = new G4Tubs(volumeName, 0., fTargetHeContTubeSmallConeInnerRad + 
+	    		          fThicknessBafflet, fTargetHeContTubeBaffletLength/2., 0., 360.*CLHEP::degree);
+
+	    
+	    G4ThreeVector zTrans(0., 0., fTargetHeContTubeLargeConeLength/2. - fTargetHeContTubeBaffletLength/2.
+	     				  - fTargetHeContTubeSmallCylLength - fTargetHeContTubeSmallConeLength - fRALTargetRing);
+	    
+	    G4SubtractionSolid* subtraction = new G4SubtractionSolid("LargeCone-Tube", LargeCone, bafflet, 0, zTrans);
+				
     
     //Defining the position of the large conical section upstream of the helium cooling tube 
    
 	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fTargetHeContTubeSmallConeLength +
 	    			fTargetHeContTubeSmallCylLength + fRALTargetRing - fTargetHeContTubeLargeConeLength/2.;  
 
-	    info.fCurrent     = new G4LogicalVolume(LargeCone, G4Material::GetMaterial(std::string("TitaniumG5")), 
+	    info.fCurrent     = new G4LogicalVolume(subtraction, G4Material::GetMaterial(std::string("TitaniumG5")), 
 	    		        volumeName); 
 
 	  }  
@@ -1579,46 +1540,35 @@ LBNEVolumePlacementData*
    //Filling the large conical section upstream of the helium cooling tube that houses the target (incomplete) with
    //helium
 	    
-	    const LBNEVolumePlacementData *plInfoM1 = 
-	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
-
   	    info.fParams.resize(5);  
 	      
 	    info.fParams[0]   = 0;
-            info.fParams[1]   = fTargetHeContTubeLargeConeInnerRad - 0.01*CLHEP::mm;
+            info.fParams[1]   = fTargetHeContTubeLargeConeInnerRad;
             info.fParams[2]   = 0; 
 	    info.fParams[3]   = fTargetCTubeInnerRadius; 
-	    info.fParams[4]   = fTargetHeContTubeLargeConeLength - 0.0001*CLHEP::mm;
+	    info.fParams[4]   = fTargetHeContTubeLargeConeLength;
 	    
             G4Cons* Cone      = new G4Cons("LargeCone", info.fParams[0], info.fParams[1], info.fParams[2],
 	    		            info.fParams[3], info.fParams[4]/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);
     
     
 	    G4Tubs* bafflet = new G4Tubs(volumeName, info.fParams[0], fTargetHeContTubeSmallConeInnerRad + 
-	    		          fThicknessBafflet + 0.000001*CLHEP::mm, fTargetHeContTubeBaffletLength/2. +
-				  0.0001*CLHEP::mm, 0., 360.*CLHEP::degree);
+	    		          fThicknessBafflet, fTargetHeContTubeBaffletLength/2., 0., 360.*CLHEP::degree);
 
 	    
 	    G4ThreeVector zTrans(0., 0., fTargetHeContTubeLargeConeLength/2. - fTargetHeContTubeBaffletLength/2.
 	     				  - fTargetHeContTubeSmallCylLength - fTargetHeContTubeSmallConeLength - fRALTargetRing);
 	    
 	    G4SubtractionSolid* subtraction = new G4SubtractionSolid("Cone-Tube", Cone, bafflet, 0, zTrans);
-
-
- 	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fTargetHeContTubeSmallConeLength + 
-	    			fTargetHeContTubeSmallCylLength + fRALTargetRing - fTargetHeContTubeLargeConeLength/2.
-				+ 0.01*CLHEP::mm; 
-
+	    info.fPosition[2] = 0.; 
+	    
 	    info.fCurrent     = new G4LogicalVolume(subtraction, G4Material::GetMaterial(std::string("Helium")), 
 	    			volumeName);
-
-
-
 
 	  }  
 	  
 	  
-	  if (name == G4String("TargetNoSplitM1Helium")){// && (fUseRALTGTv1)) {
+	  if (name == G4String("TargetNoSplitM1Helium")){
 	     
    //Filling the entire outer helium pipe with helium 
 	     
@@ -1628,9 +1578,9 @@ LBNEVolumePlacementData*
             info.fParams.resize(5);
 		
 	    info.fParams[0]  =  0;   
-	    info.fParams[1]  =  plInfoM->fParams[0] - 0.000000001*CLHEP::mm;  
+	    info.fParams[1]  =  plInfoM->fParams[1] - 1*CLHEP::mm;  
 	    info.fParams[2]  =  0;
-	    info.fParams[3]  =  plInfoM->fParams[2] - 0.0001*CLHEP::mm; 
+	    info.fParams[3]  =  plInfoM->fParams[3] - 1*CLHEP::mm; 
 	    info.fParams[4]  =  plInfoM->fParams[4]; 
 
     //Redefining all the separate parts that build up the outer helium containment tube and shrinking it by a small 
@@ -1639,27 +1589,23 @@ LBNEVolumePlacementData*
 	    G4Cons* HeOuter  = new G4Cons("HeOuter", info.fParams[0], info.fParams[1], info.fParams[2],
 				       info.fParams[3], info.fParams[4]/2., 0.*CLHEP::mm, 360.0*CLHEP::mm);
 	 
-	    G4Tubs* aTube    = new G4Tubs("section1", 0, info.fParams[1], fTargetOutHeContTubeStraightLength/2. -
-	    0.001*CLHEP::mm,
-			          0., 360.*CLHEP::degree);
+	    G4Tubs* aTube    = new G4Tubs("section1", 0, info.fParams[1], fTargetOutHeContTubeStraightLength/2., 0., 360.*CLHEP::degree);
 				
-	 		G4ThreeVector zTrans(0., 0., info.fParams[4]/2. + 
-					     fTargetOutHeContTubeStraightLength/2. - 0.00000001*CLHEP::mm); 
-	 		G4Material *myMatTube = G4Material::GetMaterial(std::string("Helium"));	
+	 		G4ThreeVector zTrans(0., 0., info.fParams[4]/2. + fTargetOutHeContTubeStraightLength/2.); 
 			
 	    G4UnionSolid* unionMoved = new G4UnionSolid("totaloutersurface", aTube, HeOuter, 0, zTrans);
 	 
-
-	 
-	    G4Sphere* Sphere = new G4Sphere("Sphere", 0., fTargetOutHeContTubeInnerRadiusTapered - 0.001*CLHEP::mm,
-				   0*CLHEP::degree, 360*CLHEP::degree, 0*CLHEP::degree, 90*CLHEP::degree);
+	    G4Sphere* Sphere = new G4Sphere("Sphere", 0., fTargetOutHeContTubeOuterSphericalEndCap - 1*CLHEP::mm, 0*CLHEP::degree, 
+	    					360*CLHEP::degree, 0*CLHEP::degree, 90*CLHEP::degree);
 	 
 	 
-			G4ThreeVector zTrans2(0., 0., fTargetOutHeContTubeTaperedLength + 
-						      fTargetOutHeContTubeStraightLength/2.
-					      	      - 0.01*CLHEP::mm);
+	    G4ThreeVector zTrans2(0., 0., fTargetOutHeContTubeTaperedLength + fTargetOutHeContTubeStraightLength/2.);
 	 
 	    G4UnionSolid* unionMoved2 = new G4UnionSolid("With spherical end", unionMoved, Sphere, 0, zTrans2); 
+	    
+	    
+	    G4Material *myMatTube = G4Material::GetMaterial(std::string("Helium"));	
+
 	    info.fCurrent    = new G4LogicalVolume(unionMoved2 ,myMatTube ,volumeName); 
 		
 	    info.fPosition[2]= 0.;
@@ -1673,7 +1619,7 @@ LBNEVolumePlacementData*
 
     //Defining the mother volume for the bafflet
 		         
-            info.fParams[0] = fTargetHeContTubeSmallConeInnerRad; 
+            info.fParams[0] = 0;//fTargetHeContTubeSmallConeInnerRad; 
             info.fParams[1] = fTargetHeContTubeSmallConeInnerRad + fThicknessBafflet; 
             info.fParams[2] = fTargetHeContTubeBaffletLength;
             
@@ -1681,31 +1627,29 @@ LBNEVolumePlacementData*
 	    		               0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(bafflet, G4Material::GetMaterial(std::string("TitaniumG5")), volumeName); 
             
-	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - info.fParams[2]/2. - 0.01*CLHEP::mm;
+	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - info.fParams[2]/2.;
          
 	 }   
 	 
 	 if (name == G4String("TargetNoSplitCoolingTubeFirstHelium")) { //
 	
     //Filling the mother volume for the bafflet with helium
-	    
-	    const LBNEVolumePlacementData *plInfoM1 = 
-	             Find(name, G4String("Horn1PolyM1"), G4String("Create")); 
-            
+
 	    const LBNEVolumePlacementData *plInfoMoth = 
 	             Find(name, G4String("TargetNoSplitCoolingTubeFirstMoth"), G4String("Create")); 
     
 		         
             info.fParams[0] = 0.*CLHEP::mm; 
-            info.fParams[1] = plInfoMoth->fParams[0]-0.0001*CLHEP::mm; 
-            info.fParams[2] = plInfoMoth->fParams[2]-0.0001*CLHEP::mm;
+            info.fParams[1] = plInfoMoth->fParams[1] - fThicknessBafflet;
+
+            info.fParams[2] = plInfoMoth->fParams[2];
             
 	    G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
 	    			       0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Helium")), volumeName); 
             
-	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - info.fParams[2]/2. -
-	    			0.01*CLHEP::mm; 
+	    info.fPosition[2] = 0;
+
          }   
          
 	     if (name == G4String("TargetNoSplitSimpleBafflet")) { // 
@@ -1724,8 +1668,8 @@ LBNEVolumePlacementData*
             
 	    	     G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
 	    		      	     0., 360.*CLHEP::degree);
-	    	     G4Cons* Cone  = new G4Cons("Baffletflange", 0, info.fParams[0] + 0.01*CLHEP::mm, 0, 
-	     			     plInfoM0->fParams[1] - fThicknessBafflet, info.fParams[4]/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);
+	    	     G4Cons* Cone  = new G4Cons("Baffletflange", 0, info.fParams[0], 0, plInfoM0->fParams[1] - fThicknessBafflet, info.fParams[4]/2.,
+		     	 0.*CLHEP::degree, 360.0*CLHEP::degree);
 	    
 	    		G4ThreeVector zTrans(0., 0., info.fParams[3]/2.);
 
@@ -1734,7 +1678,7 @@ LBNEVolumePlacementData*
             		info.fCurrent = new G4LogicalVolume(subtraction, G4Material::GetMaterial(std::string("TitaniumG5")), 
 	    		    volumeName); 
             
-	    		info.fPosition[2] = 50*CLHEP::nm;  // possibly tweak for the margin... 
+	    		info.fPosition[2] = 0.;
          		}  
 
     //Defining the outward flanging section of the bafflet
@@ -1759,7 +1703,7 @@ LBNEVolumePlacementData*
 	     
            		  info.fCurrent = new G4LogicalVolume(Cone2, G4Material::GetMaterial(std::string("TitaniumG5")), volumeName); 
             
-	   		  info.fPosition[2] = fTargetBaffletLengthNoFlange/2. + 50*CLHEP::nm;
+	   		  info.fPosition[2] = fTargetBaffletLengthNoFlange/2.;
          		  }
            
 	if (name == G4String("TargetNoSplitBaffletCold")) { // 
@@ -1771,7 +1715,7 @@ LBNEVolumePlacementData*
 	    const LBNEVolumePlacementData *plInfoM1 = 
 	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
 	  
-	    info.fParams[0] = fTargetHeContTubeSmallConeInnerRad; 
+	    info.fParams[0] = 0; 
             info.fParams[1] = fTargetHeContTubeSmallConeInnerRad + fThicknessBafflet; 
             info.fParams[2] = fTargetHeContTubeColdHeCurvature;
 	  
@@ -1782,7 +1726,7 @@ LBNEVolumePlacementData*
     //Describing the rotation and translation to connect the curved tube to the bafflet helium containment tube.
             
 	    info.fPosition[1] = info.fParams[2];
-	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - plInfoM->fParams[2] - 0.01*CLHEP::mm;  // possibly tweak for the margin... 
+	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - plInfoM->fParams[2];
 	    info.fRotationIsUnitMatrix = false;
 	    info.fRotation.rotateY(3./2.*M_PI);
 	    info.fRotation.rotateZ(M_PI/2.);
@@ -1795,29 +1739,17 @@ LBNEVolumePlacementData*
 	 
 	 
     //Filling the cylindrical cooling tube that delivers the cold helium flow with actual helium
-	 
-	    const LBNEVolumePlacementData *plInfoM = 
-	             Find(name, G4String("TargetNoSplitSimpleBafflet"), G4String("Create"));
-	    const LBNEVolumePlacementData *plInfoM1 = 
-	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
-	  
+
 	    info.fParams[0] = 0.*CLHEP::mm; 
-            info.fParams[1] = fTargetHeContTubeSmallConeInnerRad - 0.01*CLHEP::mm; 
-            info.fParams[2] = fTargetHeContTubeColdHeCurvature - 0.01*CLHEP::mm;
+            info.fParams[1] = fTargetHeContTubeSmallConeInnerRad; 
+            info.fParams[2] = fTargetHeContTubeColdHeCurvature;
 	  
    	    G4Torus* Torus = new G4Torus("Torus", info.fParams[0], info.fParams[1], info.fParams[2] ,0., M_PI/2.);
     
 	    info.fCurrent = new G4LogicalVolume(Torus, G4Material::GetMaterial(std::string("Helium")), volumeName); 
-            
-	    
-	    info.fPosition[1] = info.fParams[2];
-	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - plInfoM->fParams[2] - 0.01*CLHEP::mm;  // possibly tweak for the margin... 
-	    info.fRotationIsUnitMatrix = false;
-	    info.fRotation.rotateY(3./2.*M_PI);
-	    info.fRotation.rotateZ(M_PI/2.);
-	    
-	    
-	    
+
+	    info.fPosition[2] = 0;
+        
 	}
 	
 	if (name == G4String("TargetNoSplitRingTube")) {
@@ -1827,11 +1759,7 @@ LBNEVolumePlacementData*
 	    info.fParams[0]  = 0.;
             info.fParams[1]  = fSimpleTargetRadius;
 	 	
-	    G4Tubs* RingTube = new G4Tubs("Ring", 0., info.fParams[1] + fThicknessBafflet, fRALTargetRing/2. 
-				   - 0.01*CLHEP::mm, 0., 360.*CLHEP::deg);
-	 
-	    //info.fPosition[2]= plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fRALTargetRing/2. + 
-	    //	       fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength + 0.01*CLHEP::mm;
+	    G4Tubs* RingTube = new G4Tubs("Ring", 0., info.fParams[1] + fThicknessBafflet, fRALTargetRing/2., 0., 360.*CLHEP::deg);
 
 	    info.fPosition[2]= fTargetHeContTubeLargeConeLength/2. - fRALTargetRing/2.;
 
@@ -1840,6 +1768,273 @@ LBNEVolumePlacementData*
 
 	 	std::cerr << "Placing the TitaniumG5 ring between the target and the helium tube. " <<std::endl;
 
+	   }
+	   
+	
+	if (name == G4String("TargetNoSplitDSSupportConnectionRing")) {
+	    
+             	     info.fParams[0] = 0; 
+                     info.fParams[1] = fTargetOutHeContTubeOuterRadiusTapered; 
+                     info.fParams[2] = fTargetDSSupportConnRing;
+	    
+	     G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
+	    		     0., 360.*CLHEP::degree);	    
+	    
+      	     G4Sphere* Sphere = new G4Sphere("Sphere", 0,
+	                    fTargetOutHeContTubeOuterSphericalEndCap, 0*CLHEP::degree,
+	                    360*CLHEP::degree, 0*CLHEP::degree, 90*CLHEP::degree);
+	     
+
+	     G4ThreeVector zTrans(0., 0., - fTargetDSSupportConnRing/2.);
+
+	     G4SubtractionSolid* subtraction = new G4SubtractionSolid("Ring-Sphere", aTube, Sphere, 0, zTrans);
+
+	     info.fCurrent = new G4LogicalVolume(subtraction, G4Material::GetMaterial(std::string("TitaniumG5")), volumeName); 
+     
+	     const LBNEVolumePlacementData *plInfoM1 = 
+	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
+		     
+	     info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeTaperedLength +
+	      			fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength + fRALTargetRing +
+				info.fParams[2]/2.;
+	    
+	   }	
+	
+	if (name == G4String("TargetNoSplitDSSupportAlRing")) {
+	
+                     info.fParams[0] = fTargetDSSupportAlRingInnerRad; 
+                     info.fParams[1] = fTargetOutHeContTubeOuterRadiusTapered; 
+                     info.fParams[2] = fTargetDSSupportAlRingThickness;
+	    
+	     G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
+	    		     0., 360.*CLHEP::degree);	    
+	          	      
+	     info.fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial(std::string("Aluminum")), volumeName); 
+          
+	     const LBNEVolumePlacementData *plInfoM1 = 
+	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
+		     
+	     info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeTaperedLength +
+	      			fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength + fRALTargetRing + 
+				fTargetDSSupportConnRing + info.fParams[2]/2.;	
+	
+	   } 
+	   
+	   	   
+	if (name == G4String("TargetNoSplitDSSupportLargeCones")) {
+	    
+	            info.fParams.resize(10);
+	 	    info.fParams[0] =  fTargetDSSupportSmallConeSmallInnerRad;   
+		    info.fParams[1] =  fTargetDSSupportSmallConeSmallOuterRad;
+		    info.fParams[2] =  fTargetDSSupportSmallConeLargeInnerRad;
+         	    info.fParams[3] =  fTargetDSSupportSmallConeLargeOuterRad;
+	            info.fParams[4] =  fTargetDSSupportSmallConeLength; 
+		    
+	            info.fParams[5] =  fTargetDSSupportLargeConeLargeInnerRad;
+		    info.fParams[6] =  fTargetDSSupportLargeConeLargeOuterRad;
+		    info.fParams[7] =  fTargetDSSupportLargeConeSmallInnerRad;
+         	    info.fParams[8] =  fTargetDSSupportLargeConeSmallOuterRad;
+	            info.fParams[9] =  fTargetDSSupportLargeConeLength; 
+		
+	    
+	    
+	    G4Cons* ConeL  = new G4Cons("DSSupportLargeCone", info.fParams[5], info.fParams[6], info.fParams[7], 
+	     	info.fParams[8], info.fParams[9]/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);  
+		
+	   
+	    
+	    G4Cons* ConeS  = new G4Cons("DSSupportSmallCone", info.fParams[0], info.fParams[1], info.fParams[2], 
+	       	info.fParams[3], info.fParams[4]/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);	    
+	    
+	    
+	    G4ThreeVector zTrans2(0., 0., 27.5*CLHEP::mm/2. + fTargetDSSupportSmallConeLength/2.);
+	    G4UnionSolid* UnionMovedx3 = new G4UnionSolid("DSSupportLConeRings", ConeL, ConeS, 0, zTrans2);	    
+	
+	    
+	    	    
+	    
+	    
+            const LBNEVolumePlacementData *plInfoM1 = 
+	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
+		     
+	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeTaperedLength +
+	      			fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength + fRALTargetRing + 
+				fTargetDSSupportConnRing + fTargetDSSupportAlRingThickness - info.fParams[9]/2.;
+	
+	    
+	    
+	    info.fCurrent = new G4LogicalVolume(UnionMovedx3, G4Material::GetMaterial(std::string("TitaniumG5")), volumeName); 
+
+	   }
+	   
+	   /* if (name == G4String("TargetNoSplitDSSupportRingCone")) {
+	    
+	   //Thicknesses were given vertically, but there were angles that had to be taken into account
+	   	    info.fParams.resize(5);
+
+	    	    info.fParams[0] =  fTargetDSSupportLargeConeLargeOuterRad;// + 0.2*CLHEP::mm;   
+		    info.fParams[1] =  info.fParams[0] + 2.0219*CLHEP::mm;
+		    info.fParams[2] =  38.7298*CLHEP::mm - 2.0219*CLHEP::mm;//38.775*CLHEP::mm - 2.0219*CLHEP::mm;// + 0.2*CLHEP::mm;   
+		    info.fParams[3] =  info.fParams[2] + 2.0219*CLHEP::mm;
+		    info.fParams[4] =  10.*CLHEP::mm;
+	    
+	    G4Cons* ConeExt  = new G4Cons("DSSupportLargeConeExt", info.fParams[0], info.fParams[1]
+	    			, info.fParams[2], info.fParams[3], info.fParams[4]/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);		    
+	    
+	    const LBNEVolumePlacementData *plInfoM1 = 
+	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
+	    
+            info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeTaperedLength +
+	      			fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength + fRALTargetRing + 
+				fTargetDSSupportConnRing + fTargetDSSupportAlRingThickness + info.fParams[4]/2. -
+				fTargetDSSupportLargeConeLength;	
+	
+	    info.fCurrent = new G4LogicalVolume(ConeExt, G4Material::GetMaterial(std::string("TitaniumG5")), volumeName); 	   
+	   
+	   } */
+	
+	if (name == G4String("TargetNoSplitDSSupportHeLargeCone")) {
+	
+	//Thicknesses were given vertically, but there were angles that had to be taken into account
+
+	
+        	    info.fParams.resize(5);
+	 	    info.fParams[0] =  37.72*CLHEP::mm + 0.63850*CLHEP::mm;   
+		    info.fParams[1] =  info.fParams[0] + 1.1705*CLHEP::mm;
+		    info.fParams[2] =  28.5293*CLHEP::mm;
+         	    info.fParams[3] =  info.fParams[2] + 1.1705*CLHEP::mm;
+	            info.fParams[4] =  28.1*CLHEP::mm; 
+		
+	    
+	    G4Cons* ConeL  = new G4Cons("DSSupportLargeConeHe", info.fParams[0], info.fParams[1], info.fParams[2], 
+	     	info.fParams[3], info.fParams[4]/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);
+		
+		
+	    G4Cons* ConeS  = new G4Cons("DSSupportSmallConeHe", fTargetDSSupportSmallConeSmallInnerRad + 0.6092559*CLHEP::mm + 0.105796188*CLHEP::mm,
+	    				fTargetDSSupportSmallConeSmallInnerRad + 0.6092559*CLHEP::mm + 0.105796188*CLHEP::mm + 3.960163786*CLHEP::mm, 26.6*CLHEP::mm + 0.6092559*CLHEP::mm, 
+				     	26.6*CLHEP::mm + 0.6092559*CLHEP::mm + 3.960163*CLHEP::mm, 5.3*CLHEP::mm/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);  
+		
+	    G4ThreeVector zTrans(0., 0., 5.3*CLHEP::mm/2. + info.fParams[4]/2.);		
+	    
+	    G4UnionSolid* RingplusConeHe = new G4UnionSolid("DSSupportLConeRingHe", ConeL, ConeS, 0, zTrans);
+	  
+	    info.fPosition[2] = 0.6*CLHEP::mm;
+	    info.fCurrent = new G4LogicalVolume(RingplusConeHe, G4Material::GetMaterial(std::string("Helium")), volumeName); 
+
+	
+	
+	   }
+	
+	 if (name == G4String("TargetNoSplitDSSupportInnerRing")) {
+	
+		    const LBNEVolumePlacementData *plInfoM1 = 
+	             Find(name, G4String("Horn1PolyM1"), G4String("Create"));
+		     
+		    const LBNEVolumePlacementData *plInfoM2 = 
+	             Find(name, G4String("TargetNoSplitDSSupportLargeCones"), G4String("Create"));
+		     
+		    info.fParams.resize(4);
+	 	    info.fParams[0] =  2*CLHEP::mm;   
+		    info.fParams[1] =  3*CLHEP::mm;
+		    info.fParams[2] =  677*CLHEP::mm - plInfoM2->fParams[3];
+		    info.fParams[3] =  677*CLHEP::mm - plInfoM2->fParams[6] - 2.0219*CLHEP::mm;
+	   
+		    G4Tubs* aTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.,
+	    		     0., 360.*CLHEP::degree);
+		            
+	    	    G4RotationMatrix* xRot = new G4RotationMatrix;
+		    xRot->rotateX(M_PI/9.*rad); 
+		    xRot->rotateY(+ M_PI/75.*rad); 
+		    
+		    G4RotationMatrix* xRot2 = new G4RotationMatrix;
+		    xRot2->rotateX(2*M_PI/3.*rad); 
+		    xRot2->rotateY(M_PI - 1/200.*M_PI); 	
+  	
+	            G4RotationMatrix* xRot3 = new G4RotationMatrix;
+		    xRot3->rotateX(14*M_PI/18.*rad); 
+		    xRot3->rotateY(M_PI/75.*rad - M_PI/100.*rad); 	
+
+		    G4RotationMatrix* xRot4 = new G4RotationMatrix;
+		    xRot4->rotateX(4*M_PI/3.*rad);
+		    xRot4->rotateY(M_PI - 1/200.*M_PI); 	
+		    
+		    G4RotationMatrix* xRot5 = new G4RotationMatrix;
+		    xRot5->rotateX(26*M_PI/18.*rad);
+		    xRot5->rotateY(M_PI/75.*rad - M_PI/100.*rad); 	
+		    	
+		    G4ThreeVector zTrans(std::sin(M_PI/75.*rad)*info.fParams[2]/2.,
+		    			std::sin(M_PI/9.)*(677*CLHEP::mm/2. + plInfoM2->fParams[6] + 2.0219*CLHEP::mm),
+					-(1-std::cos(M_PI/9.))*(677*CLHEP::mm/2. + plInfoM2->fParams[6] + 2.0219*CLHEP::mm));	
+		    		
+		    G4ThreeVector zTrans2(1*CLHEP::mm + std::sin(M_PI/200.*rad)*info.fParams[2]/2.,
+		    			std::sin(M_PI/3.)*(info.fParams[2]/2.+ plInfoM2->fParams[3]),
+					-(info.fParams[3]/2. + plInfoM2->fParams[6]) - std::cos(M_PI/3.)*(info.fParams[2]/2. + plInfoM2->fParams[3]));			
+		    
+		    G4ThreeVector zTrans3(std::sin(M_PI/75.*rad + M_PI/100.*rad)*info.fParams[2]/2.,
+		    			std::sin(2*M_PI/9.)*(info.fParams[3]/2.+ plInfoM2->fParams[6]),
+					-(info.fParams[3]/2. + plInfoM2->fParams[6]) - (std::cos(2*M_PI/9.))*(info.fParams[3]/2. + plInfoM2->fParams[6]));
+			
+		    G4ThreeVector zTrans4(1*CLHEP::mm + std::sin(M_PI/200.*rad)*info.fParams[2]/2.,
+		    			-std::sin(M_PI/3.)*(info.fParams[2]/2.+ plInfoM2->fParams[3]),
+					-(info.fParams[3]/2. + plInfoM2->fParams[6]) - std::cos(M_PI/3.)*(info.fParams[2]/2. + plInfoM2->fParams[3]));
+			
+		    G4ThreeVector zTrans5(std::sin(M_PI/75.*rad + M_PI/100.*rad)*info.fParams[2]/2.,
+		    			- std::sin(4*M_PI/9.)*(info.fParams[3]/2. + plInfoM2->fParams[6]),
+					-(info.fParams[3]/2. + plInfoM2->fParams[6]) - (std::cos(4*M_PI/9.))*(info.fParams[3]/2. + plInfoM2->fParams[6]));
+			
+	            G4UnionSolid* Spikes = new G4UnionSolid("DSSupportSpikes", aTube, aTube, xRot2, zTrans2);	
+			
+		    G4UnionSolid* Spikes2 = new G4UnionSolid("DSSupportSpikes", Spikes, aTube, xRot4, zTrans4);
+			
+    		    G4UnionSolid* Spikes3 = new G4UnionSolid("DSSupportSpikes", Spikes2, aTube, xRot, zTrans);
+
+		    G4UnionSolid* Spikes4 = new G4UnionSolid("DSSupportSpikes", Spikes3, aTube, xRot3, zTrans3);
+		    
+		    G4UnionSolid* Spikes5 = new G4UnionSolid("DSSupportSpikes", Spikes4, aTube, xRot5, zTrans5);
+
+			
+		    G4Tubs* OUTERRING = new G4Tubs(volumeName, 677*CLHEP::mm, 697*CLHEP::mm, 20*CLHEP::mm/2.,
+	    		     0., 360.*CLHEP::degree);	
+		     
+		    G4RotationMatrix* xRot6 = new G4RotationMatrix;
+		    xRot6->rotateY(- 3./2.*M_PI + 1/200.*M_PI);
+		    
+		    G4ThreeVector zTrans6(10*CLHEP::mm, 0., -(plInfoM2->fParams[6] + info.fParams[2]/2 - 5*CLHEP::mm));
+		    
+		    G4UnionSolid* Spikes6 = new G4UnionSolid("DSSupportSpikes", Spikes5, OUTERRING, xRot6, zTrans6);
+
+		    
+		    
+		    G4ThreeVector zTrans7(- fTargetDSSupportAlRingThickness + fTargetDSSupportLargeConeLength, 0., -(plInfoM2->fParams[6] + info.fParams[2]/2 - 5*CLHEP::mm));
+
+    	    
+		    G4Cons* ConeExt  = new G4Cons("DSSupportLargeConeExt", fTargetDSSupportLargeConeLargeOuterRad, fTargetDSSupportLargeConeLargeOuterRad+2.0219*CLHEP::mm
+	    			, 38.7298*CLHEP::mm - 2.0219*CLHEP::mm, 38.7298*CLHEP::mm, 10.*CLHEP::mm/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);	
+				
+				
+		    G4Cons* ConeExt2sub  = new G4Cons("DSSupportLargeConeExt", 0., fTargetDSSupportLargeConeLargeOuterRad, 0., 38.7298*CLHEP::mm, 10.*CLHEP::mm/2., 0.*CLHEP::degree, 360.0*CLHEP::degree);		
+					    
+	    
+			
+		    G4UnionSolid* Spikes7 = new G4UnionSolid("DSSupportSpikes", Spikes6, ConeExt, xRot6, zTrans7);
+
+	    	    G4SubtractionSolid* subtraction = new G4SubtractionSolid("Ring-Sphere", Spikes7, ConeExt2sub, xRot6, zTrans7);
+
+		    
+		    
+		    info.fCurrent = new G4LogicalVolume(subtraction, G4Material::GetMaterial(std::string("TitaniumG5")), volumeName);  
+
+
+
+
+		    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeTaperedLength +
+	      			fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength + fRALTargetRing + 
+				fTargetDSSupportConnRing + fTargetDSSupportAlRingThickness - info.fParams[1]/2.;
+		    info.fPosition[0] = plInfoM2->fParams[6] + info.fParams[2]/2 - 5*CLHEP::mm;
+		    
+		    info.fRotationIsUnitMatrix = false;
+	    	    info.fRotation.rotateY(3./2.*M_PI - 1/200.*M_PI);
+		    
 	   }
        }   
       } // Downstream of the flange of the target canister. 

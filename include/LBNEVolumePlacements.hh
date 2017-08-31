@@ -831,12 +831,13 @@ private:
   G4double fTargetHeContTubeSmallCylLength;
   G4double fTargetHeContTubeSmallConeInnerRad;
   G4double fTargetHeContTubeSmallConeOuterRad;
-  
+  G4double fRALSimpleTargetLength;
   G4double fTargetHeContTubeLargeConeInnerRad; 
   G4double fTargetHeContTubeLargeConeOuterRad; 
   G4double fTargetHeContTubeLargeConeLength;
   G4double fTargetHeContTubeBaffletLength;
   G4double fTargetBaffletOutRadius;
+  G4double fTargetDSSupportConnRing;
   G4double fTargetBaffletLengthNoFlange;
   G4double fTargetBaffletFlangeLength;
   G4double fTargetHeContTubeColdHeCurvature;
@@ -850,6 +851,21 @@ private:
   G4double fTargetHeContTubeLengthInHorn;
   G4double fTargetHeContTubeLength; // New August/Sept 2014. 
   G4double fThicknessWall;
+  G4double fTargetDSSupportAlRingThickness;
+  G4double fTargetDSSupportAlRingInnerRad;
+  G4double fTargetDSSupportSmallConeLength;
+  G4double fTargetDSSupportLargeConeLength;
+  G4double fTargetDSSupportSmallConeSmallInnerRad;   
+  G4double fTargetDSSupportSmallConeSmallOuterRad;
+  G4double fTargetDSSupportSmallConeLargeInnerRad;
+  G4double fTargetDSSupportSmallConeLargeOuterRad;
+  G4double fTargetDSSupportLargeConeSmallInnerRad; 
+  G4double fTargetDSSupportLargeConeSmallOuterRad; 
+  G4double fTargetDSSupportLargeConeLargeInnerRad; 
+  G4double fTargetDSSupportLargeConeLargeOuterRad; 
+  G4double fTargetDSSupportOuterRingInnerRad; 
+  G4double fTargetDSSupportOuterRingOuterRad; 
+  G4double fTargetDSSupportOuterRingLength;
   // derived quantities
   G4double fTargetZ0; // offset with respecto MCZERO 
   G4double fTargetZ0Upstr; // For the two sections of the target. 
@@ -1151,6 +1167,7 @@ private:
   bool fInstallBaffle;
   bool fRemoveRALBafflet;
   bool fInstallUpstreamHorizontalTarget;
+  bool fInstallRALShortTarget;
   bool fInstallDownstTargetSupport;
   size_t fLBNFOptimConceptDesignHornCNumStepIC[10]; // number of major subsections of of the inner conductor. 
   //
@@ -1408,6 +1425,14 @@ private:
   inline void SetInstallDownstTargetSupport(bool t) { fInstallDownstTargetSupport = t; }
   inline bool GetRemoveRALBafflet() const {return fRemoveRALBafflet; }
   inline void SetRemoveRALBafflet(bool f) {fRemoveRALBafflet=f;}
+  
+  inline bool GetInstallRALShortTarget() const { return fInstallRALShortTarget; } 
+  inline void SetInstallRALShortTarget(bool f) { fInstallRALShortTarget=f; }
+  
+  inline double GetRALSimpleTargetLength()  const { return
+  fRALSimpleTargetLength; }
+  inline void SetRALSimpleTargetLength(double l) {fRALSimpleTargetLength=l;}
+  
 };
 
 #endif

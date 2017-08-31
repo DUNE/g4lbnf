@@ -1053,6 +1053,24 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fInstallBaffle->SetDefaultValue(value);
    }
    { 
+     fInstallRALShortTarget = new G4UIcmdWithABool("/LBNE/det/InstallRALShortTarget", this);
+     G4String guidance("If true (default) install the short target (1.5m) that does not need a downstream support. \n  ");
+     fInstallRALShortTarget->SetGuidance(guidance);
+     fInstallRALShortTarget->SetParameterName("InstallRALShortTarget (Downstream support option C from the RAL review) ",true);
+     bool value = volP->GetInstallRALShortTarget(); //  
+     fInstallRALShortTarget->SetDefaultValue(value);
+   }
+   {
+   fRALSimpleTargetLength  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/RALSimpleTargetLength",this);
+   fRALSimpleTargetLength->SetGuidance("Length of Rutherford Target");
+   fRALSimpleTargetLength->SetParameterName("RALSimpleTargetLength",true);
+   double value = volP->GetRALSimpleTargetLength();
+    fRALSimpleTargetLength->SetDefaultValue (value);
+   fRALSimpleTargetLength->SetDefaultUnit ("mm");
+   fRALSimpleTargetLength->SetUnitCandidates ("m mm");
+   fRALSimpleTargetLength->AvailableForStates(G4State_PreInit);
+   }
+   { 
      fRemoveRALBafflet = new G4UIcmdWithABool("/LBNE/det/RemoveRALBafflet", this);
      G4String guidance("If true (default) remove the RAL bafflet that protect the horn and target agains excessive beam deflections. \n  ");
      fRemoveRALBafflet->SetGuidance(guidance);
@@ -1846,6 +1864,15 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);    
      volP->SetRemoveRALBafflet(val);
+   }
+   if (command == fRALSimpleTargetLength) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetRALSimpleTargetLength(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fInstallRALShortTarget ) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     const bool val =   cmdWD->GetNewBoolValue(newValue);    
+     volP->SetInstallRALShortTarget(val);
    }
    if (command == fInstallUpstreamHorizontalTarget ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);

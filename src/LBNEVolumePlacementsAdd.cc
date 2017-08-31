@@ -136,8 +136,13 @@ void LBNEVolumePlacements::adaptRALTGTv1() {
     fTargetOutHeContTubeOuterRadius = 38*CLHEP::mm; // LBNE Docdb 8639-v1
     fTargetOutHeContTubeInnerRadiusTapered = 27.22*CLHEP::mm;
     fTargetOutHeContTubeOuterRadiusTapered = 27.72*CLHEP::mm;
-    fTargetOutHeContTubeTaperedLength = 1054.49*CLHEP::mm;
+    
+    
+    fTargetOutHeContTubeTaperedLength = 1094.49*CLHEP::mm;
     fTargetOutHeContTubeStraightLength = 1170.51*CLHEP::mm;
+    fTargetCTubeLength = 2225*CLHEP::mm;
+    
+    
     fTargetOutHeContTubeInnerSphericalEndCap = 26.82*CLHEP::mm;
     fTargetOutHeContTubeOuterSphericalEndCap = 27.32*CLHEP::mm;
     fTargetDistFlangeToTargetStart = 55*CLHEP::mm;
@@ -146,8 +151,7 @@ void LBNEVolumePlacements::adaptRALTGTv1() {
     //Smaller helium containment tube housing the target
     fTargetCTubeInnerRadius = 15*CLHEP::mm;
     fTargetCTubeOuterRadius = 15.5*CLHEP::mm;
-    fTargetCTubeLength = 2225*CLHEP::mm;
-   
+
     //Section connecting the bafflet to the target
     fTargetHeContTubeSmallConeLength = 28.82*CLHEP::mm;
     fTargetHeContTubeSmallConeInnerRad = 22.5*CLHEP::mm;
@@ -165,7 +169,28 @@ void LBNEVolumePlacements::adaptRALTGTv1() {
     fTargetBaffletFlangeLength = 15*CLHEP::mm;
     fTargetHeContTubeColdHeCurvature = 38*CLHEP::mm;
     
+    //DSSupport Structure
+    fTargetDSSupportConnRing = 12*CLHEP::mm;
+    fTargetDSSupportAlRingThickness = 1*CLHEP::mm;
+    fTargetDSSupportAlRingInnerRad = 24.988*CLHEP::mm;
     
+    //DSSupport double cone structure where "Small cone" indicates the right cone and "large cone" indicates the left cone in this dual cone structure
+    fTargetDSSupportSmallConeLength = 6.9*CLHEP::mm;
+    fTargetDSSupportSmallConeSmallInnerRad = 25.4*CLHEP::mm;   
+    fTargetDSSupportSmallConeSmallOuterRad = 32.*CLHEP::mm;
+    fTargetDSSupportSmallConeLargeInnerRad = 26.6*CLHEP::mm;
+    fTargetDSSupportSmallConeLargeOuterRad = 33.2*CLHEP::mm;
+    
+    fTargetDSSupportLargeConeSmallInnerRad = 28.3*CLHEP::mm;
+    fTargetDSSupportLargeConeSmallOuterRad = 30.3384274344*CLHEP::mm;
+    fTargetDSSupportLargeConeLargeInnerRad = 37.9*CLHEP::mm;
+    fTargetDSSupportLargeConeLargeOuterRad = 40.3476088767*CLHEP::mm;
+    fTargetDSSupportLargeConeLength = 27.5*CLHEP::mm;
+
+    fTargetDSSupportOuterRingInnerRad = 677*CLHEP::mm; 
+    fTargetDSSupportOuterRingOuterRad = 697*CLHEP::mm; 
+    fTargetDSSupportOuterRingLength   = 20*CLHEP::mm;
+  
     fTargetFinHeight = NAN; //2.0*(15 - 8 + 0.005)*CLHEP::mm; // This excludes the cooling tubes.
     fTargetFinWidth = NAN;//10*CLHEP::mm; // // ajustable via G4 UI data card. 
    // fTargetFinWidth /= 2; // we divide by 2:We will place two of them, side by side, center offset of fTargetFinWidth/2. 
@@ -919,8 +944,13 @@ void LBNEVolumePlacements::PlaceFinalRALTarget(G4PVPlacement *mother) {
 
 	std::vector<double> fParams(3,0.);
 	
+	
+	
 	fParams[1] = fRALTargetRadius;
-	fParams[2] = fSimpleTargetRALLength;
+	fParams[2] = fRALSimpleTargetLength;
+
+	if (fInstallRALShortTarget){
+	fParams[2] = 1500*CLHEP::mm;}
 	
 	std::string volumeName("RAL-Target");
 	
@@ -929,15 +959,15 @@ void LBNEVolumePlacements::PlaceFinalRALTarget(G4PVPlacement *mother) {
         G4LogicalVolume* fCurrent = new G4LogicalVolume(aTube, G4Material::GetMaterial("Target"), volumeName); 
 	
         G4ThreeVector posTmp; posTmp[1] = 0.;  posTmp[1] = 0.;  
-	posTmp[2] = + 777.35*CLHEP::mm - 1152.55*CLHEP::mm + fParams[2]/2. + fRALTargetRing 
-		    + fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength+ 0.04*CLHEP::mm; 
-	
+		  
+	posTmp[2] = fParams[2]/2. - fTargetOutHeContTubeStraightLength/2.;	  
+		
 	new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, fCurrent, 
 				    G4String("TargetSimpleCylinder_P"), 
-				    fTargetHorn1HallPhysPtr->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);
+				    mother->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);				    
 				    
-				    } 
+				    }
 	
 void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mother) {
 
@@ -2110,32 +2140,33 @@ void LBNEVolumePlacements::PlaceRALTGTv1(G4PVPlacement *mother){
 	       
      G4String targetNSHelium("TargetNoSplitM1Helium");
      Create(targetNSHelium); 
-     PlaceFinal(targetNSHelium, vMt2);	
+     G4PVPlacement *TNSvmt1 = PlaceFinal(targetNSHelium, vMt2);	
      
 
 //Construction of the inner helium containment simple cylinder that will house the target
 
      G4String targetNSHeCont("TargetNoSplitHeContainer");
      Create(targetNSHeCont); 
-     PlaceFinal(targetNSHeCont, fTargetHorn1HallPhysPtr);
+     //PlaceFinal(targetNSHeCont, fTargetHorn1HallPhysPtr);
+     PlaceFinal(targetNSHeCont, TNSvmt1);
      
      	       
 //Construction of the simple cylindrical graphite target
      
-     PlaceFinalRALTarget(vMt2);
+     PlaceFinalRALTarget(TNSvmt1);
       
 //Construction of the cylindrical helium containment tube that will house the bafflet
 
      G4String targetNSBaffletMoth("TargetNoSplitCoolingTubeFirstMoth");
      Create(targetNSBaffletMoth); 
-     PlaceFinal(targetNSBaffletMoth, fTargetHorn1HallPhysPtr); 
+     G4PVPlacement* HeCont2 = PlaceFinal(targetNSBaffletMoth, fTargetHorn1HallPhysPtr); 
      
 
 //Helium filling of the cylindrical helium containment tube that will house the bafflet
      
      G4String targetNSBaffletMothHe("TargetNoSplitCoolingTubeFirstHelium");
      Create(targetNSBaffletMothHe); 
-     G4PVPlacement *MothHelium = PlaceFinal(targetNSBaffletMothHe, fTargetHorn1HallPhysPtr); 
+     G4PVPlacement *MothHelium = PlaceFinal(targetNSBaffletMothHe, HeCont2); 
      
 
 //Construction of the bafflet and the downstream bafflet flanging section
@@ -2158,14 +2189,14 @@ if (!fRemoveRALBafflet){
      
      G4String targetNSBaffletCold("TargetNoSplitBaffletCold");
      Create(targetNSBaffletCold); 
-     PlaceFinal(targetNSBaffletCold, fTargetHorn1HallPhysPtr);  
+     G4PVPlacement* HeCont1 = PlaceFinal(targetNSBaffletCold, fTargetHorn1HallPhysPtr);  
      
      
 //Helium filling of the curved cold helium tube that is connected to the bafflet containment tube     
 
      G4String targetNSBaffletColdHe("TargetNoSplitBaffletColdHe");
      Create(targetNSBaffletColdHe); 
-     PlaceFinal(targetNSBaffletColdHe, fTargetHorn1HallPhysPtr);  
+     PlaceFinal(targetNSBaffletColdHe, HeCont1); 
      
 
 
@@ -2174,14 +2205,14 @@ if (!fRemoveRALBafflet){
 
      G4String targetBaffletFlange("TargetNoSplitLargeCone");
      Create(targetBaffletFlange); 
-     PlaceFinal(targetBaffletFlange, fTargetHorn1HallPhysPtr); 
+     G4PVPlacement* HeCont3 = PlaceFinal(targetBaffletFlange, fTargetHorn1HallPhysPtr); 
      
 
 //Helium filling of the large conical section upstream of the helium cooling tube that houses the target (incomplete)
      
      G4String targetBaffletFlangeHe("TargetNoSplitLargeConeHe");
      Create(targetBaffletFlangeHe); 
-     G4PVPlacement* vmt3 = PlaceFinal(targetBaffletFlangeHe, fTargetHorn1HallPhysPtr);
+     G4PVPlacement* vmt3 = PlaceFinal(targetBaffletFlangeHe, HeCont3);
      
 //Construction of the ring that separates the target from the incoming helium flow  
       
@@ -2194,18 +2225,39 @@ if (!fRemoveRALBafflet){
      
      G4String targetNSCTube("TargetNoSplitCoolingTubeLast");
      Create(targetNSCTube); 
-     G4PVPlacement* HeLast = PlaceFinal(targetNSCTube, vmt3);
+     PlaceFinal(targetNSCTube, vmt3);
 
      
+//Downstream spiked support (x pieces)	
 
-//Helium filling of the conical + cylindrical section between the target and bafflet 
-     
-//     G4String targetNSCTubeHe("TargetNoSplitCoolingHelium");
-//     Create(targetNSCTubeHe); 
-//     PlaceFinal(targetNSCTubeHe, HeLast);
-     
+if (!fInstallRALShortTarget){
+
+    G4String DSSupportConnection("TargetNoSplitDSSupportConnectionRing");
+    Create(DSSupportConnection);
+    PlaceFinal(DSSupportConnection, fTargetHorn1HallPhysPtr);
+    
+    G4String DSSupportAlRing("TargetNoSplitDSSupportAlRing");
+    Create(DSSupportAlRing);
+    PlaceFinal(DSSupportAlRing, fTargetHorn1HallPhysPtr);
+    
+    G4String DSSupportLargeCone1("TargetNoSplitDSSupportLargeCones");
+    Create(DSSupportLargeCone1);
+    G4PVPlacement *vmt4 = PlaceFinal(DSSupportLargeCone1, fTargetHorn1HallPhysPtr);
+
+    G4String DSSupportHeliumLargeCone("TargetNoSplitDSSupportHeLargeCone");
+    Create(DSSupportHeliumLargeCone);
+    PlaceFinal(DSSupportHeliumLargeCone, vmt4);
+
+    G4String DSSupportInnerRing("TargetNoSplitDSSupportInnerRing");
+    Create(DSSupportInnerRing);
+    PlaceFinal(DSSupportInnerRing, fTargetHorn1HallPhysPtr);
+   
+    }
+    
+    
+    
+    
 } 
-
 void LBNEVolumePlacements::PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother) {
      //
      // Start with an ugly patch: restore the value of this bool, as it might have been overwritten 
