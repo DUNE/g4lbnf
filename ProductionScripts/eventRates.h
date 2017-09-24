@@ -180,8 +180,7 @@ public :
 
    eventRates(std::string input_user, std::string version, std::string macro, 
               std::string current, std::string location, std::string physics_list, 
-	      int n_files, int start_index, double pot_per_file, bool on_grid, double
-	      user_position_x, double user_position_y, double user_position_z,
+	      int n_files, int start_index, double pot_per_file, bool on_grid,
 	      bool dk2nu);
 
    virtual ~eventRates();
@@ -207,7 +206,7 @@ public :
 		    std::string current);
 
    void ReadXSecsFromFiles(  );
-   
+
    double GetOscillatedNeutrinoType(double E);
 
 
@@ -225,7 +224,7 @@ public :
 
 #ifdef eventRates_cxx
 
-eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,double user_position_x, double user_position_y, double user_position_z, bool dk2nu)
+eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
@@ -238,18 +237,9 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
 
   // Read the cross-sections from files
   ReadXSecsFromFiles();
-  
-  // if the user has requested an exact position, use that one
-  if(user_position_x!=0 || 
-     user_position_y!=0 || 
-     user_position_z!=0) {
-    detx = user_position_x;
-    dety = user_position_y;
-    detz = user_position_z;
-  }
 
   // Otherwise Set detector coordinates based on requested detector location
-  else if(location=="LBNEND") {
+  if(location=="LBNEND") {
     detx = 0.0;
     dety = 0.0;
     detz = 57400.0;
@@ -270,7 +260,7 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
     input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
     input_flux_dir = input_flux_dir + "/";
   }
- 
+
   std::vector<std::string> fFileVec;
 
   
@@ -278,14 +268,13 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
     
     // convert index into zero-padded string
     std::ostringstream ss;
-    ss << std::setw( 3 ) << std::setfill( '0' ) << i;
+    ss << std::setw( 5 ) << std::setfill( '0' ) << i;
     std::string index_string = ss.str();
     
     std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string+".root";
-  
+
     if(isDk2nu)
       flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_dk2nu_"+index_string+".root";
-
 
     // check that the file exists and is a valid root file
     TFile f(flux_file.c_str());
@@ -311,14 +300,15 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   end_convert << start_index + n_files;
   end_index_string = end_convert.str();
   
-  // if someone is making files from someone else's flux files
+   // if someone is making files from someone else's flux files
   // he/she probably wants to write to his own directory
   // instead of someone else's
-  std::string output_user = getenv("USER");
-  std::string output_flux_dir = "/dune/data/users/"+output_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-  if(on_grid)
-    output_flux_dir = input_flux_dir;
-  system(("mkdir -p "+output_flux_dir).c_str());
+  std::string output_flux_dir = input_flux_dir;
+  if(!on_grid) {
+    std::string output_user = getenv("USER");
+    output_flux_dir = "/dune/data/users/"+output_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+    system(("mkdir -p "+output_flux_dir).c_str());
+  }
 
   ffilename = output_flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current;
 
@@ -458,9 +448,7 @@ void eventRates::Init(TTree *tree)
    else {
      dk2nu = new bsim::Dk2Nu;
      fChain->SetBranchAddress("dk2nu",&dk2nu);
-     std::cout<<"dk2nu"<<*dk2nu<< std::endl;
      fChain->GetEntry(0);
-     std::cout<<"dk2nu"<<*dk2nu<< std::endl;
    }
    Notify();
 }

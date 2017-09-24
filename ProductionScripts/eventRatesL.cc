@@ -1308,10 +1308,7 @@ double eventRates::GetXSec( double nu_type,
   }
 
   return thexsec;
-
-
-
-}
+}  
 
 
 void eventRates::ReadXSecsFromFiles() {
@@ -1353,7 +1350,7 @@ void eventRates::ReadXSecsFromFiles() {
 	//assert(0);
       }
       else {
-	cout << " Opened "<<filename[i] << endl;
+	cout << " Opened "<<filename[i] << "."<<endl;
       }
       double row[2];
       fnlines = 0;
@@ -1372,12 +1369,13 @@ void eventRates::ReadXSecsFromFiles() {
       fdat_file[i].close();
     }
   }
+  std::cout<<"finished reading cross section files"<<std::endl;
 }
-
+ 
 double eventRates::GetOscillatedNeutrinoType(double E) {
 
   
-  int flavbefore = 0;
+  int flavbefore = 0;  
   const int    nue     =  53;
   const int    nuebar  =  52;
   const int    numu    =  56;
