@@ -1,3 +1,4 @@
+
 //////////////////////////////////////////////////////////
 // Created by L. Loiacono
 // Modified by L. Fields
@@ -267,14 +268,17 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   for(int i = start_index; i< start_index+n_files; i++) {
     
     // convert index into zero-padded string
-    std::ostringstream ss;
-    ss << std::setw( 5 ) << std::setfill( '0' ) << i;
-    std::string index_string = ss.str();
+    std::ostringstream ss_5;
+    std::ostringstream ss_3;
+    ss_5 << std::setw( 5 ) << std::setfill( '0' ) << i;
+    ss_3 << std::setw( 3 ) << std::setfill( '0' ) << i;
+    std::string index_string_5 = ss_5.str();
+    std::string index_string_3 = ss_3.str();
     
-    std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string+".root";
+    std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_3+".root";
 
     if(isDk2nu)
-      flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_dk2nu_"+index_string+".root";
+      flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_dk2nu_"+index_string_5+".root";
 
     // check that the file exists and is a valid root file
     TFile f(flux_file.c_str());
