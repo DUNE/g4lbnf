@@ -14,6 +14,7 @@
 #include <assert.h>
 #include <TGaxis.h>
 #include <TParameter.h>
+   
  
 #ifndef __CINT__ // hide header stuff from CINT, assume load_dk2nu.C run first
 #include "dk2nu/tree/dk2nu.h"
@@ -498,16 +499,21 @@ void eventRates::Loop()
       double fluxwghtsomedet = (detectorwghtatsomedet*Nimpwt/3.1415)*(refpot/fTotalPOT);
       // Multiply flux weights by cross sections to get event rate weights
 
-      std::string current_string = "CC";
+      std::string current_string = "NC";
       double cceventratewghtsomedet       = fluxwghtsomedet * GetXSec((double)Ntype,nuenergyatsomedet,current_string);
 
       current_string = "NC";
       double nceventratewghtsomedet       = fluxwghtsomedet * GetXSec(Ntype,nuenergyatsomedet,current_string);
 
       // Get Oscillated Flavor 
-      int Ntype_osc = GetOscillatedNeutrinoType(nuenergyatsomedet);
+      int Ntype_osc = GetOscillatedNeutrinoType(Ntype,nuenergyatsomedet);
 
+      current_string = "CC";
+      double cceventratewghtsomedet_osc       = fluxwghtsomedet * GetXSec((double)Ntype_osc,nuenergyatsomedet,current_string);
+      current_string = "NC";
+      double nceventratewghtsomedet_osc       = fluxwghtsomedet * GetXSec(Ntype_osc,nuenergyatsomedet,current_string);
       ///
+
       //Now fill the histograms
       //by neutrino type
       //
@@ -558,7 +564,7 @@ void eventRates::Loop()
 	 fhNuEBarFlux_Globes-> Fill(nuenergyatsomedet, fluxwghtsomedet);
       }
       
-      if(Ntype == 58 || Ntype==16)
+      if(Ntype == 59 || Ntype==16)
       {
 	 fhNuTauFlux -> Fill(nuenergyatsomedet, fluxwghtsomedet);
 	 fhNuTauCCEventRate -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
@@ -584,60 +590,60 @@ void eventRates::Loop()
       if(Ntype_osc == 56 || Ntype_osc==14)
       {
 	 fhNuMuFluxOsc -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuMuCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuMuNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuMuCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuMuNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 	 fhNuMuFluxOsc_FastMC -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuMuCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuMuNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuMuCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuMuNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
       }
       if(Ntype_osc == 55 || Ntype_osc==-14)
       {
 	 fhNuMuBarFluxOsc -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuMuBarCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuMuBarNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuMuBarCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuMuBarNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 	 fhNuMuBarFluxOsc_FastMC -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuMuBarCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuMuBarNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuMuBarCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuMuBarNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 
       }
       if(Ntype_osc == 53 || Ntype_osc==12)
       {
 	 fhNuEFluxOsc -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuECCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuENCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuECCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuENCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 	 fhNuEFluxOsc_FastMC -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuECCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuENCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuECCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuENCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
       }
       if(Ntype_osc == 52 || Ntype_osc==-12)
       {
 	 fhNuEBarFluxOsc -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuEBarCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuEBarNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuEBarCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuEBarNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 	 fhNuEBarFluxOsc_FastMC -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuEBarCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuEBarNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuEBarCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuEBarNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 
       }
       
-      if(Ntype_osc == 58  || Ntype_osc==16)
+      if(Ntype_osc == 59  || Ntype_osc==16)
       {
 	 fhNuTauFluxOsc -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuTauCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuTauNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuTauCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuTauNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 	 fhNuTauFluxOsc_FastMC -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuTauCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuTauNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuTauCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuTauNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 
       }
-      if(Ntype_osc == 59 || Ntype_osc==-16)
+      if(Ntype_osc == 58 || Ntype_osc==-16)
       {
 	 fhNuTauBarFluxOsc -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuTauBarCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuTauBarNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuTauBarCCEventRateOsc -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuTauBarNCEventRateOsc -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
 	 fhNuTauBarFluxOsc_FastMC -> Fill(nuenergyatsomedet, fluxwghtsomedet);
-	 fhNuTauBarCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
-	 fhNuTauBarNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
+	 fhNuTauBarCCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, cceventratewghtsomedet_osc);
+	 fhNuTauBarNCEventRateOsc_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet_osc);
       }
    }//end loop over entries
 
@@ -1006,8 +1012,8 @@ double eventRates::GetWeight(const std::vector<double> xdet,
    int    nuebar  =  52;
    int    numu    =  56;
    int    numubar =  55;
-   int    nutau    =  58; // is this right?
-   int    nutaubar =  59; // is this right?
+   int    nutau    =  59; // is this right?
+   int    nutaubar =  58; // is this right?
    int    muplus  =  5;
    int    muminus =  6;
    if(isDk2nu) {
@@ -1252,10 +1258,12 @@ double eventRates::GetXSec( double nu_type,
   }
 
   int file_index=0;
-  if (nu_type == 52) file_index = 0;
-  if (nu_type == 53) file_index = 1;
-  if (nu_type == 55) file_index = 2;
-  if (nu_type == 56) file_index = 3;
+  if (nu_type == 52) file_index = 0; // nuebar
+  if (nu_type == 53) file_index = 1; // nue
+  if (nu_type == 55) file_index = 2; // numubar
+  if (nu_type == 56) file_index = 3; // numu
+  if (nu_type == 58) file_index = 4; // nutaubar
+  if (nu_type == 59) file_index = 5; // nutau
 
   int current_index = 0;
   if( current == "NC")
@@ -1291,16 +1299,18 @@ double eventRates::GetXSec( double nu_type,
     // if not, find the xsections for energy values immendiately above and 
     // below the requested energy
     int energy_index = 0;
-    for(int i = 0; i< fnlines-1; i++)
+    for(int i = 0; i< fnlines-1; i++) {
       if( nu_energy > f_e_arr[i][file_index][current_index] && 
 	  nu_energy < f_e_arr[i+1][file_index][current_index]) {
 	energy_index = i;
 	break;
       }
+    }
 
     double sig1 = f_xsec_arr[energy_index][file_index][current_index];
     double sig2 = f_xsec_arr[energy_index+1][file_index][current_index];
-	
+
+
     thexsec = sig1 + ((sig2 - sig1)/(f_e_arr[energy_index+1][file_index][current_index]-f_e_arr[energy_index][file_index][current_index]))*(nu_energy - f_e_arr[energy_index][file_index][current_index]);
     thexsec = thexsec * nu_energy;
 
@@ -1326,53 +1336,58 @@ void eventRates::ReadXSecsFromFiles() {
       charge = "nc";
     }
 
-    const int narr=4;
+    const int narr=6;
     string suffix[narr];
     if (current == 1) {
       suffix[0] = "_nuebar.dat";
       suffix[1] = "_nue.dat";
       suffix[2] = "_numubar.dat";
       suffix[3] = "_numu.dat";
+      suffix[4] = "_nutaubar.dat";
+      suffix[5] = "_nutau.dat";
     } else if (current==2) {
-      suffix[0] = "_numubar.dat";
-      suffix[1] = "_numu.dat";
+      suffix[0] = "_nuebar.dat";
+      suffix[1] = "_nue.dat";
       suffix[2] = "_numubar.dat";
       suffix[3] = "_numu.dat";
+      suffix[4] = "_nutaubar.dat";
+      suffix[5] = "_nutau.dat";
     }
+  
     string filename[narr];
-    for (int i=0; i<narr; i++) {
-      filename[i] = "xsec_"+charge+suffix[i];
-      string tmpfilename = base + filename[i];
+    for (int flavor=0; flavor<narr; flavor++) {
+      filename[flavor] = "xsec_"+charge+suffix[flavor];
+      string tmpfilename = base + filename[flavor];
       
-      fdat_file[i].open(tmpfilename.c_str());
-      if (fdat_file[i].fail()) {
-	cout << " File not found: " << filename[i] << endl;
+      fdat_file[flavor].open(tmpfilename.c_str());
+      if (fdat_file[flavor].fail()) {
+	cout << " File not found: " << filename[flavor] << endl;
 	//assert(0);
       }
       else {
-	cout << " Opened "<<filename[i] << "."<<endl;
+	cout << " Opened "<<filename[flavor] << "."<<endl;
       }
       double row[2];
       fnlines = 0;
       
-      while ( fdat_file[i] >> row[0] >> row[1] ) {
+      while ( fdat_file[flavor] >> row[0] >> row[1] ) {
 	
 	if (fnlines >= fnbins) {
 	  cout << " length of data file exceed array size. Fix me. " << filename << endl;
 	  assert(0);
 	}
 
-	f_e_arr[fnlines][i][current-1] = row[0];
-	f_xsec_arr[fnlines][i][current-1] = row[1];
+	f_e_arr[fnlines][flavor][current-1] = row[0];
+	f_xsec_arr[fnlines][flavor][current-1] = row[1];
 	fnlines++;
       }
-      fdat_file[i].close();
+      fdat_file[flavor].close();
     }
   }
   std::cout<<"finished reading cross section files"<<std::endl;
 }
  
-double eventRates::GetOscillatedNeutrinoType(double E) {
+double eventRates::GetOscillatedNeutrinoType(double ntype, double E) {
 
   
   int flavbefore = 0;  
@@ -1380,18 +1395,18 @@ double eventRates::GetOscillatedNeutrinoType(double E) {
   const int    nuebar  =  52;
   const int    numu    =  56;
   const int    numubar =  55;
-  const int    nutau    =  58; 
-  const int    nutaubar =  59;
+  const int    nutau    =  59; 
+  const int    nutaubar =  58;
   if(isDk2nu)
     Ntype = dk2nu->decay.ntype;
-  else if (Ntype == nuebar) flavbefore = -12;
-  else if (Ntype == numubar) flavbefore = -14;
-  else if (Ntype == nutaubar) flavbefore = -16;
-  else if (Ntype == nue) flavbefore = 12;
-  else if (Ntype == numu) flavbefore = 14;
-  else if (Ntype == nutau) flavbefore = 16;
+  else if (ntype == nuebar) flavbefore = -12;
+  else if (ntype == numubar) flavbefore = -14;
+  else if (ntype == nutaubar) flavbefore = -16;
+  else if (ntype == nue) flavbefore = 12;
+  else if (ntype == numu) flavbefore = 14;
+  else if (ntype == nutau) flavbefore = 16;
   else {
-    std::cout<<"WARNING: unrecognized neutrino type: "<<Ntype<<std::endl;
+    std::cout<<"WARNING: unrecognized neutrino type: "<<ntype<<std::endl;
   }
 
   osc::OscCalculator calculator;

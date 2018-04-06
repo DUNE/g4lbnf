@@ -208,16 +208,16 @@ public :
 
    void ReadXSecsFromFiles(  );
 
-   double GetOscillatedNeutrinoType(double E);
+   double GetOscillatedNeutrinoType(double ntype, double E);
 
 
  private:
 
-    std::ifstream fdat_file[4];
+    std::ifstream fdat_file[6];
     int fnbins;
     int fnlines;
-    double f_e_arr[1500][4][2]; // energy bins; neutrino type; CC/NC
-    double f_xsec_arr[1500][4][2]; // energy bins; neutrino type; CC/NC
+    double f_e_arr[1500][6][2]; // energy bins; neutrino type; CC/NC
+    double f_xsec_arr[1500][6][2]; // energy bins; neutrino type; CC/NC
    
 };
 

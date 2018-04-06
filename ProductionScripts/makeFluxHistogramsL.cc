@@ -4,7 +4,7 @@
 #include "eventRates.h"
  
 int main(int argc, char* argv[]) {
- 
+
   std::string user = std::string("beam"); 
   std::string version = std::string("v3r0p1");
   std::string macro = std::string("Nominal"); 
