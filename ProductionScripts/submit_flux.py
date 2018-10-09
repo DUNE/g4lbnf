@@ -67,6 +67,9 @@ parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
 parser.add_option("-s","--osg",dest="osg",action="store_true",help="Option to run on OSG.  Does not work yet", default=False) 
 parser.add_option("-t", "--notuples", dest="notuples",action="store_true",help="Don't write ntuple output",default=False)
 parser.add_option("-e","--test",dest="xtest",action="store_true",help="Option for running a test job.  Runs a little quicker",default=False)
+parser.add_option("-P","--ppfx_options",dest="ppfx_options",action="store_true",
+		  help="Create ppfx ntuples parallely with g4lbnf",default=False)
+parser.add_option("-M","--MODE",dest="MODE",help="specify the setup mode for ppfx (REF or OPT)",default="NA")
 
 (options, args) = parser.parse_args()
 
@@ -89,10 +92,36 @@ version="v3r5p4"
 #
 ###################################################
 g4lbne_executable=options.g4lbne_dir+"/g4lbnf";
-	
+ppfx_dir = options.g4lbne_dir+"/ppfx/";
+ppfx_executable = ppfx_dir+"bin/doReweight_dk2nu_dune"
 if not os.path.exists(g4lbne_executable):
     print "ERROR: I can't find a g4lbne executable at "+g4lbne_executable
     sys.exit()
+    
+ppfx_setup = options.g4lbne_dir+"/ppfx/setup_for_dune_cvmfs.sh "+options.MODE
+ppfx_xml = options.g4lbne_dir+"/ppfx/scripts/inputs_default.xml"
+if options.ppfx_options:
+        if not os.path.exists(ppfx_xml):
+	        print "ERROR: I cannot find the ppfx option file at "+ppfx_xml
+	        sys.exit()
+                if not os.path.exists(ppfx_setup):
+	                print "ERROR: I cannot find ppfx setup script at "+ppfx_setup
+	                sys.exit()
+
+if options.ppfx_options:
+        if not os.path.exists(options.g4lbne_dir+"/ppfx/setup_for_dune_cvmfs.sh"):
+                print "I can't find a ppfx setup at "+ppfx_setup
+                sys.exit()
+        mode=str(options.MODE)
+        print mode
+        if mode=="REF":
+                print "Reference mode for ppfx"
+        elif mode=="OPT":
+                print "Optimized mode for ppfx"
+        else:
+                print "Specify REF or OPT mode to execute ppfx setup script (option -M)"
+                sys.exit()
+
 
 g4lbne_setup=options.g4lbne_dir+"/setups/setup_g4lbne_cvmfs.sh"
 if not os.path.exists(g4lbne_setup):
@@ -129,7 +158,7 @@ print "Each job will have",options.n_events,"protons on target."
 print "Using macro template:",macro_template
 print "Output will be written to:",options.output_dir
 if options.notuples:
-    print "Will only write histogram output -- no nutples"
+    print "Will only write histogram output -- no ntuples"
 
 ###################################################
 #
@@ -142,7 +171,11 @@ output_wrapper_dir = "/pnfs/dune/scratch/users/"+os.getenv("USER")+"/fluxfiles/g
 output_executable_dir = "/pnfs/dune/scratch/users/"+os.getenv("USER")+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/executables/"
 flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/flux/"
 log_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/logfiles/"
-
+ppfx_flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/ppfx/"
+ppfx_hadron_dir = ppfx_flux_dir+"hadron/flux/"
+ppfx_hadron_log = ppfx_flux_dir+"hadron/logfiles/"
+ppfx_imap_dir = ppfx_flux_dir+"imap/flux/"
+ppfx_imap_log = ppfx_flux_dir+"imap/logfiles/"
 print "Creating",output_macro_dir
 if not os.path.exists(output_macro_dir):
     os.makedirs(output_macro_dir)
@@ -160,6 +193,25 @@ if not os.path.exists(flux_dir+"/histos/"):
 print "Creating",log_dir
 if not os.path.exists(log_dir):
     os.makedirs(log_dir)
+if options.ppfx_options:
+	print "Creating",ppfx_hadron_dir
+	if not os.path.exists(ppfx_hadron_dir):
+    	    os.makedirs(ppfx_hadron_dir)
+  	print "Creating",ppfx_hadron_log
+	if not os.path.exists(ppfx_hadron_log):
+    	    os.makedirs(ppfx_hadron_log)
+###########################################
+#
+#Uncomment the following lines if you want interaction map from ppfx
+#
+############################################
+"""	print "Creating",ppfx_imap_dir
+       	if not os.path.exists(ppfx_imap_dir):
+    	    os.makedirs(ppfx_imap_dir)
+	print "Creating",ppfx_imap_log
+	if not os.path.exists(ppfx_imap_log):
+    	    os.makedirs(ppfx_imap_log)
+"""
 
 if not os.path.exists(output_macro_dir):
     print "ERROR: could not create macro directory: "+output_macro_dir
@@ -180,7 +232,26 @@ if not os.path.exists(flux_dir):
 if not os.path.exists(log_dir):
     print "ERROR: could not create log directory: "+log_dir
     sys.exit()
+if options.ppfx_options:
+    if not os.path.exists(ppfx_hadron_dir):
+        print "ERROR: could not create macro directory: "+ppfx_hadron_dir
+        sys.exit()
+    if not os.path.exists(ppfx_hadron_log):
+        print "ERROR: could not create macro directory: "+ppfx_hadron_log
+        sys.exit()
 
+###########################################
+#
+#Uncomment the following lines if you want interaction map from ppfx
+#
+############################################        
+"""	if not os.path.exists(ppfx_imap_flux):
+		print "ERROR: could not create flux directory: "+ppfx_imap_flux
+    	sys.exit()
+
+	if not os.path.exists(ppfx_imap_log):
+   	    print "ERROR: could not create log directory: "+ppfx_imap_log
+		sys.exit()"""
 os.chmod(output_macro_dir,0777)
 os.chmod(output_executable_dir,0777)
 os.chmod(output_wrapper_dir,0777)
@@ -199,7 +270,12 @@ if not options.interactive:
 ###################################################
 cwd = os.getcwd()
 os.chdir(options.g4lbne_dir)
-os.system("tar -czf local_install.tar.gz ProductionScripts CMakeFiles shared_libraries g4lbnf build setups g4lbnfCint_rdict.pcm include locations")
+if not options.ppfx_options:
+        os.system("tar -czf local_install.tar.gz ProductionScripts CMakeFiles shared_libraries g4lbnf build setups g4lbnfCint_rdict.pcm include locations")
+else:
+        #and we assume that we also need ppfx..assumes that ppfx is installed in ppfx directory 
+        os.system("tar -czf local_install.tar.gz ProductionScripts CMakeFiles shared_libraries g4lbnf build setups g4lbnfCint_rdict.pcm include locations ppfx" )
+
 executable_file = output_executable_dir+"g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.mode)+".tar.gz"
 if os.path.exists(executable_file):
 	os.remove(executable_file)
@@ -213,7 +289,6 @@ os.remove("local_install.tar.gz")
 #
 ###################################################
 file_prefix = "g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.mode)
-
 for i in range(int(options.first_job),int(options.last_job)+1):
 
     if 1>0:
@@ -259,18 +334,21 @@ for i in range(int(options.first_job),int(options.last_job)+1):
 if 1>0:
 
     script_filename = output_wrapper_dir+os.path.basename(macro_template).replace(".mac",".sh")
-
+    
     if os.path.exists(script_filename):
 	    os.remove(script_filename)
 
-    wrapper = open(script_filename, 'w')
+            
 
+    wrapper = open(script_filename, 'w')
     on_grid = "true";
     if(options.interactive):
         on_grid = "false";
 	wrapper.write("source "+g4lbne_setup+" \n\n")
+                
     else:
 	    local_g4lbne_setup = "setups/"+os.path.basename(g4lbne_setup)
+            local_ppfx_setup = "ppfx/"+os.path.basename(ppfx_setup)
 	    local_tar_path = "$_CONDOR_SCRATCH_DIR/"+os.path.basename(executable_file)
 	    wrapper.write("source /cvmfs/fermilab.opensciencegrid.org/products/common/etc/setups \n\n")
 
@@ -291,15 +369,24 @@ if 1>0:
     wrapper.write("export padded_run_number5=`printf \"%05g\" $(($PROCESS+"+offset+"))` \n")
     wrapper.write("\nenv\n\n")
     new_macro_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac","_${padded_run_number}.mac")
-
+    print output_macro_dir
+    #sys.exit()
     local_macro_path = os.path.basename(new_macro_filename)
 
     local_g4lbne_executable = "g4lbnf"
+    local_ppfx_executable = "ppfx/bin/doReweight_dk2nu_dune"
+    local_ppfx_xml = "ppfx/scripts/inputs_default.xml"
 
     local_histomaker_macro = "ProductionScripts/makeFluxHistogramsL";
 
     if options.interactive:
 	    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
+            if options.ppfx_options:
+                    dk2nu_output = file_prefix+"_${padded_run_number5}.dk2nu.root";
+                    ppfx_ndhisto_output = "histos_"+file_prefix+"_LBNFND_ppfx_${padded_run_number5}.root";
+                    wrapper.write("source "+ppfx_setup+"\n\n")
+                    wrapper.write("echo $PWD") #need to figure out where i am usually
+                    wrapper.write(ppfx_executable+" "+flux_dir+dk2nu_output+" "+ppfx_hadron_dir+ppfx_ndhisto_output+" "+ppfx_xml+"\n\n")
     else:
 	    wrapper.write("ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n\n")
 	    wrapper.write("if [ -f "+local_macro_path+" ];\n")
@@ -309,6 +396,7 @@ if 1>0:
 	    wrapper.write('   echo "'+local_macro_path+' does not exit.  Exiting."\n')
 	    wrapper.write("   exit 1 \n")
 	    wrapper.write("fi \n\n")
+                   
 
 
 
@@ -322,6 +410,8 @@ if 1>0:
     fdfmchisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_fastmc.root";
     ndglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND_globes_flux.txt";
     fdglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_globes_flux.txt";
+    ppfx_ndhisto_output = "histos_"+file_prefix+"_LBNFND_ppfx_${padded_run_number5}.root";
+    ppfx_fdhisto_output = "histos_"+file_prefix+"_LBNFFD_ppfx_${padded_run_number5}.root";
     
     if not options.notuples:
 	    wrapper.write("if [ -f "+temp_dir+ntuple_output+" ];\n")
@@ -339,6 +429,12 @@ if 1>0:
     # make histograms
     wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
     wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEFD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
+    if options.ppfx_options:
+            wrapper.write("source "+local_ppfx_setup)
+            wrapper.write("  "+local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_ndhisto_output+" "+local_ppfx_xml+"\n")
+            wrapper.write("  "+local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_fdhisto_output+" "+local_ppfx_xml+"\n")
+            
+                          
 
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
 
@@ -373,6 +469,15 @@ if 1>0:
     wrapper.write("then\n")
     wrapper.write("   ifdh cp -D "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+"\n")
     wrapper.write("fi \n")
+    if options.ppfx_options:          
+            wrapper.write("if [ -f "+temp_dir+ppfx_ndhisto_output+" ];\n")
+            wrapper.write("then\n")
+            wrapper.write("  ifdh cp -D "+ temp_dir+ppfx_ndhisto_output+" "+ppfx_hadron_dir+"\n")
+            wrapper.write("fi \n")
+            wrapper.write("if [ -f "+temp_dir+ppfx_fdhisto_output+" ];\n")
+            wrapper.write("then\n")
+            wrapper.write("  ifdh cp -D "+temp_dir+ppfx_fdhisto_output+" "+ppfx_hadron_dir+"\n")
+            wrapper.write("fi\n")
 
     #wrapper.write("ifdh cp -D "+outfiles+" "+flux_dir+"/histos/"+"\n")
     wrapper.write("echo 'ALL DONE'\n")
@@ -394,15 +499,17 @@ if 1>0:
         os.remove(fdhisto_output);
     if os.path.exists(ndfmchisto_output):
         os.remove(ndfmchisto_output);
+        
     if os.path.exists(fdfmchisto_output):
         os.remove(fdfmchisto_output);
     if os.path.exists(ndglobeshisto_output):
         os.remove(ndglobeshisto_output);
     if os.path.exists(fdglobeshisto_output):
         os.remove(fdglobeshisto_output);
+
+        
         
     print "logfile",logfile
-
     # Submit the job
     if options.interactive:
 	    print "type "+script_filename+" to execute"
