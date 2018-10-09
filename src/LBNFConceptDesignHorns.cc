@@ -116,6 +116,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     // to the upstream Current Equalizer section. 
     //
     G4String aNStrTmp0("LBNFConceptHornAICFlangeUpstr");
+    fHorn1IC.push_back(aNStrTmp0);    
     const double radOutOuterCondInner = 220.*CLHEP::mm ; // in reality, a bit smaller, but it does not matter 
     // Ustream of the target. 
     G4Tubs* aVolICBulk = new G4Tubs(aNStrTmp0,  
@@ -131,6 +132,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double lengthICCyl = 1170*CLHEP::mm - 0.005*CLHEP::mm;
     const double radInnerOuter = radInnerInnerCyl + thickInner;
     G4String aNStrTmp("LBNFConceptHornAICCyl"); 
+    fHorn1IC.push_back(aNStrTmp);
     const double zZeroLocalCoord = zStartUpstrIOC + radOuterUpstIO + 0.1*CLHEP::mm;
 //    std::cerr << " ............. zZeroLocalCoord " << zZeroLocalCoord << " zStartUpstrIOC " << zStartUpstrIOC << std::endl;
     G4Tubs* aVolIC0GT = new G4Tubs(aNStrTmp,  
@@ -150,6 +152,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double lengthTaperedIC1 = 992.3*CLHEP::mm; // Minor correction, August 12 2016.., from 56 to this  
     rTmps[1] = 33*CLHEP::mm;
     aNStrTmp = std::string("LBNFConceptHornAICTaper");
+    fHorn1IC.push_back(aNStrTmp);    
     G4Cons* aVolIC1GCon = 
       new G4Cons(aNStrTmp, rTmps[0], rTmps[0]+thickInnerIC1,
                            rTmps[1], rTmps[1]+thickInnerIC1, 0.5*lengthTaperedIC1, 
@@ -168,6 +171,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double radRingSpiderSuppICInner = radInnerInnerCyl + thickInner + 0.010*CLHEP::mm;
     const double radRingSpiderSuppICOuter = 52.5; // drawing/part 10068382
     aNStrTmp = std::string("LBNFConceptHornARingSuppIC0"); 
+    fHorn1IC.push_back(aNStrTmp);    
     G4Tubs* aVolIC0SGT = new G4Tubs(aNStrTmp, radRingSpiderSuppICInner,radRingSpiderSuppICOuter,
                         0.5*lengthRingSpiderSuppIC, 0.0, 360.0*CLHEP::degree); 
     G4LogicalVolume *aVolIC0SG = new G4LogicalVolume(aVolIC0SGT, myAlumIC, aNStrTmp);
@@ -184,6 +188,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double radRingWeldIC0toICOuter = radRingWeldIC0toICInner + 1.25*CLHEP::mm; // Approximate guess. 
     // We place the weld on top of the water layer.. Unphysical, evidently, but not a big mistake.. 
     aNStrTmp = std::string("LBNFConceptHornAWeldIC0toIC1"); 
+    fHorn1IC.push_back(aNStrTmp);     
     G4Tubs* aVolIC0WGT = new G4Tubs(aNStrTmp, radRingWeldIC0toICInner, radRingWeldIC0toICOuter,
                         0.5*lengthWeldIC0toIC1, 0.0, 360.0*CLHEP::degree); 
     G4LogicalVolume *aVolIC0WG = new G4LogicalVolume(aVolIC0WGT, myAlumIC, aNStrTmp);
@@ -208,6 +213,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     for (size_t kPhi = 0; kPhi != nSegDownstrIO; kPhi++ ) {
       std::ostringstream aNStrStr; aNStrStr << "LBNFConceptHornADownstrIOSect" << kPhi; 
       std::string aNStr(aNStrStr.str());
+      fHorn1IC.push_back(aNStr);     
       const double phi0 = phiStartInnerDownstrtIO + kPhi*deltaPhiDownstrIO + 1.0e-5;
       const double phi1 = phi0 + deltaPhiDownstrIO - 2.0e-5;
       zTmps[0] = zCenterDownstrtIO + radInnerDownstrtIO*std::sin(phi0);
@@ -521,6 +527,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
     for (size_t kPhi = 0; kPhi != nSegUpstrIO; kPhi++ ) {
       std::ostringstream aNStrStr; aNStrStr <<  header << "UpstrIOSect" << kPhi; 
       std::string aNStr(aNStrStr.str());
+       fHorn2IC.push_back(aNStr);     
       const double phi0 = kPhi*deltaPhiUpstrIO + 1.0e-5;
       const double phi1 = phi0 + deltaPhiUpstrIO - 2.0e-5;
       zTmps[0] = zStartUpstrIOC + radOuterUpstIO - radOuterUpstIO*std::sin(phi1);
@@ -553,6 +560,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       const double radInnerICFl = 634.*CLHEP::mm; 
       const double radOuterICFlTr = radInnerICFl + 10.0*(1.0- M_PI/4.); // approximate. Exact shape is a cylinder - torus. 
       std::string  aNStrTmp0(header); aNStrTmp0 += std::string("ICFlUtr");
+      fHorn1IC.push_back(aNStrTmp0);      
       G4Tubs* aVolICFlG0 = new G4Tubs(aNStrTmp0, radInnerICFl, radOuterICFlTr,  
                         0.5*thickUpstrICFlangeTr, 0.0, 360.0*CLHEP::degree); 
       G4LogicalVolume *aVolICFlGL0 = new G4LogicalVolume(aVolICFlG0, myAlumIC, aNStrTmp0);
@@ -1016,6 +1024,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       for (size_t kPhi = 0; kPhi != nSegDownstrIO; kPhi++ ) {
         std::ostringstream aNStrStr; aNStrStr << header << "DownstrIOSect" << kPhi; 
         std::string aNStr(aNStrStr.str());
+	fHorn2IC.push_back(aNStr);	
         const double phi0 = phiStartInnerDownstrtIO + kPhi*deltaPhiDownstrIO + 1.0e-5;
         const double phi1 = phi0 + deltaPhiDownstrIO - 2.0e-5;
         zTmps[0] = zCenterDownstrtIO + radInnerDownstrtIO*std::sin(phi0);
@@ -1093,6 +1102,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
       zTmps[3] = zTmps[2];
       rTmps[3] = rTmps[0];
       std::string  aNStrTmpO(header); aNStrTmpO += std::string("ICDwnstrFlA");
+      fHorn2IC.push_back(aNStrTmpO);      
       G4GenericPolycone* aVolDwnstrFlA =
 	   new G4GenericPolycone(aNStrTmpO, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
       G4LogicalVolume *aVolDwnstrFlAG = new G4LogicalVolume(aVolDwnstrFlA, myAlumOC, aNStrTmpO);
@@ -1816,6 +1826,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
      for (size_t kPhi = 0; kPhi != nSegUpstrIO; kPhi++ ) {
       std::ostringstream aNStrStr; aNStrStr <<  header << "UpstrIOSect" << kPhi; 
       std::string aNStr(aNStrStr.str());
+      fHorn2IC.push_back(aNStr);      
       const double phi0 = kPhi*deltaPhiUpstrIO + 1.0e-5;
       const double phi1 = phi0 + deltaPhiUpstrIO - 2.0e-5;
       zTmps[0] = zStartUpstrIOC + radOuterUpstIO - radOuterUpstIO*std::sin(phi1);
@@ -2172,6 +2183,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
       for (size_t kPhi = 0; kPhi != nSegDownstrIO; kPhi++ ) {
         std::ostringstream aNStrStr; aNStrStr << header << "DownstrIOSect" << kPhi; 
         std::string aNStr(aNStrStr.str());
+	fHorn2IC.push_back(aNStr);	
         const double phi0 = phiStartInnerDownstrtIO + kPhi*deltaPhiDownstrIO + 1.0e-5;
         const double phi1 = phi0 + deltaPhiDownstrIO - 2.0e-5;
         zTmps[0] = zCenterDownstrtIO + radInnerDownstrtIO*std::sin(phi0);
