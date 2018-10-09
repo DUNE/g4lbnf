@@ -961,7 +961,7 @@ void LBNEVolumePlacements::PlaceFinalRALTarget(G4PVPlacement *mother) {
         G4ThreeVector posTmp; posTmp[1] = 0.;  posTmp[1] = 0.;  
 		  
 	posTmp[2] = fParams[2]/2. - fTargetOutHeContTubeStraightLength/2.;	  
-		
+	//std::cout<<"Placing RAL-Target "<<posTmp[2]*CLHEP::mm<<std::endl;		
 	new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, fCurrent, 
 				    G4String("TargetSimpleCylinder_P"), 
