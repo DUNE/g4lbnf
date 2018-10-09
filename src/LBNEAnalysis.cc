@@ -418,7 +418,9 @@ void LBNEAnalysis::fillDkMeta() {
             static_cast<const LBNEDetectorConstruction*> (theRunManager->GetUserDetectorConstruction());
      oStrStr << "Current-" << pDet->GetHornCurrent()/(CLHEP::ampere*1000.); //in kAmp
     // fDkMeta->horncfg = oStrStr.str();
-    fDkMeta->horncfg = std::string("230i");
+     oStrStr << "Current-" << pDet->GetHornCurrent()/(CLHEP::ampere*1000.); //in kAmp    
+   // fDkMeta->horncfg = std::string("230i");
+   fDkMeta->horncfg = pDet->GetHornCurrent()/(CLHEP::ampere*1000.);
    }
   // fDkMeta->dkvolcfg = plManager->GetDecayPipeGas();
   std::cout<<"GetDecayPipeGas() "<<plManager->GetDecayPipeGas()<<std::endl;
@@ -1039,7 +1041,11 @@ std::vector<G4VTrajectory*>& history)
        for(size_t j = 0;j!=Horn2ICList.size();j++){
        if(volname==Horn2ICList.at(j))volname="Horn2IC";
        }
-       if(volname=="TargetNoSplitSegmentLeft"||volname=="TargetNoSplitSegmentRight")volname="TargetNoSplitSegment"; 
+       //if(volname=="TargetNoSplitSegmentLeft"||volname=="TargetNoSplitSegmentRight")volname="TargetNoSplitSegment"; 
+       //below changes are made because of the naming convention in the ppfx-ral
+        if(volname=="TargetUpstrDownstrSegmentRight"||volname=="TargetUpstrDownstrSegmentLeft"||volname=="RAL-Target"){
+       volname="TargetNoSplitSegment";    //A. bashyal at leaset upto v3r5c, reference design      
+       }
        a.ivol = volname;
       // std::cout<<"volname "<<volname<<std::endl;
        a.imat = t->GetMaterialName1rst();
