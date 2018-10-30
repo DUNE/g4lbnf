@@ -391,7 +391,7 @@ void LBNEAnalysis::fillDkMeta() {
                         versionContext->GetBuildTimeStamp();   
    fDkMeta->physics = G4Version;
    fDkMeta->physcuts = theRunManager->GetPhysicsListName();
-   fDkMeta->tgtcfg = versionContext->GetMacroFileName();
+   fDkMeta->tgtcfg = "le00zdu";
    
    {
      std::ostringstream oStrStr; 
@@ -409,7 +409,7 @@ void LBNEAnalysis::fillDkMeta() {
      oStrStr << "-Pos" << (plManager->GetTargetSLengthGraphite() - 
                            plManager->GetTargetLengthIntoHorn() + 25.3*CLHEP::mm)/CLHEP::cm;
      oStrStr << "cm";
-     fDkMeta->tgtcfg = versionContext->GetMacroFileName();
+     fDkMeta->tgtcfg = "le00zdu";//versionContext->GetMacroFileName();
    }
    {
      std::ostringstream oStrStr;
