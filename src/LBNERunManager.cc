@@ -88,8 +88,16 @@ void LBNERunManager::InitializeGeometry() {
 }
 
 void LBNERunManager::InitializePhysics() {
-
+  std::cout<<G4State_PreInit<<"\t"<<G4State_Init<<"\t"<<G4State_Idle<<G4endl;
+  std::cout << " InitPhys::Geant4 is at stage " << G4StateManager::GetStateManager()->GetCurrentState() << std::endl;
   if (fPhysicsInitializedHere) return;
+
+  //in g4.10.3 new state was introduced (see release notes: http://geant4-data.web.cern.ch/geant4-data/ReleaseNotes/ReleaseNotes4.10.3.html
+  //code crashes here with g4.10.3
+  //with previous version of geant4 stage was PreInit (0) here, while now it is Init
+  std::cout << " Before::Geant4 is at stage " << G4StateManager::GetStateManager()->GetCurrentState() << std::endl;
+  G4StateManager* stateManager = G4StateManager::GetStateManager();
+  stateManager->SetNewState(G4State_PreInit);
 
   G4PhysListFactory factory;
   G4VModularPhysicsList *phys = 0;
@@ -104,7 +112,8 @@ void LBNERunManager::InitializePhysics() {
   this->SetUserAction(new LBNEPrimaryGeneratorAction);
 
   G4RunManager::InitializePhysics();
-   
+
+  std::cout << " After::Geant4 is at stage " << G4StateManager::GetStateManager()->GetCurrentState() << std::endl;
   G4UImanager* UI = G4UImanager::GetUIpointer();
 // ---> April 2006. D.Jaffe modifications to set K0L,K+,K- branching fractions
 
