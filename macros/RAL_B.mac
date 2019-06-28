@@ -1,0 +1,44 @@
+# Example macro for RAL single cantilevered 1.6 m target (option B)
+
+/LBNE/det/UseConceptDesignOptimEngineered True
+
+/LBNE/det/UseSimpleCylindricalTarget True
+/LBNE/det/Use1p2MWSmallTgt False
+/LBNE/det/UseRALTGTv1 True
+
+/LBNE/det/InstallRALShortTarget True
+/LBNE/det/RALSimpleTargetLength 1600.000 mm
+/LBNE/det/RALTargetRadius 8.0 mm
+/LBNE/det/InstallDownstTargetSupport False
+
+/LBNE/det/seHornCurrent 293 kA
+
+/LBNE/det/construct
+/run/initialize
+
+/LBNE/generator/beamSigmaX 2.667 mm
+/LBNE/generator/beamSigmaY 2.667 mm
+/LBNE/primary/protonMomentum 120.0 GeV
+/event/verbose 0
+/tracking/verbose 0
+/LBNE/run/SetSelectionByImportanceWeight True
+/LBNE/run/setRunID 1
+/LBNE/rndm/setRndmSeed 3
+/LBNE/run/NEvents 10
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName AA_Dk2nu
+/LBNE/output/OutputNtpFileName output
+
+/vis/wormPlot/xAxis 0.0 0.0 1.0
+/vis/wormPlot/yAxis 0.0 1.0 0.0
+/vis/wormPlot/xMin 0.0 cm
+/vis/wormPlot/xMax 250.0 cm
+/vis/wormPlot/yMin -10.0 cm
+/vis/wormPlot/yMax 10.0 cm
+/vis/wormPlot/xName "z(cm)"
+/vis/wormPlot/yName "y(cm)"
+/vis/wormPlot/createPlot geomZY.png
+
+/run/beamOn
+
+exit

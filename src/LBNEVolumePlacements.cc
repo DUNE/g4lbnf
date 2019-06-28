@@ -40,6 +40,8 @@
 #include "G4GeometryManager.hh"
 #include "G4FieldManager.hh"
 #include "G4SubtractionSolid.hh"
+#include "G4Ellipsoid.hh"
+#include "G4IntersectionSolid.hh"
 
 #include "G4RunManager.hh"
 #include "G4ExceptionSeverity.hh"
@@ -433,6 +435,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
    // John Back, Jan 2017 for 2nd target module option
    fUseTarget2Module = false; // default, overwrite with /LBNE/det/UseTargetModule
+   fTarget2MaterialName = G4String("Graphite"); // default, overwrite with /LBNE/det/Target2Material
    fTarget2Radius = 8.5*CLHEP::mm;
    fTarget2Length = 953.8*CLHEP::mm;
    // Specify the target module type: SAT, Cylinder
@@ -1324,10 +1327,21 @@ LBNEVolumePlacementData*
       if (name.find("TargetNoSplit") != std::string::npos) {
       
       	    if(fInstallRALShortTarget){
-   		 fTargetOutHeContTubeStraightLength = 1001*CLHEP::mm;
-    		 fTargetOutHeContTubeTaperedLength = 500*CLHEP::mm;
-    		 fTargetCTubeLength = 1500*CLHEP::mm;
-		 }
+		//fTargetOutHeContTubeStraightLength = 1001*CLHEP::mm;
+		//fTargetOutHeContTubeTaperedLength = 500*CLHEP::mm;
+		//fTargetCTubeLength = 1500*CLHEP::mm;
+
+		fTargetCTubeLength = fRALSimpleTargetLength;
+		// Straight tube section. Was ~1m, now extended to be close to horn cone start
+		fTargetOutHeContTubeStraightLength = 1150.0*CLHEP::mm;
+		fTargetOutHeContTubeTaperedLength = fTargetCTubeLength - fTargetOutHeContTubeStraightLength + 1.0*CLHEP::mm;
+
+		// Set a minimum tapered section length if the target is too short
+		if (fTargetOutHeContTubeTaperedLength < 0.0) {
+		    fTargetOutHeContTubeTaperedLength = 10.0*CLHEP::mm;
+		}
+
+	    }
 
             std::cerr << " Using RAL configuration for the target and target cooling systems" << std::endl;
             
@@ -2750,18 +2764,47 @@ LBNEVolumePlacementData*
 	// We shift the Z position by half the length, such the relative definition is the same as for the other volumes. 
 	std::vector<double> zz(fMotherHorn1AllLengths);
 	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;
-//	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
-//	for (size_t k=0; k!= zz.size(); k++) 
-//	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
-        std::cerr << "   .... Total length HornPolyM1 " << info.fParams[2]; 
+	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
+	for (size_t k=0; k!= zz.size(); k++) 
+	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
+        std::cerr << "   .... Total length HornPolyM1 " << info.fParams[2] << std::endl; 
+
         G4GenericPolycone* aPCon = new G4GenericPolycone(volumeName, 0.*CLHEP::degree, 360.0*CLHEP::degree, static_cast<int>(fMotherHorn1AllLengths.size()), 
 	                                    &fMotherHorn1AllRads[0], &zz[0]);
 					    
-					    
-	if (fFillHornsWithArgon) {  				    
-           info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Argon")), volumeName); 
+	// We need to reduce the polycone radius to allow a gap for the He inlet for the double target
+	if (fDoubleRALTgt) {
+
+	    // Define the polygon shape to subtract: dimensions in mm
+	    double zArray[9] = {1061.5, 1072.9, 1084.3, 1095.6, 1107.0, 1118.4, 1129.8, 1141.2, 1152.55};
+	    double r1Arr[9] = {210.0, 210.0, 207.5, 205.0, 200.0, 190.0, 180.0, 160.0, 120.0};
+	    double r2Arr[9];
+	    for (int ii = 0; ii < 9; ii++) {
+		r2Arr[ii] = 697.3;
+	    }
+	    G4Polycone* subRegion = new G4Polycone("subRegion", 0.0, 360.0*CLHEP::degree, 9, zArray, r1Arr, r2Arr);
+
+	    // Length of generic polycone region
+	    double gpL = fMotherHorn1AllLengths[zz.size() - 1] - fMotherHorn1AllLengths[0];
+	    // Relative z position of the subtraction solid w.r.t the first generic polycone
+	    double subL = zArray[7] - zArray[0];
+	    double zSub = 0.0; //0.5*(gpL - subL);
+	    std::cout<<"gpL = "<<gpL<<", subL = "<<subL<<"; zSub = "<<zSub<<std::endl;
+
+	    G4SubtractionSolid* region = new G4SubtractionSolid("region", aPCon, subRegion, 0, G4ThreeVector(0.0, 0.0, zSub));
+
+	    if (fFillHornsWithArgon) {  				    
+		info.fCurrent = new G4LogicalVolume(region, G4Material::GetMaterial(std::string("Argon")), volumeName);
+	    } else {
+		info.fCurrent = new G4LogicalVolume(region, G4Material::GetMaterial(std::string("Air")), volumeName);
+	    }
+
 	} else {
-           info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Air")), volumeName); 
+	    if (fFillHornsWithArgon) {  				    
+		info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Argon")), volumeName); 
+	    } else {
+		info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Air")), volumeName); 
+	    }
 	}
 	const double lastCorrOnHorn1 = 9.99*CLHEP::mm*fHorn1LongRescale;
         info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - lastCorrOnHorn1; // Probably needs corrections.
@@ -3108,21 +3151,23 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget(G4PVPlacement *mother) {
 // 
    
     if (!fUseRALTGTv1){
-     if (fUse1p2MWSmallTgt || fUseCDR2015Optimized) {
-       std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, small NuMI tgt selected " << std::endl;
-       this->PlaceFinalSmallTarget1p2MW(mother);
-     } else {
-       std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, NuMI target, 4mm cooling tube, November 2016.  " << std::endl;        		       
-       this->PlaceFinalUpstrTarget1p2MW(mother);
-     }	
-     } 
-    else {
-    std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, Simple target, 8mm radius rod, June 2017.  " << std::endl;        		       
-    this->PlaceRALTGTv1(mother);}
+	if (fUse1p2MWSmallTgt || fUseCDR2015Optimized) {
+	    std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, small NuMI tgt selected " << std::endl;
+	    this->PlaceFinalSmallTarget1p2MW(mother);
+	} else {
+	    std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, NuMI target, 4mm cooling tube, November 2016.  " << std::endl;        		       
+	    this->PlaceFinalUpstrTarget1p2MW(mother);
+	}	
+    } else {
+	std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, Simple target, 8mm radius rod, June 2017.  " << std::endl;        		       
+       if (fDoubleRALTgt) {
+            // Two RAL targets, e.g. 2m split into 2 x 1m
+            this->PlaceDoubleRALTgt(mother);
+        } else {
+            this->PlaceRALTGTv1(mother);
+        }
 
-     
-     
-
+    }
 }
 
 void LBNEVolumePlacements::PrintAll() const {

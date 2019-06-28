@@ -209,7 +209,15 @@ void LBNEVolumePlacements::adaptRALTGTv1() {
     // The above is subject to change
     fHorn1RadialSafetyMargin = 0.25*CLHEP::mm;
     fRotVertical.set(CLHEP::HepRotationX(-90.0*CLHEP::deg));
-//    fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option. 
+//    fUseRoundedTargetFins = (fUse1p2MW) ? true : false; // If need be, we "back implement" for the 700 kW option.
+
+    // For the double target initialise the second core length, which can be changed via macro command
+    fTarget2Length = 980.0*CLHEP::mm;
+
+    // Initialise first and short single lengths
+    fTargetLength = 1500.0*CLHEP::mm;
+    if (fInstallRALShortTarget) {fRALSimpleTargetLength = 1500.0*CLHEP::mm;}
+
 }
 
 
@@ -942,15 +950,15 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
 
 void LBNEVolumePlacements::PlaceFinalRALTarget(G4PVPlacement *mother) {
 
-	std::vector<double> fParams(3,0.);
-	
-	
-	
+	std::vector<double> fParams(3,0.);		
+
 	fParams[1] = fRALTargetRadius;
 	fParams[2] = fRALSimpleTargetLength;
 
-	if (fInstallRALShortTarget){
-	fParams[2] = 1500*CLHEP::mm;}
+	//if (fInstallRALShortTarget){
+	    //fParams[2] = 1500*CLHEP::mm;
+	    //fParams[2] = fTargetCTubeLength;
+	//}
 	
 	std::string volumeName("RAL-Target");
 	
@@ -960,7 +968,10 @@ void LBNEVolumePlacements::PlaceFinalRALTarget(G4PVPlacement *mother) {
 	
         G4ThreeVector posTmp; posTmp[1] = 0.;  posTmp[1] = 0.;  
 		  
-	posTmp[2] = fParams[2]/2. - fTargetOutHeContTubeStraightLength/2.;	  
+	posTmp[2] = fParams[2]/2. - fTargetOutHeContTubeStraightLength/2.;
+
+	std::cout<<"Long RAL target: L = "<<fParams[2]<<", r = "<<fParams[1]<<", z0 = "<<posTmp[2]<<std::endl;
+
 	//std::cout<<"Placing RAL-Target "<<posTmp[2]*CLHEP::mm<<std::endl;		
 	new G4PVPlacement((G4RotationMatrix *) 0, 
 	                            posTmp, fCurrent, 

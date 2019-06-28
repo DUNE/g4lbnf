@@ -418,6 +418,9 @@ public:
   
   inline bool GetUseRALTGTv1() const { return fUseRALTGTv1; }
   inline void SetUseRALTGTv1(bool t) { fUseRALTGTv1 = t; }
+
+  inline bool GetDoubleRALTgt() const { return fDoubleRALTgt; }
+  inline void SetDoubleRALTgt(bool t) { fDoubleRALTgt = t; }
   
 //
   inline bool GetUseRoundedTargetFins() const { return fUseRoundedTargetFins; }
@@ -1098,6 +1101,7 @@ private:
    G4bool fUse1p2MW;
    G4bool fUse1p2MWSmallTgt;  // Used in conjunction with the NuMI horns 
    G4bool fUseRALTGTv1;
+   G4bool fDoubleRALTgt;
    // degsign, Feb. 2014 
 //
 // Improve accuracy of volumes in target, rounded fins, March 2014
@@ -1140,6 +1144,10 @@ private:
   std::vector<double> fMotherHorn1AllRads;
   std::vector<double> fMotherHorn1AllLengths; // [0] is the most upstream length. 
   std::vector<double> fMotherHorn1AllThick; 
+  
+  // For double target
+  std::vector<double> fMotherHorn1OutRads;
+
 // Extension to multiple Horns 
   std::vector< std::vector<double> > fMotherHornsAllRads;
   std::vector< std::vector<double> > fMotherHornsAllThick;
@@ -1198,6 +1206,7 @@ private:
   void PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother);
   void PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother);
   void PlaceRALTGTv1(G4PVPlacement *mother);
+  void PlaceDoubleRALTgt(G4PVPlacement *mother);
 
 // 
 // Simple target implementation.. 
@@ -1250,6 +1259,18 @@ private:
 
   // August 2015.. 
   inline double GetChaseWidthForLBNF() const { return fChaseWidthForLBNF;}
+
+
+
+  // Double RAL target 
+  // Create the individual target module volumes
+  LBNEVolumePlacementData* CreateDoubleTargetVol(const G4String &volName);
+  void PlaceUpstreamBaffle();
+  void PlaceTarget1();
+  void PlaceTarget2();
+  void PlaceDownstreamSupports();
+
+
 
   // John Back, March 2016, target module options, which includes the SAT
   // Also added mirror image 2nd target module options: Jan 2017
@@ -1429,10 +1450,12 @@ private:
   inline bool GetInstallRALShortTarget() const { return fInstallRALShortTarget; } 
   inline void SetInstallRALShortTarget(bool f) { fInstallRALShortTarget=f; }
   
-  inline double GetRALSimpleTargetLength()  const { return
-  fRALSimpleTargetLength; }
+  inline double GetRALSimpleTargetLength()  const {return fRALSimpleTargetLength;}
   inline void SetRALSimpleTargetLength(double l) {fRALSimpleTargetLength=l;}
   
+  inline double GetRALTargetRadius() const {return fRALTargetRadius;}
+  inline void SetRALTargetRadius(double r) {fRALTargetRadius = r;}
+
 };
 
 #endif

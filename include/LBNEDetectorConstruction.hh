@@ -210,6 +210,8 @@ private:
   G4Element *elN;
   G4Element *elO;
   G4Element *elFe;
+  G4Element *elSi;
+  G4Element *elAl;
   
   // Materials
   G4Material* Vacuum;

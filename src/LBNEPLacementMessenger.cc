@@ -25,7 +25,7 @@ LBNEPlacementMessenger::~LBNEPlacementMessenger() {
 LBNEPlacementMessenger::LBNEPlacementMessenger()
  {
 
-//   std::cerr << " LBNEPlacementMessenger::LBNEPlacementMessenger, contructor, starts " << std::endl;
+   //std::cerr << " LBNEPlacementMessenger::LBNEPlacementMessenger, contructor, starts " << std::endl;
    LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
    {
    fDecayPipeLength  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/decayPipeLength",this);
@@ -588,6 +588,15 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUseRALTGTv1->SetParameterName("UseRALTGTv1",true);
      fUseRALTGTv1->SetDefaultValue(false);
    }
+
+   { 
+     fDoubleRALTgt = new G4UIcmdWithABool("/LBNE/det/DoubleRALTgt", this);
+     G4String guidance("If true, the Rutherford accelerator lab double target will be adapted for 1.2 MW operation, preliminary design.   \n  ");
+     guidance += std::string("   \n ");
+     fDoubleRALTgt->SetGuidance(guidance);
+     fDoubleRALTgt->SetParameterName("DoubleRALTgt",true);
+     fDoubleRALTgt->SetDefaultValue(false);
+   }
    
    { 
      fUseRoundedTargetFins = new G4UIcmdWithABool("/LBNE/det/UseRoundedTargetFins", this);
@@ -927,7 +936,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
        guidance += std::string(" Default value: graphite \n  " );      
        fTarget2Material->SetGuidance(guidance);
        fTarget2Material->SetParameterName("Target2Material",true);
-       G4String value = volP->GetTargetMaterialName(); //  
+       G4String value = volP->GetTargetMaterialName(); //
        fTarget2Material->SetDefaultValue(value);
    }
    {
@@ -1069,6 +1078,15 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    fRALSimpleTargetLength->SetDefaultUnit ("mm");
    fRALSimpleTargetLength->SetUnitCandidates ("m mm");
    fRALSimpleTargetLength->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fRALTargetRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/RALTargetRadius", this);
+     fRALTargetRadius->SetGuidance("Radius of RAL target");
+     fRALTargetRadius->SetParameterName("RALTargetRadius", true);
+     double value = volP->GetRALTargetRadius();
+     fRALTargetRadius->SetDefaultValue(value);
+     fRALTargetRadius->SetDefaultUnit("mm");
+     fRALTargetRadius->AvailableForStates(G4State_PreInit);
    }
    { 
      fRemoveRALBafflet = new G4UIcmdWithABool("/LBNE/det/RemoveRALBafflet", this);
@@ -1454,7 +1472,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
       }
    }
    
-   
+
+   if (command == fDoubleRALTgt) {
+       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+       volP->SetDoubleRALTgt(cmdB->GetNewBoolValue(newValue.c_str()));
+       std::cout << "Enabling double RAL target" << std::endl;
+   }      
    
    if (command == fUse1p2MWSmallTgt) {
       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
@@ -1869,10 +1892,18 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetRALSimpleTargetLength(cmdWD->GetNewDoubleValue(newValue));
    }
+   if (command == fRALTargetRadius) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetRALTargetRadius(cmdWD->GetNewDoubleValue(newValue));
+   }
+
    if (command == fInstallRALShortTarget ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);    
      volP->SetInstallRALShortTarget(val);
+     // Set default length as 1.5 m. For a different length, say 1.2 m, call
+     // "/LBNE/det/RALSimpleTargetLength 1200.0 mm" *after* using "/LBNE/det/InstallRALShortTarget True"
+     if (val) {volP->SetRALSimpleTargetLength(1500.0*CLHEP::mm);}
    }
    if (command == fInstallUpstreamHorizontalTarget ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);

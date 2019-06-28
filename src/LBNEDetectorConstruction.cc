@@ -166,8 +166,8 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   elO  = new G4Element("Oxygen"  ,"O" , 8., 16.00*CLHEP::g/CLHEP::mole); 
   G4Element* elNa = new G4Element("Sodium"  ,"Na" , 11., 22.99*CLHEP::g/CLHEP::mole); 
   G4Element* elMg = new G4Element("Magnesium"  ,"Mg" , 12., 24.305*CLHEP::g/CLHEP::mole); 
-  G4Element* elAl = new G4Element("Aluminum"  ,"Al" , 13., 26.98*CLHEP::g/CLHEP::mole); 
-  G4Element* elSi = new G4Element("Silicon"  ,"Si" , 14., 28.09*CLHEP::g/CLHEP::mole); 
+  elAl = new G4Element("Aluminum"  ,"Al" , 13., 26.98*CLHEP::g/CLHEP::mole); 
+  elSi = new G4Element("Silicon"  ,"Si" , 14., 28.09*CLHEP::g/CLHEP::mole); 
   G4Element* elP  = new G4Element("Phosphorus"  ,"P" , 15., 30.974*CLHEP::g/CLHEP::mole); 
   G4Element* elS  = new G4Element("Sulfur"  ,"S" , 16., 32.065*CLHEP::g/CLHEP::mole); 
   G4Element* elK  = new G4Element("Potassium"  ,"K" , 19., 39.1*CLHEP::g/CLHEP::mole); 
@@ -344,6 +344,16 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
       Target->AddElement( elC,  0.99); 
       Target->AddElement( elN,  0.007); 
       Target->AddElement( elO,  0.003);
+
+  } else if (aNameT == G4String("SiC") || aNameT == G4String("sic")) {
+
+      // Silicon carbide: use parameters based on J Nucl Ma 499, 242-247 (2018), table 2 "I-3" entry
+      Target = new G4Material("Target", 3.12*CLHEP::g/CLHEP::cm3, 3);
+      Target->AddElement(elSi, 0.6653); // 66.53%
+      Target->AddElement(elC, 0.3149);  // 100 - 66.53 - 1.98%
+      Target->AddElement(elAl, 0.0198); // 1.98%
+      fPlacementHandler->SetTargetDensity(3.12*CLHEP::g/CLHEP::cm3);
+
   } else {
     G4String mess(" Non-standard material for the target: "); 
     mess += aNameT + G4String (" .  \n");
@@ -418,13 +428,16 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
 
   }
 
-  if (fPlacementHandler->GetUseTarget2Module()) {
+  if (fPlacementHandler->GetUseTarget2Module() || fPlacementHandler->GetDoubleRALTgt()) {
 
       // Define the Target2 material. Allow either low or high Z:
       // graphite, beryllium, aluminium, tungsten, tantalum, ...
 
+      // For the split target the default is graphite
+
       G4String matName = fPlacementHandler->GetTarget2MaterialName();
       matName.toLower();
+
       if (matName == G4String("graphite")) {
 
 	  // Carbon, air (Nitrogen and oxygen), assume density of POCO ZXF-5Q 
@@ -467,9 +480,20 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
 	  // Target density
 	  fPlacementHandler->SetTarget2Density(19.3*CLHEP::g/CLHEP::cm3);
 
-      } 
+      } else if (matName == G4String("sic")) {
 
+	  // Silicon carbide: use parameters based on J Nucl Ma 499, 242-247 (2018), table 2 "I-3" entry
+	  G4Material* target2 = new G4Material("Target2", 3.12*CLHEP::g/CLHEP::cm3, 3);
+	  target2->AddElement(elSi, 0.6653); // 66.53%
+	  target2->AddElement(elC, 0.3149);  // 100 - 66.53 - 1.98%
+	  target2->AddElement(elAl, 0.0198); // 1.98%
+	  fPlacementHandler->SetTarget2Density(3.12*CLHEP::g/CLHEP::cm3);
 
+      } else {
+
+	  std::cerr<<"Target2 material name not recognised: "<<matName<<std::endl;
+
+      }
 
   }
 

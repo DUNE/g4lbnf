@@ -118,6 +118,7 @@ private:
   G4UIcmdWithABool* fUse1p2MW; 
   G4UIcmdWithABool* fUse1p2MWSmallTgt; 
   G4UIcmdWithABool* fUseRALTGTv1; 
+  G4UIcmdWithABool* fDoubleRALTgt; 
 // March 2014: implementing round corners.  Only for the 1.2 MW target.  
 //
    G4UIcmdWithABool* fUseRoundedTargetFins; 
@@ -198,6 +199,7 @@ private:
  G4UIcmdWithABool* fInstallUpstreamHorizontalTarget;
  G4UIcmdWithABool* fInstallRALShortTarget;
  G4UIcmdWithADoubleAndUnit* fRALSimpleTargetLength;
+ G4UIcmdWithADoubleAndUnit* fRALTargetRadius;
  //
  // December 2016, install a cmd card to remove entirely the downstream target support. 
  //
