@@ -285,7 +285,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
        std::cerr << " So., not implemented yet.. " << std::endl;  
     }
     // This is the connecting flange, OC to IOC, part of OC  		      
-    const double radOuterFlangesDownstr = 274.5*CLHEP::mm; // 254 on the drawing. But, 
+    const double radOuterFlangesDownstr = 259.22*CLHEP::mm; //Using Cory's drawing F10110561 
+    //const double radOuterFlangesDownstr = 274.5*CLHEP::mm; // 254 on the drawing. But, 
     // discussion on Oct 13 beam meeting, it was suggest to enlarge the end, such that we 
     // make a small "tub" to facilitate the water flow, and move the tub drain to larger 
     // radius.  To be revisited when we have the final design. // 
@@ -301,7 +302,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
                                      0.5*thickFlangesDownstrU, 0.0, 360.0*CLHEP::degree);
       G4LogicalVolume *aVolGFDU = new G4LogicalVolume(aVolGPFDU, myAlumIC, aNStrTmp);
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolGFDU, aNStrTmp + std::string("_P"),
-                                                volMother, false, 1, true);
+			volMother, false, 1, true);
     }
     //Using Cory's drawings (email to Zarko & Laura January 2019)
     // const double radInnerFlangesDownstrD = 35*CLHEP::mm + 2.0*radInnerDownstrtIO; 
@@ -312,10 +313,10 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     aNStrTmp = std::string("LBNFConceptHornAFlangeDwnstrD");
     if (installDownstreamIOTransition) { 
       G4Tubs *aVolGPFDD = new G4Tubs(aNStrTmp, radInnerFlangesDownstrD, radOuterFlangesDownstr,
-                                     0.5*thickFlangesDownstrD, 0.0, 360.0*CLHEP::degree);
+				     0.5*thickFlangesDownstrD, 0.0, 360.0*CLHEP::degree);
       G4LogicalVolume *aVolGFDD = new G4LogicalVolume(aVolGPFDD, myAlumIC, aNStrTmp);
       new G4PVPlacement((G4RotationMatrix *) 0, posTmp, aVolGFDD, aNStrTmp + std::string("_P"),
-                                                volMother, false, 1, true);
+			volMother, false, 1, true);
     }
 //
 // We now install the Outer conductor. Start with it's upstream flange. 

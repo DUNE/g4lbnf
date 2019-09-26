@@ -1717,7 +1717,19 @@ void LBNEVolumePlacements::UpdateParamsForHornMotherPolyNum(size_t iH) {
  //
  const double epsil = 0.050*CLHEP::mm;
  const double thickInnerAtZStart = fHornsPolyListRinThickZVects[iH][0][1];
- const double rOut = fHorn1PolyOuterRadius +  2.5*CLHEP::cm + epsil + thickInnerAtZStart + fWaterLayerThickInHorns;
+ double hornMVadd=0*CLHEP::mm;
+ //ZP: Make mother volume bigger for horn 1 to fit the downstream flanges
+ if (iH==0) {
+   std::cerr <<"LBNEVolumePlacementsAdd::UpdateParamsForHornMotherPolyNum Making the horn A outer radius large enough to fit the downstream flanges"<<std::endl;
+   //currently radius is 247.82
+   //downstream flanges (looking at the drawing) are 259.22
+   hornMVadd=12*CLHEP::mm;
+ } 
+ const double rOut = fHorn1PolyOuterRadius +  2.5*CLHEP::cm + epsil + thickInnerAtZStart + fWaterLayerThickInHorns+hornMVadd;
+ if (iH==0) {
+   std::cerr <<"rOut(before) = "<<rOut-hornMVadd<<std::endl;
+   std::cerr <<"rOut(after) = "<<rOut<<std::endl;
+ }
  fHorn1OuterTubeOuterRad = rOut;
  fMotherHornsAllRads[iH].push_back(rOut);
  fMotherHornsAllLengths[iH].push_back(0.);
