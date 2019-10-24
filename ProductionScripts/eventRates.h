@@ -180,7 +180,7 @@ public :
    TBranch        *b_data_tgen;   //!
 
    eventRates(std::string input_user, std::string version, std::string macro, 
-              std::string current, std::string location, std::string physics_list, 
+              std::string current, std::string location, std::string disk, std::string physics_list, 
 	      int n_files, int start_index, double pot_per_file, bool on_grid,
 	      bool dk2nu);
 
@@ -225,11 +225,12 @@ public :
 
 #ifdef eventRates_cxx
 
-eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu)
+eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string disk, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
-  // location = LBNEFD (default), LBNEND, etc 
+  // location = DUNEFD (default), DUNEND, etc
+  // disk = scratch, persistent 
   // physics_list = QGSP_BERT (default), QGSP, FTFP_BERT, etc
   // n_files = 250 (default)
   // potperfile = 100000 (default)
@@ -240,26 +241,41 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   ReadXSecsFromFiles();
 
   // Otherwise Set detector coordinates based on requested detector location
-  if(location=="LBNEND") {
+  if(location=="DUNEND") {
     detx = 0.0;
     dety = 0.0;
     detz = 57400.0;
   }
-  
-  else if(location=="LBNEFD") {
+
+  else if(location=="DUNEFD") {
     detx = 0.0;
     dety = 0.0;
     detz = 129700000.0;
   }
 
+  // Otherwise Set detector coordinates based on requested detector location
+  if(location=="DUNEND_X20cm") {
+    detx = 20.0;
+    dety = 0.0;
+    detz = 57400.0;
+  }
+
+  // Otherwise Set detector coordinates based on requested detector location
+  if(location=="DUNEND_X30cm") {
+    detx = 30.0;
+    dety = 0.0;
+    detz = 57400.0;
+  }
+
   detectorname = location;
 
-  std::string input_flux_dir =  "/pnfs/dune/scratch/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
-  if(input_user=="beam")
-    input_flux_dir = "/dune/data/beam/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  std::string input_flux_dir =  "/pnfs/dune/"+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+
   if(on_grid) {
     input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
-    input_flux_dir = input_flux_dir + "/";
+    input_flux_dir += "/";
+    std::cout<<"Running on grid, so getting flux files from local disk: "<<input_flux_dir<<std::endl;
+
   }
 
   std::vector<std::string> fFileVec;
@@ -278,11 +294,21 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
     std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_3+".root";
 
     if(isDk2nu)
-      flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_dk2nu_"+index_string_5+".root";
+      flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_5+".dk2nu.root";
 
     // check that the file exists and is a valid root file
-    TFile f(flux_file.c_str());
-    if (!f.IsZombie())
+    TFile *f = new TFile(flux_file.c_str());
+    std::cout<<"ISZOMBIE"<<f->IsZombie()<<std::endl;
+    if(f->IsZombie()) {
+      std::cout<<"BLAHHHH"<<std::endl;
+      std::string str = flux_file;
+      std::string str2 = "/flux/";
+      std::string str3 = "/flux/dk2nu/";
+      flux_file.replace(str.find(str2),str2.length(),str3);
+      f->Close();
+      f= new TFile(flux_file.c_str());
+    }
+    if (!f->IsZombie())
       fFileVec.push_back(flux_file.c_str());
   }
 
