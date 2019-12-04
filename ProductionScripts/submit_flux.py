@@ -13,6 +13,7 @@
 
 from optparse import OptionParser
 import sys, os, subprocess, datetime
+import platform
 
 ###################################################
 ##
@@ -510,18 +511,21 @@ if 1>0:
         
         
     print "logfile",logfile
+    # check if it is SL6 or SL7
+    osver="SL%i"%int(float(platform.linux_distribution()[1]))
+    print "OS",os
     # Submit the job
     if options.interactive:
 	    print "type "+script_filename+" to execute"
     elif options.osg:
-#	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
-	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Wisconsin,FNAL,MWT2,Clemson,Cornell --expected-lifetime 4h --group=dune -L "+logfile+" file:///"+script_filename);
-#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
-#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS=SL6 --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=Nebraska,Wisconsin,FNAL,MWT2,Clemson,Cornell --expected-lifetime 4h --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:
-	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 4h --OS=SL6 --group=dune -L "+logfile+" file://"+script_filename;
+	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 4h --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 	    if options.xtest:
-		    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 1h --memory 500MB --OS=SL6 --group=dune -L "+logfile+" file://"+script_filename;
+		    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 1h --memory 500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 	    print jobsub_command
 	    os.system(jobsub_command)
 
