@@ -10,14 +10,15 @@ int main(int argc, char* argv[]) {
   std::string macro = std::string("Nominal"); 
   std::string current = std::string("200kA"); 
   std::string location = std::string("LBNEFD"); 
+  std::string disk = std::string("scratch"); 
   std::string physics_list = std::string("QGSP_BERT"); 
   int n_files = 250; 
   int start_index = 1; 
   double pot_per_file = 100000.;
   bool on_grid = false;
-  bool dk2nu=false;
+  bool dk2nu=true;
   
-   char* myFile, myPath, myOutPath;
+  char* myFile, myPath, myOutPath;
 
    for (int i = 1; i < argc; i++) { 
       std::string tmpStr = std::string(argv[i]);
@@ -31,12 +32,16 @@ int main(int argc, char* argv[]) {
 	                       //012345678910123456789
 	     macro = tmpStr.substr(8);
          } else if (tmpStr.find("--current=") == 0) {
-	                       //012345678910123456789
+	                       //01234567890123456789
 	     current = tmpStr.substr(10);
          } else if (tmpStr.find("--location=") == 0) {
-	                       //012345678910123456789
+	                       //01234567890123456789
 	     location = tmpStr.substr(11);
 	     std::cout<<"location is "<<location<<std::endl;
+	 } else if (tmpStr.find("--disk=") == 0) {
+	                       //012345678910123456789
+	   disk = tmpStr.substr(7);
+	   std::cout<<"disk is "<<location<<std::endl;
          } else if (tmpStr.find("--physics_list=") == 0) {
 	                       //012345678910123456789
 	     physics_list = tmpStr.substr(15);
@@ -64,12 +69,12 @@ int main(int argc, char* argv[]) {
 	 } else {
              std::cout << " Unrecognized argument .\n" << tmpStr << " Fatal, exit here! \n " << std::endl;
 	     exit(2); 
-        }
+        }   
    }
    std::string G4LBNEWORKDIR = getenv("G4LBNEWORKDIR");
    std::string DK2NU = getenv("DK2NU");
    
-  eventRates t(user, version, macro, current, location, physics_list, n_files, start_index, pot_per_file, on_grid, dk2nu);
+   eventRates t(user, version, macro, current, location, disk, physics_list, n_files, start_index, pot_per_file, on_grid, dk2nu);
       			
   std::cout << " Event Rate class loaded.. " << std::endl;
   std::cout << " Arguments are " << std::endl;
@@ -78,6 +83,7 @@ int main(int argc, char* argv[]) {
   std::cout << "  macro = " << macro << std::endl;
   std::cout << "  current = " << current << std::endl;
   std::cout << "  location = " << location << std::endl;
+  std::cout << "  disk = " << disk << std::endl;
   std::cout << "  physics_list = " << physics_list << std::endl;
   std::cout << "  n_files " << n_files << std::endl; 
   std::cout << "  start_index " <<  start_index << std::endl; 
