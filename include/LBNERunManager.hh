@@ -52,6 +52,26 @@ protected:
    bool fUseMars;
    bool fCreateOutput;
    bool fCreateDk2NuOutput;
+   bool fMinimizeDk2NuOutputKeepingFlux; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
+   bool fMinimizeDk2NuOutputKeepingNu2Mu; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+   bool fRemoveFromDk2NuOutputDecay;
+   bool fRemoveFromDk2NuOutputNuRay;
+   bool fRemoveFromDk2NuOutputAncestor;
+   bool fRemoveFromDk2NuOutputPPVxyz;
+   bool fRemoveFromDk2NuOutputTgtExit;
+   bool fRemoveFromDk2NuOutputTraj;
+   bool fRemoveFromDk2NuOutputFlagbits;
+   bool fRemoveFromDk2NuOutputVint;
+   bool fRemoveFromDk2NuOutputVdbl;	//<< && ^^ 20191122 -Pierce Weatherly: Override the MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu options
+   bool fRemoveFromDk2NuOutputIsSetForDecay;
+   bool fRemoveFromDk2NuOutputIsSetForNuRay;
+   bool fRemoveFromDk2NuOutputIsSetForAncestor;
+   bool fRemoveFromDk2NuOutputIsSetForPPVxyz;
+   bool fRemoveFromDk2NuOutputIsSetForTgtExit;
+   bool fRemoveFromDk2NuOutputIsSetForTraj;
+   bool fRemoveFromDk2NuOutputIsSetForFlagbits;
+   bool fRemoveFromDk2NuOutputIsSetForVint;
+   bool fRemoveFromDk2NuOutputIsSetForVdbl;     //<< && ^^ 20191122 -Pierce Weatherly: Override the MinimizeDk2NuOutputIsSetForKeepingFlux & MinimizeDk2NuOutputIsSetForKeepingNu2Mu options
    bool fCreateAsciiOutput;
    bool fCreateTrkPlaneOutput;
    bool fCreateTrkPlaneH1Output; //Amit Bashyal
@@ -61,8 +81,8 @@ protected:
    bool fCreateTrackingTargetOutASCII;
    bool fCreateTargetOutput;  //Amit Bashyal
    bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
-  bool fUseRealisticNearDetectorVolume;// Laura Fields
-   int fVerboseLevel;   
+   bool fUseRealisticNearDetectorVolume;// Laura Fields
+   int  fVerboseLevel;   
   
 public:
 
@@ -92,6 +112,50 @@ public:
    inline void SetCreateOutput(bool t) { fCreateOutput = t;}
    inline bool GetCreateDk2NuOutput() const { return fCreateDk2NuOutput; }
    inline void SetCreateDk2NuOutput(bool t) { fCreateDk2NuOutput = t;}
+   inline bool GetMinimizeDk2NuOutputKeepingFlux() const { return fMinimizeDk2NuOutputKeepingFlux; } 	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
+   inline void SetMinimizeDk2NuOutputKeepingFlux(bool t) { fMinimizeDk2NuOutputKeepingFlux = t;}	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
+   inline bool GetMinimizeDk2NuOutputKeepingNu2Mu() const { return fMinimizeDk2NuOutputKeepingNu2Mu; } 	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+   inline void SetMinimizeDk2NuOutputKeepingNu2Mu(bool t) { fMinimizeDk2NuOutputKeepingNu2Mu = t;}	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+
+   inline bool GetRemoveFromDk2NuOutputDecay() const { return fRemoveFromDk2NuOutputDecay; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputDecay(bool t) { fRemoveFromDk2NuOutputDecay = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputNuRay() const { return fRemoveFromDk2NuOutputNuRay; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputNuRay(bool t) { fRemoveFromDk2NuOutputNuRay = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputAncestor() const { return fRemoveFromDk2NuOutputAncestor; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputAncestor(bool t) { fRemoveFromDk2NuOutputAncestor = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputPPVxyz() const { return fRemoveFromDk2NuOutputPPVxyz; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputPPVxyz(bool t) { fRemoveFromDk2NuOutputPPVxyz = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputTgtExit() const { return fRemoveFromDk2NuOutputTgtExit; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputTgtExit(bool t) { fRemoveFromDk2NuOutputTgtExit = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputTraj() const { return fRemoveFromDk2NuOutputTraj; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputTraj(bool t) { fRemoveFromDk2NuOutputTraj = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputFlagbits() const { return fRemoveFromDk2NuOutputFlagbits; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputFlagbits(bool t) { fRemoveFromDk2NuOutputFlagbits = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputVint() const { return fRemoveFromDk2NuOutputVint; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputVint(bool t) { fRemoveFromDk2NuOutputVint = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputVdbl() const { return fRemoveFromDk2NuOutputVdbl; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputVdbl(bool t) { fRemoveFromDk2NuOutputVdbl = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
+
+   inline bool GetRemoveFromDk2NuOutputIsSetForDecay() const { return fRemoveFromDk2NuOutputIsSetForDecay; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForDecay(bool t) { fRemoveFromDk2NuOutputIsSetForDecay = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputIsSetForNuRay() const { return fRemoveFromDk2NuOutputIsSetForNuRay; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForNuRay(bool t) { fRemoveFromDk2NuOutputIsSetForNuRay = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputIsSetForAncestor() const { return fRemoveFromDk2NuOutputIsSetForAncestor; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForAncestor(bool t) { fRemoveFromDk2NuOutputIsSetForAncestor = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputIsSetForPPVxyz() const { return fRemoveFromDk2NuOutputIsSetForPPVxyz; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForPPVxyz(bool t) { fRemoveFromDk2NuOutputIsSetForPPVxyz = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputIsSetForTgtExit() const { return fRemoveFromDk2NuOutputIsSetForTgtExit; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForTgtExit(bool t) { fRemoveFromDk2NuOutputIsSetForTgtExit = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputIsSetForTraj() const { return fRemoveFromDk2NuOutputIsSetForTraj; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForTraj(bool t) { fRemoveFromDk2NuOutputIsSetForTraj = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputIsSetForFlagbits() const { return fRemoveFromDk2NuOutputIsSetForFlagbits; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForFlagbits(bool t) { fRemoveFromDk2NuOutputIsSetForFlagbits = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputIsSetForVint() const { return fRemoveFromDk2NuOutputIsSetForVint; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForVint(bool t) { fRemoveFromDk2NuOutputIsSetForVint = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline bool GetRemoveFromDk2NuOutputIsSetForVdbl() const { return fRemoveFromDk2NuOutputIsSetForVdbl; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+   inline void SetRemoveFromDk2NuOutputIsSetForVdbl(bool t) { fRemoveFromDk2NuOutputIsSetForVdbl = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
+
+
    inline bool GetCreateASCIIOutput() const { return fCreateAsciiOutput; }
    inline void SetCreateASCIIOutput(bool t) { fCreateAsciiOutput = t;}
    inline bool GetCreateTrkPlaneOutput() const { return fCreateTrkPlaneOutput; }

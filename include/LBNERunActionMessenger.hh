@@ -93,6 +93,17 @@ private:
 
    G4UIcmdWithABool*           CreateOutput;
    G4UIcmdWithABool*           CreateDk2NuOutput;
+   G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingFlux; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
+   G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingNu2Mu; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputDecay;
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputNuRay;
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputAncestor;
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputPPVxyz;
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputTgtExit;
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputTraj;
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputFlagbits;
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputVint;
+   G4UIcmdWithABool*           RemoveFromDk2NuOutputVdbl; //<< && ^^ are added options for overriding MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu  20191122 -Pierce Weatherly
    G4UIcmdWithABool*           outputASCIIFile;
    G4UIcmdWithABool*           CreateTrkPlaneOutput;
    G4UIcmdWithABool*           CreateAlcoveTrackingOutput;

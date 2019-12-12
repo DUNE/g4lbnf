@@ -46,6 +46,26 @@ fUseFluka(false),
 fUseMars(false),
 fCreateOutput(true),
 fCreateDk2NuOutput(false),
+fMinimizeDk2NuOutputKeepingFlux(false),	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
+fMinimizeDk2NuOutputKeepingNu2Mu(false), //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+fRemoveFromDk2NuOutputDecay(false),
+fRemoveFromDk2NuOutputNuRay(false),
+fRemoveFromDk2NuOutputAncestor(false),
+fRemoveFromDk2NuOutputPPVxyz(false),
+fRemoveFromDk2NuOutputTgtExit(false),
+fRemoveFromDk2NuOutputTraj(false),
+fRemoveFromDk2NuOutputFlagbits(false),
+fRemoveFromDk2NuOutputVint(false),
+fRemoveFromDk2NuOutputVdbl(false),	//<< && ^^ 20191122 -Pierce Weatherly: Override Output Options MinimizeDk2NuOutputKeepingFlux && MinimizeDk2NuOutputKeepingNu2Mu
+fRemoveFromDk2NuOutputIsSetForDecay(false),
+fRemoveFromDk2NuOutputIsSetForNuRay(false),
+fRemoveFromDk2NuOutputIsSetForAncestor(false),
+fRemoveFromDk2NuOutputIsSetForPPVxyz(false),
+fRemoveFromDk2NuOutputIsSetForTgtExit(false),
+fRemoveFromDk2NuOutputIsSetForTraj(false),
+fRemoveFromDk2NuOutputIsSetForFlagbits(false),
+fRemoveFromDk2NuOutputIsSetForVint(false),
+fRemoveFromDk2NuOutputIsSetForVdbl(false),      //<< && ^^ 20191122 -Pierce Weatherly: Override OutputIsSetFor Options MinimizeDk2NuOutputIsSetForKeepingFlux && MinimizeDk2NuOutputIsSetForKeepingNu2Mu
 fCreateAsciiOutput(false),
 fCreateTrkPlaneOutput(false),
 fCreateTrkPlaneH1Output(false), //Amit Bashyal To turn on and off the Horn 1 output
