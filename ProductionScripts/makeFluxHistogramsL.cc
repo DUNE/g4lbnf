@@ -68,7 +68,7 @@ int main(int argc, char* argv[]) {
 	     if ((log_dk2nu == std::string("true")) || (log_dk2nu == std::string("True"))) dk2nu=true;
 	 } else {
              std::cout << " Unrecognized argument .\n" << tmpStr << " Fatal, exit here! \n " << std::endl;
-	     exit(2); 
+	     exit(2);   
         }   
    }
    std::string G4LBNEWORKDIR = getenv("G4LBNEWORKDIR");
