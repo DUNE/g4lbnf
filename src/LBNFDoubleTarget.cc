@@ -731,7 +731,7 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateDoubleTargetVol(const G4Str
 	double L0 = motherCone->fParams[3];
 	double coneL = L0*(r2 - r1)/(rOut - r1);
 
-	double angle = atan2(coneL, r2-r1)*180.0/M_PI;
+	//double angle = atan2(coneL, r2-r1)*180.0/M_PI;
 	//G4cout<<"CONE R1 = "<<r1/CLHEP::cm<<", R2 = "<<r2/CLHEP::cm<<", L0 = "<<L0/CLHEP::cm
 	//      <<", cL = "<<coneL/CLHEP::cm<<", dz = "<<(L0 - coneL)/CLHEP::cm<<", angle = "
 	//      <<angle<<", dr = "<<dr/CLHEP::cm<<G4endl;
