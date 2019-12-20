@@ -1,0 +1,67 @@
+#-----------------------------------------------------------------------------------
+#
+# An example script for running the Standard Neutrino Beam simulation in G4LBNE
+# using a Geant4 generated proton beam. P. Lebrun
+# Also uses an imported gdml hadron absorber and muon alcoves, with the option
+# to ouput data from one of the 3 muon alcove tracking planes
+
+#
+# Place here the commands that modify the default geometry. 
+# We are at Geant4 stage call "PreInit" 
+# 
+
+/LBNE/det/Use1p2MW True
+/LBNE/det/seHornCurrent 230 kA
+
+#use gmdl file for absorber
+/LBNE/det/GDMLAbsorberFilename ./ProductionScripts/TOP.gdml
+
+/LBNE/det/construct
+/run/initialize
+
+#visualization output commands
+#/vis/open HepRepFile
+#/vis/drawVolume
+#/vis/scene/endOfEventAction accumulate 
+#
+# We are at Geant4 stage "idle" 
+#
+/event/verbose 0
+/tracking/verbose 0
+#
+# Allows the RunID, which is included in the
+# output file name(s), to be set at runtime.
+#
+/LBNE/run/setRunID 11
+/LBNE/rndm/setRndmSeed 11
+#
+# If NOT using an external hadron file then this establishes how 
+# many particles(protons) to use during the simulation. To be consistent 
+# with past neutrino ntuples each run uses 500000 or 100000 protons
+#
+/LBNE/run/NEvents 1000
+
+#set output to use old nudata ntuple
+#/LBNE/output/OutputNtpFileName gdml_ntp
+
+#set output to use dk2nu format
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName gdml_dk2nu
+
+#muon alcove output controls
+#generates alcovetracks tree in dk2nu.root file
+/LBNE/output/CreateAlcoveTrackingOutput true
+#set which alcove to output (1-3)
+/LBNE/output/AlcoveTrackingIndex 1
+#generates muonfluxatsculptedabsorber ascii file via AH_Muon_alkair and other absorber geometries - not compatible when running with TOP.gdml as of Dec 2019
+#/LBNE/stepping/GenerateMuonSculptedAbsorberFlux true
+
+#
+# This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
+#
+/run/beamOn 
+#
+exit
+#
+#NOTE: To debug problems grep for "PROBLEM" in the output of the simulation
+# "PROBLEM" statements are printed when there is a problem.

@@ -5,10 +5,10 @@
  
 int main(int argc, char* argv[]) {
 
-  std::string user = std::string("beam"); 
-  std::string version = std::string("v3r0p1");
+  std::string user = std::string("trehak"); 
+  std::string version = std::string("v3r5p6");
   std::string macro = std::string("Nominal"); 
-  std::string current = std::string("200kA"); 
+  std::string current = std::string("neutrino"); 
   std::string location = std::string("LBNEFD"); 
   std::string disk = std::string("scratch"); 
   std::string physics_list = std::string("QGSP_BERT"); 
@@ -73,7 +73,6 @@ int main(int argc, char* argv[]) {
    }
    std::string G4LBNEWORKDIR = getenv("G4LBNEWORKDIR");
    std::string DK2NU = getenv("DK2NU");
-   
    eventRates t(user, version, macro, current, location, disk, physics_list, n_files, start_index, pot_per_file, on_grid, dk2nu);
       			
   std::cout << " Event Rate class loaded.. " << std::endl;

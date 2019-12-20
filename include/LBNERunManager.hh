@@ -82,7 +82,8 @@ protected:
    bool fCreateTargetOutput;  //Amit Bashyal
    bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
    bool fUseRealisticNearDetectorVolume;// Laura Fields
-   int  fVerboseLevel;   
+   int fVerboseLevel;   
+   int fAlcoveTrackingIndex; //Tyler Rehak - Set which muon monitor to output tracking data (1-3). Future work: deprecating this and always output all 3
   
 public:
 
@@ -197,7 +198,9 @@ public:
    inline int GetNumberOfEventsLBNE() { return nEvents;}
       
    inline int GetVerboseLevel() const {return fVerboseLevel; }   
-      
+   
+   inline int GetAlcoveTrackingIndex() const {return fAlcoveTrackingIndex;}
+   inline void SetAlcoveTrackingIndex (int t) {fAlcoveTrackingIndex = t;}
 };
 
 #endif

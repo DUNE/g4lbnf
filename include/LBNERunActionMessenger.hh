@@ -108,6 +108,8 @@ private:
    G4UIcmdWithABool*           CreateTrkPlaneOutput;
    G4UIcmdWithABool*           CreateAlcoveTrackingOutput;
    G4UIcmdWithABool*           UseRealisticNearDetectorVolume;
+   G4UIcmdWithAnInteger*       AlcoveTrackingIndex;
+
    //
 
    

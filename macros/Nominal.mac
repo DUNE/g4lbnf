@@ -12,6 +12,11 @@
 
 #
 /LBNE/det/seHornCurrent 230 kA
+
+#use gmdl file for absorber
+/LBNE/det/ConstructSculptedAbsorber false
+/LBNE/det/GDMLAbsorberFilename ./ProductionScripts/TOP.gdml 
+
 #
 /LBNE/det/construct
 #
@@ -36,9 +41,20 @@
 # many particles(protons) to use during the simulation. To be consistent 
 # with past neutrino ntuples each run uses 500000 or 100000 protons
 #
-#/LBNE/run/NEvents 100000
-/LBNE/run/NEvents 1000
+/LBNE/run/NEvents 100000
 /LBNE/output/OutputNtpFileName test2_100k_B
+
+#set output to use dk2nu format
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName test2_100k_dk2nu
+
+#muon alcove output controls
+#generates alcovetracks tree in dk2nu.root file
+/LBNE/output/CreateAlcoveTrackingOutput true
+#set which alcove to output (1-3)
+/LBNE/output/AlcoveTrackingIndex 1
+
+
 #
 # This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
 #

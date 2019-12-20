@@ -208,7 +208,7 @@ public :
 
    void ReadXSecsFromFiles(  );
 
-   double GetOscillatedNeutrinoType(double ntype, double E);
+   double GetOscillatedNeutrinoType(double E);
 
 
  private:
@@ -269,7 +269,7 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
 
   detectorname = location;
 
-  std::string input_flux_dir =  "/pnfs/dune/"+disk+"/users/"+input_user+"/fluxfiles/g4lbnf/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  std::string input_flux_dir =  "/pnfs/dune/"+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
 
   if(on_grid) {
     input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
@@ -282,7 +282,6 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
 
   
   for(int i = start_index; i< start_index+n_files; i++) {
-    
     // convert index into zero-padded string
     std::ostringstream ss_5;
     std::ostringstream ss_3;
@@ -291,11 +290,10 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
     std::string index_string_5 = ss_5.str();
     std::string index_string_3 = ss_3.str();
     
-    std::string flux_file = input_flux_dir + "g4lbnf_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_3+".root";
+    std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_3+".root";
 
     if(isDk2nu)
-      flux_file = input_flux_dir + "g4lbnf_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_5+".dk2nu.root";
-
+      flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_5+".dk2nu.root";
     // check that the file exists and is a valid root file
     TFile *f = new TFile(flux_file.c_str());
     if(f->IsZombie()) {
@@ -334,14 +332,14 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   std::string output_flux_dir = input_flux_dir;
   if(!on_grid) {
     std::string output_user = getenv("USER");
-    output_flux_dir = "/dune/data/users/"+output_user+"/fluxfiles/g4lbnf/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+    output_flux_dir = "/dune/data/users/"+output_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
     system(("mkdir -p "+output_flux_dir).c_str());
   }
 
-  ffilename = output_flux_dir + "histos_g4lbnf_"+version+"_"+physics_list+"_"+macro+"_"+current;
+  ffilename = output_flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current;
 
   if(n_files==1)
-    ffilename = output_flux_dir + "histos_g4lbnf_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+start_index_string;
+    ffilename = output_flux_dir + "histos_g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+start_index_string;
 
    //
    //????????????????????????????

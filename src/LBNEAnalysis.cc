@@ -275,48 +275,6 @@ G4bool LBNEAnalysis::CreateOutput()
 
 	 }
 
-         if (pRunManager->GetCreateAlcoveTrackingOutput()){
-	   std::cout << spaces << "Creating Sculpted Absorber Alcove Tracking Plane Ntuple..." << std::endl;
-           fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");
-            
-           fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I");
-           fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I");
-           fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I");
-           fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np]/I");
-           fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np]/I");
-           fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np]/I");
-           fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np]/D");
-           fAlcoveTrackingTree->Branch("x",&fMuX,"x[np]/D");
-           fAlcoveTrackingTree->Branch("y",&fMuY,"y[np]/D");
-           fAlcoveTrackingTree->Branch("z",&fMuZ,"z[np]/D");
-           fAlcoveTrackingTree->Branch("startx",&fMuStartX,"startx[np]/D");
-           fAlcoveTrackingTree->Branch("starty",&fMuStartY,"starty[np]/D");
-           fAlcoveTrackingTree->Branch("startz",&fMuStartZ,"startz[np]/D");
-           fAlcoveTrackingTree->Branch("startE",&fMuStartE,"startE[np]/D");
-           fAlcoveTrackingTree->Branch("px",&fMuPX,"px[np]/D");
-           fAlcoveTrackingTree->Branch("py",&fMuPY,"py[np]/D");
-           fAlcoveTrackingTree->Branch("pz",&fMuPZ,"pz[np]/D");
-           fAlcoveTrackingTree->Branch("m",&fMuMass,"m[np]/D");
-           fAlcoveTrackingTree->Branch("E",&fMuEnergy,"E[np]/D");
-           fAlcoveTrackingTree->Branch("dEdx",&fMudEdx,"dEdx[np]/D");
-           fAlcoveTrackingTree->Branch("dEdx_ion",&fMudEdx_ion,"dEdx_ion[np]/D");
-           fAlcoveTrackingTree->Branch("cosTheta",&fMuTheta,"cosTheta[np]/D");
-           fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np]/D");
-           fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np]/D");
-           fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np]/I");
-           fAlcoveTrackingTree->Branch("parPDG",&fMuParPDG,"parPDG[np]/I");
-           fAlcoveTrackingTree->Branch("parE",&fMuParE,"parE[np]/D");
-           fAlcoveTrackingTree->Branch("parX",&fMuParX,"parX[np]/D");
-           fAlcoveTrackingTree->Branch("parY",&fMuParY,"parY[np]/D");
-           fAlcoveTrackingTree->Branch("parZ",&fMuParZ,"parZ[np]/D");
-           fAlcoveTrackingTree->Branch("parPX",&fMuParPX,"parPX[np]/D");
-           fAlcoveTrackingTree->Branch("parPY",&fMuParPY,"parPY[np]/D");
-           fAlcoveTrackingTree->Branch("parPZ",&fMuParPZ,"parPZ[np]/D");
-
-
-           fMuNParticles = 0;//ensure that we start with no particles
-         }//Sculpted absorber tracking plane
-
 	 return true;
 	 
       }
@@ -360,6 +318,49 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
          fOutTreeDk2Nu->Branch("dk2nu", "bsim::Dk2Nu", &fDk2Nu, 32000, 99);
          fOutTreeDk2NuMeta  = new TTree("dkmetaTree", "g4lbne neutrino ntuple, dk2Nu format, metadata");
          fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,99);
+
+         //output muon alcove data in separate tree - T. Rehak Dec 2019
+     if (pRunManager->GetCreateAlcoveTrackingOutput()){
+           std::cout << spaces << "Creating Absorber Muon Alcove Tracking Plane Ntuple..." << std::endl;
+           fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");
+            
+           fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I");
+           fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I");
+           fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I");
+           fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np]/I");
+           fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np]/I");
+           fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np]/I");
+           fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np]/D");
+           fAlcoveTrackingTree->Branch("x",&fMuX,"x[np]/D");
+           fAlcoveTrackingTree->Branch("y",&fMuY,"y[np]/D");
+           fAlcoveTrackingTree->Branch("z",&fMuZ,"z[np]/D");
+           fAlcoveTrackingTree->Branch("startx",&fMuStartX,"startx[np]/D");
+           fAlcoveTrackingTree->Branch("starty",&fMuStartY,"starty[np]/D");
+           fAlcoveTrackingTree->Branch("startz",&fMuStartZ,"startz[np]/D");
+           fAlcoveTrackingTree->Branch("startE",&fMuStartE,"startE[np]/D");
+           fAlcoveTrackingTree->Branch("px",&fMuPX,"px[np]/D");
+           fAlcoveTrackingTree->Branch("py",&fMuPY,"py[np]/D");
+           fAlcoveTrackingTree->Branch("pz",&fMuPZ,"pz[np]/D");
+           fAlcoveTrackingTree->Branch("m",&fMuMass,"m[np]/D");
+           fAlcoveTrackingTree->Branch("E",&fMuEnergy,"E[np]/D");
+           fAlcoveTrackingTree->Branch("dEdx",&fMudEdx,"dEdx[np]/D");
+           fAlcoveTrackingTree->Branch("dEdx_ion",&fMudEdx_ion,"dEdx_ion[np]/D");
+           fAlcoveTrackingTree->Branch("cosTheta",&fMuTheta,"cosTheta[np]/D");
+           fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np]/D");
+           fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np]/D");
+           fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np]/I");
+           fAlcoveTrackingTree->Branch("parPDG",&fMuParPDG,"parPDG[np]/I");
+           fAlcoveTrackingTree->Branch("parE",&fMuParE,"parE[np]/D");
+           fAlcoveTrackingTree->Branch("parX",&fMuParX,"parX[np]/D");
+           fAlcoveTrackingTree->Branch("parY",&fMuParY,"parY[np]/D");
+           fAlcoveTrackingTree->Branch("parZ",&fMuParZ,"parZ[np]/D");
+           fAlcoveTrackingTree->Branch("parPX",&fMuParPX,"parPX[np]/D");
+           fAlcoveTrackingTree->Branch("parPY",&fMuParPY,"parPY[np]/D");
+           fAlcoveTrackingTree->Branch("parPZ",&fMuParPZ,"parPZ[np]/D");
+
+           fMuNParticles = 0;//ensure that we start with no particles
+       }//done with muon alcove tracking
+
 	 std::cerr << "Done Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
 //	 std::cout << "Done Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
 
@@ -432,6 +433,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 	   // done with user defined Dk2Nu Output Options		
 	 } // Done with Dk2Nu filsesize minimization for Flux Calcs && Nu2Mu calcs
 	 printf("\n");
+
 	 return true;	 
       }      
       return false;      
@@ -626,14 +628,7 @@ void LBNEAnalysis::CloseOutput()
 	   if (fTargetOutputTree != 0) fTargetOutputTree->Write();
 	}
 
-        if (pRunManager->GetCreateAlcoveTrackingOutput())
-        {
-           std::cout << "  Writeing out sculpted absorber tracking plane to "<<fOutFile->GetName()<<std::endl;
-           if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
-
-        }
-
-
+        
         fOutFile->Close();
 
 
@@ -663,7 +658,12 @@ void LBNEAnalysis::CloseDk2NuOutput()
 	fOutTreeDk2Nu->Write();
 	fOutTreeDk2NuMeta->Write();
 	std::cerr << " Written the Dk2Nu Ntuple and meta data.. ... " << std::endl; 
-	
+	if (pRunManager->GetCreateAlcoveTrackingOutput())
+        {
+           std::cout << "  Writing out absorber muon tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+           if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
+
+        }
 	fOutFileDk2Nu->Close();
 	delete fOutFileDk2Nu;
 	//}

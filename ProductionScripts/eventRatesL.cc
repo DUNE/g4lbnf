@@ -506,7 +506,7 @@ void eventRates::Loop()
       double nceventratewghtsomedet       = fluxwghtsomedet * GetXSec(Ntype,nuenergyatsomedet,current_string);
 
       // Get Oscillated Flavor 
-      int Ntype_osc = GetOscillatedNeutrinoType(Ntype,nuenergyatsomedet);
+      int Ntype_osc = GetOscillatedNeutrinoType(nuenergyatsomedet);
 
       current_string = "CC";
       double cceventratewghtsomedet_osc       = fluxwghtsomedet * GetXSec((double)Ntype_osc,nuenergyatsomedet,current_string);
@@ -1387,7 +1387,7 @@ void eventRates::ReadXSecsFromFiles() {
   std::cout<<"finished reading cross section files"<<std::endl;
 }
  
-double eventRates::GetOscillatedNeutrinoType(double ntype, double E) {
+double eventRates::GetOscillatedNeutrinoType(double E) {
 
   
   int flavbefore = 0;  
@@ -1399,14 +1399,14 @@ double eventRates::GetOscillatedNeutrinoType(double ntype, double E) {
   const int    nutaubar =  58;
   if(isDk2nu)
     Ntype = dk2nu->decay.ntype;
-  else if (ntype == nuebar) flavbefore = -12;
-  else if (ntype == numubar) flavbefore = -14;
-  else if (ntype == nutaubar) flavbefore = -16;
-  else if (ntype == nue) flavbefore = 12;
-  else if (ntype == numu) flavbefore = 14;
-  else if (ntype == nutau) flavbefore = 16;
+  else if (Ntype == nuebar) flavbefore = -12;
+  else if (Ntype == numubar) flavbefore = -14;
+  else if (Ntype == nutaubar) flavbefore = -16;
+  else if (Ntype == nue) flavbefore = 12;
+  else if (Ntype == numu) flavbefore = 14;
+  else if (Ntype == nutau) flavbefore = 16;
   else {
-    std::cout<<"WARNING: unrecognized neutrino type: "<<ntype<<std::endl;
+    std::cout<<"WARNING: unrecognized neutrino type: "<<Ntype<<std::endl;
   }
 
   osc::OscCalculator calculator;

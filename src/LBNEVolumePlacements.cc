@@ -401,7 +401,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
    fMarsTargetHornsGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/mars_horns.gdml");
    
-   fAbsorberGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/abs_geomSept13.gdml");
+   fAbsorberGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/TOP.gdml");
    
    std::cout << "Using absorber gdml file here: " << fAbsorberGDMLFilename <<std::endl;
 

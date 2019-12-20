@@ -487,10 +487,25 @@ void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
          theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
        std::string postStepPointName  =
          theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
-       if (preStepPointName=="HadronAbsorberSculpBackWall" || postStepPointName=="HadronAbsorberSculpBackWall" ||
-           preStepPointName=="HadronAbsorberSculpAirBuffer" || postStepPointName=="HadronAbsorberSculpAirBuffer" ||
-           preStepPointName=="MuonTrackingVol" || postStepPointName=="MuonTrackingVol" )
-         return;//Don't kill tracks in back wall, muon alcove or tracking plane
+       G4int AlcoveTrackingIndexValue= pRunManager->GetAlcoveTrackingIndex();
+       if (AlcoveTrackingIndexValue==1){
+         if (preStepPointName=="HadronAbsorberSculpBackWall" || postStepPointName=="HadronAbsorberSculpBackWall" ||
+             preStepPointName=="HadronAbsorberSculpAirBuffer" || postStepPointName=="HadronAbsorberSculpAirBuffer" ||
+             preStepPointName=="smc0_alc" || postStepPointName=="smc0_alc" )//replaced MuonTrackingVol
+           return;//Don't kill tracks in back wall, muon alcove or tracking plane
+       }
+       if (AlcoveTrackingIndexValue==2){
+         if (preStepPointName=="HadronAbsorberSculpBackWall" || postStepPointName=="HadronAbsorberSculpBackWall" ||
+             preStepPointName=="HadronAbsorberSculpAirBuffer" || postStepPointName=="HadronAbsorberSculpAirBuffer" ||
+             preStepPointName=="smc1_alc" || postStepPointName=="smc1_alc" )//replaced MuonTrackingVol
+           return;//Don't kill tracks in back wall, muon alcove or tracking plane
+       }
+       if (AlcoveTrackingIndexValue==3){
+         if (preStepPointName=="HadronAbsorberSculpBackWall" || postStepPointName=="HadronAbsorberSculpBackWall" ||
+             preStepPointName=="HadronAbsorberSculpAirBuffer" || postStepPointName=="HadronAbsorberSculpAirBuffer" ||
+             preStepPointName=="smc2_alc" || postStepPointName=="smc2_alc" )//replaced MuonTrackingVol
+           return;//Don't kill tracks in back wall, muon alcove or tracking plane
+       }
 
      }//if step volumes exist
    }//if saving alcove output
@@ -690,24 +705,65 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
    std::string postStepPointName  = 
      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+   G4int AlcoveTrackingIndexValue= pRunManager->GetAlcoveTrackingIndex();
+   if (AlcoveTrackingIndexValue==1){
+     if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")))//replaced MuonTrackingVol      
+     {
 
-   if ((preStepPointName == G4String("MuonTrackingVol")) || (postStepPointName == G4String("MuonTrackingVol")))      
-   {
+        G4VTrajectory* currTrajectory = 0;
+        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
 
-      G4VTrajectory* currTrajectory = 0;
-      currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
+        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
 
-      if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
+        LBNETrajectory* currLBNETrajectory = 0;
+        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
 
-      LBNETrajectory* currLBNETrajectory = 0;
-      currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
+        if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
 
-      if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
-
-      LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->FillAlcoveTrackingPlaneData(*theStep);
-      
+        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+        analysis->FillAlcoveTrackingPlaneData(*theStep);
+        
+     }
    }
+   if (AlcoveTrackingIndexValue==2){
+     if ((preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")))//replaced MuonTrackingVol      
+     {
+
+        G4VTrajectory* currTrajectory = 0;
+        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
+
+        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
+
+        LBNETrajectory* currLBNETrajectory = 0;
+        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
+
+        if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
+
+        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+        analysis->FillAlcoveTrackingPlaneData(*theStep);
+        
+     }
+   }
+   if (AlcoveTrackingIndexValue==3){
+     if ((preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))//replaced MuonTrackingVol      
+     {
+
+        G4VTrajectory* currTrajectory = 0;
+        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
+
+        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
+
+        LBNETrajectory* currLBNETrajectory = 0;
+        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
+
+        if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
+
+        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+        analysis->FillAlcoveTrackingPlaneData(*theStep);
+        
+     }
+   }
+
 
 
 }
