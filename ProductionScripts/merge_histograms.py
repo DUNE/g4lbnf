@@ -129,7 +129,7 @@ def merge_globes(filevec,outfile):
                     problem_found = True
             else:
                 flux.append([float(line.split()[0]),float(line.split()[1]),float(line.split()[2]),float(line.split()[3]),float(line.split()[4]),float(line.split()[5]),float(line.split()[6])])
-    
+
         if not problem_found:
             n_files = n_files+1       
             for j in range(501):
@@ -251,8 +251,8 @@ print "Found "+str(len(plot_files))+" histograms to merge."
 print "Found "+str(len(fastmc_files))+" fastmc files to merge."
 print "Found "+str(len(globes_files))+" globes files to merge."
 
-merge_histos(plot_files,output_flux_dir+"/"+file_prefix+"_"+options.location+".root");
-merge_histos(fastmc_files,output_flux_dir+"/"+file_prefix+"_"+options.location+"_fastmc.root");
-merge_globes(globes_files,output_flux_dir+"/"+file_prefix+"_"+options.location+"_globes_flux.txt");
+merge_histos(plot_files,output_flux_dir+file_prefix+"_"+options.location+".root");
+merge_histos(fastmc_files,output_flux_dir+file_prefix+"_"+options.location+"_fastmc.root");
+merge_globes(globes_files,output_flux_dir+file_prefix+"_"+options.location+"_globes_flux.txt");
 
 

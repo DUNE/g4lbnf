@@ -368,13 +368,6 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   CreateAlcoveTrackingOutput->SetParameterName("CreateAlcoveTrackingOutput",true);
   CreateAlcoveTrackingOutput->SetDefaultValue(false);
   CreateAlcoveTrackingOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-  //Tyler Rehak To set which muon monitor (1-3) to output tracking ntuple
-  AlcoveTrackingIndex = new G4UIcmdWithAnInteger("/LBNE/output/AlcoveTrackingIndex",this);
-  AlcoveTrackingIndex->SetGuidance("Set which muon monitor to output tracking (1-3)");
-  AlcoveTrackingIndex->SetParameterName("AlcoveTrackingIndex",true);
-  AlcoveTrackingIndex->SetDefaultValue(1);
-  AlcoveTrackingIndex->AvailableForStates(G4State_PreInit,G4State_Idle);
  
   //
   // June 2017: MARS dedx comapre 
@@ -443,7 +436,6 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         DoComputeEDepInArgonGasHorns;
    delete         CreateAlcoveTrackingOutput;
    delete         DoComputeEDepInHornsMARSCmp;
-   delete         AlcoveTrackingIndex;
 
 }
 
@@ -738,11 +730,6 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    if (command == DoComputeEDepInHornsMARSCmp) {
       const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
      ra->SetDoComputeEDepInHorns(DoComputeEDepInHornsMARSCmp->GetNewBoolValue(newValues));
-   }
-
-   if (command == AlcoveTrackingIndex)
-   {
-      runManager->SetAlcoveTrackingIndex(AlcoveTrackingIndex->GetNewIntValue(newValues));
    }
   
 }

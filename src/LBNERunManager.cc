@@ -74,8 +74,7 @@ fCreateTrkPlaneDPOutput(false),  //Amit Bashyal To turn on and off the Decay Pip
 fCreateTrackingTargetOutASCII(false),
 fCreateTargetOutput(false),  //Amit Bashyal To turn on and off the Target Output
 fUseRealisticNearDetectorVolume(false),
-fVerboseLevel(1),
-fAlcoveTrackingIndex(1) //Tyler Rehak To set which muon monitor (1-3) to output tracking ntuple
+fVerboseLevel(1)
 
 //:primaryGeneratorAction(0)
 {

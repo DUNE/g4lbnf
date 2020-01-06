@@ -7,9 +7,9 @@ int main(int argc, char* argv[]) {
 
   std::string user = std::string("trehak"); 
   std::string version = std::string("v3r5p6");
-  std::string macro = std::string("Nominal"); 
+  std::string macro = std::string("OptimizedEngineeredNov2017_gdml"); 
   std::string current = std::string("neutrino"); 
-  std::string location = std::string("LBNEFD"); 
+  std::string location = std::string("DUNEND"); 
   std::string disk = std::string("scratch"); 
   std::string physics_list = std::string("QGSP_BERT"); 
   int n_files = 250; 

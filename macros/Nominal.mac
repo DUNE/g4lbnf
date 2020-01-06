@@ -51,9 +51,6 @@
 #muon alcove output controls
 #generates alcovetracks tree in dk2nu.root file
 /LBNE/output/CreateAlcoveTrackingOutput true
-#set which alcove to output (1-3)
-/LBNE/output/AlcoveTrackingIndex 1
-
 
 #
 # This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 

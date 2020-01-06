@@ -328,6 +328,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
            fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I");
            fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I");
            fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np]/I");
+           fAlcoveTrackingTree->Branch("alcove",&fMuAlcoveNo,"alcove[np]/S");
            fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np]/I");
            fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np]/I");
            fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np]/D");
@@ -2274,6 +2275,11 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
     LBNETrackInformation *info =
             (LBNETrackInformation*)(track->GetUserInformation());
     G4StepPoint *point = aStep.GetPostStepPoint();
+    std::string preStepPointName  = 
+     aStep.GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+    std::string postStepPointName  = 
+     aStep.GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+ 
     G4ThreeVector mom = point->GetMomentum();
     G4ThreeVector pos = point->GetPosition();
 
@@ -2307,6 +2313,14 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuNParticles++;
       fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();
       fMuRunNo = pRunManager->GetCurrentRun()->GetRunID();
+
+      //store which alcove this particle just interacted with
+      if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")))
+        fMuAlcoveNo[index] = 1;
+      if ((preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")))
+        fMuAlcoveNo[index] = 2;    
+      if ((preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))
+        fMuAlcoveNo[index] = 3;
 
       G4ThreeVector vpos = track->GetVertexPosition();
       if(info != 0){
