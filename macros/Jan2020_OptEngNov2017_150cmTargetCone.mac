@@ -1,0 +1,124 @@
+#-----------------------------------------------------------------------------------
+#
+# An example script for running the Standard Neutrino Beam simulation in G4LBNE
+# using a Geant4 generated proton beam. 
+# This is using the 3 Horns system, optimized and engineered. 
+# January 2017.  
+#
+
+# Place here the commands that modify the default geometry. 
+# We are at Geant4 stage call "PreInit" 
+#
+#
+# For 1.2 MW operation: 
+# 
+
+
+
+#/LBNE/det/Use1p2MW True
+/LBNE/det/UseConceptDesignOptimEngineered True
+/LBNE/det/seHornCurrent 300 kA
+
+# Macro to use the optimised 3-Horn layout with a conic upstream endcap for
+# Horn A to allow extra space for extending the 1.5 m RAL cantilevered target
+# He-cooled RAL cantilevered target with simple bafflette and no downstream
+# support. Several flags need to be set owing to how the various volumes are
+# created, e.g. the bafflette. Would need source code rearranging in
+# LBNEVolumePlacements(Add) to simplify this
+
+/LBNE/det/UseSimpleCylindricalTarget True
+/LBNE/det/Use1p2MWSmallTgt False
+/LBNE/det/UseRALTGTv1 True
+#Added commands to adjust target length
+/LBNE/det/InstallRALShortTarget True
+/LBNE/det/InstallDownstTargetSupport False
+
+/LBNE/det/RALSimpleTargetLength 1500.000 mm
+/LBNE/det/RALTargetRadius 8.0 mm
+/LBNE/det/TargetLengthOutsideHorn 0.0 mm
+#end of commands to adjust target length
+
+# -- This is where John's Macro and James' Macro's differ, aside from the beam x & y sigma.
+# Use Horn A upstream endcap cone
+/LBNE/det/Horn1UseUpCone True
+# Cone tangent radius at upstream end r_ic = 14 cm
+/LBNE/det/Horn1StartRVertIOC 140.0 mm
+# Cone apex z0 position = 40 cm (start of inner conductor cylinder)
+/LBNE/det/Horn1ICdz 400.0 mm
+
+
+#use gmdl file for absorber
+/LBNE/det/GDMLAbsorberFilename ./ProductionScripts/TOP.gdml
+
+
+/LBNE/det/construct
+
+
+/run/initialize
+
+#beam sigmax is 2.7 in James', 2.667 in John's
+/LBNE/generator/beamSigmaX 2.7 mm
+/LBNE/generator/beamSigmaY 2.7 mm
+
+#
+# We are at Geant4 stage "idle" 
+#
+
+/event/verbose 0
+/tracking/verbose 0 
+
+#
+# Primary vertex setting 
+#
+# Allows the RunID, which is included in the
+# output file name(s), to be set at runtime.
+#
+
+/LBNE/run/SetSelectionByImportanceWeight True
+/LBNE/run/setRunID 11
+/LBNE/rndm/setRndmSeed 11
+
+# If NOT using an external hadron file then this establishes how 
+# many particles(protons) to use during the simulation. To be consistent 
+# with past neutrino ntuples each run uses 500000 or 100000 protons
+#
+
+/LBNE/run/NEvents 100000
+
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/MinimizeDk2NuOutputKeepingNu2Mu True
+/LBNE/output/OutputDk2NuFileName Jan2020_OptEngNov17_150cmTgtCone
+
+/LBNE/output/CreateOutput False
+# For some reason, still need this???!!!  
+# /LBNE/output/OutputNtpFileName test2_100k_B
+
+
+### muon alcove output controls
+#generates alcovetracks tree in dk2nu.root file
+/LBNE/output/CreateAlcoveTrackingOutput true
+#set which alcove to output (1-3), depreciated and not working anymore.
+# /LBNE/output/AlcoveTrackingIndex 1
+#generates muonfluxatsculptedabsorber ascii file via AH_Muon_alkair and other absorber geometries - not compatible when running with TOP.gdml as of Dec 2019
+#/LBNE/stepping/GenerateMuonSculptedAbsorberFlux true
+
+
+#
+#/LBNE/output/DoComputeEDepInGraphite true
+# This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
+#
+
+#/tracking/verbose 0
+
+/run/beamOn 
+
+#
+
+exit
+
+#
+#NOTE: To debug problems grep for "PROBLEM" in the output of the simulation
+# "PROBLEM" statements are printed when there is a problem.
+#
+
+

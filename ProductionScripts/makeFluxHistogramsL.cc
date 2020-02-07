@@ -1,15 +1,20 @@
 #include <string>
 #include <iostream>
+#include <stdlib.h> // Added for getenv("USER") -Pierce Weatherly
+#include <stdio.h>  // Added for getenv("USER") -Pierce Weatherly
 #include "TROOT.h"
 #include "eventRates.h"
  
 int main(int argc, char* argv[]) {
+  std::string s_user( getenv("USER") );   // Pierce Weatherly added so that user is addaptive, but doesn't overide --user= option 
+					  //  char c_user[7];  sprintf(c_user,"%s",getenv("USER")); // #include <stdlib.h>  std::string s_user(c_user);  
+  std::string user = std::string("pweather"); 
+  user = s_user.substr(7);		  // Pierce Weatherly added so that user is addaptive, but doesn't overide --user= option
 
-  std::string user = std::string("beam"); 
-  std::string version = std::string("v3r0p1");
-  std::string macro = std::string("Nominal"); 
-  std::string current = std::string("200kA"); 
-  std::string location = std::string("LBNEFD"); 
+  std::string version = std::string("v3r5p6");
+  std::string macro = std::string("OptimizedEngineeredNov2017_gdml"); 
+  std::string current = std::string("neutrino"); 
+  std::string location = std::string("DUNEND"); 
   std::string disk = std::string("scratch"); 
   std::string physics_list = std::string("QGSP_BERT"); 
   int n_files = 250; 
@@ -68,12 +73,11 @@ int main(int argc, char* argv[]) {
 	     if ((log_dk2nu == std::string("true")) || (log_dk2nu == std::string("True"))) dk2nu=true;
 	 } else {
              std::cout << " Unrecognized argument .\n" << tmpStr << " Fatal, exit here! \n " << std::endl;
-	     exit(2); 
+	     exit(2);   
         }   
    }
    std::string G4LBNEWORKDIR = getenv("G4LBNEWORKDIR");
    std::string DK2NU = getenv("DK2NU");
-   
    eventRates t(user, version, macro, current, location, disk, physics_list, n_files, start_index, pot_per_file, on_grid, dk2nu);
       			
   std::cout << " Event Rate class loaded.. " << std::endl;
