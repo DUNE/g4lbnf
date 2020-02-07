@@ -92,7 +92,7 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
 //
    fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *CLHEP::m; // There...  
    fConstructSimpAbsorber = false;
-   fConstructSculptedAbsorber = true;
+   fConstructSculptedAbsorber = false;
    fDisableSpoiler = false;
    fDisableSculptedLayers = false;  
    fDisableMask = false;  
@@ -901,55 +901,57 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
    parser.Read( filename );
    //std::cerr << " And stop after parsing the gdml file " << std::endl; exit(2);
    
-     G4LogicalVolume *topAbs = parser.GetVolume( "TOP" );
-     // We dump the volume hierarchy.  Hoopefully not too deep,
-     /*
-     for (int i=0; i != topAbs->GetNoDaughters(); ++i) {
-        G4VPhysicalVolume *pVol = topAbs->GetDaughter(i);
-        G4LogicalVolume *lVol = pVol->GetLogicalVolume();
-	std::cerr << " Top level daughter # " << i << " Name " << lVol->GetName() 
-	          << " at " << pVol->GetObjectTranslation() << std::endl;
- 	   if (lVol->GetName().find("Airbox") != std::string::npos) {
-	     G4Box *aBox = static_cast<G4Box*>(lVol->GetSolid());
-	     std::cerr << " Airbox size " << aBox->GetXHalfLength() 
-	               << " / " << aBox->GetYHalfLength() << " / " << aBox->GetZHalfLength() << std::endl; 
-	   }
-       for (int ii=0; ii != lVol->GetNoDaughters(); ++ii) {
-          G4VPhysicalVolume *pVol2 = lVol->GetDaughter(ii);
-          G4LogicalVolume *lVol2 = pVol2->GetLogicalVolume();
-	  std::cerr << "  .. 2nd level daughter # " << ii << " Name " << lVol2->GetName()
-	   << " at " << pVol2->GetObjectTranslation() << std::endl;
-	   if (lVol2->GetName().find("Airbox") != std::string::npos) {
-	     G4Box *aBox = static_cast<G4Box*>(lVol2->GetSolid());
-	     std::cerr << " Airbox size " << aBox->GetXHalfLength() 
-	               << " / " << aBox->GetYHalfLength() << " / " << aBox->GetZHalfLength() << std::endl; 
-	   }
-         for (int iii=0; iii != lVol2->GetNoDaughters(); ++iii) {
-           G4VPhysicalVolume *pVol3 = lVol2->GetDaughter(iii);
-           G4LogicalVolume *lVol3 = pVol3->GetLogicalVolume();
-	   std::cerr << "  ... 3rd level daughter # " << iii << " Name " << lVol3->GetName() 
-	    << " at " << pVol3->GetObjectTranslation() << std::endl;
-           for (int i4=0; i4 != lVol3->GetNoDaughters(); ++i4) {
-            G4VPhysicalVolume *pVol4 = lVol3->GetDaughter(i4);
-            G4LogicalVolume *lVol4 = pVol4->GetLogicalVolume();
-	    std::cerr << "  .... 4rth level daughter # " << i4 << " Name " << lVol4->GetName()
-	     << " at " << pVol4->GetObjectTranslation()  << std::endl;
-            for (int i5=0; i5 != lVol4->GetNoDaughters(); ++i5) {
-              G4VPhysicalVolume *pVol5 = lVol4->GetDaughter(i5);
-              G4LogicalVolume *lVol5 = pVol5->GetLogicalVolume();
-	      std::cerr << "  ..... 5rth level daughter # " << i5 << " Name " << lVol5->GetName() 
-	      << " at " << pVol5->GetObjectTranslation()  << std::endl;
-              for (int i6=0; i6 != lVol5->GetNoDaughters(); ++i6) {
-                G4VPhysicalVolume *pVol6 = lVol5->GetDaughter(i6);
-                G4LogicalVolume *lVol6 = pVol6->GetLogicalVolume();
-	        std::cerr << "  ...... 6rth level daughter # " << i6 << " Name " << lVol6->GetName() << std::endl;
-	      }
-	    }
-	  }
-	}
-      }
-    }
-*/       
+     G4LogicalVolume *topAbs = parser.GetVolume( "Airbox" );//absorber
+     G4LogicalVolume *topAlc = parser.GetVolume( "air1_alc" );//muon alcoves
+
+     // We dump the volume hierarchy for debugging purposes. Hopefully not too deep.
+     
+ //     for (int i=0; i != topAbs->GetNoDaughters(); ++i) {
+ //        G4VPhysicalVolume *pVol = topAbs->GetDaughter(i);
+ //        G4LogicalVolume *lVol = pVol->GetLogicalVolume();
+	// std::cerr << " Top level daughter # " << i << " Name " << lVol->GetName() 
+	//           << " at " << pVol->GetObjectTranslation() << std::endl;
+ // 	   if (lVol->GetName().find("Airbox") != std::string::npos) {
+	//      G4Box *aBox = static_cast<G4Box*>(lVol->GetSolid());
+	//      std::cerr << " Airbox size " << aBox->GetXHalfLength() 
+	//                << " / " << aBox->GetYHalfLength() << " / " << aBox->GetZHalfLength() << std::endl; 
+	//    }
+ //       for (int ii=0; ii != lVol->GetNoDaughters(); ++ii) {
+ //          G4VPhysicalVolume *pVol2 = lVol->GetDaughter(ii);
+ //          G4LogicalVolume *lVol2 = pVol2->GetLogicalVolume();
+	//   std::cerr << "  .. 2nd level daughter # " << ii << " Name " << lVol2->GetName()
+	//    << " at " << pVol2->GetObjectTranslation() << std::endl;
+	//    if (lVol2->GetName().find("Airbox") != std::string::npos) {
+	//      G4Box *aBox = static_cast<G4Box*>(lVol2->GetSolid());
+	//      std::cerr << " Airbox size " << aBox->GetXHalfLength() 
+	//                << " / " << aBox->GetYHalfLength() << " / " << aBox->GetZHalfLength() << std::endl; 
+	//    }
+ //         for (int iii=0; iii != lVol2->GetNoDaughters(); ++iii) {
+ //           G4VPhysicalVolume *pVol3 = lVol2->GetDaughter(iii);
+ //           G4LogicalVolume *lVol3 = pVol3->GetLogicalVolume();
+	//    std::cerr << "  ... 3rd level daughter # " << iii << " Name " << lVol3->GetName() 
+	//     << " at " << pVol3->GetObjectTranslation() << std::endl;
+ //           for (int i4=0; i4 != lVol3->GetNoDaughters(); ++i4) {
+ //            G4VPhysicalVolume *pVol4 = lVol3->GetDaughter(i4);
+ //            G4LogicalVolume *lVol4 = pVol4->GetLogicalVolume();
+	//     std::cerr << "  .... 4rth level daughter # " << i4 << " Name " << lVol4->GetName()
+	//      << " at " << pVol4->GetObjectTranslation()  << std::endl;
+ //            for (int i5=0; i5 != lVol4->GetNoDaughters(); ++i5) {
+ //              G4VPhysicalVolume *pVol5 = lVol4->GetDaughter(i5);
+ //              G4LogicalVolume *lVol5 = pVol5->GetLogicalVolume();
+	//       std::cerr << "  ..... 5rth level daughter # " << i5 << " Name " << lVol5->GetName() 
+	//       << " at " << pVol5->GetObjectTranslation()  << std::endl;
+ //              for (int i6=0; i6 != lVol5->GetNoDaughters(); ++i6) {
+ //                G4VPhysicalVolume *pVol6 = lVol5->GetDaughter(i6);
+ //                G4LogicalVolume *lVol6 = pVol6->GetLogicalVolume();
+	//         std::cerr << "  ...... 6rth level daughter # " << i6 << " Name " << lVol6->GetName() << std::endl;
+	//       }
+	//     }
+	//   }
+	// }
+ //      }
+ //    }
+       
     
      const G4Box *topSol = static_cast<const G4Box *>(topAbs->GetSolid());
 //     const double marsTopWidth = topSol->GetYHalfLength(); // Used for debugging only, so comment out for now.. 
@@ -964,11 +966,11 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
      for (int i=0; i != topAbs->GetNoDaughters(); ++i) {
        G4VPhysicalVolume *pVol = topAbs->GetDaughter(i);
        G4LogicalVolume *lVol = pVol->GetLogicalVolume();
-       std::cerr << " Daughther " << lVol->GetName();
+       // std::cerr << " Daughther " << lVol->GetName();
        const G4Box *aBox = static_cast<const G4Box *>(lVol->GetSolid());
        G4ThreeVector loc = pVol->GetObjectTranslation();
-       std::cerr << " at MARS coordinates " << loc[0] << ", " <<loc[1] << ", " << loc[2] << 
-		     " zLength " << 2.0*aBox->GetZHalfLength() << std::endl;
+       // std::cerr << " at MARS coordinates " << loc[0] << ", " <<loc[1] << ", " << loc[2] << 
+		     // " zLength " << 2.0*aBox->GetZHalfLength() << std::endl;
        // Compute the maximum height, width.  Note the confusion about  X and Y X is up, vertical, in MArs  
        if ((std::abs(loc[2]) + aBox->GetZHalfLength()) > maxHalfLength)
            maxHalfLength = std::abs(loc[2]) + aBox->GetZHalfLength();
@@ -980,10 +982,11 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
      }
      maxHalfHeight += 5.0*CLHEP::cm;
      maxHalfWidth += 5.0*CLHEP::cm;
-     maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*CLHEP::cm;;
-     std::cerr << " Container volume for Hadron absorber, 1/2 width " 
-	       << maxHalfWidth << " 1/2 Height " << maxHalfHeight 
-	     << " 1/2 length " << maxHalfLength << std::endl;
+     maxHalfLength += 5.0*CLHEP::cm;
+     //maxHalfLength += std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) + 5.0*CLHEP::cm;;
+     // std::cerr << " Container volume for Hadron absorber, 1/2 width " 
+	    //    << maxHalfWidth << " 1/2 Height " << maxHalfHeight 
+	    //  << " 1/2 length " << maxHalfLength << std::endl;
      G4Box *aHABoxTop = new G4Box(G4String("HadronAbsorberTop"), maxHalfWidth, maxHalfHeight, maxHalfLength);
      G4LogicalVolume *aHATopL = 
         new G4LogicalVolume(aHABoxTop, G4Material::GetMaterial("Air"), G4String("HadronAbsorberTop"));
@@ -993,16 +996,17 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
      const double zzz = maxHalfLength + plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 
          std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*CLHEP::cm;
 	 	
-     std::cerr << " half length Decay Pipe " << plDecayPipe->fParams[2]/2 
-               << " Position in tunnel (center) " << plDecayPipe->fPosition[2] 
-	       << " half width decay pipe " << plDecayPipe->fParams[0]/2 << " 1/2 height " << plDecayPipe->fParams[1]/2
-	       << " ZPosAbs " << zzz <<  std::endl;
+     // std::cerr << " half length Decay Pipe " << plDecayPipe->fParams[2]/2 
+     //           << " Position in tunnel (center) " << plDecayPipe->fPosition[2] 
+	    //    << " half width decay pipe " << plDecayPipe->fParams[0]/2 << " 1/2 height " << plDecayPipe->fParams[1]/2
+	    //    << " ZPosAbs " << zzz <<  std::endl;
 // One must adjust the height of the Absorber such the the beam line crosses the center of the 3 rth Core block in it's 
 // center.. 
 //
-     const double yyy = 2.3*CLHEP::m; // Adjusted by hand, looking Geantino's Acuracy: for crossing of block 3 and 4 
+     // const double yyy = 2.3*CLHEP::m; // Adjusted by hand, looking Geantino's Acuracy: for crossing of block 3 and 4 
                                // Average of crossing -4 mm . Min Max average is 0.6 mm.  
-     G4ThreeVector posTopHA(0., yyy, zzz);
+     // G4ThreeVector posTopHA(0., yyy, zzz);
+     G4ThreeVector posTopHA(0., -0.8*CLHEP::m, zzz);
      
      new G4PVPlacement(&fRotBeamlineAngle, posTopHA, aHATopL, "HadronAbsorberTop", 
   		     mother->GetLogicalVolume(), false, 1, true);
@@ -1015,16 +1019,18 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
 //       const G4Box *aBox = static_cast<const G4Box *>(lVol->GetSolid());
        G4ThreeVector loc = pVol->GetObjectTranslation();
 //       const double yyy = loc[0]  - marsTopHeight + maxHalfHeight;  
-       double yyyI = loc[0] ;  // Up to a sign!!! 
+       double yyyI = loc[0];  // Up to a sign!!! 
        const double xxx = loc[1]; // Y G4LBNE = -X Mars. Was centered in MARS, set to 0., o.k.
          // X G4LBNE = Y Mars. !! Not centered in Mars! Perhaps, ned a shift due to the 
         // the different size of the mother volume  
 //       const double zzz = loc[2] - marsTopLength + maxHalfLength;
-       double zzzI = loc[2] - 27.9*CLHEP::m; // Setting up this last to avoid air to air volume overlap. 
+       // double zzzI = loc[2] - 27.9*CLHEP::m; // Setting up this last to avoid air to air volume overlap. 
+       double zzzI = loc[2] ; // Setting up this last to avoid air to air volume overlap. 
        if (lVol->GetName().find("AH_top") != std::string::npos) {
           yyyI += 0.1*CLHEP::mm; // To avoid clash.. Cosmetic 
        // Note: for release v3r0px up to v3r0p10, this was set to 27.9 m 
-	  zzzI = loc[2] - 27.0*CLHEP::m; // Also to avoid clash.  Note that this volume is not 
+    // zzzI = loc[2] - 27.0*CLHEP::m; // Also to avoid clash.  Note that this volume is not 
+    zzzI = loc[2] ; // Also to avoid clash.  Note that this volume is not 
 	                         // in the pion beam, it is up ~ 8 m. above the beam line. 
        }
        G4ThreeVector posTmp(xxx, yyyI, zzzI);
@@ -1040,41 +1046,77 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
        new G4PVPlacement(marsRot, posTmp, lVol, lVol->GetName() + std::string("_P"), aHATopL, false, 1, true);
      }
 
+     //adding muon alcove volume - T. Rehak November 2019
+     G4Box *aHABoxAlc = new G4Box(G4String("HadronAbsorberAlc"), maxHalfWidth, maxHalfHeight, 9.5*CLHEP::m);
+     G4LogicalVolume *aHAAlcL = 
+        new G4LogicalVolume(aHABoxAlc, G4Material::GetMaterial("Air"), G4String("HadronAbsorberAlc"));
+  
+     G4ThreeVector posTopHAAlc(0., 1.6*CLHEP::m, zzz+maxHalfLength+9.4*CLHEP::m);
+     
+     new G4PVPlacement(&fRotBeamlineAngle, posTopHAAlc, aHAAlcL, "HadronAbsorberAlc", 
+           mother->GetLogicalVolume(), false, 1, true);
+
+     //volume air1_alc contains the muon alcoves and planes
+      std::cerr << " Number of daughters for alc " << topAlc->GetNoDaughters() << std::endl;
+      for (int i=0; i != topAlc->GetNoDaughters(); ++i) {
+       G4VPhysicalVolume *pVol = topAlc->GetDaughter(i);
+       G4LogicalVolume *lVol = pVol->GetLogicalVolume();
+       G4ThreeVector loc = pVol->GetObjectTranslation();
+       double yyyI = loc[0];  // Up to a sign!!! 
+       const double xxx = loc[1]; // Y G4LBNE = -X Mars. Was centered in MARS, set to 0., o.k.
+         // X G4LBNE = Y Mars. !! Not centered in Mars! Perhaps, ned a shift due to the 
+        // the different size of the mother volume  
+       double zzzI = loc[2] ; // Setting up this last to avoid air to air volume overlap. 
+       if (lVol->GetName().find("AH_top") != std::string::npos) {
+          yyyI += 0.1*CLHEP::mm; // To avoid clash.. Cosmetic 
+    zzzI = loc[2]; 
+       }
+       //adjusted for Airbox_1inTOPpos and air1_alc_1inTOPpos
+        //<position name="Airbox_1inTOPpos" x="-74.699999999999989" y="0" z="430.66267499999958" unit="cm"/>
+        //<position name="air1_alc_1inTOPpos" x="31.892600000000002" y="-121.2090000000001" z="1822.5635000000002" unit="cm"/>
+       G4ThreeVector posTmp(xxx-121.209*CLHEP::cm, yyyI, zzzI);//+1822.56350*CLHEP::cm-430.662675*CLHEP::cm-19*CLHEP::m);
+       std::cerr << " Placing volume for alc: " << lVol->GetName() << " at " << posTmp << std::endl;
+
+       new G4PVPlacement(marsRot, posTmp, lVol, lVol->GetName() + std::string("_P"), aHAAlcL, false, 1, true);
+     }
+     //end of muon alcove volume
+
 
       //---Tracking planes--------
        //-- to place stuff in the absorber, we must first get the
        // muon alcove region.
 
-     
+       //Note this section is no longer utilized with the updated absorber gdml since AH_Muon_alkair is deprecated by air1_alc (see above section) - Dec 2019 T. Rehak
+
        for (int i=0; i != topAbs->GetNoDaughters(); ++i) {
-	 G4VPhysicalVolume *pVol1 = topAbs->GetDaughter(i);
-	 G4LogicalVolume *lVol1 = pVol1->GetLogicalVolume();
+      	 G4VPhysicalVolume *pVol1 = topAbs->GetDaughter(i);
+      	 G4LogicalVolume *lVol1 = pVol1->GetLogicalVolume();
 
-	
-	 for (int ii=0; ii != lVol1->GetNoDaughters(); ++ii) {
-	   G4VPhysicalVolume *pVol2 = lVol1->GetDaughter(ii);
-	   G4LogicalVolume *lVol2 = pVol2->GetLogicalVolume();
-	   std::string aVolNameTmp2(lVol2->GetName());
-	   if (aVolNameTmp2 != std::string("AH_Muon_alkair")) continue;
-	   std::cerr << " Found AH_Muon_alk again  ... " << std::endl;
+      	
+      	 for (int ii=0; ii != lVol1->GetNoDaughters(); ++ii) {
+      	   G4VPhysicalVolume *pVol2 = lVol1->GetDaughter(ii);
+      	   G4LogicalVolume *lVol2 = pVol2->GetLogicalVolume();
+      	   std::string aVolNameTmp2(lVol2->GetName());
+      	   if (aVolNameTmp2 != std::string("AH_Muon_alkair")) continue;
+      	   std::cerr << " Found AH_Muon_alk again  ... " << std::endl;
 
-	   G4Box *detSolid = new G4Box("detSolid",2.5*CLHEP::m,2.5*CLHEP::m,1.0*CLHEP::cm);
-      
-	   TrackingPlaneLogical= new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"), "detLogical", 0,0,0);
+      	   G4Box *detSolid = new G4Box("detSolid",2.5*CLHEP::m,2.5*CLHEP::m,1.0*CLHEP::cm);
+            
+      	   TrackingPlaneLogical= new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"), "detLogical", 0,0,0);
 
-	   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
-	   posTmp[2] = -6.0*CLHEP::m; // placed right after absorber
+      	   G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =0.;
+      	   posTmp[2] = -6.0*CLHEP::m; // placed right after absorber
 
-           std::cerr << " Placing test planes in absorber hall" << std::endl;                	 
-	   new G4PVPlacement((G4RotationMatrix *) 0,posTmp, TrackingPlaneLogical, 
-			  "trackPln1",lVol2, false, 1, true);          
+                 std::cerr << " Placing test planes in absorber hall" << std::endl;                	 
+      	   new G4PVPlacement((G4RotationMatrix *) 0,posTmp, TrackingPlaneLogical, 
+      			  "trackPln1",lVol2, false, 1, true);          
 
-	   G4ThreeVector posTmp2; posTmp2[0] =0.; posTmp2[1] =0.;
-	   posTmp2[2] = -3.3*CLHEP::m; // placed after blue block     
-	   new G4PVPlacement((G4RotationMatrix *) 0,posTmp2, TrackingPlaneLogical, 
-			  "trackPln2",lVol2, false, 1, true);          
-           std::cerr << " Top level daughter # " << i << " Name " << lVol1->GetName();                	 
-	 }
+      	   G4ThreeVector posTmp2; posTmp2[0] =0.; posTmp2[1] =0.;
+      	   posTmp2[2] = -3.3*CLHEP::m; // placed after blue block     
+      	   new G4PVPlacement((G4RotationMatrix *) 0,posTmp2, TrackingPlaneLogical, 
+      			  "trackPln2",lVol2, false, 1, true);          
+                 std::cerr << " Top level daughter # " << i << " Name " << lVol1->GetName();                	 
+      	 }
        }
 
 

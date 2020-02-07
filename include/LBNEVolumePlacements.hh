@@ -288,7 +288,14 @@ public:
   inline double GetHorn1RadialSafetyMargin() const { return fHorn1RadialSafetyMargin;}
   inline void SetHorn1RadiusBigEnough(bool t) { fHorn1RadiusBigEnough = t;}
   inline bool IsHorn1RadiusBigEnough() const { return fHorn1RadiusBigEnough;}
-  
+
+  inline void SetHorn1StartRVertIOC(double r) {fHorn1StartRVertIOC = r;}
+  inline double GetHorn1StartRVertIOC() const {return fHorn1StartRVertIOC;}
+  inline void SetHorn1ICdz(double dz) {fHorn1ICdz = dz;}
+  inline double GetHorn1ICdz() const {return fHorn1ICdz;}
+  inline void SetHorn1UseUpCone(bool v) {fHorn1UseUpCone = v;}
+  inline bool GetHorn1UseUpCone() const {return fHorn1UseUpCone;}
+
 //
 // Interface to the Messenger, Horn1 and Horn2 parameters  
 //
@@ -682,7 +689,7 @@ public:
      fHornsPolyZStartPos[hornNumber-1] = z;
      
   }
-  
+
 private:
   // GUI Interface  
   
@@ -927,7 +934,11 @@ private:
   G4double fHorn1RMinAllBG; // 1.2 MW upgrade, insterting the target fully into the horn. 
   G4double fHorn1RMaxAllBG; // 1.2 MW upgrade, insterting the target fully into the horn. 
   bool fHorn1RadiusBigEnough; // 1p2 MW design and optimization: set the inner conductor radius sufficiently large such that 
-  // it does not interfere with the Target helium Container tube. 
+                              // it does not interfere with the Target helium Container tube. 
+
+  G4double fHorn1StartRVertIOC; // Radius of the tangent point for the inner/outer conductor of Horn1
+  G4double fHorn1ICdz; // z value of start of Horn1 inner cylindrical section
+  G4bool   fHorn1UseUpCone; // Specify if the upstream endcap of Horn A is to be a cone
   
   G4double fHorn1IOTransLength; // Transition Inner to Outer conductors. A container volume (TUBS)
   G4double fHorn1IOTransInnerRad; // Surveyable!. But physically attachached to the top level section. 
@@ -1221,7 +1232,8 @@ private:
   void setMotherVolumeForHorn1(); // Simplification of geometry, August/Sept 2013.  
   void setEntireTargetDims(); // Simplification of geometry, August/Sept 2013.  
   void DumpAllHornsPolyconeParameters(); // for debugging... 
-  public: 
+
+public:
   //
   // Transfer of the radial information about the field to the 1p2 MW new design of Horn1 
   //

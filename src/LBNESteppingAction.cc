@@ -489,9 +489,9 @@ void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
          theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
        if (preStepPointName=="HadronAbsorberSculpBackWall" || postStepPointName=="HadronAbsorberSculpBackWall" ||
            preStepPointName=="HadronAbsorberSculpAirBuffer" || postStepPointName=="HadronAbsorberSculpAirBuffer" ||
-           preStepPointName=="MuonTrackingVol" || postStepPointName=="MuonTrackingVol" )
+           preStepPointName=="smc0_alc" || postStepPointName=="smc0_alc" || preStepPointName=="smc1_alc" || postStepPointName=="smc1_alc" || preStepPointName=="smc2_alc" || postStepPointName=="smc2_alc")//replaced MuonTrackingVol
          return;//Don't kill tracks in back wall, muon alcove or tracking plane
-
+       
      }//if step volumes exist
    }//if saving alcove output
 
@@ -690,8 +690,7 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
    std::string postStepPointName  = 
      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
-
-   if ((preStepPointName == G4String("MuonTrackingVol")) || (postStepPointName == G4String("MuonTrackingVol")))      
+   if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")) || (preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")) || (preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))//replaced MuonTrackingVol      
    {
 
       G4VTrajectory* currTrajectory = 0;
@@ -708,8 +707,7 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
       analysis->FillAlcoveTrackingPlaneData(*theStep);
       
    }
-
-
+   
 }
 
 //----------------------------------------------------------------------

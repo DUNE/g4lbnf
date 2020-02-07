@@ -314,7 +314,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fHorn1InnerCondMat = G4String("Aluminum");
   fHorn1AllCondMat = G4String("Aluminum");
   
-
+  fHorn1StartRVertIOC = 94.0*CLHEP::mm;
+  fHorn1ICdz = 0.0;
+  fHorn1UseUpCone = false;
   
 //   std::cerr << " LBNEVolumePlacements::LBNEVolumePlacements, O.K. done " << std::endl;
 // Now configure the target.  Note: this method can be called from the messenger callback, should the 
@@ -399,7 +401,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
    fMarsTargetHornsGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/mars_horns.gdml");
    
-   fAbsorberGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/abs_geomSept13.gdml");
+   fAbsorberGDMLFilename = G4String(g4lbne_path)+G4String("/gdml/TOP.gdml");
    
    std::cout << "Using absorber gdml file here: " << fAbsorberGDMLFilename <<std::endl;
 
@@ -1419,17 +1421,18 @@ LBNEVolumePlacementData*
 	   const LBNEVolumePlacementData *plInfoHorn = 
 	             Find(name, G4String("Horn1PolyM1"), G4String("Create")); 
    
-	  	       
-	   info.fPosition[2] = -plInfoHorn->fParams[2]/2. + plInfoHorn->fPosition[2] + fTargetOutHeContTubeStraightLength/2. + fTargetHeContTubeSmallConeLength +
-	    			fTargetHeContTubeSmallCylLength + fRALTargetRing;
-	              	   }
+	   // Extra 1 cm offset to position start of target core at z = 0
+	   info.fPosition[2] = -plInfoHorn->fParams[2]/2. + plInfoHorn->fPosition[2] + fTargetOutHeContTubeStraightLength/2. + 
+	                        fTargetHeContTubeSmallConeLength + fTargetHeContTubeSmallCylLength + fRALTargetRing - 
+	                        fTargetLengthOutsideHorn - 1.0*CLHEP::cm;
+	 }
 	   
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[4] +
 		   fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeOuterSphericalEndCap << std::endl
 		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
 		   << std::endl << " ............. Z pos relative to mother  "  
-	           << info.fPosition[2] << std::endl;					 
+	           << info.fPosition[2] << "; target length outside Horn = " << fTargetLengthOutsideHorn << std::endl;
         } 
 
 	 else {
@@ -1539,10 +1542,11 @@ LBNEVolumePlacementData*
 	    G4SubtractionSolid* subtraction = new G4SubtractionSolid("LargeCone-Tube", LargeCone, bafflet, 0, zTrans);
 				
     
-    //Defining the position of the large conical section upstream of the helium cooling tube 
-   
+	    // Defining the position of the large conical section upstream of the helium cooling tube.
+	    // Extra 1 cm offset to position start of target core at z = 0
 	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. + fTargetHeContTubeSmallConeLength +
-	    			fTargetHeContTubeSmallCylLength + fRALTargetRing - fTargetHeContTubeLargeConeLength/2.;  
+		                fTargetHeContTubeSmallCylLength + fRALTargetRing - fTargetHeContTubeLargeConeLength/2. - 
+		                fTargetLengthOutsideHorn - 1.0*CLHEP::cm;
 
 	    info.fCurrent     = new G4LogicalVolume(subtraction, G4Material::GetMaterial(std::string("TitaniumG5")), 
 	    		        volumeName); 
@@ -1640,8 +1644,9 @@ LBNEVolumePlacementData*
 	    G4Tubs* bafflet = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 
 	    		               0., 360.*CLHEP::degree);
             info.fCurrent = new G4LogicalVolume(bafflet, G4Material::GetMaterial(std::string("TitaniumG5")), volumeName); 
-            
-	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - info.fParams[2]/2.;
+
+	    // Extra 1 cm offset to position start of target core at z = 0
+	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - info.fParams[2]/2. - fTargetLengthOutsideHorn - 1.0*CLHEP::cm;
          
 	 }   
 	 
@@ -1737,10 +1742,10 @@ LBNEVolumePlacementData*
     
 	    info.fCurrent = new G4LogicalVolume(Torus, G4Material::GetMaterial(std::string("TitaniumG5")), volumeName); 
     
-    //Describing the rotation and translation to connect the curved tube to the bafflet helium containment tube.
-            
+	    // Describing the rotation and translation to connect the curved tube to the bafflet helium containment tube.
+	    // Extra 1 cm offset to position start of target core at z = 0            
 	    info.fPosition[1] = info.fParams[2];
-	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - plInfoM->fParams[2];
+	    info.fPosition[2] = plInfoM1->fPosition[2] - plInfoM1->fParams[2]/2. - plInfoM->fParams[2] - fTargetLengthOutsideHorn - 1.0*CLHEP::cm;
 	    info.fRotationIsUnitMatrix = false;
 	    info.fRotation.rotateY(3./2.*M_PI);
 	    info.fRotation.rotateZ(M_PI/2.);

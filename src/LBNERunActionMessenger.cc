@@ -364,7 +364,7 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
 
   //----sculpted absorber alcove tracking plane
   CreateAlcoveTrackingOutput = new G4UIcmdWithABool("/LBNE/output/CreateAlcoveTrackingOutput",this);
-  CreateAlcoveTrackingOutput->SetGuidance("Create Tracking Plane Output, stores particles passing through sculpted absorber alcove test plane (true/false)");
+  CreateAlcoveTrackingOutput->SetGuidance("Create Tracking Plane Output, stores particles passing through absorber muon alcove test plane (true/false)");
   CreateAlcoveTrackingOutput->SetParameterName("CreateAlcoveTrackingOutput",true);
   CreateAlcoveTrackingOutput->SetDefaultValue(false);
   CreateAlcoveTrackingOutput->AvailableForStates(G4State_PreInit,G4State_Idle);

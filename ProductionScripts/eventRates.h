@@ -208,7 +208,7 @@ public :
 
    void ReadXSecsFromFiles(  );
 
-   double GetOscillatedNeutrinoType(double ntype, double E);
+   double GetOscillatedNeutrinoType(double E);
 
 
  private:
@@ -282,7 +282,6 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
 
   
   for(int i = start_index; i< start_index+n_files; i++) {
-    
     // convert index into zero-padded string
     std::ostringstream ss_5;
     std::ostringstream ss_3;
@@ -295,12 +294,9 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
 
     if(isDk2nu)
       flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_5+".dk2nu.root";
-
     // check that the file exists and is a valid root file
     TFile *f = new TFile(flux_file.c_str());
-    std::cout<<"ISZOMBIE"<<f->IsZombie()<<std::endl;
     if(f->IsZombie()) {
-      std::cout<<"BLAHHHH"<<std::endl;
       std::string str = flux_file;
       std::string str2 = "/flux/";
       std::string str3 = "/flux/dk2nu/";

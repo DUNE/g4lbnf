@@ -77,7 +77,13 @@ private:
   G4UIcmdWithAString* fHornsInnerCondMat;
   G4UIcmdWithAString* fHornsAllCondMat;
   G4UIcmdWithADoubleAndUnit* fHorn1RadialSafetyMargin;
-  G4UIcmdWithABool* fHorn1RadiusBigEnough;  
+  G4UIcmdWithABool* fHorn1RadiusBigEnough;
+
+  // Adjust upstream Horn1 endcap tangent radius and cylinder z0 offset position
+  G4UIcmdWithADoubleAndUnit* fHorn1StartRVertIOC;
+  G4UIcmdWithADoubleAndUnit* fHorn1ICdz;
+  G4UIcmdWithABool* fHorn1UseUpCone;
+
 //  
   G4UIcmdWithADouble* fHorn2RadialRescale; 
 // December 16 2014:  The mapping will now be Rnew = rOld* fHorn2RadialRescale + fHorn2RadialRescaleCst  

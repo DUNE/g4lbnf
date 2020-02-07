@@ -82,7 +82,7 @@ protected:
    bool fCreateTargetOutput;  //Amit Bashyal
    bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
    bool fUseRealisticNearDetectorVolume;// Laura Fields
-   int  fVerboseLevel;   
+   int fVerboseLevel;   
   
 public:
 
@@ -197,7 +197,7 @@ public:
    inline int GetNumberOfEventsLBNE() { return nEvents;}
       
    inline int GetVerboseLevel() const {return fVerboseLevel; }   
-      
+   
 };
 
 #endif

@@ -421,7 +421,31 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fHorn1RadiusBigEnough->SetParameterName("TargetAndHorn1RadiusBigEnough",true);
      const bool valDef = volP->IsHorn1RadiusBigEnough();
      fHorn1RadiusBigEnough->SetDefaultValue(valDef);
-   }
+    }
+    {
+     fHorn1StartRVertIOC = new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn1StartRVertIOC", this);
+     G4String guidance("Radius of the tangent point for the inner/outer conductor of Horn1");
+     fHorn1StartRVertIOC->SetGuidance(guidance);
+     fHorn1StartRVertIOC->SetParameterName("Horn1StartRVertIOC", true);
+     double value = volP->GetHorn1StartRVertIOC();
+     SetMyUnitsAndConditions(fHorn1StartRVertIOC, value);
+    }
+    {
+     fHorn1ICdz = new G4UIcmdWithADoubleAndUnit("/LBNE/det/Horn1ICdz", this);
+     G4String guidance("z value of start of Horn1 inner cylindrical section");
+     fHorn1ICdz->SetGuidance(guidance);
+     fHorn1ICdz->SetParameterName("Horn1ICdz", true);
+     double value = volP->GetHorn1ICdz();
+     SetMyUnitsAndConditions(fHorn1ICdz, value);
+    }
+    {
+     fHorn1UseUpCone = new G4UIcmdWithABool("/LBNE/det/Horn1UseUpCone", this);
+     G4String guidance("Specify if the upstream endcap of Horn 1 is to be a cone");
+     fHorn1UseUpCone->SetGuidance(guidance);
+     fHorn1UseUpCone->SetParameterName("Horn1UseUpCone", true);
+     const bool value = volP->GetHorn1UseUpCone();
+     fHorn1UseUpCone->SetDefaultValue(value);
+    }
     {
      fHorn2RadialRescale = new G4UIcmdWithADouble("/LBNE/det/Horn2RadialRescale", this);
      G4String guidance("A ratio between the actual radii for this run over the nominal values for Horn2 \n  ");
@@ -1379,6 +1403,27 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetHorn1RadiusBigEnough(val);
    }
    
+   if (command == fHorn1StartRVertIOC) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+       double val = cmdWD->GetNewDoubleValue(newValue);
+       std::cout<<"Setting Horn1StartRVertIOC to "<<val<<std::endl;
+       volP->SetHorn1StartRVertIOC(val);
+   }
+
+   if (command == fHorn1ICdz) {
+       G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+       double val = cmdWD->GetNewDoubleValue(newValue);
+       std::cout<<"Setting Horn1ICdz to "<<val<<std::endl;
+       volP->SetHorn1ICdz(val);
+   }
+
+   if (command == fHorn1UseUpCone) {
+       G4UIcmdWithABool* cmdWB = dynamic_cast<G4UIcmdWithABool*>(command);
+       const bool val = cmdWB->GetNewBoolValue(newValue);
+       std::cout<<"Setting Horn1UseUpCone to "<<(int)val<<std::endl;
+       volP->SetHorn1UseUpCone(val);
+   }
+
    if (command == fHorn1RadialRescale) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetHorn1RadialRescale(cmdWD->GetNewDoubleValue(newValue));
