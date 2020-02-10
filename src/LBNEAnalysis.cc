@@ -327,37 +327,38 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
            fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I");
            fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I");
            fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I");
-           fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np]/I");
-           fAlcoveTrackingTree->Branch("alcove",&fMuAlcoveNo,"alcove[np]/S");
-           fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np]/I");
-           fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np]/I");
-           fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np]/D");
-           fAlcoveTrackingTree->Branch("x",&fMuX,"x[np]/D");
-           fAlcoveTrackingTree->Branch("y",&fMuY,"y[np]/D");
-           fAlcoveTrackingTree->Branch("z",&fMuZ,"z[np]/D");
-           fAlcoveTrackingTree->Branch("startx",&fMuStartX,"startx[np]/D");
-           fAlcoveTrackingTree->Branch("starty",&fMuStartY,"starty[np]/D");
-           fAlcoveTrackingTree->Branch("startz",&fMuStartZ,"startz[np]/D");
-           fAlcoveTrackingTree->Branch("startE",&fMuStartE,"startE[np]/D");
-           fAlcoveTrackingTree->Branch("px",&fMuPX,"px[np]/D");
-           fAlcoveTrackingTree->Branch("py",&fMuPY,"py[np]/D");
-           fAlcoveTrackingTree->Branch("pz",&fMuPZ,"pz[np]/D");
-           fAlcoveTrackingTree->Branch("m",&fMuMass,"m[np]/D");
-           fAlcoveTrackingTree->Branch("E",&fMuEnergy,"E[np]/D");
-           fAlcoveTrackingTree->Branch("dEdx",&fMudEdx,"dEdx[np]/D");
-           fAlcoveTrackingTree->Branch("dEdx_ion",&fMudEdx_ion,"dEdx_ion[np]/D");
-           fAlcoveTrackingTree->Branch("cosTheta",&fMuTheta,"cosTheta[np]/D");
-           fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np]/D");
-           fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np]/D");
-           fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np]/I");
-           fAlcoveTrackingTree->Branch("parPDG",&fMuParPDG,"parPDG[np]/I");
-           fAlcoveTrackingTree->Branch("parE",&fMuParE,"parE[np]/D");
-           fAlcoveTrackingTree->Branch("parX",&fMuParX,"parX[np]/D");
-           fAlcoveTrackingTree->Branch("parY",&fMuParY,"parY[np]/D");
-           fAlcoveTrackingTree->Branch("parZ",&fMuParZ,"parZ[np]/D");
-           fAlcoveTrackingTree->Branch("parPX",&fMuParPX,"parPX[np]/D");
-           fAlcoveTrackingTree->Branch("parPY",&fMuParPY,"parPY[np]/D");
-           fAlcoveTrackingTree->Branch("parPZ",&fMuParPZ,"parPZ[np]/D");
+           fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np][3]/I");
+           fAlcoveTrackingTree->Branch("alcoveBool",&fMuAlcoveBool,"alcoveBool[np][3]/b");
+           //fAlcoveTrackingTree->Branch("alcove",&fMuAlcoveNo,"alcove[np]/S");
+           fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np][3]/I");
+           fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np][3]/I");
+           fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np][3]/D");
+           fAlcoveTrackingTree->Branch("x",&fMuX,"x[np][3]/D");
+           fAlcoveTrackingTree->Branch("y",&fMuY,"y[np][3]/D");
+           fAlcoveTrackingTree->Branch("z",&fMuZ,"z[np][3]/D");
+           fAlcoveTrackingTree->Branch("startx",&fMuStartX,"startx[np][3]/D");
+           fAlcoveTrackingTree->Branch("starty",&fMuStartY,"starty[np][3]/D");
+           fAlcoveTrackingTree->Branch("startz",&fMuStartZ,"startz[np][3]/D");
+           fAlcoveTrackingTree->Branch("startE",&fMuStartE,"startE[np][3]/D");
+           fAlcoveTrackingTree->Branch("px",&fMuPX,"px[np][3]/D");
+           fAlcoveTrackingTree->Branch("py",&fMuPY,"py[np][3]/D");
+           fAlcoveTrackingTree->Branch("pz",&fMuPZ,"pz[np][3]/D");
+           fAlcoveTrackingTree->Branch("m",&fMuMass,"m[np][3]/D");
+           fAlcoveTrackingTree->Branch("E",&fMuEnergy,"E[np][3]/D");
+           fAlcoveTrackingTree->Branch("dEdx",&fMudEdx,"dEdx[np][3]/D");
+           fAlcoveTrackingTree->Branch("dEdx_ion",&fMudEdx_ion,"dEdx_ion[np][3]/D");
+           fAlcoveTrackingTree->Branch("cosTheta",&fMuTheta,"cosTheta[np][3]/D");
+           fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np][3]/D");
+           fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np][3]/D");
+           fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np][3]/I");
+           fAlcoveTrackingTree->Branch("parPDG",&fMuParPDG,"parPDG[np][3]/I");
+           fAlcoveTrackingTree->Branch("parE",&fMuParE,"parE[np][3]/D");
+           fAlcoveTrackingTree->Branch("parX",&fMuParX,"parX[np][3]/D");
+           fAlcoveTrackingTree->Branch("parY",&fMuParY,"parY[np][3]/D");
+           fAlcoveTrackingTree->Branch("parZ",&fMuParZ,"parZ[np][3]/D");
+           fAlcoveTrackingTree->Branch("parPX",&fMuParPX,"parPX[np][3]/D");
+           fAlcoveTrackingTree->Branch("parPY",&fMuParPY,"parPY[np][3]/D");
+           fAlcoveTrackingTree->Branch("parPZ",&fMuParPZ,"parPZ[np][3]/D");
 
            fMuNParticles = 0;//ensure that we start with no particles
        }//done with muon alcove tracking
@@ -2286,22 +2287,29 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
     int theTrackID = aStep.GetTrack()->GetTrackID();
     int index = -1;
 
+    //get which alcove this particle just interacted with
+    if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")))
+      fMuAlcoveNo=0;
+    if ((preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")))
+      fMuAlcoveNo=1;
+    if ((preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))
+      fMuAlcoveNo=2;
 
   //First look for this track
     for (int i = 0 ; i < fMuNParticles; i++)
     {
-      if (fMuTrackID[i] == theTrackID){
+      if (fMuTrackID[i][fMuAlcoveNo]== theTrackID){
         index = i;
       }
     }
 
     if (index > -1){//Found track
 
-      fMuNSteps[index]++;
-      fMuDE[index] += aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
-      fMuDEion[index] += (aStep.GetTotalEnergyDeposit()- aStep.GetNonIonizingEnergyDeposit())/CLHEP::MeV;
-      fMudEdx[index] += aStep.GetStepLength()/CLHEP::cm;
-      fMudEdx_ion[index] += aStep.GetStepLength()/CLHEP::cm;
+      fMuNSteps[index][fMuAlcoveNo]++;
+      fMuDE[index][fMuAlcoveNo] += aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
+      fMuDEion[index][fMuAlcoveNo] += (aStep.GetTotalEnergyDeposit()- aStep.GetNonIonizingEnergyDeposit())/CLHEP::MeV;
+      fMudEdx[index][fMuAlcoveNo] += aStep.GetStepLength()/CLHEP::cm;
+      fMudEdx_ion[index][fMuAlcoveNo] += aStep.GetStepLength()/CLHEP::cm;
     }else{//Track not already saved
 
       index = fMuNParticles;
@@ -2314,62 +2322,57 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();
       fMuRunNo = pRunManager->GetCurrentRun()->GetRunID();
 
-      //store which alcove this particle just interacted with
-      if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")))
-        fMuAlcoveNo[index] = 1;
-      if ((preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")))
-        fMuAlcoveNo[index] = 2;    
-      if ((preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))
-        fMuAlcoveNo[index] = 3;
+      fMuAlcoveBool[index][fMuAlcoveNo]=1;
 
       G4ThreeVector vpos = track->GetVertexPosition();
       if(info != 0){
-        fMuNimpWt[index] = info->GetNImpWt();
+        fMuNimpWt[index][fMuAlcoveNo] = info->GetNImpWt();
       } 
       
       G4ParticleDefinition* theParticle = track->GetDefinition();
 
-      fMuTrackID[index] = theTrackID;
-      fMuParentID[index] = track->GetParentID();
+      fMuTrackID[index][fMuAlcoveNo] = theTrackID;
+      fMuParentID[index][fMuAlcoveNo] = track->GetParentID();
       
-      fMuPDG[index] = theParticle->GetPDGEncoding();
-      fMuMass[index] = theParticle->GetPDGMass()/CLHEP::GeV;
+      fMuPDG[index][fMuAlcoveNo] = theParticle->GetPDGEncoding();
+      fMuMass[index][fMuAlcoveNo] = theParticle->GetPDGMass()/CLHEP::GeV;
 
-      fMuT[index] = point->GetGlobalTime()/CLHEP::ns;
-      fMuPX[index] = mom.x()/CLHEP::GeV;
-      fMuPY[index] = mom.y()/CLHEP::GeV;
-      fMuPZ[index] = mom.z()/CLHEP::GeV;
-      fMuX[index] = pos.x()/CLHEP::cm;
-      fMuY[index] = pos.y()/CLHEP::cm;
-      fMuZ[index] = pos.z()/CLHEP::cm;
-      fMuTheta[index] = mom.z()/sqrt(mom.z()*mom.z()+mom.y()*mom.y()+mom.x()*mom.x());
-      fMuEnergy[index] = point->GetKineticEnergy()/CLHEP::GeV;
-      fMuStartX[index] = vpos.x()/CLHEP::cm;
-      fMuStartY[index] = vpos.y()/CLHEP::cm;
-      fMuStartZ[index] = vpos.z()/CLHEP::cm;
-      fMuStartE[index] = track->GetVertexKineticEnergy()/CLHEP::GeV;
+      fMuT[index][fMuAlcoveNo] = point->GetGlobalTime()/CLHEP::ns;
+      fMuPX[index][fMuAlcoveNo] = mom.x()/CLHEP::GeV;
+      fMuPY[index][fMuAlcoveNo] = mom.y()/CLHEP::GeV;
+      fMuPZ[index][fMuAlcoveNo] = mom.z()/CLHEP::GeV;
+      fMuX[index][fMuAlcoveNo] = pos.x()/CLHEP::cm;
+      fMuY[index][fMuAlcoveNo] = pos.y()/CLHEP::cm;
+      fMuZ[index][fMuAlcoveNo] = pos.z()/CLHEP::cm;
+      fMuTheta[index][fMuAlcoveNo] = mom.z()/sqrt(mom.z()*mom.z()+mom.y()*mom.y()+mom.x()*mom.x());
+      fMuEnergy[index][fMuAlcoveNo] = point->GetKineticEnergy()/CLHEP::GeV;
+      fMuStartX[index][fMuAlcoveNo] = vpos.x()/CLHEP::cm;
+      fMuStartY[index][fMuAlcoveNo] = vpos.y()/CLHEP::cm;
+      fMuStartZ[index][fMuAlcoveNo] = vpos.z()/CLHEP::cm;
+      fMuStartE[index][fMuAlcoveNo] = track->GetVertexKineticEnergy()/CLHEP::GeV;
 
-      fMuDE[index] = aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
-      fMuDEion[index] = fMuDE[index] - aStep.GetNonIonizingEnergyDeposit()/CLHEP::MeV;
-      fMudEdx[index] = aStep.GetStepLength()/CLHEP::cm;
-      fMudEdx_ion[index] = aStep.GetStepLength()/CLHEP::cm;
-      fMuNSteps[index] = 1;     
+      fMuDE[index][fMuAlcoveNo] = aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
+      fMuDEion[index][fMuAlcoveNo] = fMuDE[index][fMuAlcoveNo] - aStep.GetNonIonizingEnergyDeposit()/CLHEP::MeV;
+      fMudEdx[index][fMuAlcoveNo] = fMuDE[index][fMuAlcoveNo]/(aStep.GetStepLength()/CLHEP::cm);
+      fMudEdx_ion[index][fMuAlcoveNo] = fMuDEion[index][fMuAlcoveNo]/(aStep.GetStepLength()/CLHEP::cm);
+
+      fMuNSteps[index][fMuAlcoveNo] = 1;     
       //Parent info 
-      LBNETrajectory* parTraj = GetParentTrajectory(fMuParentID[index]);
+      LBNETrajectory* parTraj = GetParentTrajectory(fMuParentID[index][fMuAlcoveNo]);
 
       if (parTraj){
         int npt = parTraj->GetPointEntries();
-        fMuParPDG[index] = parTraj->GetPDGEncoding();
-        fMuParX[index] = parTraj->GetPoint(npt-1)->GetPosition().x()/CLHEP::cm;
-        fMuParY[index] = parTraj->GetPoint(npt-1)->GetPosition().y()/CLHEP::cm;
-        fMuParZ[index] = parTraj->GetPoint(npt-1)->GetPosition().z()/CLHEP::cm;
-        fMuParPX[index] = parTraj->GetMomentum(npt-1).x()/CLHEP::GeV;
-        fMuParPY[index] = parTraj->GetMomentum(npt-1).y()/CLHEP::GeV;
-        fMuParPZ[index] = parTraj->GetMomentum(npt-1).z()/CLHEP::GeV;
-        fMuParE[index] = sqrt(fMuParPX[index]*fMuParPX[index]+fMuParPY[index]*fMuParPY[index]+fMuParZ[index]*fMuParZ[index]  + parTraj->GetMass()*parTraj->GetMass() / (CLHEP::GeV*CLHEP::GeV)  )-parTraj->GetMass()/ CLHEP::GeV; 
+        fMuParPDG[index][fMuAlcoveNo] = parTraj->GetPDGEncoding();
+        fMuParX[index][fMuAlcoveNo] = parTraj->GetPoint(npt-1)->GetPosition().x()/CLHEP::cm;
+        fMuParY[index][fMuAlcoveNo] = parTraj->GetPoint(npt-1)->GetPosition().y()/CLHEP::cm;
+        fMuParZ[index][fMuAlcoveNo] = parTraj->GetPoint(npt-1)->GetPosition().z()/CLHEP::cm;
+        fMuParPX[index][fMuAlcoveNo] = parTraj->GetMomentum(npt-1).x()/CLHEP::GeV;
+        fMuParPY[index][fMuAlcoveNo] = parTraj->GetMomentum(npt-1).y()/CLHEP::GeV;
+        fMuParPZ[index][fMuAlcoveNo] = parTraj->GetMomentum(npt-1).z()/CLHEP::GeV;
+        fMuParE[index][fMuAlcoveNo] = sqrt(fMuParPX[index][fMuAlcoveNo]*fMuParPX[index][fMuAlcoveNo]+fMuParPY[index][fMuAlcoveNo]*fMuParPY[index][fMuAlcoveNo]+fMuParZ[index][fMuAlcoveNo]*fMuParZ[index][fMuAlcoveNo]  + parTraj->GetMass()*parTraj->GetMass() / (CLHEP::GeV*CLHEP::GeV)  )-parTraj->GetMass()/ CLHEP::GeV; 
       }else{
-        fMuParPDG[index] = 0;
-        fMuParE[index] = -1;
+        fMuParPDG[index][fMuAlcoveNo] = 0;
+        fMuParE[index][fMuAlcoveNo] = -1;
       }
     }
   }//end if sculpted muon alcove plane is on
@@ -2455,19 +2458,21 @@ void LBNEAnalysis::FillEvent()
 {
   if(fNParticles>0){
     fTrackingTree->Fill();
-}
-
- if(fTNParticles>0){
-    fTargetOutputTree->Fill();
-}
-
-
-  for (int i = 0 ; i < fMuNParticles; i++)
-  {
-    fMudEdx[i] = fMuDE[i]/fMudEdx[i]; 
-    fMudEdx_ion[i] = fMuDEion[i]/fMudEdx_ion[i]; 
   }
-  fAlcoveTrackingTree->Fill();
+
+  if(fTNParticles>0){
+    fTargetOutputTree->Fill();
+  }
+
+
+  // for (int i = 0 ; i < fMuNParticles; i++)
+  // {
+  //   fMudEdx[i] = fMuDE[i]/fMudEdx[i]; 
+  //   fMudEdx_ion[i] = fMuDEion[i]/fMudEdx_ion[i]; 
+  // }
+  if(fMuNParticles>0){
+    fAlcoveTrackingTree->Fill();
+  }
 
 
 }
