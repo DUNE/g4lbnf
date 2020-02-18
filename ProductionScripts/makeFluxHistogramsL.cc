@@ -1,15 +1,24 @@
 #include <string>
 #include <iostream>
-#include <stdlib.h> // Added for getenv("USER") -Pierce Weatherly
-#include <stdio.h>  // Added for getenv("USER") -Pierce Weatherly
 #include "TROOT.h"
 #include "eventRates.h"
+#define run_local_user // Run locally and have the program grab the user parameter from the linux env
+
+#ifdef run_local_user
+ #include <stdlib.h> // Added for getenv("USER") -Pierce Weatherly
+ #include <stdio.h>  // Added for getenv("USER") -Pierce Weatherly
+#endif
+
  
 int main(int argc, char* argv[]) {
-  std::string s_user( getenv("USER") );   // Pierce Weatherly added so that user is addaptive, but doesn't overide --user= option 
-					  //  char c_user[7];  sprintf(c_user,"%s",getenv("USER")); // #include <stdlib.h>  std::string s_user(c_user);  
-  std::string user = std::string("pweather"); 
-  user = s_user.substr(7);		  // Pierce Weatherly added so that user is addaptive, but doesn't overide --user= option
+
+  std::string user = std::string("beam");  // use beam
+  std::string s_user = std::string("beam");
+#ifdef run_local_user
+  s_user = getenv("USER") ;   // Pierce Weatherly added so that user is addaptive, but doesn't overide --user= option
+  if( !s_user.empty() ) user = s_user;            // Pierce Weatherly added so that user is addaptive, but doesn't overide --user= option
+  printf("\n makeFluxHistogramsL Begin\n\tEvn User: <%s> \n",s_user.c_str());
+#endif
 
   std::string version = std::string("v3r5p6");
   std::string macro = std::string("OptimizedEngineeredNov2017_gdml"); 
@@ -24,6 +33,7 @@ int main(int argc, char* argv[]) {
   bool dk2nu=true;
   
   char* myFile, myPath, myOutPath;
+
 
    for (int i = 1; i < argc; i++) { 
       std::string tmpStr = std::string(argv[i]);
@@ -78,7 +88,7 @@ int main(int argc, char* argv[]) {
    }
    std::string G4LBNEWORKDIR = getenv("G4LBNEWORKDIR");
    std::string DK2NU = getenv("DK2NU");
-   eventRates t(user, version, macro, current, location, disk, physics_list, n_files, start_index, pot_per_file, on_grid, dk2nu);
+//   eventRates t(user, version, macro, current, location, disk, physics_list, n_files, start_index, pot_per_file, on_grid, dk2nu);
       			
   std::cout << " Event Rate class loaded.. " << std::endl;
   std::cout << " Arguments are " << std::endl;
@@ -96,7 +106,11 @@ int main(int argc, char* argv[]) {
   else  std::cout << " We are NOT on the grid .. " << std::endl;
   if (dk2nu) std::cout << " We are using Dk2nu .. " << std::endl; 
   else  std::cout << " We are using the old NuMI style Ntuple .. " << std::endl;
- 
-  t.Loop();  
 
+  // Moved to here so debugging info dumps out --Pierce Weatherly 20200218
+  printf("  Calling eventRates t \n");
+  eventRates t(user, version, macro, current, location, disk, physics_list, n_files, start_index, pot_per_file, on_grid, dk2nu); 
+  printf("  Calling t.Loop \n");
+  t.Loop();  
+  printf("\n Program makeFluxHistogramsL Finished \n\n");
 }
