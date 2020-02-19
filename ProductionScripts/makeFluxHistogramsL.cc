@@ -2,8 +2,8 @@
 #include <iostream>
 #include "TROOT.h"
 #include "eventRates.h"
-#define run_local_user // Run locally and have the program grab the user parameter from the linux env
 
+//#define run_local_user // Enable to run locally and have the program grab the user parameter from the linux env
 #ifdef run_local_user
  #include <stdlib.h> // Added for getenv("USER") -Pierce Weatherly
  #include <stdio.h>  // Added for getenv("USER") -Pierce Weatherly
