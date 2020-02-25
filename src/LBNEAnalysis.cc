@@ -2267,7 +2267,7 @@ void LBNEAnalysis::FillTargetOutputData(const G4Step& step){
 
 void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
 {
-
+  static int MuEventNum=0;
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
   if (pRunManager->GetCreateAlcoveTrackingOutput())
@@ -2313,13 +2313,53 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
     }else{//Track not already saved
 
       index = fMuNParticles;
+      fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();
+      //zero out variables for new track
+      if (fMuEvtNo!=MuEventNum)
+      {
+        MuEventNum=fMuEvtNo;
+        for (int i=0; i<3; i++){
+          fMuAlcoveBool[index][i]=0;
+          fMuTrackID[index][i]=0;
+          fMuParentID[index][i]=0;
+          fMuPDG[index][i]=0;
+          fMuNimpWt[index][i]=0;
+          fMuX[index][i]=0;
+          fMuY[index][i]=0;
+          fMuZ[index][i]=0;
+          fMuT[index][i]=0;
+          fMuStartX[index][i]=0;
+          fMuStartY[index][i]=0;
+          fMuStartZ[index][i]=0;
+          fMuStartE[index][i]=0;
+          fMuMass[index][i]=0;
+          fMuEnergy[index][i]=0;
+          fMuPX[index][i]=0;
+          fMuPY[index][i]=0;
+          fMuPZ[index][i]=0;
+          fMuTheta[index][i]=0;
+          fMudEdx[index][i]=0;
+          fMudEdx_ion[index][i]=0;
+          fMuDE[index][i]=0;
+          fMuDEion[index][i]=0;
+          fMuNSteps[index][i]=0;
+          fMuParPDG[index][i]=0;
+          fMuParX[index][i]=0;
+          fMuParY[index][i]=0;
+          fMuParZ[index][i]=0;
+          fMuParE[index][i]=0;
+          fMuParPX[index][i]=0;
+          fMuParPY[index][i]=0;
+          fMuParPZ[index][i]=0;
+        }
+      }
       if (index >= kMaxP)
       {
         G4cout << "Alcove Tracking: Max Number of Particles Reached. Not saving ... " <<G4endl;
         return;
       }
       fMuNParticles++;
-      fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();
+      
       fMuRunNo = pRunManager->GetCurrentRun()->GetRunID();
 
       fMuAlcoveBool[index][fMuAlcoveNo]=1;

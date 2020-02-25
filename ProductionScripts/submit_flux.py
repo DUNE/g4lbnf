@@ -290,6 +290,8 @@ os.remove("local_install.tar.gz")
 #
 ###################################################
 file_prefix = "g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.mode)
+detector_histo = "DUNE" # "LBNE"  # For the histos
+
 for i in range(int(options.first_job),int(options.last_job)+1):
 
     if 1>0:
@@ -342,6 +344,7 @@ if 1>0:
             
 
     wrapper = open(script_filename, 'w')
+    wrapper.write("date\n") #Added -Pierce Weatherly
     on_grid = "true";
     if(options.interactive):
         on_grid = "false";
@@ -405,15 +408,17 @@ if 1>0:
     # copy the output
     ntuple_output = file_prefix+"_${padded_run_number}.root";
     dk2nu_output = file_prefix+"_${padded_run_number5}.dk2nu.root";
-    ndhisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND.root";
-    fdhisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD.root";
-    ndfmchisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND_fastmc.root";
-    fdfmchisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_fastmc.root";
-    ndglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEND_globes_flux.txt";
-    fdglobeshisto_output = "histos_"+file_prefix+"_${run_number}_LBNEFD_globes_flux.txt";
-    ppfx_ndhisto_output = "histos_"+file_prefix+"_LBNFND_ppfx_${padded_run_number5}.root";
-    ppfx_fdhisto_output = "histos_"+file_prefix+"_LBNFFD_ppfx_${padded_run_number5}.root";
-    
+
+    ndhisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"ND.root";  #The below was changed from _LBNEND/FD to using variable detector_histo
+    fdhisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD.root";
+    ndfmchisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"ND_fastmc.root";
+    fdfmchisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD_fastmc.root";
+    ndglobeshisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"ND_globes_flux.txt";
+    fdglobeshisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD_globes_flux.txt";
+    ppfx_ndhisto_output = "histos_"+file_prefix+"_"+detector_histo+"ND_ppfx_${padded_run_number5}.root";
+    ppfx_fdhisto_output = "histos_"+file_prefix+"_"+detector_histo+"FD_ppfx_${padded_run_number5}.root";
+
+
     if not options.notuples:
 	    wrapper.write("if [ -f "+temp_dir+ntuple_output+" ];\n")
 	    wrapper.write("then\n")
@@ -428,8 +433,11 @@ if 1>0:
 
 
     # make histograms
-    wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=DUNEND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
-    wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=DUNEFD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
+#    wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
+#    wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEFD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
+    wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'ND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
+    wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'FD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
+
     if options.ppfx_options:
             wrapper.write("source "+local_ppfx_setup)
             wrapper.write("  "+local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_ndhisto_output+" "+local_ppfx_xml+"\n")
@@ -481,6 +489,8 @@ if 1>0:
             wrapper.write("fi\n")
 
     #wrapper.write("ifdh cp -D "+outfiles+" "+flux_dir+"/histos/"+"\n")
+
+    wrapper.write("date\n") #Added -Pierce Weatherly
     wrapper.write("echo 'ALL DONE'\n")
     wrapper.close();
     
@@ -523,7 +533,8 @@ if 1>0:
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:
-	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 4h --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 4h --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --memory 512MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 	    if options.xtest:
 		    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 1h --memory 500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 	    print jobsub_command
