@@ -205,7 +205,7 @@ private:
    int fMuEvtNo;
    int fMuNParticles;
    int fMuTrackID[kMaxP][3];
-   short fMuAlcoveNo;
+   short fMuAlcoveNo=0;
    bool fMuAlcoveBool[kMaxP][3];
    int fMuParentID[kMaxP][3];
    int fMuPDG[kMaxP][3];

@@ -329,7 +329,6 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
            fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I");
            fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np][3]/I");
            fAlcoveTrackingTree->Branch("alcoveBool",&fMuAlcoveBool,"alcoveBool[np][3]/b");
-           //fAlcoveTrackingTree->Branch("alcove",&fMuAlcoveNo,"alcove[np]/S");
            fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np][3]/I");
            fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np][3]/I");
            fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np][3]/D");
@@ -2267,7 +2266,7 @@ void LBNEAnalysis::FillTargetOutputData(const G4Step& step){
 
 void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
 {
-  static int MuEventNum=0;
+  //static int MuEventNum=0;
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
   if (pRunManager->GetCreateAlcoveTrackingOutput())
@@ -2313,53 +2312,14 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
     }else{//Track not already saved
 
       index = fMuNParticles;
-      fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();
-      //zero out variables for new track
-      if (fMuEvtNo!=MuEventNum)
-      {
-        MuEventNum=fMuEvtNo;
-        for (int i=0; i<3; i++){
-          fMuAlcoveBool[index][i]=0;
-          fMuTrackID[index][i]=0;
-          fMuParentID[index][i]=0;
-          fMuPDG[index][i]=0;
-          fMuNimpWt[index][i]=0;
-          fMuX[index][i]=0;
-          fMuY[index][i]=0;
-          fMuZ[index][i]=0;
-          fMuT[index][i]=0;
-          fMuStartX[index][i]=0;
-          fMuStartY[index][i]=0;
-          fMuStartZ[index][i]=0;
-          fMuStartE[index][i]=0;
-          fMuMass[index][i]=0;
-          fMuEnergy[index][i]=0;
-          fMuPX[index][i]=0;
-          fMuPY[index][i]=0;
-          fMuPZ[index][i]=0;
-          fMuTheta[index][i]=0;
-          fMudEdx[index][i]=0;
-          fMudEdx_ion[index][i]=0;
-          fMuDE[index][i]=0;
-          fMuDEion[index][i]=0;
-          fMuNSteps[index][i]=0;
-          fMuParPDG[index][i]=0;
-          fMuParX[index][i]=0;
-          fMuParY[index][i]=0;
-          fMuParZ[index][i]=0;
-          fMuParE[index][i]=0;
-          fMuParPX[index][i]=0;
-          fMuParPY[index][i]=0;
-          fMuParPZ[index][i]=0;
-        }
-      }
       if (index >= kMaxP)
       {
         G4cout << "Alcove Tracking: Max Number of Particles Reached. Not saving ... " <<G4endl;
         return;
       }
       fMuNParticles++;
-      
+
+      fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();      
       fMuRunNo = pRunManager->GetCurrentRun()->GetRunID();
 
       fMuAlcoveBool[index][fMuAlcoveNo]=1;
@@ -2489,7 +2449,49 @@ void LBNEAnalysis::ResetEvent()
   fNParticles = 0;
   fDPNParticles = 0;
   fTNParticles = 0;
-  fMuNParticles = 0;
+  //reset muon alcove arrays
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+  if (pRunManager->GetCreateAlcoveTrackingOutput())
+  {
+    fMuNParticles = 0;
+    for (int i=0; i<3; i++){
+      for (int j=0; j<kMaxP; j++){
+        fMuAlcoveBool[j][i]=0;
+        fMuTrackID[j][i]=0;
+        fMuParentID[j][i]=0;
+        fMuPDG[j][i]=0;
+        fMuNimpWt[j][i]=0;
+        fMuX[j][i]=0;
+        fMuY[j][i]=0;
+        fMuZ[j][i]=0;
+        fMuT[j][i]=0;
+        fMuStartX[j][i]=0;
+        fMuStartY[j][i]=0;
+        fMuStartZ[j][i]=0;
+        fMuStartE[j][i]=0;
+        fMuMass[j][i]=0;
+        fMuEnergy[j][i]=0;
+        fMuPX[j][i]=0;
+        fMuPY[j][i]=0;
+        fMuPZ[j][i]=0;
+        fMuTheta[j][i]=0;
+        fMudEdx[j][i]=0;
+        fMudEdx_ion[j][i]=0;
+        fMuDE[j][i]=0;
+        fMuDEion[j][i]=0;
+        fMuNSteps[j][i]=0;
+        fMuParPDG[j][i]=0;
+        fMuParX[j][i]=0;
+        fMuParY[j][i]=0;
+        fMuParZ[j][i]=0;
+        fMuParE[j][i]=0;
+        fMuParPX[j][i]=0;
+        fMuParPY[j][i]=0;
+        fMuParPZ[j][i]=0;
+      }
+    }
+  }
   //  std::cout << "Resetting event" << std::endl;
 }
 
