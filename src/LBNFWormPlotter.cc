@@ -31,7 +31,6 @@
 #include "LBNFWormPlotMessenger.hh"
 #include "LBNETrajectory.hh"
 #include "G4VTrajectoryPoint.hh"
-
 #include "TGraph.h"
 #include "TAxis.h"
 #include "TCanvas.h"
@@ -262,8 +261,7 @@ std::vector<G4ThreeVector> LBNFWormPlotter::findIntersections(const G4ThreeVecto
 		if (thePoint) {
 		    
 		    G4ThreeVector thePos = thePoint->GetPosition();
-		    // First, check to see if the point is inside the "plot square". If not, ignore it.
-		    G4bool inside = this->insidePlot(thePos);
+		    G4bool inside = true;
 		    
 		    if (inside) {
 			
@@ -339,15 +337,16 @@ G4bool LBNFWormPlotter::insidePlot(const G4ThreeVector& thePoint) const {
     G4ThreeVector AP = thePoint - PointA;
     G4double prod1 = AP.dot(AB);
     
+    //G4cout<<"Inside: thePoint = "<<thePoint<<", PA = "<<PointA<<", AP = "<<AP<<", AB = "<<AB<<G4endl;
     //G4cout<<"prod1 = "<<prod1<<"; ABSq = "<<ABSq<<G4endl;
     
-    if (prod1 > 0.0 && prod1 < ABSq) {
+    if (prod1 >= 0.0 && prod1 <= ABSq) {
 	
 	G4double prod2 = AP.dot(AD);
 	
 	//G4cout<<"prod2 = "<<prod2<<"; ADSq = "<<ADSq<<G4endl;
 	
-	if (prod2 > 0.0 && prod2 < ADSq) {
+	if (prod2 >= 0.0 && prod2 <= ADSq) {
 	    
 	    inside = true;
 	    
@@ -358,7 +357,6 @@ G4bool LBNFWormPlotter::insidePlot(const G4ThreeVector& thePoint) const {
     }
     
     //G4cout<<"insidePlot:: inside = "<<(G4int)inside<<G4endl;
-    
     return inside;
     
 }

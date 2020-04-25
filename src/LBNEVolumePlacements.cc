@@ -1228,7 +1228,7 @@ LBNEVolumePlacementData*
 	 }
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[2] << std::endl
-		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
+		   << " ...... fTargetSLengthGraphite " << fTargetSLengthGraphite
 		   << std::endl << " ............. Z pos relative to mother  "  
 	           << info.fPosition[2] << std::endl;
        } else {
@@ -1430,8 +1430,7 @@ LBNEVolumePlacementData*
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[4] +
 		   fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeOuterSphericalEndCap << std::endl
-		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
-		   << std::endl << " ............. Z pos relative to mother  "  
+		   << " ............. Z pos relative to mother  "  
 	           << info.fPosition[2] << "; target length outside Horn = " << fTargetLengthOutsideHorn << std::endl;
         } 
 
@@ -2888,13 +2887,17 @@ LBNEVolumePlacementData*
         for (size_t k=0; k != 2; ++k)  info.fParams[k] = plInfoM->fParams[k] - 0.2*CLHEP::mm;
         info.fParams[2] = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size() -1] + 2.*CLHEP::mm; //Simply.. They are ordered in Z.  
 //
-// Make it a tube, such that we can stick a plug if need be. Pick the smalles radii 
+// Make it a tube, such that we can stick a plug if need be. Pick the smallest radii 
 //
         info.fParams[0] = 1.0e8;
-	for (size_t k=0; k != fMotherHornsAllRads[iH].size(); k++) 
+	for (size_t k=0; k != fMotherHornsAllRads[iH].size(); k++)
 	  info.fParams[0] = std::min(info.fParams[0], fMotherHornsAllRads[iH][k]);
 	info.fParams[0] -= 0.1*CLHEP::mm;
-	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*CLHEP::mm; 
+	// Owing to code complexity, set the radii and total length of the standardized Horn B "mother" cylindrical volume here
+	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*CLHEP::mm;
+	if (fUseStandardEngHornB && iH == 1) {
+	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 200.0*CLHEP::mm;
+	}
         G4Tubs* hallTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
         info.fCurrent = new G4LogicalVolume(hallTube, G4Material::GetMaterial("Air"), volumeName);
 	// Assume the tunnel center is at Z = 0., G4 world coordinate.. 

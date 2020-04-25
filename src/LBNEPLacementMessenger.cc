@@ -1164,7 +1164,15 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUseCDR2015Optimized->SetGuidance(guidance);
      fUseCDR2015Optimized->SetParameterName("UseConceptualDesignOptimizeEngineeredRev2",true);
      fUseCDR2015Optimized->SetDefaultValue(false);
-   } 
+   }
+   
+   {
+     fUseStandardEngHornDesign = new G4UIcmdWithABool("/LBNE/det/UseStandardEngHornDesign", this);
+     G4String guidance("Use 1.5 m RAL target with conic Horn A conductor and standardized Horn B and C\n");
+     fUseStandardEngHornDesign->SetGuidance(guidance);
+     fUseStandardEngHornDesign->SetParameterName("UseStandardEngHornDesign", true);
+     fUseStandardEngHornDesign->SetDefaultValue(false);
+   }
    
 }
 // Just to avoid code bloat.. 
@@ -1983,6 +1991,55 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetTargetLengthOutsideHorn(0.);
      }
    }
+
+   if (command == fUseStandardEngHornDesign) {
+     // March 2020: Horn A with conic upstream conductor, standardized Horn B & C shapes,
+     // with 1.5 m RAL cylindrical cantilevered graphite target
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);    
+     if (val) {
+
+       volP->SetNumberOfHornsPolycone(3);
+       volP->SetHornsPolyZStartPos(1, 0.0*CLHEP::mm);
+       volP->SetHornsPolyZStartPos(2, 2957.0*CLHEP::mm);
+       volP->SetHornsPolyZStartPos(3, 17477.0*CLHEP::mm);
+
+       volP->SetUseLBNFOptimConceptDesignHornA(true);
+       volP->PreparePolyconForConceptHornA();
+       // Use upstream conic conductor shape
+       volP->SetHorn1UseUpCone(true);
+       // 14 cm tangent radius point, 40 cm cone length
+       volP->SetHorn1StartRVertIOC(140.0*CLHEP::mm);
+       volP->SetHorn1ICdz(400.0*CLHEP::mm);
+
+       // Use most of the code for the optimized engineered horn designs but
+       // apply changes to the equalization volumes and update other dimensions
+       volP->SetUseLBNFOptimConceptDesignHornB(true);
+       volP->SetUseStandardEngHornB(true);
+       volP->PreparePolyconForConceptHornB();
+
+       volP->SetUseLBNFOptimConceptDesignHornC(true);
+       volP->SetUseStandardEngHornC(true);
+       volP->PreparePolyconForConceptHornC();
+
+       // Specify the He-cooled RAL target. We need to use several functions to do
+       // this; should eventually simplify this using just one function call
+       volP->SetUseRALTGTv1(true);
+       volP->adaptRALTGTv1(); // Set target & container dimensions
+
+       // Cylinderical graphite target
+       volP->SetUseSimpleTargetCylinder(true);
+
+       // Cantilevered, 1.5 m long, 8 mm radius, starting at MCZero
+       volP->SetInstallRALShortTarget(true);
+       volP->SetInstallDownstTargetSupport(false);
+       volP->SetRALSimpleTargetLength(1500.0*CLHEP::mm);
+       volP->SetRALTargetRadius(8.0*CLHEP::mm);
+       volP->SetTargetLengthOutsideHorn(0.0);
+
+     }
+   }
+
    if (command == fUseCDR2015Optimized ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);

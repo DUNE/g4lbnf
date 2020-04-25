@@ -3,6 +3,9 @@
 // $Id
 //----------------------------------------------------------------------
 
+#include "TFile.h"
+#include "TTree.h"
+
 #include "LBNFMagneticFieldPolyconeHorn.hh"
 
 #include "G4VPhysicalVolume.hh"
@@ -40,6 +43,7 @@ fShiftSlope(2,0.)
   fZDCBegin.clear();
   fRadsInnerC.clear();
   fRadsOuterC.clear();
+  fRadsIOCMax.clear();
   double zzMinTmp = 1.0e20;
   double zzMaxTmp = -1.0e20;
   fOuterRadius = aPlacementHandler->GetHornsPolyOuterRadius(hornNumber + 1);
@@ -56,6 +60,7 @@ fShiftSlope(2,0.)
       fRadsInnerC.push_back(rIn);
       const double rOut = rIn + aPlacementHandler->GetHornParabolicThick(iH, k);
       fRadsOuterC.push_back(rOut);
+      fRadsIOCMax.push_back(fOuterRadius);
     } 
   } else {
     if ((hornNumber == 0) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornA()) {
@@ -68,11 +73,13 @@ fShiftSlope(2,0.)
      for (size_t k=0; k !=fZDCBegin.size(); k++) { fZDCBegin[k] += fZShiftDrawingCoordinate; }
      fRadsInnerC = aPlacementHandler->GetHornsPolyInnerConductorRadiiHornARev2();
      fRadsOuterC = fRadsInnerC;
+     fRadsIOCMax = aPlacementHandler->GetHornsPolyMaxConductorRadiiA();
      for (size_t k=0; k != fRadsInnerC.size(); k++) { fRadsOuterC[k] += aPlacementHandler->GetThickICDRevisedHornA(); }
      std::cerr << " ....    /Rin/Rout map, global coordinate system " << std::endl;
-     for (size_t k=0; k !=fZDCBegin.size(); k++) 
-       std::cerr << " " << k << "  " 
-                 << fZDCBegin[k] << " " << fRadsInnerC[k] << " " << fRadsOuterC[k] << std::endl;
+     for (size_t k=0; k !=fZDCBegin.size(); k++) {
+       std::cerr << " " << k << "  " << fZDCBegin[k] << " " << fRadsInnerC[k]
+		 << " " << fRadsOuterC[k] << " " << fRadsIOCMax[k] << std::endl;
+     }
      zzMinTmp = fZDCBegin[0];
      zzMaxTmp = fZDCBegin[fZDCBegin.size()-1];
     } else if ((hornNumber == 1) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornB()) {
@@ -83,12 +90,13 @@ fShiftSlope(2,0.)
      for (size_t k=0; k !=fZDCBegin.size(); k++) { fZDCBegin[k] += fZShiftDrawingCoordinate; }
      fRadsInnerC = aPlacementHandler->GetHornsPolyInnerConductorRadiiHornBRev2();
      fRadsOuterC = fRadsInnerC;
+     fRadsIOCMax = aPlacementHandler->GetHornsPolyMaxConductorRadiiB();
      for (size_t k=0; k != fRadsInnerC.size(); k++) { fRadsOuterC[k] += aPlacementHandler->GetThickICDRevisedHornB(); }
      std::cerr << " ....    /Rin/Rout map, global coordinate system " << std::endl;
-     for (size_t k=0; k !=fZDCBegin.size(); k++) 
-       std::cerr << " " << k << "  " 
-                 << fZDCBegin[k] << " " << fRadsInnerC[k] << " " << fRadsOuterC[k] << std::endl;
-     
+     for (size_t k=0; k !=fZDCBegin.size(); k++) {
+       std::cerr << " " << k << "  " << fZDCBegin[k] << " " << fRadsInnerC[k]
+		 << " " << fRadsOuterC[k] << " " << fRadsIOCMax[k] << std::endl;
+     }     
      zzMinTmp = fZDCBegin[0];
      zzMaxTmp = fZDCBegin[fZDCBegin.size()-1];
     } else if ((hornNumber == 2) && aPlacementHandler->GetUseLBNFOptimConceptDesignHornC()) {
@@ -99,12 +107,13 @@ fShiftSlope(2,0.)
      for (size_t k=0; k !=fZDCBegin.size(); k++) { fZDCBegin[k] += fZShiftDrawingCoordinate; }
      fRadsInnerC = aPlacementHandler->GetHornsPolyInnerConductorRadiiHornCRev2();
      fRadsOuterC = fRadsInnerC;
+     fRadsIOCMax = aPlacementHandler->GetHornsPolyMaxConductorRadiiC();
      for (size_t k=0; k != fRadsInnerC.size(); k++) { fRadsOuterC[k] += aPlacementHandler->GetThickICDRevisedHornC(); }
      std::cerr << " ....    /Rin/Rout map, global coordinate system " << std::endl;
-     for (size_t k=0; k !=fZDCBegin.size(); k++) 
-       std::cerr << " " << k << "  " 
-                 << fZDCBegin[k] << " " << fRadsInnerC[k] << " " << fRadsOuterC[k] << std::endl;
-     
+     for (size_t k=0; k !=fZDCBegin.size(); k++) {
+       std::cerr << " " << k << "  " << fZDCBegin[k] << " " << fRadsInnerC[k]
+		 << " " << fRadsOuterC[k] << " " << fRadsIOCMax[k] << std::endl;
+     }     
      zzMinTmp = fZDCBegin[0];
      zzMaxTmp = fZDCBegin[fZDCBegin.size()-1];
     } else { // simplified geometry for the horns.
@@ -117,6 +126,7 @@ fShiftSlope(2,0.)
         double rOut = rIn + aPlacementHandler->GetHornsPolyInnerConductorThickness(hornNumber + 1, k);
         fRadsInnerC.push_back(rIn);
         fRadsOuterC.push_back(rOut);
+	fRadsIOCMax.push_back(fOuterRadius);
      }
 //	 std::cerr << " k " << k << " z " << fZDCBegin[fZDCBegin.size()-1] << " InnerC " << rIn << " out " << rOut << std::endl;
    }
@@ -228,8 +238,9 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 //             << " for horn " << (hornNumber+1) << " current " << current << std::endl;
    const double r = std::sqrt(ptTrans[0]*ptTrans[0] + ptTrans[1]*ptTrans[1]); 
    const double phi = std::atan2(Point[1], Point[0]);
+   // "Mother" volume radius boundary; this is not equal to the outer radius of the Horn
    if (r > fOuterRadius) return;
-//   if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm No longer valid if Eccentricity 
+   //   if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm No longer valid if Eccentricity 
 
    double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
    // Implement the azimuthal anisotropy due to imperfection of the current equalizer section.
@@ -256,9 +267,16 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
    }
    
 
-   double radIC=0.;
-   double radOC=0.;   
-   this->fillHornPolygonRadii(zGlobal, &radIC, &radOC);
+   double radIC(0.0), radOC(0.0), radIOCMax(0.0);
+   // For the given z, retrieve the inner conductor radius using
+   // fZDCBegin = fZCoordCDRevisedHornX from aPlacementHandler->GetHornsPolyInnerConductorZsHornXRev2() and
+   // fRadsInnerC = fRInCoordCDRevisedHornX from aPlacementHandler->GetHornsPolyInnerConductorRadiiHornXRev2()
+   // Also retrieve the newly added boundary radius of the horn and check that r < rMax, otherwise B = 0
+   // radOC = (radIC + conductor thickness) is not equal to the maximum radius of the conductor boundary
+   this->fillHornPolygonRadii(zGlobal, &radIC, &radOC, &radIOCMax);
+   // Return zero field if we are outside the horn conductor boundary
+   if (r > radIOCMax) {return;}
+   
    if (std::abs(radIC) > 1.0e6) {
       fEffectiveInnerRad = -1.0;
       fEffectiveOuterRad = -1.0;
@@ -401,6 +419,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
     }
 }
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
+
 //  this->TestEccentricityBerkeley();
   fDebugIsOn = true;
   std::ostringstream fNameStr;  fNameStr << "./FieldMapHornTmpV3" << (hornNumber +1);
@@ -434,8 +453,8 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
       double z = zStart +  iZ*zStep;
       point[2] = z;
       const double zLocD = point[2];
-      double radIC = 0.; double radOC = 0.;
-      this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
+      double radIC(0.0), radOC(0.0), radIOCMax(0.0);
+      this->fillHornPolygonRadii(zLocD, &radIC, &radOC, &radIOCMax);
       double r = radIC - 0.25*CLHEP::mm;
     // inside the conductor... 
       while (r < rMax/2.)  {
@@ -471,8 +490,8 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
       double z = zStart +  iZ*zStep;
       point[2] = z;
       const double zLocD = point[2];
-      double radIC = 0.; double radOC = 0.;
-      this->fillHornPolygonRadii(zLocD, &radIC, &radOC);
+      double radIC(0.0), radOC(0.0), radIOCMax(0.0);
+      this->fillHornPolygonRadii(zLocD, &radIC, &radOC, &radIOCMax);
     // inside the conductor... 
       double r = rInit;
       while (r < rMax)  {
@@ -511,8 +530,8 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
   size_t iPtZSel = fRadsInnerC.size()/2;
   pos[2] = fZDCBegin[iPtZSel]; 
   const double zLoc = pos[2];
-  double radICAr=0.; double radOCAr=0.;
-  this->fillHornPolygonRadii(zLoc, &radICAr, &radOCAr);
+  double radICAr(0.0), radOCAr(0.0), radIOCMaxAr(0.0);
+  this->fillHornPolygonRadii(zLoc, &radICAr, &radOCAr, &radIOCMaxAr);
   const double rStep = (fOuterRadius - radOCAr)/numR;
 
   double bField[3];  
@@ -542,8 +561,8 @@ void LBNFMagneticFieldPolyconeHorn::dumpField() const {
     const double stepPhiCE = (2.0*M_PI) / numPhiCE;
     double posCE[3]; 
     const double zGrid = fField3DMapCurrentEqualizerZMin + (2*fNumZPtsForCE/3)*fField3DMapCurrentEqualizerZStep;
-    double radIC; double radOC; 
-    this->fillHornPolygonRadii(zGrid, &radIC, &radOC);
+    double radIC, radOC, radIOCMax;
+    this->fillHornPolygonRadii(zGrid, &radIC, &radOC, &radIOCMax);
     double bFieldCE[3];  
     for (int iZCE=0; iZCE != 10; iZCE++) { 
        posCE[2] = zGrid + (iZCE-1)*fField3DMapCurrentEqualizerZStep/5.;
@@ -592,10 +611,9 @@ void LBNFMagneticFieldPolyconeHorn::TestDivergence(int opt) const {
    double pos[3]; 
    size_t iPtZSel = fRadsInnerC.size()/2;
    pos[2] = fZDCBegin[iPtZSel]; 
-   double radIC=0.;
-   double radOC=0.;   
+   double radIC(0.0), radOC(0.0), radIOCMax(0.0);
    radOC += 1.5*CLHEP::mm;
-   this->fillHornPolygonRadii(pos[2], &radIC, &radOC);
+   this->fillHornPolygonRadii(pos[2], &radIC, &radOC, &radIOCMax);
    std::string fNameOut;
    switch (opt) {
      case 0:
@@ -693,10 +711,9 @@ void LBNFMagneticFieldPolyconeHorn::getFieldFrom3DMapCurrentEqualizer(
   const double rSqZ1 =  rSqRequested - fField3DMapCurrentEqualizerRadSqAtZ[iZ1]; 
   const double rSqZ2 =  rSqRequested - fField3DMapCurrentEqualizerRadSqAtZ[iZ2]; 
   if ((rSqZ1 < 0.) && (rSqZ2 < 0.)) return;
-  double radOCAtZ = 0.; 
-  double radICAtZ = 0.; // irrelevant if no OC crossing betwen Z1 and Z2
+  double radOCAtZ(0.0), radICAtZ(0.0), radIOCMaxAtZ(0.0);
   if ((rSqZ1 < 0.) || (rSqZ2 < 0.))  {
-       this->fillHornPolygonRadii(Point[2], &radICAtZ,  &radOCAtZ);
+       this->fillHornPolygonRadii(Point[2], &radICAtZ,  &radOCAtZ, &radIOCMaxAtZ);
        if (rSqRequested < (radOCAtZ*radOCAtZ)) return;
   }  
   const unsigned int iR1Z1 = (rSqZ1 < 0.) ? 0 : std::floor(rSqZ1 /fField3DMapCurrentEqualizerRadSqRStepAtZ[iZ1]);
@@ -931,9 +948,8 @@ void LBNFMagneticFieldPolyconeHorn::fill3DMapCurrentEqualizer() const {
    for (unsigned int iZ = 0; iZ != fNumZPtsForCE; iZ++) {
 //     std::cerr << " At Z index " << iZ << std::endl;
      const double z = fField3DMapCurrentEqualizerZMin + iZ * fField3DMapCurrentEqualizerZStep;
-     double radIC=0.;
-     double radOC=0.;   
-     this->fillHornPolygonRadii(z, &radIC, &radOC);
+     double radIC(0.0), radOC(0.0), radIOCMax(0.0);
+     this->fillHornPolygonRadii(z, &radIC, &radOC, &radIOCMax);
      fField3DMapCurrentEqualizerRadSqAtZ.push_back(radOC*radOC);
      double stepRadial = (fOuterRadius*fOuterRadius - radOC*radOC)/(fNumRPtsForCE-1);
      fField3DMapCurrentEqualizerRadSqRStepAtZ.push_back(stepRadial);
@@ -1098,9 +1114,8 @@ void LBNFMagneticFieldPolyconeHorn::readFieldMapCurrentEqualizer() const {
    for (unsigned int iZ = 0; iZ != fNumZPtsForCE; iZ++) {
 //     std::cerr << " At Z index " << iZ << std::endl;
      const double z = fField3DMapCurrentEqualizerZMin + iZ * fField3DMapCurrentEqualizerZStep;
-     double radIC=0.;
-     double radOC=0.;   
-     this->fillHornPolygonRadii(z, &radIC, &radOC);
+     double radIC(0.0), radOC(0.0), radIOCMax(0.0);
+     this->fillHornPolygonRadii(z, &radIC, &radOC, &radIOCMax);
      fField3DMapCurrentEqualizerRadSqAtZ.push_back(radOC*radOC);
      double stepRadial = (fOuterRadius*fOuterRadius - radOC*radOC)/(fNumRPtsForCE-1);
      fField3DMapCurrentEqualizerRadSqRStepAtZ.push_back(stepRadial);
@@ -1197,4 +1212,69 @@ LBNFMagneticFieldPolyconeHorn::~LBNFMagneticFieldPolyconeHorn() {
    if (fOutTraj.is_open()) fOutTraj.close();
 }
 
+void LBNFMagneticFieldPolyconeHorn::dumpFieldToFile(const std::string &fileName, double zMin, double zMax, double rMax) const {
 
+    TFile* outFile = TFile::Open(fileName.c_str(), "recreate");
+    TTree* outTree = new TTree("Data", "Data");
+    outTree->SetDirectory(outFile);
+
+    double x, y, z, r, Bx, By, Bz, Br, B;
+    int iX, iY, iZ;
+    outTree->Branch("x",  &x,  "x/D");
+    outTree->Branch("y",  &y,  "y/D");
+    outTree->Branch("z",  &z,  "z/D");
+    outTree->Branch("ix", &iX, "ix/I");
+    outTree->Branch("iy", &iY, "iy/I");
+    outTree->Branch("iz", &iZ, "iz/I");
+    outTree->Branch("r",  &r,  "r/D");
+    outTree->Branch("Bx", &Bx, "Bx/D");
+    outTree->Branch("By", &By, "By/D");
+    outTree->Branch("Bz", &Bz, "Bz/D");
+    outTree->Branch("Br", &Br, "Br/D");
+    outTree->Branch("B",  &B,  "B/D");
+
+    double x1 = -rMax*CLHEP::cm;
+    double x2 = rMax*CLHEP::cm;
+    double y1 = -rMax*CLHEP::cm;
+    double y2 = rMax*CLHEP::cm;
+    double z1 = zMin*CLHEP::cm;
+    double z2 = zMax*CLHEP::cm;
+    int NX(101), NY(101), NZ(501);
+    double dx = (x2 - x1)/((NX - 1)*1.0);
+    double dy = (y2 - y1)/((NY - 1)*1.0);
+    double dz = (z2 - z1)/((NZ - 1)*1.0);
+    
+    for (iX = 0; iX < NX; iX++) {
+
+        x = iX*dx + x1;
+
+        for (iY = 0; iY < NY; iY++) {
+
+            y = iY*dy + y1;
+
+	    r = sqrt(x*x + y*y);
+	    
+            for (iZ = 0; iZ < NZ; iZ++) {
+
+                z = iZ*dz + z1;
+
+                double pointArr[3] = {x, y, z};
+                double BFArr[3] = {0.0, 0.0, 0.0};
+
+                this->GetFieldValue(pointArr, &BFArr[0]);
+
+		Bx = BFArr[0]; By = BFArr[1]; Bz = BFArr[2];
+		Br = sqrt(Bx*Bx + By*By);
+		B = sqrt(Br*Br + Bz*Bz);
+
+		outTree->Fill();
+
+            }
+        }
+    }
+
+    outFile->cd();
+    outTree->Write();
+    outFile->Close();
+
+}   

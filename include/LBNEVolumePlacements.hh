@@ -392,12 +392,15 @@ public:
   //
   std::vector<double>  fZCoordCDRevisedHornA;
   std::vector<double>  fRInCoordCDRevisedHornA;
+  std::vector<double>  fRMaxHornA;
   double fThickICDRevisedHornA;
   std::vector<double>  fZCoordCDRevisedHornB;
   std::vector<double>  fRInCoordCDRevisedHornB;
+  std::vector<double>  fRMaxHornB;
   double fThickICDRevisedHornB;
-   std::vector<double>  fZCoordCDRevisedHornC;
+  std::vector<double>  fZCoordCDRevisedHornC;
   std::vector<double>  fRInCoordCDRevisedHornC;
+  std::vector<double>  fRMaxHornC;
   double fThickICDRevisedHornC;
  
   
@@ -443,20 +446,25 @@ public:
   // Inefficient, but done once per detector construction, per horn 
   inline std::vector<double> GetHornsPolyInnerConductorZsHornARev2() const {return  fZCoordCDRevisedHornA;} 
   inline double GetThickICDRevisedHornA() const { return fThickICDRevisedHornA; }
- 
+  inline std::vector<double> GetHornsPolyMaxConductorRadiiA() const {return fRMaxHornA;}
+    
   // Same for Horn B. We will also add the point from the IO transition. 
   //
   inline std::vector<double> GetHornsPolyInnerConductorRadiiHornBRev2() const {return  fRInCoordCDRevisedHornB;} 
   inline std::vector<double> GetHornsPolyInnerConductorZsHornBRev2() const {return  fZCoordCDRevisedHornB;} 
   // Thickness is almost constant... Not true in I/O region, where field map very inaccurate, anyhow.. 
   inline double GetThickICDRevisedHornB() const { return fThickICDRevisedHornB; }
-//
+  inline std::vector<double> GetHornsPolyMaxConductorRadiiB() const {return fRMaxHornB;}
+
+  //
   // Same for Horn C. We will also add the point from the IO transition. 
   //
   inline std::vector<double> GetHornsPolyInnerConductorRadiiHornCRev2() const {return  fRInCoordCDRevisedHornC;} 
   inline std::vector<double> GetHornsPolyInnerConductorZsHornCRev2() const {return  fZCoordCDRevisedHornC;} 
   // Thickness is almost constant... Not true in I/O region, where field map very inaccurate, anyhow.. 
   inline double GetThickICDRevisedHornC() const { return fThickICDRevisedHornC; }
+  inline std::vector<double> GetHornsPolyMaxConductorRadiiC() const {return fRMaxHornC;}
+
 // August 2014, add arbitrary shaped Polycone. 
 // 
   inline bool GetUseHorn1Polycone() const { return fUseHorn1Polycone; }
@@ -1189,6 +1197,11 @@ private:
   bool fInstallRALShortTarget;
   bool fInstallDownstTargetSupport;
   size_t fLBNFOptimConceptDesignHornCNumStepIC[10]; // number of major subsections of of the inner conductor. 
+
+  // Use standardized Horn B and C designs (Mar2020)
+  bool fUseStandardEngHornB, fUseStandardEngHornC;
+  double fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL;
+    
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
   // the error messages.   
@@ -1467,6 +1480,17 @@ public:
   
   inline double GetRALTargetRadius() const {return fRALTargetRadius;}
   inline void SetRALTargetRadius(double r) {fRALTargetRadius = r;}
+
+  // Mar 2020: standardized Horn B and C designs
+  inline void SetUseStandardEngHornB(bool f) {fUseStandardEngHornB = f;}
+  inline bool GetUseStandardEngHornB() const {return fUseStandardEngHornB;}
+
+  inline void SetUseStandardEngHornC(bool f) {fUseStandardEngHornC = f;}
+  inline bool GetUseStandardEngHornC() const {return fUseStandardEngHornC;}
+
+  void PlaceLBNFStandardEngHornB();
+  void PlaceLBNFStandardEngHornC();
+  void PlaceLBNFStandardHornBStriplines();
 
 };
 

@@ -29,6 +29,7 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    std::vector<double> fZDCBegin;
    std::vector<double> fRadsInnerC;
    std::vector<double> fRadsOuterC;
+   std::vector<double> fRadsIOCMax;
    bool fHornIsMisaligned; // Then, we will rotate the field 
    G4RotationMatrix fRotMatrixHornContainer;
    double fEffectiveLength;
@@ -82,7 +83,7 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    // No skin depth effect using this map.. 
    void fill3DMapCurrentEqualizer() const ; // pseudo const. 
    
-   inline void fillHornPolygonRadii(double z, double *rIn, double *rOut) const {
+    inline void fillHornPolygonRadii(double z, double *rIn, double *rOut, double *rMax) const {
      size_t kLow = 0;
      size_t kHigh = fZDCBegin.size() - 1;
      for (size_t k=0; k != fZDCBegin.size() - 1; k++) {
@@ -92,12 +93,15 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
 	 const double dzFrac = (z - fZDCBegin[kLow])/(fZDCBegin[kHigh] - fZDCBegin[kLow]);
 	 *rIn = fRadsInnerC[kLow] + dzFrac*(fRadsInnerC[kHigh] - fRadsInnerC[kLow]);
 	 *rOut = fRadsOuterC[kLow] + dzFrac*(fRadsOuterC[kHigh] - fRadsOuterC[kLow]);
+	 *rMax = fRadsIOCMax[kLow] + dzFrac*(fRadsIOCMax[kHigh] - fRadsIOCMax[kLow]);
+	 //std::cout<<"PolyRadii: z = "<<z<<": rIn = "<<*rIn<<", rOut = "<<*rOut<<", rMax = "<<*rMax<<std::endl;
 //	 if ((*rIn) < 160.) std::cerr << " .......... z " << z << " k " << k << " rIn " << (*rIn) << " rOut  " << (*rOut) << std::endl;
 	 return;
        }
      }
      *rIn = 1.0e10;
      *rOut = 2.0e10;
+     *rMax = 3.0e10;
    }
    
    void fillTrajectories(const double Point[3], double bx, double by) const;
@@ -121,7 +125,7 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
      const double beNSqOut = berOut*berOut + beiOut*beiOut;
      return std::sqrt(beNSq/beNSqOut);
    }
-   
+
   public:
     
    inline void SetHornCurrent(G4double ihorn) {fHornCurrent = ihorn;}
@@ -143,6 +147,8 @@ class LBNFMagneticFieldPolyconeHorn : public G4MagneticField
    inline std::string GetFileNameFieldMapForCE() const { return fFileNameFieldMapForCE;}
   
    void dumpField() const;
+   // Dump B field to a file; dimension limits in cm
+   void dumpFieldToFile(const std::string& fileName, double zMin = -10.0, double zMax = 240.0, double rMax = 30.0) const;
    void TestDivergence(int opt) const;
    void TestEccentricityBerkeley() const;
    void writeFieldMapCurrentEqualizer() const;
