@@ -1860,6 +1860,12 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
 }
 void LBNEVolumePlacements::PlaceFinalLBNFConceptStripLinesConnectHornB() {
 
+    // Standardized Horn B design
+    if (GetUseStandardEngHornB()) {
+	this->PlaceLBNFStandardHornBStriplines();
+	return;
+    }
+
     // No striplines are put in the conceptual engineering design
     if (fRadInnerICCurrEqHorn2 > 500.) {
     
@@ -1867,12 +1873,6 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptStripLinesConnectHornB() {
                    " as they are no longer in the beam aperture. " << std::endl
 		 << "  .... Also, we do not have the updated drawings yet. " << std::endl;
       return;
-    }
-
-    // Standardized Horn B design
-    if (GetUseStandardEngHornB()) {
-	this->PlaceLBNFStandardHornBStriplines();
-	return;
     }
     
     std::string header("LBNFConceptHornBStrpL");
@@ -2256,11 +2256,24 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 
     const LBNEVolumePlacementData *plDatMother = this->Find(header, "LBNFSimpleHorn2Container",
 						 "LBNEVolumePlacements::PlaceFinalLBNFConceptHornB");
-    G4LogicalVolume *volMother = plDatMother->fCurrent;
+    G4LogicalVolume *volBaseMother = plDatMother->fCurrent;
     std::cout<<"Start z of stripline volumes = "<<fZStartEngHornBStripL<<std::endl;
     std::cout<<"rIn = "<<fRInStartEngHornBStripL<<", rOut = "<<fROutStartEngHornBStripL<<std::endl;
     G4Material *myAlum = G4Material::GetMaterial("Aluminum");
 
+    // Define a mother container volume that will store all of the stripline subvolumes below
+    const double containerInnerRad = plDatMother->fParams[0];
+    const double containerOuterRad = plDatMother->fParams[1];
+    const double containerLength   = 0.5*plDatMother->fParams[2] - fZStartEngHornBStripL;
+    const std::string containerStr("LBNFHorn2StriplineContainer");
+    G4Tubs* containerVol = new G4Tubs(containerStr, containerInnerRad, containerOuterRad,
+				      0.5*containerLength, 0.0, 360.0*CLHEP::degree);
+    G4LogicalVolume* volMother = new G4LogicalVolume(containerVol, G4Material::GetMaterial("Air"), containerStr);
+
+    G4ThreeVector containerPos(0.0, 0.0, fZStartEngHornBStripL + 0.5*containerLength);
+    new G4PVPlacement((G4RotationMatrix*) 0, containerPos, volMother, containerStr + std::string("_P"),
+		      volBaseMother, false, 1, true);
+   
     // General stripline thickness and gaps between them
     const double thickStrip = 9.52*CLHEP::mm;
     
@@ -2271,7 +2284,8 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     G4Box* plateA = new G4Box(plateAStr, 0.5*plateAWidth, 0.5*plateAHeight, 0.5*thickStrip);
     G4LogicalVolume* plateAL = new G4LogicalVolume(plateA, myAlum, plateAStr);
     const double plateAMidRadius = fROutStartEngHornBStripL - 0.5*plateAHeight;
-    const double zPlateA = fZStartEngHornBStripL + 0.5*thickStrip;
+    // The z position inside the container volume. All other z positions are relative to this
+    const double zPlateA = 0.5*(thickStrip - containerLength);
 
     // Four sets of two "S-shaped" 45 degree striplines that connect to the plates
     std::string connAStr(header); connAStr += std::string("ConnA");
