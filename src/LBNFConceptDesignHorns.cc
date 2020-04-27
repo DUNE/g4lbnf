@@ -2251,6 +2251,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptStripLinesConnectHornB() {
 
 void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 {
+    if (!GetUseStandardHornBStriplines()) {return;}
+    
     std::cout<<"Placing striplines for the standardized Horn B design"<<std::endl;
     std::string header("LBNFStandardEngHornBStripL");
 
@@ -2273,6 +2275,15 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     G4ThreeVector containerPos(0.0, 0.0, fZStartEngHornBStripL + 0.5*containerLength);
     new G4PVPlacement((G4RotationMatrix*) 0, containerPos, volMother, containerStr + std::string("_P"),
 		      volBaseMother, false, 1, true);
+    // Store container volume parameters
+    LBNEVolumePlacementData info;
+    info.initialize();
+    info.fIsPlaced = true;
+    info.fParams[0] = containerOuterRad;
+    info.fParams[1] = containerLength;
+    info.fParams[2] = plDatMother->fParams[2] - containerLength;
+    info.fCurrent = volMother;
+    fSubVolumes.insert(std::pair<G4String, LBNEVolumePlacementData>(G4String(containerStr.c_str()), info));  
    
     // General stripline thickness and gaps between them
     const double thickStrip = 9.52*CLHEP::mm;

@@ -9,13 +9,13 @@
 #/LBNE/det/RALTargetRadius 8.0 mm
 #/LBNE/det/Horn1UseUpCone True
 #/LBNE/det/TargetLengthOutsideHorn 0.0 mm
-#/LBNE/det/ConstructSculptedAbsorber true
+#/LBNE/det/ConstructSculptedAbsorber True
 #/LBNE/det/Horn1StartRVertIOC 140.0 mm
 #/LBNE/det/Horn1ICdz 400.0 mm
 
-# Use standardized Horn B design, with above concept
-# Horn A and C and 1.5 m cantilevered RAL target
-/LBNE/det/UseStandardEngHornDesign true
+/LBNE/det/UseStandardEngHornDesign True
+/LBNE/det/UseStandardHornBStriplines True
+/LBNE/det/UseHornBStriplineField False
 /LBNE/det/seHornCurrent 293 kA
 
 /LBNE/det/construct

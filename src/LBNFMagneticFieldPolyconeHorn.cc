@@ -1233,12 +1233,13 @@ void LBNFMagneticFieldPolyconeHorn::dumpFieldToFile(const std::string &fileName,
     outTree->Branch("Br", &Br, "Br/D");
     outTree->Branch("B",  &B,  "B/D");
 
-    double x1 = -rMax*CLHEP::cm;
-    double x2 = rMax*CLHEP::cm;
-    double y1 = -rMax*CLHEP::cm;
-    double y2 = rMax*CLHEP::cm;
-    double z1 = zMin*CLHEP::cm;
-    double z2 = zMax*CLHEP::cm;
+    // Dimensions in cm
+    double x1 = -rMax;
+    double x2 = rMax;
+    double y1 = -rMax;
+    double y2 = rMax;
+    double z1 = zMin;
+    double z2 = zMax;
     int NX(101), NY(101), NZ(501);
     double dx = (x2 - x1)/((NX - 1)*1.0);
     double dy = (y2 - y1)/((NY - 1)*1.0);
@@ -1258,12 +1259,15 @@ void LBNFMagneticFieldPolyconeHorn::dumpFieldToFile(const std::string &fileName,
 
                 z = iZ*dz + z1;
 
-                double pointArr[3] = {x, y, z};
+		// position in mm
+                double pointArr[3] = {x*10.0, y*10.0, z*10.0};
                 double BFArr[3] = {0.0, 0.0, 0.0};
 
                 this->GetFieldValue(pointArr, &BFArr[0]);
 
-		Bx = BFArr[0]; By = BFArr[1]; Bz = BFArr[2];
+		Bx = BFArr[0]/CLHEP::tesla;
+		By = BFArr[1]/CLHEP::tesla;
+		Bz = BFArr[2]/CLHEP::tesla;
 		Br = sqrt(Bx*Bx + By*By);
 		B = sqrt(Br*Br + Bz*Bz);
 

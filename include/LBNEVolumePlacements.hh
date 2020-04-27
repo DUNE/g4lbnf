@@ -1199,9 +1199,10 @@ private:
   size_t fLBNFOptimConceptDesignHornCNumStepIC[10]; // number of major subsections of of the inner conductor. 
 
   // Use standardized Horn B and C designs (Mar2020)
-  bool fUseStandardEngHornB, fUseStandardEngHornC;
+  bool fUseStandardEngHornB, fUseStandardHornBStriplines, fUseHornBStriplineField;
+  bool fUseStandardEngHornC;
   double fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL;
-    
+
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
   // the error messages.   
@@ -1488,10 +1489,16 @@ public:
   inline void SetUseStandardEngHornC(bool f) {fUseStandardEngHornC = f;}
   inline bool GetUseStandardEngHornC() const {return fUseStandardEngHornC;}
 
+  inline void SetUseStandardHornBStriplines(bool f) {fUseStandardHornBStriplines = f;}
+  inline bool GetUseStandardHornBStriplines() const {return fUseStandardHornBStriplines;}
+
+  inline void SetUseHornBStriplineField(bool f) {fUseHornBStriplineField = f;}
+  inline bool GetUseHornBStriplineField() const {return fUseHornBStriplineField;}
+
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();
-  void PlaceLBNFStandardHornBStriplines();
-
+  void PlaceLBNFStandardHornBStriplines(); 
+    
 };
 
 #endif

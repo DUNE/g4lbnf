@@ -1173,7 +1173,24 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUseStandardEngHornDesign->SetParameterName("UseStandardEngHornDesign", true);
      fUseStandardEngHornDesign->SetDefaultValue(false);
    }
-   
+
+   {
+     // This is only used if the standardized Horn (B) design is enabled
+     fUseStandardHornBStriplines = new G4UIcmdWithABool("/LBNE/det/UseStandardHornBStriplines", this);
+     G4String guidance("Use Horn B striplines for the standardized engineering design\n");
+     fUseStandardHornBStriplines->SetGuidance(guidance);
+     fUseStandardHornBStriplines->SetParameterName("UseStandardHornBStriplines", true);
+     fUseStandardHornBStriplines->SetDefaultValue(true);
+   }
+   {
+     // This is only used if the standardized Horn (B) striplines are enabled
+     fUseHornBStriplineField = new G4UIcmdWithABool("/LBNE/det/UseHornBStriplineField", this);
+     G4String guidance("Use Horn B striplines field for the standardized engineering design\n");
+     fUseHornBStriplineField->SetGuidance(guidance);
+     fUseHornBStriplineField->SetParameterName("UseHornBStriplineField", true);
+     fUseHornBStriplineField->SetDefaultValue(true);
+   }
+
 }
 // Just to avoid code bloat.. 
 
@@ -2013,10 +2030,13 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetHorn1ICdz(400.0*CLHEP::mm);
 
        // Use most of the code for the optimized engineered horn designs but
-       // apply changes to the equalization volumes and update other dimensions
+       // apply changes to the equalization volumes, striplines and update other dimensions
        volP->SetUseLBNFOptimConceptDesignHornB(true);
        volP->SetUseStandardEngHornB(true);
        volP->PreparePolyconForConceptHornB();
+       // Enable stripline volumes and field; can be turned off via macro commands
+       volP->SetUseStandardHornBStriplines(true);
+       volP->SetUseHornBStriplineField(true);
 
        volP->SetUseLBNFOptimConceptDesignHornC(true);
        volP->SetUseStandardEngHornC(true);
@@ -2036,8 +2056,20 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetRALSimpleTargetLength(1500.0*CLHEP::mm);
        volP->SetRALTargetRadius(8.0*CLHEP::mm);
        volP->SetTargetLengthOutsideHorn(0.0);
-
+       
      }
+   }
+
+   if (command == fUseStandardHornBStriplines) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseStandardHornBStriplines(val);
+   }
+
+   if (command == fUseHornBStriplineField) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseHornBStriplineField(val);
    }
 
    if (command == fUseCDR2015Optimized ) {
