@@ -2251,7 +2251,10 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptStripLinesConnectHornB() {
 
 void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 {
-    if (!GetUseStandardHornBStriplines()) {return;}
+    if (!GetUseStandardHornBStriplines()) {
+	std::cout<<"Leaving out striplines for standardized Horn B design"<<std::endl;
+	return;
+    }
     
     std::cout<<"Placing striplines for the standardized Horn B design"<<std::endl;
     std::string header("LBNFStandardEngHornBStripL");
@@ -2275,19 +2278,21 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     G4ThreeVector containerPos(0.0, 0.0, fZStartEngHornBStripL + 0.5*containerLength);
     new G4PVPlacement((G4RotationMatrix*) 0, containerPos, volMother, containerStr + std::string("_P"),
 		      volBaseMother, false, 1, true);
-    // Store container volume parameters
-    LBNEVolumePlacementData info;
-    info.initialize();
-    info.fIsPlaced = true;
-    info.fParams[0] = containerOuterRad;
-    info.fParams[1] = containerLength;
-    info.fParams[2] = plDatMother->fParams[2] - containerLength;
-    info.fCurrent = volMother;
-    fSubVolumes.insert(std::pair<G4String, LBNEVolumePlacementData>(G4String(containerStr.c_str()), info));  
    
+    // Store the "corner" points of the striplines in the XY plane so that we know
+    // where to place the field regions in LBNFMagneticFieldStriplines.
+    // Z coordinates store the local center z position of each stripline plate
+
+    int nCorners(18);
+    fHornBStriplineCorners.reserve(nCorners);
+    for (int j = 0; j < nCorners; j++) {
+	// Initialize to zero; these will be set below, but not in sequential order
+	fHornBStriplineCorners.push_back(G4ThreeVector(0.0,0.0,0.0));
+    }
+    
     // General stripline thickness and gaps between them
     const double thickStrip = 9.52*CLHEP::mm;
-    
+
     // Four plates at 45 degrees around the outer conductor connecting flange
     std::string plateAStr(header); plateAStr += std::string("PlateA");
     const double plateAWidth  = 241.30*CLHEP::mm;
@@ -2391,7 +2396,23 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 	    G4ThreeVector connBPos(xConnB, yConnB, zConnB);
 	    new G4PVPlacement(rotM, connBPos, connBL, connBParStr + std::string("_P"),
 			      volMother, false, 1, true);
-	
+
+	    // Diagonal field corners A12 and A11
+	    if (kPhi == 0 && iPar == 0) {
+		fHornBStriplineCorners[10] = G4ThreeVector(xConnB+0.5*(connBWidth-thickStrip)*invSqrtTwo,
+							   yConnB-0.5*(connBWidth+thickStrip)*invSqrtTwo,
+							   zConnB);
+		fHornBStriplineCorners[11] = G4ThreeVector(xConnB-0.5*(connBWidth+thickStrip)*invSqrtTwo,
+							   yConnB+0.5*(connBWidth-thickStrip)*invSqrtTwo,
+							   zConnB);
+	    }
+	    // Diagonal field corner A13
+	    if (kPhi == 0 && iPar == 1) {
+		fHornBStriplineCorners[12] = G4ThreeVector(xConnB-0.5*(connBWidth-thickStrip)*invSqrtTwo,
+							   yConnB+0.5*(connBWidth+thickStrip)*invSqrtTwo,
+							   zConnB);
+	    }
+	    
 	    // Short inner vertical sections emanating from the 45 degree lines.
 	    // These give small curvature gaps, but avoids using complicated shapes
 	    std::string connCParStr(connCStr);
@@ -2426,6 +2447,16 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 	    new G4PVPlacement((G4RotationMatrix*) 0, connDPos, connDL, connDParStr + std::string("_P"),
 			      volMother, false, 1, true);
 
+	    // Field corners A14, A15 and A16
+	    if (kPhi == 0 && iPar == 1) {
+		fHornBStriplineCorners[13] = G4ThreeVector(xConnD-0.5*connDExtent,
+							   yConnC+0.5*connCHeight,zConnB);
+		fHornBStriplineCorners[14] = G4ThreeVector(xConnD-0.5*connDExtent,
+							   yConnD+0.5*thickStrip,zConnB);
+		fHornBStriplineCorners[15] = G4ThreeVector(xConnD+0.5*connDExtent-thickStrip,
+							   yConnD+0.5*thickStrip,zConnB);
+	    }
+	    
 	    // Vertical sections from the radial mid-sections
 	    std::string connEParStr(connEStr);
 	    connEParStr += parStr.str(); connEParStr += phiStr.str();
@@ -2445,6 +2476,17 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 	    G4ThreeVector connEPos(xConnE, yConnE, zConnB);
 	    new G4PVPlacement((G4RotationMatrix*) 0, connEPos, connEL, connEParStr + std::string("_P"),
 			      volMother, false, 1, true);
+
+	    // Field corner A17
+	    if (kPhi == 0 && iPar == 1) {
+		fHornBStriplineCorners[16] = G4ThreeVector(xConnE-0.5*thickStrip,
+							   yConnE+0.5*connEHeight,zConnB);
+	    }
+	    // Field corner A4
+	    if (kPhi == 3 && iPar == 1) {
+		fHornBStriplineCorners[3] = G4ThreeVector(xConnE+0.5*thickStrip,
+							  yConnE+0.5*connEHeight+thickStrip,zConnB);
+	    }
 
 	    // Horizontal sections leading back to the y axis (x = 0)
 	    std::string connFParStr(connFStr);
@@ -2466,6 +2508,11 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 	    new G4PVPlacement((G4RotationMatrix*) 0, connFPos, connFL, connFParStr + std::string("_P"),
 			      volMother, false, 1, true);
 
+	    // Field corner A18
+	    if (kPhi == 0 && iPar == 1) {
+		fHornBStriplineCorners[17] = G4ThreeVector(0.0, yConnF-0.5*thickStrip, zConnB);
+	    }
+	    
 	    // Final vertical sections going upwards, near x = 0
 	    std::string connGParStr(connGStr);
 	    connGParStr += parStr.str(); connGParStr += phiStr.str();
@@ -2480,6 +2527,16 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 	    new G4PVPlacement((G4RotationMatrix*) 0, connGPos, connGL, connGParStr + std::string("_P"),
 			      volMother, false, 1, true);
 	    
+	    // Field corner A1
+	    if (kPhi == 0 && iPar == 1) {
+		fHornBStriplineCorners[0] = G4ThreeVector(0.0, yConnG+0.5*connGHeight, zConnB);
+	    }
+	    // Field corners A2 and A3
+	    if (kPhi == 3 && iPar == 1) {
+		fHornBStriplineCorners[1] = G4ThreeVector(xConnG+0.5*thickStrip, yConnG+0.5*connGHeight, zConnB);
+		fHornBStriplineCorners[2] = G4ThreeVector(xConnG+0.5*thickStrip, yConnG-0.5*connGHeight, zConnB);
+	    }
+
 	    // Remaining striplines that are sandwiched between the others, originating on the x axis
 	    if (kPhi < 2 && iPar == 0) {
 
@@ -2500,7 +2557,7 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 		std::string connEXParStr(connEStr);
 		connEXParStr += std::string("X"); connEXParStr += phiStr.str();
 
-		const double connEXHeight = connEHeight0 + 8.0*thickStrip; // 9
+		const double connEXHeight = connEHeight0 + 8.0*thickStrip;
 		G4Box* connEX = new G4Box(connEXParStr, 0.5*thickStrip, 0.5*connEXHeight, 0.5*connBLength);
 		G4LogicalVolume* connEXL = new G4LogicalVolume(connEX, myAlum, connEXParStr);
 
@@ -2539,11 +2596,44 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 				  volMother, false, 1, true);
 		
 	    }
-	    
+
 	} // iPar
 
     } // kPhi
+
+    // Mirror image (y < 0) corner points
+    G4ThreeVector A4  = fHornBStriplineCorners[3];
+    G4ThreeVector A15 = fHornBStriplineCorners[14];
+    fHornBStriplineCorners[4] = G4ThreeVector(A4.x(), -A15.y(), zConnB); // A5
+    fHornBStriplineCorners[5] = G4ThreeVector(A15.x(),-A15.y(), zConnB); // A6
+    G4ThreeVector A14 = fHornBStriplineCorners[13];
+    fHornBStriplineCorners[6] = G4ThreeVector(A14.x(),-A14.y(), zConnB); // A7
+    G4ThreeVector A13 = fHornBStriplineCorners[12];
+    fHornBStriplineCorners[7] = G4ThreeVector(A13.x(),-A13.y(), zConnB); // A8
+    G4ThreeVector A12 = fHornBStriplineCorners[11];
+    fHornBStriplineCorners[8] = G4ThreeVector(A12.x(),-A12.y(), zConnB); // A9
+    G4ThreeVector A11 = fHornBStriplineCorners[10];
+    fHornBStriplineCorners[9] = G4ThreeVector(A11.x(),-A11.y(), zConnB); // A10
+
+    for (size_t jk = 0; jk < fHornBStriplineCorners.size(); jk++) {
+	std::cout<<"Corner "<<jk+1<<" = "<<fHornBStriplineCorners[jk]<<std::endl;
+    }
     
+    // Store container volume parameters and common stripline sizes
+    LBNEVolumePlacementData info;
+    info.initialize();
+    info.fIsPlaced = true;
+    info.fParams.resize(7);
+    info.fParams[0] = containerOuterRad;
+    info.fParams[1] = containerLength;
+    info.fParams[2] = plDatMother->fParams[2] - containerLength;
+    info.fParams[3] = thickStrip;  // stripline thickness
+    info.fParams[4] = connALength;
+    info.fParams[5] = connBLength;
+    info.fParams[6] = plateAWidth; // xy width of 45 deg plates directly connected to OC
+    info.fCurrent = volMother;
+    fSubVolumes.insert(std::pair<G4String, LBNEVolumePlacementData>(G4String(containerStr.c_str()), info));	    
+
 }
 
 void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {

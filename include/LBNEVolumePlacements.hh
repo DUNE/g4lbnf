@@ -1202,7 +1202,8 @@ private:
   bool fUseStandardEngHornB, fUseStandardHornBStriplines, fUseHornBStriplineField;
   bool fUseStandardEngHornC;
   double fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL;
-
+  std::vector<G4ThreeVector> fHornBStriplineCorners;
+    
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
   // the error messages.   
@@ -1498,6 +1499,7 @@ public:
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();
   void PlaceLBNFStandardHornBStriplines(); 
+  std::vector<G4ThreeVector> GetHornBStriplineCorners() const {return fHornBStriplineCorners;}
     
 };
 

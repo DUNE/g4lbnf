@@ -15,7 +15,7 @@
 
 /LBNE/det/UseStandardEngHornDesign True
 /LBNE/det/UseStandardHornBStriplines True
-/LBNE/det/UseHornBStriplineField False
+/LBNE/det/UseHornBStriplineField True
 /LBNE/det/seHornCurrent 293 kA
 
 /LBNE/det/construct

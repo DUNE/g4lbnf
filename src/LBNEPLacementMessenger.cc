@@ -1996,9 +1996,9 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->adaptTargetFor1p2MW();
 //       volP->configureTargetForConceptHornARev2();  Now called from the above.
        volP->SegmentTarget();
-       volP->SetHornsPolyZStartPos(1, 0.*CLHEP::mm);
-       volP->SetHornsPolyZStartPos(2, 2956.51*CLHEP::mm);
-       volP->SetHornsPolyZStartPos(3, 17806.949*CLHEP::mm);
+       volP->SetHornsPolyZStartPos(1, 0.0*CLHEP::mm);
+       volP->SetHornsPolyZStartPos(2, 2957.0*CLHEP::mm); // 2956.51
+       volP->SetHornsPolyZStartPos(3, 17477.0*CLHEP::mm); // 17806.949
        volP->SetUseLBNFOptimConceptDesignHornA(true);
        volP->PreparePolyconForConceptHornA();	
        volP->SetUseLBNFOptimConceptDesignHornB(true);

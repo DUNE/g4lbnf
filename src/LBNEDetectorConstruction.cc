@@ -779,28 +779,21 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	if (iH == 1 && fPlacementHandler->GetUseStandardEngHornB() &&
 	    fPlacementHandler->GetUseStandardHornBStriplines()) {	
 	    std::cout<<"Defining the magnetic field for standardized LBNFHorn2StriplineContainer"<<std::endl;
-	    const LBNEVolumePlacementData *h2SContInfo = fPlacementHandler->Find("", "LBNFHorn2StriplineContainer", "");
+	    // Check to see if we enable/disable the stripline field
+	    const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
+	    const LBNEVolumePlacementData *h2SContInfo = aPlacementHandler->Find("", "LBNFHorn2StriplineContainer", "");
 	    G4LogicalVolume* h2StriplineContainer = h2SContInfo->fCurrent;
-	    if (h2StriplineContainer) {
-		const double h2SMaxR = h2SContInfo->fParams[0];
-		const double h2SL = h2SContInfo->fParams[1];
-		const double h2SZ0 = h2SContInfo->fParams[2] + zStart;
-		// Check to see if we enable/disable the stripline field
-		if (fPlacementHandler->GetUseHornBStriplineField()) {		
-		    LBNFMagneticFieldStriplines *fieldLines = new LBNFMagneticFieldStriplines(h2SMaxR, h2SL, h2SZ0);
-		    G4FieldManager* sFieldMgr = new G4FieldManager(fieldLines); // Local stripline field
-		    sFieldMgr->SetDetectorField(fieldLines);
-		    sFieldMgr->CreateChordFinder(fieldLines);
-		    h2StriplineContainer->SetFieldManager(sFieldMgr, true); // attach field to stripline mother volume
-		    // Dump stripline field to root file
-		    //fieldLines->dumpFieldToFile(std::string("HornBStriplineField.root"), h2SZ0/CLHEP::cm,
-		    //				  (h2SZ0+h2SL)/CLHEP::cm, h2SMaxR/CLHEP::cm);
-		} else {
-		    std::cout<<"Setting null magnetic field inside LBNFHorn2StriplineContainer"<<std::endl;
-		    h2StriplineContainer->SetFieldManager(0, true); // Set null field
-		}
+	    if (fPlacementHandler->GetUseHornBStriplineField()) {
+		LBNFMagneticFieldStriplines *fieldLines = new LBNFMagneticFieldStriplines(h2SContInfo, zStart);
+		G4FieldManager* sFieldMgr = new G4FieldManager(fieldLines); // Local stripline field
+		sFieldMgr->SetDetectorField(fieldLines);
+		sFieldMgr->CreateChordFinder(fieldLines);
+		h2StriplineContainer->SetFieldManager(sFieldMgr, true); // attach field to stripline mother volume
+		// Dump stripline field to root file
+		fieldLines->dumpFieldToFile(std::string("HornBStriplineField.root"));
 	    } else {
-		std::cerr<<"Could not find the Horn2 volume container to set its magnetic field"<<std::endl;
+		std::cout<<"Setting null magnetic field inside LBNFHorn2StriplineContainer"<<std::endl;
+		h2StriplineContainer->SetFieldManager(0, true); // Set null field
 	    }
 	}
 	
