@@ -1190,6 +1190,13 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUseHornBStriplineField->SetParameterName("UseHornBStriplineField", true);
      fUseHornBStriplineField->SetDefaultValue(true);
    }
+   {
+     fDumpMagFields = new G4UIcmdWithABool("/LBNE/det/DumpMagFields", this);
+     G4String guidance("Dump Horn B fields into ROOT files\n");
+     fDumpMagFields->SetGuidance(guidance);
+     fDumpMagFields->SetParameterName("DumpMagFields", true);
+     fDumpMagFields->SetDefaultValue(false);
+   }
 
 }
 // Just to avoid code bloat.. 
@@ -2072,6 +2079,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetUseHornBStriplineField(val);
    }
 
+   if (command == fDumpMagFields) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetDumpMagFields(val);
+   }
+   
    if (command == fUseCDR2015Optimized ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);

@@ -16,6 +16,7 @@
 /LBNE/det/UseStandardEngHornDesign True
 /LBNE/det/UseStandardHornBStriplines True
 /LBNE/det/UseHornBStriplineField True
+/LBNE/det/DumpMagFields False
 /LBNE/det/seHornCurrent 293 kA
 
 /LBNE/det/construct

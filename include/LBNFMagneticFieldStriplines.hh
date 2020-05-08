@@ -13,7 +13,8 @@ class LBNFMagneticFieldStriplines : public G4MagneticField
 public:
 
     // Constructor, which retrieves geometry information to set surface boundaries
-    explicit LBNFMagneticFieldStriplines(const LBNEVolumePlacementData* containerInfo, double zStart);
+    explicit LBNFMagneticFieldStriplines(const LBNEVolumePlacementData* containerInfo,
+					 double zStart, double hornCurrent);
 
     virtual void GetFieldValue(const double point[3], double* BField) const;
 
@@ -88,7 +89,7 @@ public:
 private:
 
     // Surface boundary parameters
-    double fMaxR, fL, fZ0, fThick, fZ1, fZ2, fZ3, fOuterWidth;
+    double fHornCurrent, fMaxR, fL, fZ0, fThick, fZ1, fZ2, fZ3, fOuterWidth;
 
     // Corner points
     std::vector<G4ThreeVector> fCorners;

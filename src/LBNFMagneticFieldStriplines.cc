@@ -9,7 +9,8 @@
 #include <iostream>
 
 LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlacementData* containerInfo,
-							 double zStart):
+							 double zStart, double hornCurrent):
+    fHornCurrent(hornCurrent), // need to know if the horn current is positive or negative
     fMaxR(0.0),
     fL(0.0),
     fZ0(0.0),
@@ -53,7 +54,7 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
     // Corners stored as xy points only
     fCornersXY.reserve(nCorners);
     
-    // Construct boundary lines from the corners, as well as 4 extra lines
+    // Construct boundary lines from the corners, as well as 4 extra lines for special checks
     fLines.reserve(nCorners+4);
     for (int i = 0; i < nCorners; i++) {
 	

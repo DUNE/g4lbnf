@@ -184,7 +184,6 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   G4Element* elNiob = new G4Element("Niobium"  ,"Nb" , 41., 92.90637*CLHEP::g/CLHEP::mole); 
   G4Element* elCo = new G4Element("Cobalt"  ,"Nb" , 27., 58.9932*CLHEP::g/CLHEP::mole); 
   G4Element* elV = new G4Element("Vanadium"  ,"V" , 23, 50.9415*CLHEP::g/CLHEP::mole); 
-  G4Element* elZr = new G4Element("Zirconium", "Zr", 40.0, 91.224*CLHEP::g/CLHEP::mole);
 
   Air = new G4Material("Air"  , 1.290*CLHEP::mg/CLHEP::cm3, 2);
   Air->AddElement(elN, 0.7);
@@ -306,11 +305,6 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   Mylar->AddElement(elC, 10);
   Mylar->AddElement(elH, 8);
   Mylar->AddElement(elO, 4);
-
-  // Horn ceramic: zirconia i.e. zirconium dioxide (ZrO2)
-  G4Material* zirconia = new G4Material("Zirconia", 5.68*CLHEP::g/CLHEP::cm3, 2);
-  zirconia->AddElement(elZr, 1);
-  zirconia->AddElement(elO,  2);
   
 }
 //
@@ -784,13 +778,16 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	    const LBNEVolumePlacementData *h2SContInfo = aPlacementHandler->Find("", "LBNFHorn2StriplineContainer", "");
 	    G4LogicalVolume* h2StriplineContainer = h2SContInfo->fCurrent;
 	    if (fPlacementHandler->GetUseHornBStriplineField()) {
-		LBNFMagneticFieldStriplines *fieldLines = new LBNFMagneticFieldStriplines(h2SContInfo, zStart);
+		LBNFMagneticFieldStriplines *fieldLines = new LBNFMagneticFieldStriplines(h2SContInfo, zStart,
+											  fHornCurrent);
 		G4FieldManager* sFieldMgr = new G4FieldManager(fieldLines); // Local stripline field
 		sFieldMgr->SetDetectorField(fieldLines);
 		sFieldMgr->CreateChordFinder(fieldLines);
 		h2StriplineContainer->SetFieldManager(sFieldMgr, true); // attach field to stripline mother volume
 		// Dump stripline field to root file
-		fieldLines->dumpFieldToFile(std::string("HornBStriplineField.root"));
+		if (fPlacementHandler->GetDumpMagFields()) {
+		    fieldLines->dumpFieldToFile(std::string("HornBStriplineField.root"));
+		}
 	    } else {
 		std::cout<<"Setting null magnetic field inside LBNFHorn2StriplineContainer"<<std::endl;
 		h2StriplineContainer->SetFieldManager(0, true); // Set null field
@@ -807,8 +804,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 //	} 
 
 	// Dump horn fields to text files
-	bool dumpFields(false);
-	if (dumpFields) {
+	if (fPlacementHandler->GetDumpMagFields()) {
 	  if (iH == 0) {
 	    std::cout << "Dumping field for Horn A" << std::endl;
 	    fieldHorn->dumpFieldToFile(std::string("HornAField.root"), -10.0, 250.0, 25.0);

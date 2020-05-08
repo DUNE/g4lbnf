@@ -1212,7 +1212,8 @@ LBNFMagneticFieldPolyconeHorn::~LBNFMagneticFieldPolyconeHorn() {
    if (fOutTraj.is_open()) fOutTraj.close();
 }
 
-void LBNFMagneticFieldPolyconeHorn::dumpFieldToFile(const std::string &fileName, double zMin, double zMax, double rMax) const {
+void LBNFMagneticFieldPolyconeHorn::dumpFieldToFile(const std::string &fileName, double zMin,
+						    double zMax, double rMax) const {
 
     TFile* outFile = TFile::Open(fileName.c_str(), "recreate");
     TTree* outTree = new TTree("Data", "Data");
@@ -1240,30 +1241,32 @@ void LBNFMagneticFieldPolyconeHorn::dumpFieldToFile(const std::string &fileName,
     double y2 = rMax;
     double z1 = zMin;
     double z2 = zMax;
-    int NX(101), NY(101), NZ(501);
-    double dx = (x2 - x1)/((NX - 1)*1.0);
-    double dy = (y2 - y1)/((NY - 1)*1.0);
-    double dz = (z2 - z1)/((NZ - 1)*1.0);
+    double dx(0.5), dy(0.5), dz(1.0);
+    int NX = int((x2 - x1)/dx);
+    int NY = int((y2 - y1)/dy);
+    int NZ = int((z2 - z1)/dz);
     
     for (iX = 0; iX < NX; iX++) {
 
-        x = iX*dx + x1;
+	// Use bin centre coordinates
+        x = (iX+0.5)*dx + x1;
 
         for (iY = 0; iY < NY; iY++) {
 
-            y = iY*dy + y1;
+            y = (iY+0.5)*dy + y1;
 
 	    r = sqrt(x*x + y*y);
 	    
             for (iZ = 0; iZ < NZ; iZ++) {
 
-                z = iZ*dz + z1;
+                z = (iZ+0.5)*dz + z1;
 
 		// position in mm
                 double pointArr[3] = {x*10.0, y*10.0, z*10.0};
                 double BFArr[3] = {0.0, 0.0, 0.0};
 
-                this->GetFieldValue(pointArr, &BFArr[0]);
+ 		// Find the field components (in tesla)
+		this->GetFieldValue(pointArr, &BFArr[0]);
 
 		Bx = BFArr[0]/CLHEP::tesla;
 		By = BFArr[1]/CLHEP::tesla;

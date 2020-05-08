@@ -1777,16 +1777,16 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
 	    new G4PVPlacement((G4RotationMatrix*) 0, pos, aVolL, aNStr + std::string("_P"),
 			      volMother, false, 1, true);
 	}
-	// Ceramic ring, assume zirconia i.e. zirconium dioxide (ZrO2)
+	// Ceramic ring, assume alumina i.e. aluminium oxide (Al2O3)
 	const double radiusCeramic = radInnerOC + 51.19*CLHEP::mm;
 	const double thickCeramic = zCoordLocalCurrent - zLocalDwnstrOCFlange - thickOCB1;
-	G4Material* zirconia = G4Material::GetMaterial("Zirconia");
+	G4Material* alumina = G4Material::GetMaterial("Alumina");
 	{
 	    std::string aNStr(header); aNStr += std::string("OCCeramic");
 	    G4Tubs* aVol = new G4Tubs(aNStr, radInnerOC, radiusCeramic, 0.5*thickCeramic,
 				      0.0, 360.0*CLHEP::degree);
 
-	    G4LogicalVolume* aVolL = new G4LogicalVolume(aVol, zirconia, aNStr);
+	    G4LogicalVolume* aVolL = new G4LogicalVolume(aVol, alumina, aNStr);
 	    G4ThreeVector pos(0.0, 0.0, zLocalDwnstrOCFlange + thickOCB1 + 0.5*thickCeramic);
 	    new G4PVPlacement((G4RotationMatrix*) 0, pos, aVolL, aNStr + std::string("_P"),
 			      volMother, false, 1, true);

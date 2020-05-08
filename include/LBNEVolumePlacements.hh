@@ -1199,7 +1199,7 @@ private:
   size_t fLBNFOptimConceptDesignHornCNumStepIC[10]; // number of major subsections of of the inner conductor. 
 
   // Use standardized Horn B and C designs (Mar2020)
-  bool fUseStandardEngHornB, fUseStandardHornBStriplines, fUseHornBStriplineField;
+  bool fUseStandardEngHornB, fUseStandardHornBStriplines, fUseHornBStriplineField, fDumpMagFields;
   bool fUseStandardEngHornC;
   double fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL;
   std::vector<G4ThreeVector> fHornBStriplineCorners;
@@ -1496,6 +1496,9 @@ public:
   inline void SetUseHornBStriplineField(bool f) {fUseHornBStriplineField = f;}
   inline bool GetUseHornBStriplineField() const {return fUseHornBStriplineField;}
 
+  inline void SetDumpMagFields(bool f) {fDumpMagFields = f;}
+  inline bool GetDumpMagFields() const {return fDumpMagFields;}
+    
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();
   void PlaceLBNFStandardHornBStriplines(); 
