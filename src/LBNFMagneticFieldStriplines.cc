@@ -11,6 +11,7 @@
 LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlacementData* containerInfo,
 							 double zStart, double hornCurrent):
     fHornCurrent(hornCurrent), // need to know if the horn current is positive or negative
+    fCurrentSign(1.0),
     fMaxR(0.0),
     fL(0.0),
     fZ0(0.0),
@@ -25,6 +26,9 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
     fN(0)
     
 {
+    // Check if we need to reverse the current direction
+    if (fHornCurrent < 0.0) {fCurrentSign = -1.0;}
+    
     if (containerInfo) {
 	fMaxR = containerInfo->fParams[0]; // container volume radius
 	fL = containerInfo->fParams[1]; // container volume length
@@ -151,28 +155,39 @@ void LBNFMagneticFieldStriplines::GetFieldValue(const double point[3], double *B
 	}
     }
 
+    // Assume the stripline field is only along the z direction:
+    // +z inside striplines, -z outside (in air). Not strictly correct owing to the
+    // interaction of opposite current directions between neighbouring interior lines,
+    // and the varying orientation of the stripline currents as we follow them around,
+    // but this will allow us to estimate the "order of magnitude effects" of any
+    // horizontal/vertical deflections for focused particles as they leave the horn
+    
     double Bx(0.0), By(0.0), Bz(0.0);
 
+    // Set Bz depending on which region the point is located
     if (region > 0) {
+
 	// Positive region => high field
 	Bz = 0.20;
 	// Near stripline surfaces
 	if (dist <= fThick) {Bz = 0.04;}
+
     } else if (region < 0) {
+
 	// Negative air regions with low field
 	if (dist > 0.0) {
-	    // Use 1/r^2 law, adding the thickness to get the radial
-	    // distance so that we don't get division by 0 and also
-	    // avoids having the field too high when dist < fThick
+	    // Use 1/r^2 dipole law where r (dist) is relative to the stripline
+	    // thickness, otherwise the field will be too high for r < fThick;
+	    // Field = 0.04 T when dist = 0; use opposite z direction
 	    const double ratio(fThick/(dist+fThick));
-	    Bz = 0.04*ratio*ratio;
+	    Bz = -0.04*ratio*ratio;
 	}
     }
 
     // Set the field components (tesla)
-    BField[0] = Bx*CLHEP::tesla;
-    BField[1] = By*CLHEP::tesla;
-    BField[2] = Bz*CLHEP::tesla;
+    BField[0] = Bx*fCurrentSign*CLHEP::tesla;
+    BField[1] = By*fCurrentSign*CLHEP::tesla;
+    BField[2] = Bz*fCurrentSign*CLHEP::tesla;
 
     //std::cout<<"Field = "<<BField[0]<<", "<<BField[1]<<", "<<BField[2]<<std::endl;
     
@@ -188,7 +203,7 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
     if (fN < 19) {return region;}
 
     // Check different line combinations within their own single if statement. This will be slightly
-    // inefficient, since function calls will be reused, but avoids complicated nested logic.
+    // inefficient, since function calls will be repeated, but avoids complicated nested logic.
     // To speed this up, the conditional statements are essentially ordered along increasing |x|
 
     if (!fLines[1].isAboveOrRight(xy) && !fLines[16].isAboveOrRight(xy)) {
@@ -210,6 +225,11 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	       fLines[16].isAboveOrRight(xy)) {
 	// x < 10, 55 < y < 80 high field
 	dist = shortestDist(fLines[0].perpDist(xy), fLines[16].perpDist(xy));
+	// Check if we are near the vertical boundary at x ~ 10 cm
+	if (xy.y() > fCornersXY[2].y()-fThick) {
+	    const double dist2 = fLines[1].perpDist(xy);
+	    if (dist2 < dist) {dist = dist2;}
+	}
 	region = 2;
 
     } else if (fLines[0].isAboveOrRight(xy) && !fLines[1].isAboveOrRight(xy)) {

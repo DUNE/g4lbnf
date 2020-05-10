@@ -88,8 +88,10 @@ public:
     
 private:
 
+    // Horn current info
+    double fHornCurrent, fCurrentSign;
     // Surface boundary parameters
-    double fHornCurrent, fMaxR, fL, fZ0, fThick, fZ1, fZ2, fZ3, fOuterWidth;
+    double fMaxR, fL, fZ0, fThick, fZ1, fZ2, fZ3, fOuterWidth;
 
     // Corner points
     std::vector<G4ThreeVector> fCorners;
