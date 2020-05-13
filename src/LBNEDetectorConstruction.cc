@@ -39,6 +39,7 @@
 #include "G4PhysicalVolumeStore.hh"
 #include "G4LogicalVolumeStore.hh"
 #include "LBNFMagneticFieldStriplines.hh"
+#include "G4UniformMagField.hh"
 
 #include "G4RegionStore.hh"
 #include "G4SolidStore.hh"
@@ -771,7 +772,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	}
 
 	if (iH == 1 && fPlacementHandler->GetUseStandardEngHornB() &&
-	    fPlacementHandler->GetUseStandardHornBStriplines()) {	
+	    fPlacementHandler->GetUseStandardHornBStriplines()) {
 	    std::cout<<"Defining the magnetic field for standardized LBNFHorn2StriplineContainer"<<std::endl;
 	    // Check to see if we enable/disable the stripline field
 	    const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
@@ -789,8 +790,12 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 		    fieldLines->dumpFieldToFile(std::string("HornBStriplineField.root"));
 		}
 	    } else {
-		std::cout<<"Setting null magnetic field inside LBNFHorn2StriplineContainer"<<std::endl;
-		h2StriplineContainer->SetFieldManager(0, true); // Set null field
+		std::cout<<"Setting zero magnetic field inside LBNFHorn2StriplineContainer"<<std::endl;
+		G4MagneticField* zeroField = new G4UniformMagField(G4ThreeVector(0.0, 0.0, 0.0));
+		G4FieldManager* zeroFieldMgr = new G4FieldManager(zeroField);
+		zeroFieldMgr->SetDetectorField(zeroField);
+		zeroFieldMgr->CreateChordFinder(zeroField);
+		h2StriplineContainer->SetFieldManager(zeroFieldMgr, true);
 	    }
 	}
 	
