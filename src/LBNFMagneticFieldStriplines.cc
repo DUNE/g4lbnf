@@ -20,11 +20,19 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
     fZ2(0.0),
     fZ3(0.0),
     fOuterWidth(0.0),
+    fInvSqrtTwo(1.0/sqrt(2.0)),
     fCorners(),
     fCornersXY(),
     fLines(),
-    fN(0)
-    
+    fN(0),
+    fUpperClock(G4ThreeVector(fInvSqrtTwo, -fInvSqrtTwo, 0.0)),
+    fUpperAnticlock(G4ThreeVector(-fInvSqrtTwo, fInvSqrtTwo, 0.0)),
+    fLowerClock(G4ThreeVector(-fInvSqrtTwo, -fInvSqrtTwo, 0.0)),
+    fLowerAnticlock(G4ThreeVector(fInvSqrtTwo, fInvSqrtTwo, 0.0)),
+    fAlongZ(G4ThreeVector(0.0, 0.0, 1.0)),
+    fAlongNegZ(G4ThreeVector(0.0, 0.0, -1.0)),
+    fUpperClockNegZ(G4ThreeVector(0.5, -0.5, -fInvSqrtTwo)),
+    fLowerClockNegZ(G4ThreeVector(-0.5, -0.5, -fInvSqrtTwo))
 {
     // Check if we need to reverse the current direction
     if (fHornCurrent < 0.0) {fCurrentSign = -1.0;}
@@ -60,6 +68,7 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
     
     // Construct boundary lines from the corners, as well as 4 extra lines for special checks
     fLines.reserve(nCorners+4);
+    
     for (int i = 0; i < nCorners; i++) {
 	
 	int j = i;
@@ -100,8 +109,7 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
     // Finally add two lines that define the lower 45 deg boundary for the plates that
     // directly connect to the outer conductor flange. These extend at lower z values than
     // the rest of the stripline structure, and we need a high field inside this region
-    const double invSqrtTwo = 1.0/sqrt(2.0);
-    const double displace = fOuterWidth*invSqrtTwo;
+    const double displace = fOuterWidth*fInvSqrtTwo;
     
     for (int i = 0; i < 2; i++) {
 	int j = 11 - 4*i; // point index 11 or 7
@@ -131,73 +139,93 @@ void LBNFMagneticFieldStriplines::GetFieldValue(const double point[3], double *B
     const double z = point[2];
     const double r = sqrt(x*x + y*y);
 
+    // To obtain the stripline field, we first find out which region in the xy plane the
+    // global point is located and whether it is inside a high or low field region. We then
+    // assume the stripline field is perpendicular to the current direction along the plates.
+    // For the 45 deg surfaces emanating from the outer conductor, the current is along
+    // the (pos or neg) z beam direction and so the field is parallel to the xy lines.    
+    // Here, we use an anticlockwise xy direction inside the high field stripline volumes and
+    // a clockwise xy direction for the returning low field regions in the surrounding air.
+    // For the remaining plates, the current is perpendicular to the z axis and so
+    // the field will only be along the z axis. In these regions, we take the field to be
+    // along the +z (-z) direction inside the high (low) field areas
+   
     // Use symmetry about the x = 0 axis
     const G4TwoVector xyPos(fabs(x), y);
     int region(0);
     double dist(0.0);
-
+    // Directional cosines for the field, assuming |x| symmetry for now, corrected later
+    // Bx = B*cosx, By = B*cosy, Bz = B*cosz; defaults to -z direction
+    G4ThreeVector dirCos(0.0, 0.0, -1.0);
+ 
     //std::cout<<"Point ("<<x<<", "<<y<<", "<<z<<")"<<std::endl;
-    
-    // Check if point is inside the stripline volume z boundary
+
+    // Find the region in the xy plane for the global point.
+    // First check if it is inside the stripline volume z boundary
     if (z >= fZ0 && z <= fZ0 + fL && r <= fMaxR) {
 
 	// Check z is within the common limits
 	if (z >= fZ2 && z <= fZ3) {
 	    // Most of the stripline regions
 	    //std::cout<<"Main region: z = "<<z<<"; "<<fZ2<<", "<<fZ3<<std::endl;
-	    region = findFieldRegion(xyPos, dist);
+	    region = findFieldRegion(xyPos, dist, dirCos);
 	    
 	} else if (z >= fZ1 && z <= fZ2) {
 	    // The 45 deg striplines connected to the outer conductor
 	    //std::cout<<"Other region: z = "<<z<<"; "<<fZ1<<", "<<fZ2<<std::endl;
-	    region = findOCFieldRegion(xyPos, dist);
+	    region = findOCFieldRegion(xyPos, dist, dirCos);
 
 	}
     }
 
-    // Assume the stripline field is only along the z direction:
-    // +z inside striplines, -z outside (in air). Not strictly correct owing to the
-    // interaction of opposite current directions between neighbouring interior lines,
-    // and the varying orientation of the stripline currents as we follow them around,
-    // but this will allow us to estimate the "order of magnitude effects" of any
-    // horizontal/vertical deflections for focused particles as they leave the horn
-    
-    double Bx(0.0), By(0.0), Bz(0.0);
-
-    // Set Bz depending on which region the point is located
+    // Set B field magnitude depending on which region the point is located
+    double B(0.0);
     if (region > 0) {
 
 	// Positive region => high field
-	Bz = 0.20;
+	B = 0.20;
 	// Near stripline surfaces
-	if (dist <= fThick) {Bz = 0.04;}
+	if (dist <= fThick) {B = 0.04;}
 
     } else if (region < 0) {
 
-	// Negative air regions with low field
-	if (dist > 0.0) {
-	    // Use 1/r^2 dipole law where r (dist) is relative to the stripline
-	    // thickness, otherwise the field will be too high for r < fThick;
-	    // Field = 0.04 T when dist = 0; use opposite z direction
-	    const double ratio(fThick/(dist+fThick));
-	    Bz = -0.04*ratio*ratio;
+	// Negative air regions with low field. Use B = 0.04 T [d/(r+d)]^2 for a dipole field
+	// (neighbouring antiparallel surface currents), where d is the stripline thickness and
+	// r is the perpendicular distance to the nearest surface; B = 0.04 T when r = 0
+	const double ratio(fThick/(dist+fThick));
+	B = 0.04*ratio*ratio;
+    }
+
+    // Modify directional cosines for x < 0
+    if (x < 0.0) {
+	if (y > 0.0) {
+	    // Rotate 90 degrees anticlockwise in xy
+	    dirCos.rotateZ(0.5*M_PI);
+	} else {
+	    // Rotate 90 degrees clockwise in xy
+	    dirCos.rotateZ(-0.5*M_PI);
 	}
     }
 
     // Set the field components (tesla)
-    BField[0] = Bx*fCurrentSign*CLHEP::tesla;
-    BField[1] = By*fCurrentSign*CLHEP::tesla;
-    BField[2] = Bz*fCurrentSign*CLHEP::tesla;
+    const double BValue = B*fCurrentSign*CLHEP::tesla;
+    BField[0] = dirCos.x()*BValue;
+    BField[1] = dirCos.y()*BValue;
+    BField[2] = dirCos.z()*BValue;
 
     //std::cout<<"Field = "<<BField[0]<<", "<<BField[1]<<", "<<BField[2]<<std::endl;
     
 }
 
-int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& dist) const {
+int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& dist,
+						 G4ThreeVector& dirCos) const {
 
     // Initialise region to zero; +ve = high field, -ve = low field
     int region(0);
+    // Initialise distance from nearest line to zero
     dist = 0.0;
+    // Initialise directional cosine to be -z for most of the air regions
+    dirCos = fAlongNegZ;
 
     // Expecting to find the correct number of lines!
     if (fN < 19) {return region;}
@@ -209,15 +237,24 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
     if (!fLines[1].isAboveOrRight(xy) && !fLines[16].isAboveOrRight(xy)) {
 	// x < 10, y < 55 air region
 	// Check if we are near the corners associated with the "bracket ]" striplines, which
-	// will contribute more to the field instead of the top line (numbered 16)
+	// will contribute more to the field instead of the top line (numbered 16).
+	// Check if we are below line 12, the tip of the 45 deg section (normal pointing to the top)
 	if (!fLines[11].isAboveOrRight(xy)) {
 	    // corners 8, 9 and 11, 12
 	    dist = shortestDist(distance(xy, fCornersXY[8]), distance(xy, fCornersXY[9]));
 	    const double dist2 = shortestDist(distance(xy, fCornersXY[11]), distance(xy, fCornersXY[12]));
 	    if (dist2 < dist) {dist = dist2;}
+	    // Change field directional sense if we are above or below y = 0
+	    if (xy.y() > 0.0) {
+		dirCos = fUpperClock;
+	    } else {
+		dirCos = fLowerClock;
+	    }
 	} else {
 	    // Distance from the top stripline 16
 	    dist = fLines[16].perpDist(xy);
+	    // Direction = clockwise + negative z owing to the top line
+	    dirCos = fUpperClockNegZ;
 	}
 	region = -1;
 
@@ -231,6 +268,8 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	    if (dist2 < dist) {dist = dist2;}
 	}
 	region = 2;
+	// Assume high field is only along the +z direction
+	dirCos = fAlongZ;
 
     } else if (fLines[0].isAboveOrRight(xy) && !fLines[1].isAboveOrRight(xy)) {
 	// x < 10, y > 80 air
@@ -241,7 +280,7 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	       !fLines[3].isAboveOrRight(xy)) {
 	// 10 < x < 85, y > 80 air region
 	if (xy.y() > fCornersXY[1].y()) {
-	    dist = shortestDist(fLines[1].distFromLinePoint(xy), fLines[2].perpDist(xy));
+	    dist = shortestDist(fLines[1].distFromLinePoint1(xy), fLines[2].perpDist(xy));
 	} else {
 	    dist = shortestDist(fLines[1].perpDist(xy), fLines[2].perpDist(xy));
 	}
@@ -252,6 +291,8 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	// 10 < x < 75, 55 < y < 65 high field region
 	dist = shortestDist(fLines[2].perpDist(xy), fLines[16].perpDist(xy));
 	region = 5;
+	// Field only along z
+	dirCos = fAlongZ;
 
     } else if (fLines[11].isAboveOrRight(xy) && !fLines[16].isAboveOrRight(xy)) {	
 	// x > 10, y < 55 but above 45 deg line for x = 30 mid-section
@@ -266,6 +307,8 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	    dist = shortestDist(fLines[11].perpDist(xy), fLines[16].perpDist(xy));
 	}
 	region = -6;
+	// Assume xy clockwise direction plus neg z from neighbouring top line
+	dirCos = fUpperClockNegZ;
 	
     } else if (fLines[1].isAboveOrRight(xy) && fLines[7].isAboveOrRight(xy) &&
 	       fLines[8].isAboveOrRight(xy) && !fLines[9].isAboveOrRight(xy) &&
@@ -276,6 +319,22 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	const double dist2 = shortestDist(fLines[9].perpDist(xy), fLines[10].perpDist(xy));
 	if (dist2 < dist) {dist = dist2;}
 	region = -7;
+	// Low xy field is clockwise. Also add neg z if near vertical mid-section
+	// between corners 10 and 11
+	const double yCoord = xy.y();
+	if (yCoord > fCornersXY[9].y() && yCoord < fCornersXY[10].y()) {
+	    if (yCoord > 0.0) {
+		dirCos = fUpperClockNegZ;
+	    } else {
+		dirCos = fLowerClockNegZ;
+	    }
+	} else {
+	    if (yCoord > 0.0) {
+		dirCos = fUpperClock;
+	    } else {
+		dirCos = fLowerClock;
+	    }
+	}
 
     } else if (fLines[1].isAboveOrRight(xy) && !fLines[7].isAboveOrRight(xy)) {
 	// x > 10 with y below the negative 45 degree line (starting at y = -50cm)
@@ -290,14 +349,18 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	    dist = fLines[7].perpDist(xy);
 	}
 	region = -8;
+	// Low field xy clockwise direction
+	dirCos = fLowerClock;
 
     } else if (fLines[10].isAboveOrRight(xy) && !fLines[11].isAboveOrRight(xy) &&
 	       !fLines[12].isAboveOrRight(xy) && fLines[18].isAboveOrRight(xy)) {
-	// Top 45 degree high field mid-section
+	// Upper 45 degree high field mid-section
 	dist = shortestDist(fLines[10].perpDist(xy), fLines[11].perpDist(xy));
 	const double dist2 = fLines[12].perpDist(xy);
 	if (dist2 < dist) {dist = dist2;}	
 	region = 9;
+	// Anticlockwise xy direction
+	dirCos = fUpperAnticlock;
 
     } else if (!fLines[5].isAboveOrRight(xy) && fLines[9].isAboveOrRight(xy) &&
 	       !fLines[18].isAboveOrRight(xy) && fLines[19].isAboveOrRight(xy)) {
@@ -310,6 +373,8 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	    dist = shortestDist(fLines[5].perpDist(xy), fLines[9].perpDist(xy));
 	}
 	region = 10;
+	// Use z component only, even though it is close to the 45 deg lines
+	dirCos = fAlongZ;
 
     } else if (fLines[6].isAboveOrRight(xy) && fLines[7].isAboveOrRight(xy) &&
 	       !fLines[8].isAboveOrRight(xy) && !fLines[19].isAboveOrRight(xy)) {
@@ -318,6 +383,8 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	const double dist2 = fLines[8].perpDist(xy);
 	if (dist2 < dist) {dist = dist2;}	
 	region = 11;
+	// High field anticlockwise direction
+	dirCos = fLowerAnticlock;
 
     } else if (!fLines[11].isAboveOrRight(xy) && fLines[12].isAboveOrRight(xy) &&
 	       fLines[18].isAboveOrRight(xy) && !fLines[15].isAboveOrRight(xy) &&
@@ -327,13 +394,16 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	const double dist2 = shortestDist(fLines[15].perpDist(xy), fLines[16].perpDist(xy));
 	if (dist2 < dist) {dist = dist2;}
 	region = -12;
-
+	// Low field xy clockwise direction with -z from neighbouring top stripline
+	dirCos = fUpperClockNegZ;
+	
     } else if (!fLines[6].isAboveOrRight(xy) && fLines[7].isAboveOrRight(xy) &&
 	       !fLines[19].isAboveOrRight(xy)) {
-	// Triangular air gap between lower 45 deg planes
-	// vertical mid-section
+	// Triangular air gap bounded by the edges of the lower 45 deg planes
 	dist = fLines[6].perpDist(xy);
 	region = -13;
+	// Low field xy clockwise direction
+	dirCos = fLowerClock;
 
     } else if (fLines[13].isAboveOrRight(xy) && fLines[14].isAboveOrRight(xy) &&
 	       !fLines[15].isAboveOrRight(xy) && !fLines[18].isAboveOrRight(xy)) {
@@ -342,21 +412,28 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	const double dist2 = shortestDist(fLines[14].perpDist(xy), fLines[15].perpDist(xy));
 	if (dist2 < dist) {dist = dist2;}	
 	region = -14;
+	// Assume low field -z direction, since the horizontal and vertical lines dominate
+	dirCos = fAlongNegZ;
 
     } else if (fLines[4].isAboveOrRight(xy) && fLines[5].isAboveOrRight(xy) &&
 	       !fLines[14].isAboveOrRight(xy) && !fLines[15].isAboveOrRight(xy)) {
 	// High field horizontal mid section 50 < x < 75, |y| < 5
 	dist = shortestDist(fLines[4].perpDist(xy), fLines[14].perpDist(xy));
 	region = 15;
+	dirCos = fAlongZ;
 	
     } else if (!fLines[3].isAboveOrRight(xy) && !fLines[4].isAboveOrRight(xy) &&
 	       fLines[5].isAboveOrRight(xy) && fLines[19].isAboveOrRight(xy)) {
-	// The mid-section air gap below the lower 45 deg line, 50 < x < 85, y < -5.
-	// Check if we are above or below the y coordinate of corner 7
+	// The mid-section air extending between the horizontal line and the lower 45 deg one
+	// near 50 < x < 85, y < -5. Check if we are above or below the y coordinate of corner 7
 	if (xy.y() > fCornersXY[6].y()) {
 	    dist = shortestDist(fLines[4].perpDist(xy), fLines[5].perpDist(xy));
+	    // Low field -z direction from the nearby horizontal/vertical lines
+	    dirCos = fAlongNegZ;
 	} else {
 	    dist = shortestDist(distance(xy, fCornersXY[6]), fLines[5].perpDist(xy));
+	    // Low field clockwise direction dominated by the 45 deg plate
+	    dirCos = fLowerClock;
 	}
 	region = -16;
 
@@ -373,6 +450,7 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	    dist = shortestDist(fLines[3].perpDist(xy), fLines[15].perpDist(xy));
 	}
 	region = 17;
+	dirCos = fAlongZ;
 		
     } else if (fLines[3].isAboveOrRight(xy)) {
 	// Air beyond striplines x > 85 cm
@@ -387,16 +465,20 @@ int LBNFMagneticFieldStriplines::findFieldRegion(const G4TwoVector& xy, double& 
 	    dist = distance(xy, fCornersXY[4]);
 	}
 	region = -18;
+	// Low field along -z
+	dirCos = fAlongNegZ;
     }
     
     return region;
 
 }
 
-int LBNFMagneticFieldStriplines::findOCFieldRegion(const G4TwoVector& xy, double& dist) const {
+int LBNFMagneticFieldStriplines::findOCFieldRegion(const G4TwoVector& xy, double& dist,
+						   G4ThreeVector& dirCos) const {
 
     // Initialise region to zero; +ve = high field, -ve = low field
     int region(0);
+    // Initialise distance from nearest line to zero
     dist = 0.0;
 
     // Expecting to find the correct number of lines!
@@ -410,7 +492,9 @@ int LBNFMagneticFieldStriplines::findOCFieldRegion(const G4TwoVector& xy, double
 	dist = shortestDist(fLines[10].perpDist(xy), fLines[11].perpDist(xy));
 	const double dist2 = shortestDist(fLines[12].perpDist(xy), fLines[20].perpDist(xy));
 	if (dist2 < dist) {dist = dist2;}
+	// High field going anticlockwise in the upper quadrant
 	region = 19;
+	dirCos = fUpperAnticlock;
 
     } else if (fLines[6].isAboveOrRight(xy) && fLines[7].isAboveOrRight(xy) &&
 	       !fLines[8].isAboveOrRight(xy) && !fLines[21].isAboveOrRight(xy)) {
@@ -418,34 +502,72 @@ int LBNFMagneticFieldStriplines::findOCFieldRegion(const G4TwoVector& xy, double
 	dist = shortestDist(fLines[6].perpDist(xy), fLines[7].perpDist(xy));
 	const double dist2 = shortestDist(fLines[8].perpDist(xy), fLines[21].perpDist(xy));
 	if (dist2 < dist) {dist = dist2;}	
+	// High field going anticlockwise in the lower quadrant
 	region = 20;
+	dirCos = fLowerAnticlock;
 
     } else if (fLines[11].isAboveOrRight(xy)) {
-	// Upper y > 0 air boundary
-	dist = fLines[11].distFromLinePoint(xy);
+	// Upper y > 0 air boundary above 45 deg plane. Calculate closest
+	// distance from either the 45 plane or from its two corners
+	if (fLines[10].isAboveOrRight(xy) && !fLines[12].isAboveOrRight(xy)) {
+	    dist = fLines[11].perpDist(xy);
+	} else {
+	    dist = shortestDist(fLines[11].distFromLinePoint1(xy),
+				fLines[11].distFromLinePoint2(xy));
+	}
+	// Low field going clockwise in the upper quadrant
 	region = -21;
+	dirCos = fUpperClock;
 
-    } else if (!fLines[11].isAboveOrRight(xy) && fLines[20].isAboveOrRight(xy) &&
+    } else if (!fLines[11].isAboveOrRight(xy) &&
+	       fLines[20].isAboveOrRight(xy) && xy.y() > 0.0 &&
 	       (!fLines[10].isAboveOrRight(xy) || fLines[12].isAboveOrRight(xy)) ) {
-	// Mid y > 0 air boundary
+	// Air region between the boundaries of the upper 45 deg plane, y > 0
 	dist = shortestDist(fLines[10].perpDist(xy), fLines[12].perpDist(xy));
 	region = -22;
+	// Low field going clockwise in the upper quadrant
+	dirCos = fUpperClock;
 
     } else if (!fLines[20].isAboveOrRight(xy) && fLines[21].isAboveOrRight(xy)) {
-	// Lower air boundary above and below y axis
-	dist = shortestDist(fLines[20].distFromLinePoint(xy), fLines[21].distFromLinePoint(xy));
+	// Air region within the 45 deg boundaries above and below the y axis.
+	// Calculate closest distance from both 45 planes and their corners
+	if (xy.y() > 0.0) {
+	    if (fLines[10].isAboveOrRight(xy) && !fLines[12].isAboveOrRight(xy)) {
+		dist = fLines[20].perpDist(xy);
+	    } else {
+		dist = shortestDist(fLines[20].distFromLinePoint1(xy),
+				    fLines[20].distFromLinePoint2(xy));
+	    }
+	    dirCos = fUpperClock;
+	} else {
+	    // y < 0
+	    if (fLines[6].isAboveOrRight(xy) && !fLines[8].isAboveOrRight(xy)) {
+		dist = fLines[21].perpDist(xy);
+	    } else {
+		dist = shortestDist(fLines[21].distFromLinePoint1(xy),
+				    fLines[21].distFromLinePoint2(xy));
+	    }
+	    dirCos = fLowerClock;
+	}
 	region = -23;
 
-    } else if (fLines[7].isAboveOrRight(xy) && !fLines[21].isAboveOrRight(xy) &&
+    } else if (fLines[7].isAboveOrRight(xy) &&
+	       !fLines[21].isAboveOrRight(xy) && xy.y() < 0.0 &&
 	       (!fLines[6].isAboveOrRight(xy) || fLines[8].isAboveOrRight(xy)) ) {
-	// Mid y < 0 air boundary
+	// Air region between the boundaries of the lower 45 deg plane
 	dist = shortestDist(fLines[6].perpDist(xy), fLines[8].perpDist(xy));
 	region = -24;
+	// Low field going clockwise
+	dirCos = fLowerClock;
 
     } else if (!fLines[7].isAboveOrRight(xy)) {
-	// Lower y < 0 air boundary
-	dist = fLines[7].distFromLinePoint(xy);
+	// Air region below the lower quadrant of the 45 deg plane
+	dist = shortestDist(fLines[7].distFromLinePoint1(xy),
+			    fLines[7].distFromLinePoint2(xy));
 	region = -25;
+	// Low field going clockwise
+	dirCos = fLowerClock;
+
     }
 
     return region;

@@ -18,11 +18,11 @@ public:
 
     virtual void GetFieldValue(const double point[3], double* BField) const;
 
-    // Find the field region and the perperdicular distance to the nearest line
-    int findFieldRegion(const G4TwoVector& xyPos, double& dist) const;
+    // Find the region, perperdicular distance to the nearest line and the directional cosines for the field
+    int findFieldRegion(const G4TwoVector& xyPos, double& dist, G4ThreeVector& dirCos) const;
 
     // For the 45 deg plates directly connected to the outer conductor
-    int findOCFieldRegion(const G4TwoVector& xyPos, double& dist) const;
+    int findOCFieldRegion(const G4TwoVector& xyPos, double& dist, G4ThreeVector& dirCos) const;
 
     // Dump B field to a file; dimension limits in cm
     void dumpFieldToFile(const std::string& fileName, double zMin, double zMax0, double rMax) const;
@@ -59,8 +59,14 @@ public:
 	}
 
 	// Distance of the x,y point from the line point fPoint1
-	double distFromLinePoint(const G4TwoVector& point) const {
+	double distFromLinePoint1(const G4TwoVector& point) const {
 	    const G4TwoVector displace = fPoint1 - point;
+	    return displace.mag();
+	}
+
+	// Distance of the x,y point from the line point fPoint2
+	double distFromLinePoint2(const G4TwoVector& point) const {
+	    const G4TwoVector displace = fPoint2 - point;
 	    return displace.mag();
 	}
 
@@ -92,6 +98,8 @@ private:
     double fHornCurrent, fCurrentSign;
     // Surface boundary parameters
     double fMaxR, fL, fZ0, fThick, fZ1, fZ2, fZ3, fOuterWidth;
+    // 1/sqrt(2) for cos45 and sin45
+    double fInvSqrtTwo;
 
     // Corner points
     std::vector<G4ThreeVector> fCorners;
@@ -101,7 +109,14 @@ private:
     std::vector<LineEqn> fLines;
     // Number of lines
     int fN;
-    
+
+    // Vectors for field directions in the xy plane and along z
+    G4ThreeVector fUpperClock, fUpperAnticlock; // x > 0, y > 0
+    G4ThreeVector fLowerClock, fLowerAnticlock; // x > 0, y < 0
+    G4ThreeVector fAlongZ, fAlongNegZ;
+    // Lower field sections with clockwise direction plus negative z
+    G4ThreeVector fUpperClockNegZ, fLowerClockNegZ;
+
 };
 
 #endif
