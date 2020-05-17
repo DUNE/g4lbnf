@@ -1200,9 +1200,10 @@ private:
 
   // Use standardized Horn B and C designs (Mar2020)
   bool fUseStandardEngHornB, fUseStandardHornBStriplines, fUseHornBStriplineField, fDumpMagFields;
-  bool fUseStandardEngHornC;
+  bool fUseStandardEngHornC, fUseStandardHornCStriplines, fUseHornCStriplineField;
   double fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL;
-  std::vector<G4ThreeVector> fHornBStriplineCorners;
+  double fZStartEngHornCStripL, fRInStartEngHornCStripL, fROutStartEngHornCStripL;
+  std::vector<G4ThreeVector> fHornBStriplineCorners, fHornCStriplineCorners;
     
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
@@ -1496,13 +1497,21 @@ public:
   inline void SetUseHornBStriplineField(bool f) {fUseHornBStriplineField = f;}
   inline bool GetUseHornBStriplineField() const {return fUseHornBStriplineField;}
 
+  inline void SetUseStandardHornCStriplines(bool f) {fUseStandardHornCStriplines = f;}
+  inline bool GetUseStandardHornCStriplines() const {return fUseStandardHornCStriplines;}
+
+  inline void SetUseHornCStriplineField(bool f) {fUseHornCStriplineField = f;}
+  inline bool GetUseHornCStriplineField() const {return fUseHornCStriplineField;}
+
   inline void SetDumpMagFields(bool f) {fDumpMagFields = f;}
   inline bool GetDumpMagFields() const {return fDumpMagFields;}
     
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();
   void PlaceLBNFStandardHornBStriplines(); 
+  void PlaceLBNFStandardHornCStriplines(); 
   std::vector<G4ThreeVector> GetHornBStriplineCorners() const {return fHornBStriplineCorners;}
+  std::vector<G4ThreeVector> GetHornCStriplineCorners() const {return fHornCStriplineCorners;}
     
 };
 

@@ -2893,15 +2893,23 @@ LBNEVolumePlacementData*
 	for (size_t k=0; k != fMotherHornsAllRads[iH].size(); k++)
 	  info.fParams[0] = std::min(info.fParams[0], fMotherHornsAllRads[iH][k]);
 	info.fParams[0] -= 0.1*CLHEP::mm;
-	// Owing to code complexity, set the radii and total length of the standardized Horn B "mother" cylindrical volume here
+	// Owing to code complexity, set the radii and total length of the standardized
+	// Horn B and C "mother" cylindrical volumes here
 	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*CLHEP::mm;
 	if (fUseStandardEngHornB && iH == 1) {
 	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 200.0*CLHEP::mm;
+	} else if (fUseStandardEngHornC && iH == 2) {
+	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 600.0*CLHEP::mm;
 	}
         G4Tubs* hallTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
         info.fCurrent = new G4LogicalVolume(hallTube, G4Material::GetMaterial("Air"), volumeName);
 	// Assume the tunnel center is at Z = 0., G4 world coordinate.. 
-	info.fPosition[2] =  fHornsPolyZStartPos[iH] + info.fParams[2]/2.;
+	info.fPosition[2] = fHornsPolyZStartPos[iH] + info.fParams[2]/2.;
+	// We need to increase the size of the standardized Horn C mother volume to fit in the striplines
+	if (fUseStandardEngHornC && iH == 2) {
+	    info.fPosition[2] -= 400.0*CLHEP::mm;
+	}
+
 	std::cerr << " .... Placing Mother volume " << volumeName << " r min " <<  info.fParams[0] 
 	          << " rMax " << info.fParams[1] << " Length " 
 		  << info.fParams[2] << " At Z = " << info.fPosition[2] << std::endl;

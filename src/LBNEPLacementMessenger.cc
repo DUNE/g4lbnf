@@ -1185,11 +1185,29 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    {
      // This is only used if the standardized Horn (B) striplines are enabled
      fUseHornBStriplineField = new G4UIcmdWithABool("/LBNE/det/UseHornBStriplineField", this);
-     G4String guidance("Use Horn B striplines field for the standardized engineering design\n");
+     G4String guidance("Use Horn B stripline field for the standardized engineering design\n");
      fUseHornBStriplineField->SetGuidance(guidance);
      fUseHornBStriplineField->SetParameterName("UseHornBStriplineField", true);
      fUseHornBStriplineField->SetDefaultValue(true);
    }
+
+   {
+     // This is only used if the standardized Horn (C) design is enabled
+     fUseStandardHornCStriplines = new G4UIcmdWithABool("/LBNE/det/UseStandardHornCStriplines", this);
+     G4String guidance("Use Horn C striplines for the standardized engineering design\n");
+     fUseStandardHornCStriplines->SetGuidance(guidance);
+     fUseStandardHornCStriplines->SetParameterName("UseStandardHornCStriplines", true);
+     fUseStandardHornCStriplines->SetDefaultValue(true);
+   }
+   {
+     // This is only used if the standardized Horn (C) striplines are enabled
+     fUseHornCStriplineField = new G4UIcmdWithABool("/LBNE/det/UseHornCStriplineField", this);
+     G4String guidance("Use Horn C stripline field for the standardized engineering design\n");
+     fUseHornCStriplineField->SetGuidance(guidance);
+     fUseHornCStriplineField->SetParameterName("UseHornCStriplineField", true);
+     fUseHornCStriplineField->SetDefaultValue(true);
+   }
+
    {
      fDumpMagFields = new G4UIcmdWithABool("/LBNE/det/DumpMagFields", this);
      G4String guidance("Dump Horn B fields into ROOT files\n");
@@ -2048,6 +2066,9 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetUseLBNFOptimConceptDesignHornC(true);
        volP->SetUseStandardEngHornC(true);
        volP->PreparePolyconForConceptHornC();
+       // Enable stripline volumes and field; can be turned off via macro commands
+       volP->SetUseStandardHornCStriplines(true);
+       volP->SetUseHornCStriplineField(true);
 
        // Specify the He-cooled RAL target. We need to use several functions to do
        // this; should eventually simplify this using just one function call
@@ -2077,6 +2098,18 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
      const bool val = cmdWD->GetNewBoolValue(newValue);
      volP->SetUseHornBStriplineField(val);
+   }
+
+   if (command == fUseStandardHornCStriplines) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseStandardHornCStriplines(val);
+   }
+
+   if (command == fUseHornCStriplineField) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseHornCStriplineField(val);
    }
 
    if (command == fDumpMagFields) {

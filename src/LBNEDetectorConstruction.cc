@@ -818,7 +818,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	    fieldHorn->dumpFieldToFile(std::string("HornBField.root"), 270.0, 780.0, 80.0);
 	  } else if (iH == 2) {
 	    std::cout << "Dumping field for Horn C" << std::endl;
-	    fieldHorn->dumpFieldToFile(std::string("HornCField.root"), 1650.0, 1980.0, 80.0);
+	    fieldHorn->dumpFieldToFile(std::string("HornCField.root"), 1650.0, 2000.0, 80.0);
 	  }
 	}
 

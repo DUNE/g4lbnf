@@ -227,6 +227,8 @@ private:
  G4UIcmdWithABool* fUseStandardEngHornDesign;
  G4UIcmdWithABool* fUseStandardHornBStriplines;
  G4UIcmdWithABool* fUseHornBStriplineField;
+ G4UIcmdWithABool* fUseStandardHornCStriplines;
+ G4UIcmdWithABool* fUseHornCStriplineField;
  G4UIcmdWithABool* fDumpMagFields;
     
 };
