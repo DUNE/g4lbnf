@@ -2258,37 +2258,64 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     
     std::cout<<"Placing striplines for the standardized Horn B design"<<std::endl;
     std::string header("LBNFStandardEngHornBStripL");
-
+    std::string containerName("LBNFHorn2StriplineContainer");
     const LBNEVolumePlacementData *plDatMother = this->Find(header, "LBNFSimpleHorn2Container",
-						 "LBNEVolumePlacements::PlaceFinalLBNFConceptHornB");
+							    "LBNEVolumePlacements::PlaceFinalLBNFConceptHornB");
+    bool downstream(true);
+    std::vector<G4ThreeVector> corners = this->PlaceLBNFStandardHornStriplines(plDatMother, header, containerName,
+									       fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL,
+									       downstream);
+    size_t nCorners = corners.size();
+    fHornBStriplineCorners.clear();
+    fHornBStriplineCorners.reserve(nCorners);
+    std::vector<G4ThreeVector>::iterator iter;
+    for (iter = corners.begin(); iter != corners.end(); ++iter) {
+	fHornBStriplineCorners.push_back(*iter);
+    }
+
+}
+
+// Function for placing the striplines for either Horn B or C, returning the vector of stripline corners for its field
+std::vector<G4ThreeVector>
+LBNEVolumePlacements::PlaceLBNFStandardHornStriplines(const LBNEVolumePlacementData* plDatMother,
+						      const std::string& header, const std::string& containerName,  double zStart,
+						      double rStartIn, double rStartOut, bool downstream) {
+
+    // Store the "corner" points of the striplines in the XY plane so that we know
+    // where to place the field regions in LBNFMagneticFieldStriplines.
+    // Z coordinates store the local center z position of each stripline plate
+    int nCorners(18);
+    std::vector<G4ThreeVector> corners;
+    corners.reserve(nCorners);
+    for (int j = 0; j < nCorners; j++) {
+	// Initialize to zero; these will be set below, but not in sequential order
+	corners.push_back(G4ThreeVector(0.0,0.0,0.0));
+    }
+
+    // If the striplines are upstream, we need to subtract (not add) z positions as we build the plates
+    double zSign(1.0);
+    if (!downstream) {zSign = -1.0;}
+    
     G4LogicalVolume *volBaseMother = plDatMother->fCurrent;
-    std::cout<<"Start z of stripline volumes = "<<fZStartEngHornBStripL<<std::endl;
-    std::cout<<"rIn = "<<fRInStartEngHornBStripL<<", rOut = "<<fROutStartEngHornBStripL<<std::endl;
+    std::cout<<"Start z of stripline volumes = "<<zStart<<std::endl;
+    std::cout<<"rIn = "<<rStartIn<<", rOut = "<<rStartOut<<std::endl;
     G4Material *myAlum = G4Material::GetMaterial("Aluminum");
 
     // Define a mother container volume that will store all of the stripline subvolumes below
     const double containerInnerRad = plDatMother->fParams[0];
     const double containerOuterRad = plDatMother->fParams[1];
-    const double containerLength   = 0.5*plDatMother->fParams[2] - fZStartEngHornBStripL;
-    const std::string containerStr("LBNFHorn2StriplineContainer");
-    G4Tubs* containerVol = new G4Tubs(containerStr, containerInnerRad, containerOuterRad,
+    const double containerLength   = 0.5*plDatMother->fParams[2] - zSign*zStart;
+    std::cout<<"Stripline Container L = "<<containerLength<<", d1 = "<<plDatMother->fParams[2]<<", z = "<<zStart<<std::endl;
+    
+    G4Tubs* containerVol = new G4Tubs(containerName, containerInnerRad, containerOuterRad,
 				      0.5*containerLength, 0.0, 360.0*CLHEP::degree);
-    G4LogicalVolume* volMother = new G4LogicalVolume(containerVol, G4Material::GetMaterial("Air"), containerStr);
-
-    G4ThreeVector containerPos(0.0, 0.0, fZStartEngHornBStripL + 0.5*containerLength);
-    new G4PVPlacement((G4RotationMatrix*) 0, containerPos, volMother, containerStr + std::string("_P"),
+    G4LogicalVolume* volMother = new G4LogicalVolume(containerVol, G4Material::GetMaterial("Air"), containerName);
+    
+    G4ThreeVector containerPos(0.0, 0.0, zStart + 0.5*zSign*containerLength);
+    std::cout<<"ContainerPos = "<<containerPos<<std::endl;
+    
+    new G4PVPlacement((G4RotationMatrix*) 0, containerPos, volMother, containerName + std::string("_P"),
 		      volBaseMother, false, 1, true);
-   
-    // Store the "corner" points of the striplines in the XY plane so that we know
-    // where to place the field regions in LBNFMagneticFieldStriplines.
-    // Z coordinates store the local center z position of each stripline plate
-
-    int nCorners(18);
-    fHornBStriplineCorners.reserve(nCorners);
-    for (int j = 0; j < nCorners; j++) {
-	// Initialize to zero; these will be set below, but not in sequential order
-	fHornBStriplineCorners.push_back(G4ThreeVector(0.0,0.0,0.0));
-    }
     
     // General stripline thickness and gaps between them
     const double thickStrip = 9.52*CLHEP::mm;
@@ -2296,12 +2323,12 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     // Four plates at 45 degrees around the outer conductor connecting flange
     std::string plateAStr(header); plateAStr += std::string("PlateA");
     const double plateAWidth  = 241.30*CLHEP::mm;
-    const double plateAHeight = fROutStartEngHornBStripL - fRInStartEngHornBStripL;
+    const double plateAHeight = rStartOut - rStartIn;
     G4Box* plateA = new G4Box(plateAStr, 0.5*plateAWidth, 0.5*plateAHeight, 0.5*thickStrip);
     G4LogicalVolume* plateAL = new G4LogicalVolume(plateA, myAlum, plateAStr);
-    const double plateAMidRadius = fROutStartEngHornBStripL - 0.5*plateAHeight;
+    const double plateAMidRadius = rStartOut - 0.5*plateAHeight;
     // The z position inside the container volume. All other z positions are relative to this
-    const double zPlateA = 0.5*(thickStrip - containerLength);
+    const double zPlateA = 0.5*zSign*(thickStrip - containerLength);
 
     // Four sets of two "S-shaped" 45 degree striplines that connect to the plates
     std::string connAStr(header); connAStr += std::string("ConnA");
@@ -2310,7 +2337,7 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     G4Box* connA = new G4Box(connAStr, 0.5*plateAWidth, 0.5*thickStrip, 0.5*connALength);
     G4LogicalVolume* connAL = new G4LogicalVolume(connA, myAlum, connAStr);
     const double connAMidRadius = plateAMidRadius - 0.5*plateAHeight + 0.5*thickStrip;
-    const double zConnA = zPlateA + 0.5*(thickStrip + connALength);
+    const double zConnA = zPlateA + 0.5*zSign*(thickStrip + connALength);
 
     // Continuing the previous stripline volumes
     std::string connBStr(header); connBStr += std::string("ConnB");
@@ -2318,7 +2345,7 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     const double connBWidth  = 311.34*CLHEP::mm;
     G4Box* connB = new G4Box(connBStr, 0.5*connBWidth, 0.5*thickStrip, 0.5*connBLength);
     G4LogicalVolume* connBL = new G4LogicalVolume(connB, myAlum, connBStr);
-    const double zConnB = zConnA + 0.5*(connALength + connBLength);
+    const double zConnB = zConnA + 0.5*zSign*(connALength + connBLength);
     const double connABWidthDiff = 0.5*(connBWidth - plateAWidth);
     const double invSqrtTwo = 1.0/sqrt(2.0);
     const double connABWDcos45 = connABWidthDiff*invSqrtTwo;
@@ -2399,18 +2426,18 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 
 	    // Diagonal field corners A12 and A11
 	    if (kPhi == 0 && iPar == 0) {
-		fHornBStriplineCorners[10] = G4ThreeVector(xConnB+0.5*(connBWidth-thickStrip)*invSqrtTwo,
-							   yConnB-0.5*(connBWidth+thickStrip)*invSqrtTwo,
-							   zConnB);
-		fHornBStriplineCorners[11] = G4ThreeVector(xConnB-0.5*(connBWidth+thickStrip)*invSqrtTwo,
-							   yConnB+0.5*(connBWidth-thickStrip)*invSqrtTwo,
-							   zConnB);
+		corners[10] = G4ThreeVector(xConnB+0.5*(connBWidth-thickStrip)*invSqrtTwo,
+					    yConnB-0.5*(connBWidth+thickStrip)*invSqrtTwo,
+					    zConnB);
+		corners[11] = G4ThreeVector(xConnB-0.5*(connBWidth+thickStrip)*invSqrtTwo,
+					    yConnB+0.5*(connBWidth-thickStrip)*invSqrtTwo,
+					    zConnB);
 	    }
 	    // Diagonal field corner A13
 	    if (kPhi == 0 && iPar == 1) {
-		fHornBStriplineCorners[12] = G4ThreeVector(xConnB-0.5*(connBWidth-thickStrip)*invSqrtTwo,
-							   yConnB+0.5*(connBWidth+thickStrip)*invSqrtTwo,
-							   zConnB);
+		corners[12] = G4ThreeVector(xConnB-0.5*(connBWidth-thickStrip)*invSqrtTwo,
+					    yConnB+0.5*(connBWidth+thickStrip)*invSqrtTwo,
+					    zConnB);
 	    }
 	    
 	    // Short inner vertical sections emanating from the 45 degree lines.
@@ -2449,12 +2476,9 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 
 	    // Field corners A14, A15 and A16
 	    if (kPhi == 0 && iPar == 1) {
-		fHornBStriplineCorners[13] = G4ThreeVector(xConnD-0.5*connDExtent,
-							   yConnC+0.5*connCHeight,zConnB);
-		fHornBStriplineCorners[14] = G4ThreeVector(xConnD-0.5*connDExtent,
-							   yConnD+0.5*thickStrip,zConnB);
-		fHornBStriplineCorners[15] = G4ThreeVector(xConnD+0.5*connDExtent-thickStrip,
-							   yConnD+0.5*thickStrip,zConnB);
+		corners[13] = G4ThreeVector(xConnD-0.5*connDExtent, yConnC+0.5*connCHeight,  zConnB);
+		corners[14] = G4ThreeVector(xConnD-0.5*connDExtent, yConnD+0.5*thickStrip, zConnB);
+		corners[15] = G4ThreeVector(xConnD+0.5*connDExtent-thickStrip, yConnD+0.5*thickStrip, zConnB);
 	    }
 	    
 	    // Vertical sections from the radial mid-sections
@@ -2479,13 +2503,11 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 
 	    // Field corner A17
 	    if (kPhi == 0 && iPar == 1) {
-		fHornBStriplineCorners[16] = G4ThreeVector(xConnE-0.5*thickStrip,
-							   yConnE+0.5*connEHeight,zConnB);
+		corners[16] = G4ThreeVector(xConnE-0.5*thickStrip, yConnE+0.5*connEHeight, zConnB);
 	    }
 	    // Field corner A4
 	    if (kPhi == 3 && iPar == 1) {
-		fHornBStriplineCorners[3] = G4ThreeVector(xConnE+0.5*thickStrip,
-							  yConnE+0.5*connEHeight+thickStrip,zConnB);
+		corners[3] = G4ThreeVector(xConnE+0.5*thickStrip, yConnE+0.5*connEHeight+thickStrip, zConnB);
 	    }
 
 	    // Horizontal sections leading back to the y axis (x = 0)
@@ -2510,7 +2532,7 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 
 	    // Field corner A18
 	    if (kPhi == 0 && iPar == 1) {
-		fHornBStriplineCorners[17] = G4ThreeVector(0.0, yConnF-0.5*thickStrip, zConnB);
+		corners[17] = G4ThreeVector(0.0, yConnF-0.5*thickStrip, zConnB);
 	    }
 	    
 	    // Final vertical sections going upwards, near x = 0
@@ -2529,12 +2551,12 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
 	    
 	    // Field corner A1
 	    if (kPhi == 0 && iPar == 1) {
-		fHornBStriplineCorners[0] = G4ThreeVector(0.0, yConnG+0.5*connGHeight, zConnB);
+		corners[0] = G4ThreeVector(0.0, yConnG+0.5*connGHeight, zConnB);
 	    }
 	    // Field corners A2 and A3
 	    if (kPhi == 3 && iPar == 1) {
-		fHornBStriplineCorners[1] = G4ThreeVector(xConnG+0.5*thickStrip, yConnG+0.5*connGHeight, zConnB);
-		fHornBStriplineCorners[2] = G4ThreeVector(xConnG+0.5*thickStrip, yConnG-0.5*connGHeight, zConnB);
+		corners[1] = G4ThreeVector(xConnG+0.5*thickStrip, yConnG+0.5*connGHeight, zConnB);
+		corners[2] = G4ThreeVector(xConnG+0.5*thickStrip, yConnG-0.5*connGHeight, zConnB);
 	    }
 
 	    // Remaining striplines that are sandwiched between the others, originating on the x axis
@@ -2602,21 +2624,21 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     } // kPhi
 
     // Mirror image (y < 0) corner points
-    G4ThreeVector A4  = fHornBStriplineCorners[3];
-    G4ThreeVector A15 = fHornBStriplineCorners[14];
-    fHornBStriplineCorners[4] = G4ThreeVector(A4.x(), -A15.y(), zConnB); // A5
-    fHornBStriplineCorners[5] = G4ThreeVector(A15.x(),-A15.y(), zConnB); // A6
-    G4ThreeVector A14 = fHornBStriplineCorners[13];
-    fHornBStriplineCorners[6] = G4ThreeVector(A14.x(),-A14.y(), zConnB); // A7
-    G4ThreeVector A13 = fHornBStriplineCorners[12];
-    fHornBStriplineCorners[7] = G4ThreeVector(A13.x(),-A13.y(), zConnB); // A8
-    G4ThreeVector A12 = fHornBStriplineCorners[11];
-    fHornBStriplineCorners[8] = G4ThreeVector(A12.x(),-A12.y(), zConnB); // A9
-    G4ThreeVector A11 = fHornBStriplineCorners[10];
-    fHornBStriplineCorners[9] = G4ThreeVector(A11.x(),-A11.y(), zConnB); // A10
+    G4ThreeVector A4  = corners[3];
+    G4ThreeVector A15 = corners[14];
+    corners[4] = G4ThreeVector(A4.x(), -A15.y(), zConnB); // A5
+    corners[5] = G4ThreeVector(A15.x(),-A15.y(), zConnB); // A6
+    G4ThreeVector A14 = corners[13];
+    corners[6] = G4ThreeVector(A14.x(),-A14.y(), zConnB); // A7
+    G4ThreeVector A13 = corners[12];
+    corners[7] = G4ThreeVector(A13.x(),-A13.y(), zConnB); // A8
+    G4ThreeVector A12 = corners[11];
+    corners[8] = G4ThreeVector(A12.x(),-A12.y(), zConnB); // A9
+    G4ThreeVector A11 = corners[10];
+    corners[9] = G4ThreeVector(A11.x(),-A11.y(), zConnB); // A10
 
-    for (size_t jk = 0; jk < fHornBStriplineCorners.size(); jk++) {
-	std::cout<<"Corner "<<jk+1<<" = "<<fHornBStriplineCorners[jk]<<std::endl;
+    for (size_t jk = 0; jk < corners.size(); jk++) {
+	std::cout<<"Corner "<<jk+1<<" = "<<corners[jk]<<std::endl;
     }
     
     // Store container volume parameters and common stripline sizes
@@ -2632,8 +2654,10 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornBStriplines()
     info.fParams[5] = connBLength;
     info.fParams[6] = plateAWidth; // xy width of 45 deg plates directly connected to OC
     info.fCurrent = volMother;
-    fSubVolumes.insert(std::pair<G4String, LBNEVolumePlacementData>(G4String(containerStr.c_str()), info));	    
+    fSubVolumes.insert(std::pair<G4String, LBNEVolumePlacementData>(G4String(containerName.c_str()), info));
 
+    return corners;
+    
 }
 
 void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
@@ -4176,9 +4200,23 @@ void LBNEVolumePlacements::PlaceLBNFStandardHornCStriplines() {
 	std::cout<<"Leaving out striplines for standardized Horn C design"<<std::endl;
 	return;
     }
-    
-    //std::cout<<"Placing striplines for the standardized Horn C design"<<std::endl;
-    //std::string header("LBNFStandardEngHornCStripL");
+
+    std::cout<<"Placing striplines for the standardized Horn C design"<<std::endl;
+    std::string header("LBNFStandardEngHornCStripL");
+    std::string containerName("LBNFHorn3StriplineContainer");
+    const LBNEVolumePlacementData *plDatMother = this->Find(header, "LBNFSimpleHorn3Container",
+							    "LBNEVolumePlacements::PlaceFinalLBNFConceptHornC");
+    bool downstream(false);
+    std::vector<G4ThreeVector> corners = this->PlaceLBNFStandardHornStriplines(plDatMother, header, containerName,
+									       fZStartEngHornCStripL, fRInStartEngHornCStripL, fROutStartEngHornCStripL,
+									       downstream);
+    size_t nCorners = corners.size();
+    fHornCStriplineCorners.clear();
+    fHornCStriplineCorners.reserve(nCorners);
+    std::vector<G4ThreeVector>::iterator iter;
+    for (iter = corners.begin(); iter != corners.end(); ++iter) {
+	fHornCStriplineCorners.push_back(*iter);
+    }
 
 }
 

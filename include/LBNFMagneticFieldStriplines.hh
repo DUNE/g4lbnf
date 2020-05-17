@@ -14,7 +14,7 @@ public:
 
     // Constructor, which retrieves geometry information to set surface boundaries
     explicit LBNFMagneticFieldStriplines(const LBNEVolumePlacementData* containerInfo,
-					 double zStart, double hornCurrent);
+					 double zStart, double hornCurrent, bool downstream);
 
     virtual void GetFieldValue(const double point[3], double* BField) const;
 
@@ -26,8 +26,6 @@ public:
 
     // Dump B field to a file; dimension limits in cm
     void dumpFieldToFile(const std::string& fileName, double zMin, double zMax0, double rMax) const;
-    // Dump B field within boundary defined by containerInfo passed via constructor
-    void dumpFieldToFile(const std::string& fileName) const;
 
     double shortestDist(double d1, double d2) const {return d1 < d2 ? d1 : d2;}
 
@@ -96,8 +94,14 @@ private:
 
     // Horn current info
     double fHornCurrent, fCurrentSign;
+
+    // Is the stripline downstream or upstream
+    bool fDownstream;
+    
     // Surface boundary parameters
-    double fMaxR, fL, fZ0, fThick, fZ1, fZ2, fZ3, fOuterWidth;
+    double fMaxR, fL, fZ0, fThick, fOuterWidth;
+    // Field boundaries
+    double fZMin, fZMax, fZ1Min, fZ1Max, fZ2Min, fZ2Max;
     // 1/sqrt(2) for cos45 and sin45
     double fInvSqrtTwo;
 

@@ -9,17 +9,21 @@
 #include <iostream>
 
 LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlacementData* containerInfo,
-							 double zStart, double hornCurrent):
+							 double zStart, double hornCurrent, bool downstream):
     fHornCurrent(hornCurrent), // need to know if the horn current is positive or negative
     fCurrentSign(1.0),
+    fDownstream(downstream),
     fMaxR(0.0),
     fL(0.0),
     fZ0(0.0),
     fThick(0.0),
-    fZ1(0.0),
-    fZ2(0.0),
-    fZ3(0.0),
-    fOuterWidth(0.0),
+    fOuterWidth(0.0),    
+    fZMin(0.0),
+    fZMax(0.0),
+    fZ1Min(0.0),
+    fZ1Max(0.0),
+    fZ2Min(0.0),
+    fZ2Max(0.0),
     fInvSqrtTwo(1.0/sqrt(2.0)),
     fCorners(),
     fCornersXY(),
@@ -38,25 +42,52 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
     if (fHornCurrent < 0.0) {fCurrentSign = -1.0;}
     
     if (containerInfo) {
+
 	fMaxR = containerInfo->fParams[0]; // container volume radius
 	fL = containerInfo->fParams[1]; // container volume length
-	fZ0 = containerInfo->fParams[2] + zStart; // start z in global coords
 	fThick = containerInfo->fParams[3]; // common stripline thickness
-	// z start of stripline connected to outer conductor
-	fZ1 = fThick + fZ0;
-	// z start of most of the common stripline volumes
-	fZ2 = fZ1 + containerInfo->fParams[4];
-	// z end of the common stripline volumes
-	fZ3 = fZ2 + containerInfo->fParams[5];
 	// xy width of 45 deg plates directly connected to OC
 	fOuterWidth = containerInfo->fParams[6];
+
+	if (fDownstream) {
+
+	    fZ0 = containerInfo->fParams[2] + zStart; // start z in global coords
+	    fZMin = fZ0;
+	    fZMax = fZ0 + fL;
+	    
+	    // z start of stripline connected to outer conductor
+	    fZ1Min = fThick + fZ0; // add stripline thickness
+	    // z start of most of the common stripline volumes
+	    fZ1Max = fZ1Min + containerInfo->fParams[4]; // adds connALength
+	    fZ2Min = fZ1Max;
+	    // z end of the common stripline volumes
+	    fZ2Max = fZ2Min + containerInfo->fParams[5]; // adds connBLength
+
+	} else {
+
+	    // Upstream, so we need to subtract lengths as we go to more negative z
+	    fZ0 = containerInfo->fParams[1] + zStart; // start z in global coords
+
+	    fZMin = fZ0 - fL;
+	    fZMax = fZ0;
+
+	    // z start of stripline connected to outer conductor
+	    fZ1Max = fZ0 - fThick;
+	    // z start of most of the common stripline volumes
+	    fZ1Min = fZ1Max - containerInfo->fParams[4]; // subtract connALength
+	    fZ2Max = fZ1Min;
+	    // z end of the common stripline volumes
+	    fZ2Min = fZ2Max - containerInfo->fParams[5]; // subtract connBLength
+	}
+		 
     }
 
     std::cout << "Stripline field boundary: maxR = " << fMaxR/CLHEP::cm << " cm, L = "
-	      << fL/CLHEP::cm << " cm, global z0 = " << fZ0/CLHEP::cm << " cm" << std::endl;
-    std::cout << "Stripline thickness = " << fThick << " mm, fZ1 = " << fZ1/CLHEP::cm
-	      << " cm, fZ2 = " << fZ2/CLHEP::cm << " cm, fZ3 = " << fZ3/CLHEP::cm
-	      << ", xy width of 45 deg plates next to OC = " << fOuterWidth/CLHEP::cm << std::endl;
+                   << fL/CLHEP::cm << " cm, global z0 = " << fZ0/CLHEP::cm << " cm" << std::endl;
+    std::cout << "Stripline thickness = " << fThick << " mm, fZ1Min = " << fZ1Min/CLHEP::cm
+                   << " cm, fZ1Max = " << fZ1Max/CLHEP::cm << " cm, fZ2Min = " << fZ2Min/CLHEP::cm
+                   << " cm, fZ2Max = " << fZ2Max/CLHEP::cm << " cm, xy width of 45 deg plates next to OC = "
+                   << fOuterWidth/CLHEP::cm << std::endl;
 
     //G4LogicalVolume* striplineContainer = containerInfo->fCurrent;
     const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
@@ -162,15 +193,15 @@ void LBNFMagneticFieldStriplines::GetFieldValue(const double point[3], double *B
 
     // Find the region in the xy plane for the global point.
     // First check if it is inside the stripline volume z boundary
-    if (z >= fZ0 && z <= fZ0 + fL && r <= fMaxR) {
+    if (z >= fZMin && z <= fZMax && r <= fMaxR) {
 
 	// Check z is within the common limits
-	if (z >= fZ2 && z <= fZ3) {
+	if (z >= fZ2Min && z <= fZ2Max) {
 	    // Most of the stripline regions
 	    //std::cout<<"Main region: z = "<<z<<"; "<<fZ2<<", "<<fZ3<<std::endl;
 	    region = findFieldRegion(xyPos, dist, dirCos);
 	    
-	} else if (z >= fZ1 && z <= fZ2) {
+	} else if (z >= fZ1Min && z <= fZ1Max) {
 	    // The 45 deg striplines connected to the outer conductor
 	    //std::cout<<"Other region: z = "<<z<<"; "<<fZ1<<", "<<fZ2<<std::endl;
 	    region = findOCFieldRegion(xyPos, dist, dirCos);
@@ -571,12 +602,6 @@ int LBNFMagneticFieldStriplines::findOCFieldRegion(const G4TwoVector& xy, double
     }
 
     return region;
-    
-}
-
-void LBNFMagneticFieldStriplines::dumpFieldToFile(const std::string &fileName) const {
-
-    this->dumpFieldToFile(fileName, 750.0, 800.0, 90.0);
     
 }
 

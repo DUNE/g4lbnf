@@ -1509,7 +1509,10 @@ public:
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();
   void PlaceLBNFStandardHornBStriplines(); 
-  void PlaceLBNFStandardHornCStriplines(); 
+  void PlaceLBNFStandardHornCStriplines();
+  std::vector<G4ThreeVector> PlaceLBNFStandardHornStriplines(const LBNEVolumePlacementData* plDatMother,
+							     const std::string& containerName,  const std::string& header,
+							     double zStart, double rStartIn, double rStartOut, bool downstream);
   std::vector<G4ThreeVector> GetHornBStriplineCorners() const {return fHornBStriplineCorners;}
   std::vector<G4ThreeVector> GetHornCStriplineCorners() const {return fHornCStriplineCorners;}
     
