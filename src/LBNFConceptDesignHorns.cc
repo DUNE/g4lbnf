@@ -336,8 +336,10 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
     const double radOuterDownstrtIO = 3.401*in; 
     const double zCenterDownstrtIO = zEndICTapered_2 + 0.025*CLHEP::mm;
 
-    const size_t nSegDownstrIO = 20.;
-//    const size_t nSegDownstrIO = 5.;
+    // Vector to keep track of outer radii
+    std::vector<double> outerIORadVect;
+    const size_t nSegDownstrIO = 20;
+    const size_t nSegDownstrIOBy2 = nSegDownstrIO/2;
     const double deltaPhiDownstrIO = (M_PI - phiStartInnerDownstrtIO)/nSegDownstrIO;
     // This section is physically bigger, and is much more exposed to pion than the upstream one, make it more 
     for (size_t kPhi = 0; kPhi != nSegDownstrIO; kPhi++ ) {
@@ -354,9 +356,10 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
       rTmps[1] = yCenterDownstrtIO - radOuterDownstrtIO*std::cos(phi0);
       rTmps[2] = yCenterDownstrtIO - radOuterDownstrtIO*std::cos(phi1);
       rTmps[3] = yCenterDownstrtIO - radInnerDownstrtIO*std::cos(phi1);
-//      std::cerr << " At kPhi " << kPhi << "  Phi0 " << phi0 << "  Phi1 " << phi1 << " rZVector " << std::endl;
-//      for (size_t kk=0; kk != 4; kk++) std::cerr << "	  " << rTmps[kk] << "	   " << 
-//					  zTmps[kk] << " " << std::endl;
+      std::cerr << " At kPhi " << kPhi << "  Phi0 " << phi0 << "  Phi1 " << phi1 << " rZVector " << std::endl;
+      for (size_t kk=0; kk != 4; kk++) {
+	  std::cerr << "r = " << rTmps[kk] << ", z = " << zTmps[kk] << std::endl;
+      }
       if (!installDownstreamIOTransition) continue; 
       G4GenericPolycone *aVolGP = new G4GenericPolycone(aNStr, 0.0, 360.0*CLHEP::degree, 4, &rTmps[0], &zTmps[0]);
       G4LogicalVolume *aVolG = new G4LogicalVolume(aVolGP, myAlumIC, aNStr);
@@ -364,12 +367,19 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornA() {
                 << " at  Y = " << 0.25*(rTmps[0] + rTmps[1] + rTmps[2] + rTmps[3]) << std::endl;
       new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolG, aNStr + std::string("_P"),
                                                 volMother, false, 1, true);
-      if (kPhi < nSegDownstrIO/2) {
+      if (kPhi < nSegDownstrIOBy2) {
           fRInCoordCDRevisedHornA.push_back(rTmps[1]);
-          fZCoordCDRevisedHornA.push_back(zTmps[0]); // with respect to the beginning of the mother volume. 
-	  fRMaxHornA.push_back(radOuterOC);
-      }					
+          fZCoordCDRevisedHornA.push_back(zTmps[0]); // with respect to the beginning of the mother volume
+      } else {
+	  outerIORadVect.push_back(rTmps[2]);
+      }			
+    } // kPhi loop
+    // Set field outer radius limits
+    for (size_t kPhi = 0; kPhi < nSegDownstrIOBy2; kPhi++) {
+	const double radVal = outerIORadVect[nSegDownstrIOBy2 - kPhi - 1];
+	fRMaxHornA.push_back(radVal);
     }
+ 
 // 
 // The flanges only downstream,  We also skip the Current Equalizer sections located upstream of the start 
 // of the target. 
@@ -3105,7 +3115,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
 	  G4Tubs* aVolUW1b = new G4Tubs(aNStrUW1b, radInnerUW1b, radOuterUW1b, 0.5*lengthUW1b,
 					0.0, 360.0*CLHEP::degree); 
 	  G4LogicalVolume *aVolUW1Lb = new G4LogicalVolume(aVolUW1b, myWater, aNStrUW1b);
-	  G4ThreeVector posUW1b(0.0, 0.0, zcWater[0] - 0.5*lengthUW1b + 0.025);
+	  G4ThreeVector posUW1b(0.0, 0.0, zcWater[0] - 0.5*lengthUW1b);
 	  new G4PVPlacement((G4RotationMatrix *) 0, posUW1b, aVolUW1Lb, aNStrUW1b + std::string("_P"),
 			    volMother, false, 1, true);
 
