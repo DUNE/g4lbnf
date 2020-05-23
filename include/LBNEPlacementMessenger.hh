@@ -230,6 +230,8 @@ private:
  G4UIcmdWithABool* fUseStandardHornCStriplines;
  G4UIcmdWithABool* fUseHornCStriplineField;
  G4UIcmdWithABool* fDumpMagFields;
+ G4UIcmdWithADoubleAndUnit* fHornBOCInRad;
+ G4UIcmdWithADoubleAndUnit* fHornCOCInRad;
     
 };
 #endif

@@ -672,7 +672,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
     const double radInnerInner = sB ? 158.4*CLHEP::mm : 159.0*CLHEP::mm;
     const double thickInner = 3.0*CLHEP::mm;
     const double thickOuter = 8.0*CLHEP::mm;
-    const double radInnerOC = sB ? 569.8*CLHEP::mm + thickOuter : 634.0*CLHEP::mm;
+    const double radInnerOC = sB ? fHornBOCInRad : 634.0*CLHEP::mm;
     const double radOuterInner = radInnerOC + thickOuter;
     fThickICDRevisedHornB = thickInner; // for the magnetic field accurate definition of fiducials.
 
@@ -1735,9 +1735,9 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornB() {
 	    std::cout<<"New local z = "<<zCoordLocalCurrent<<std::endl;
 	}
 	// OC downstream bend around ceramic ring: use 3 cylinders
-	const double radiusOCB1 = 692.62*CLHEP::mm;
-	const double radiusOCB2 = 667.22*CLHEP::mm;
-	const double radiusOCB3 = 784.70*CLHEP::mm;
+	const double radiusOCB1 = radOuterOC + 97.22*CLHEP::mm; // 692.62*CLHEP::mm;
+	const double radiusOCB2 = radOuterOC + 71.82*CLHEP::mm; // 667.22*CLHEP::mm;
+	const double radiusOCB3 = radOuterOC + 189.3*CLHEP::mm; // 784.70*CLHEP::mm;
 	const double thickOCB1 = 41.27*CLHEP::mm;
 	const double thickOCB2 = 138.11*CLHEP::mm;
 	const double thickOCB3 = 25.4*CLHEP::mm;
@@ -2705,8 +2705,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
     const double zZeroLocalCoord = -0.5*lengthMother + distUpstrCurrEQToBeginIC + 0.010*CLHEP::mm;
     std::cout<<"HERE: zZeroLocalCoord = "<<zZeroLocalCoord<<std::endl;
     const double zStartUpstrIOC = zZeroLocalCoord - radOuterUpstIO - 1.050*CLHEP::mm; // 1 mm from the clearance def. in mother volume
-    const double radInnerOC = sC ? 570.0*CLHEP::mm : 634.0*CLHEP::mm;
-    const double radOuterOC = sC ? 595.4*CLHEP::mm : 650.0*CLHEP::mm;
+    const double radInnerOC = sC ? fHornCOCInRad : 634.0*CLHEP::mm;
+    const double radOuterOC = sC ? radInnerOC + 25.4*CLHEP::mm  : 650.0*CLHEP::mm;
     // For standardized horn, add another 15 cm to the OC length to closely match Horn B OC-to-stripline dimensions
     const double lengthOCBody = sC ? (2702.83 - 28.58 - 611.19 + 406.4 + 150.0)*CLHEP::mm : (1682.606 - 0.250)*CLHEP::mm;
 
@@ -3302,8 +3302,8 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
    //
    { 
       //Direct measurement on Drawing of IC, F10061161
-      const double radInnerDownstrtIO = sC ? 101.99*CLHEP::mm : 122.1*CLHEP::mm;
-      const double radOuterDownstrtIO = sC ? 108.50*CLHEP::mm : 128.1*CLHEP::mm;
+      const double radInnerDownstrtIO = sC ? 0.5*(fHornCOCInRad - 362.0*CLHEP::mm - thickInner) : 122.1*CLHEP::mm;
+      const double radOuterDownstrtIO = sC ? radInnerDownstrtIO + 6.5*CLHEP::mm : 128.1*CLHEP::mm;
       const double phiStartInnerDownstrtIO = 0.0;
       const double yCenterInnerDownstrtIO = 362.0*CLHEP::mm + thickInner + radInnerDownstrtIO; 
       const double yCenterOuterDownstrtIO = 362.0*CLHEP::mm + radOuterDownstrtIO; 
@@ -3355,10 +3355,10 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
     //
     // IC IO Flange, downstream.. 
     // 
-    const double radInnerICFlDwnTr = sC ? 570.0*CLHEP::mm : 614.0*CLHEP::mm;
+    const double radInnerICFlDwnTr = sC ? fHornCOCInRad : 614.0*CLHEP::mm;
     const double thickDwnICFlangeTr = sC ? 25.4*CLHEP::mm : 25.2*CLHEP::mm;
     {
-      const double radOuterICFlDwnTr = sC ? 632.97*CLHEP::mm : 671.1*CLHEP::mm;
+      const double radOuterICFlDwnTr = sC ? radInnerICFlDwnTr + 62.97*CLHEP::mm : 671.1*CLHEP::mm;
      
       std::string aNStrTmp(header); aNStrTmp += std::string("ICFlDTr");
       G4Tubs* aVolICFlTrG = new G4Tubs(aNStrTmp, radInnerICFlDwnTr, radOuterICFlDwnTr,  
@@ -3609,10 +3609,11 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
    } else {
        
        // Standardized outer conductor upstream connections to stripline
-       // OC bend around ceramic ring: use 3 cylinders; same as HornB
-       const double radiusOCB1 = 692.62*CLHEP::mm;
-       const double radiusOCB2 = 667.22*CLHEP::mm;
-       const double radiusOCB3 = 784.70*CLHEP::mm;
+       // OC bend around ceramic ring: use 3 cylinders; same as HornB.
+       // Radii relative to outer conductor outer radius, usually 570 + 25.4 = 595.4 mm
+       const double radiusOCB1 = radOuterOC + 97.22*CLHEP::mm; // 692.62*CLHEP::mm;
+       const double radiusOCB2 = radOuterOC + 71.82*CLHEP::mm; // 667.22*CLHEP::mm;
+       const double radiusOCB3 = radOuterOC + 189.3*CLHEP::mm; // 784.70*CLHEP::mm;
        const double thickOCB1 = 41.27*CLHEP::mm;
        const double thickOCB2 = 138.11*CLHEP::mm;
        const double thickOCB3 = 25.4*CLHEP::mm;

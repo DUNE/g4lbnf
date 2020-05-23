@@ -476,6 +476,10 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fHorn1PolyOuterRadius = 0.; // an illicit value.
   fHorn1NeckInnerRadius = 0.; // will be redefined in PlaceFinalNoSplitHorn1 
   fHorn2NeckInnerRadius = 0.; // will be redefined in PlaceFinalHorn2
+
+  // Default values of the inner radii of the outer conductors for the standardized Horns B and C
+  fHornBOCInRad = 570.0*CLHEP::mm;
+  fHornCOCInRad = 570.0*CLHEP::mm;
   
 }
 //

@@ -13,10 +13,21 @@
 #/LBNE/det/Horn1StartRVertIOC 140.0 mm
 #/LBNE/det/Horn1ICdz 400.0 mm
 
+# Use standardized design for Horns B and C with striplines
 /LBNE/det/UseStandardEngHornDesign True
 /LBNE/det/UseStandardHornBStriplines True
 /LBNE/det/UseHornBStriplineField True
+/LBNE/det/UseStandardHornCStriplines True
+/LBNE/det/UseHornCStriplineField True
+
+# Inner radii of the outer conductors for standardized horns B & C
+/LBNE/det/HornBOCInRad 570.0 mm
+/LBNE/det/HornCOCInRad 570.0 mm
+
+# Enable this to dump horn and stripline magnetic fields to ROOT files
 /LBNE/det/DumpMagFields False
+
+# Horn current
 /LBNE/det/seHornCurrent 293 kA
 
 /LBNE/det/construct

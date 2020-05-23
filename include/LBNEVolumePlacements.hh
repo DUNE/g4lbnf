@@ -1203,6 +1203,7 @@ private:
   bool fUseStandardEngHornC, fUseStandardHornCStriplines, fUseHornCStriplineField;
   double fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL;
   double fZStartEngHornCStripL, fRInStartEngHornCStripL, fROutStartEngHornCStripL;
+  double fHornBOCInRad, fHornCOCInRad;
   std::vector<G4ThreeVector> fHornBStriplineCorners, fHornCStriplineCorners;
     
   //
@@ -1502,10 +1503,16 @@ public:
 
   inline void SetUseHornCStriplineField(bool f) {fUseHornCStriplineField = f;}
   inline bool GetUseHornCStriplineField() const {return fUseHornCStriplineField;}
-
+    
   inline void SetDumpMagFields(bool f) {fDumpMagFields = f;}
   inline bool GetDumpMagFields() const {return fDumpMagFields;}
-    
+
+  inline void SetHornBOCInRad(double r) {fHornBOCInRad = r;}
+  inline double GetHornBOCInRad() const {return fHornBOCInRad;}
+
+  inline void SetHornCOCInRad(double r) {fHornCOCInRad = r;}
+  inline double GetHornCOCInRad() const {return fHornCOCInRad;}
+
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();
   void PlaceLBNFStandardHornBStriplines(); 

@@ -1216,6 +1216,25 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fDumpMagFields->SetDefaultValue(false);
    }
 
+   {
+     fHornBOCInRad = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornBOCInRad", this);
+     G4String guidance("Inner radius of standardized HornB outer conductor\n");
+     fHornBOCInRad->SetGuidance(guidance);
+     fHornBOCInRad->SetParameterName("HornBOCInRad", true);
+     fHornBOCInRad->SetDefaultValue(570.0);
+     fHornBOCInRad->SetDefaultUnit("mm");
+     fHornBOCInRad->AvailableForStates(G4State_PreInit);     
+   }
+   {
+     fHornCOCInRad = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornCOCInRad", this);
+     G4String guidance("Inner radius of standardized HornC outer conductor\n");
+     fHornCOCInRad->SetGuidance(guidance);
+     fHornCOCInRad->SetParameterName("HornCOCInRad", true);
+     fHornCOCInRad->SetDefaultValue(570.0);
+     fHornCOCInRad->SetDefaultUnit("mm");
+     fHornCOCInRad->AvailableForStates(G4State_PreInit);
+   }
+
 }
 // Just to avoid code bloat.. 
 
@@ -2117,7 +2136,17 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      const bool val = cmdWD->GetNewBoolValue(newValue);
      volP->SetDumpMagFields(val);
    }
-   
+
+   if (command == fHornBOCInRad) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     volP->SetHornBOCInRad(cmdWD->GetNewDoubleValue(newValue));
+   }
+
+   if (command == fHornCOCInRad) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     volP->SetHornCOCInRad(cmdWD->GetNewDoubleValue(newValue));
+   }
+
    if (command == fUseCDR2015Optimized ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);
