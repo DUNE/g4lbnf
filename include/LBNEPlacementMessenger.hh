@@ -232,6 +232,8 @@ private:
  G4UIcmdWithABool* fDumpMagFields;
  G4UIcmdWithADoubleAndUnit* fHornBOCInRad;
  G4UIcmdWithADoubleAndUnit* fHornCOCInRad;
+ G4UIcmdWithADoubleAndUnit* fHornBOCLength;
+ G4UIcmdWithADoubleAndUnit* fHornCOCLength;
     
 };
 #endif

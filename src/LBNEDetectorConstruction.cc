@@ -787,7 +787,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 		h2StriplineContainer->SetFieldManager(sFieldMgr, true); // attach field to stripline mother volume
 		// Dump stripline field to root file
 		if (fPlacementHandler->GetDumpMagFields()) {
-		    fieldLines->dumpFieldToFile(std::string("HornBStriplineField.root"), 750.0, 800.0, 90.0);
+		    fieldLines->dumpFieldToFile(std::string("HornBStriplineField.root"), 700.0, 850.0, 90.0);
 		}
 	    } else {
 		std::cout<<"Setting zero magnetic field inside LBNFHorn2StriplineContainer"<<std::endl;
@@ -836,17 +836,17 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 //	   fieldHorn->TestDivergence(2); 
 //	} 
 
-	// Dump horn fields to text files
+	// Dump horn fields to ROOT files
 	if (fPlacementHandler->GetDumpMagFields()) {
 	  if (iH == 0) {
 	    std::cout << "Dumping field for Horn A" << std::endl;
 	    fieldHorn->dumpFieldToFile(std::string("HornAField.root"), -10.0, 250.0, 25.0);
 	  } else if (iH == 1) {
 	    std::cout << "Dumping field for Horn B" << std::endl;
-	    fieldHorn->dumpFieldToFile(std::string("HornBField.root"), 270.0, 780.0, 80.0);
+	    fieldHorn->dumpFieldToFile(std::string("HornBField.root"), 260.0, 850.0, 80.0);
 	  } else if (iH == 2) {
 	    std::cout << "Dumping field for Horn C" << std::endl;
-	    fieldHorn->dumpFieldToFile(std::string("HornCField.root"), 1650.0, 2000.0, 80.0);
+	    fieldHorn->dumpFieldToFile(std::string("HornCField.root"), 1660.0, 2050.0, 80.0);
 	  }
 	}
 

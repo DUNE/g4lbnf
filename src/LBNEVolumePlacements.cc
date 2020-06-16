@@ -478,8 +478,14 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fHorn2NeckInnerRadius = 0.; // will be redefined in PlaceFinalHorn2
 
   // Default values of the inner radii of the outer conductors for the standardized Horns B and C
-  fHornBOCInRad = 570.0*CLHEP::mm;
-  fHornCOCInRad = 570.0*CLHEP::mm;
+  fHornBOCInRad = 600.0*CLHEP::mm;
+  fHornCOCInRad = 600.0*CLHEP::mm;
+  // Default values of the standardized outer conductor lengths for Horns B and C
+  fStandHornBOCLength = (4338.40 - 149.10)*CLHEP::mm;
+  fHornBOCLength = fStandHornBOCLength;
+  // Add another 15 cm to the OC length to closely match Horn B OC-to-stripline dimensions
+  fStandHornCOCLength = (2702.83 - 28.58 - 611.19 + 406.4 + 150.0)*CLHEP::mm;
+  fHornCOCLength = fStandHornCOCLength;
   
 }
 //
@@ -2901,9 +2907,9 @@ LBNEVolumePlacementData*
 	// Horn B and C "mother" cylindrical volumes here
 	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*CLHEP::mm;
 	if (fUseStandardEngHornB && iH == 1) {
-	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 200.0*CLHEP::mm;
+	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 700.0*CLHEP::mm;
 	} else if (fUseStandardEngHornC && iH == 2) {
-	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 600.0*CLHEP::mm;
+	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 1100.0*CLHEP::mm;
 	}
         G4Tubs* hallTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
         info.fCurrent = new G4LogicalVolume(hallTube, G4Material::GetMaterial("Air"), volumeName);

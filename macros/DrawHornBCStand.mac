@@ -21,8 +21,11 @@
 /LBNE/det/UseHornCStriplineField True
 
 # Inner radii of the outer conductors for standardized horns B & C
-/LBNE/det/HornBOCInRad 570.0 mm
-/LBNE/det/HornCOCInRad 570.0 mm
+/LBNE/det/HornBOCInRad 600.0 mm
+/LBNE/det/HornCOCInRad 600.0 mm
+# Outer conductor lengths, which rescales inner conductor dimensions
+/LBNE/det/HornBOCLength 4190.0 mm
+/LBNE/det/HornCOCLength 2620.0 mm
 
 # Enable this to dump horn and stripline magnetic fields to ROOT files
 /LBNE/det/DumpMagFields False

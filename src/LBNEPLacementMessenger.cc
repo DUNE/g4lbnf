@@ -1221,7 +1221,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Inner radius of standardized HornB outer conductor\n");
      fHornBOCInRad->SetGuidance(guidance);
      fHornBOCInRad->SetParameterName("HornBOCInRad", true);
-     fHornBOCInRad->SetDefaultValue(570.0);
+     fHornBOCInRad->SetDefaultValue(600.0);
      fHornBOCInRad->SetDefaultUnit("mm");
      fHornBOCInRad->AvailableForStates(G4State_PreInit);     
    }
@@ -1230,9 +1230,28 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Inner radius of standardized HornC outer conductor\n");
      fHornCOCInRad->SetGuidance(guidance);
      fHornCOCInRad->SetParameterName("HornCOCInRad", true);
-     fHornCOCInRad->SetDefaultValue(570.0);
+     fHornCOCInRad->SetDefaultValue(600.0);
      fHornCOCInRad->SetDefaultUnit("mm");
      fHornCOCInRad->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fHornBOCLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornBOCLength", this);
+     G4String guidance("Inner radius of standardized HornB outer conductor\n");
+     fHornBOCLength->SetGuidance(guidance);
+     fHornBOCLength->SetParameterName("HornBOCLength", true);
+     const double BOCLength = (4338.40 - 149.10)*CLHEP::mm;
+     fHornBOCLength->SetDefaultValue(BOCLength);
+     fHornBOCLength->SetDefaultUnit("mm");
+     fHornBOCLength->AvailableForStates(G4State_PreInit);     
+   }
+   {
+     fHornCOCLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornCOCLength", this);
+     G4String guidance("Inner radius of standardized HornC outer conductor\n");
+     fHornCOCLength->SetGuidance(guidance);
+     fHornCOCLength->SetParameterName("HornCOCLength", true);
+     fHornCOCLength->SetDefaultValue(600.0);
+     fHornCOCLength->SetDefaultUnit("mm");
+     fHornCOCLength->AvailableForStates(G4State_PreInit);
    }
 
 }
@@ -2145,6 +2164,16 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fHornCOCInRad) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
      volP->SetHornCOCInRad(cmdWD->GetNewDoubleValue(newValue));
+   }
+
+   if (command == fHornBOCLength) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     volP->SetHornBOCLength(cmdWD->GetNewDoubleValue(newValue));
+   }
+
+   if (command == fHornCOCLength) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     volP->SetHornCOCLength(cmdWD->GetNewDoubleValue(newValue));
    }
 
    if (command == fUseCDR2015Optimized ) {

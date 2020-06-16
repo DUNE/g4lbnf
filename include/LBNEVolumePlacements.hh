@@ -1204,6 +1204,8 @@ private:
   double fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL;
   double fZStartEngHornCStripL, fRInStartEngHornCStripL, fROutStartEngHornCStripL;
   double fHornBOCInRad, fHornCOCInRad;
+  double fStandHornBOCLength, fStandHornCOCLength; // Nominal outer conductor lengths
+  double fHornBOCLength, fHornCOCLength; // Variable outer conductor lengths
   std::vector<G4ThreeVector> fHornBStriplineCorners, fHornCStriplineCorners;
     
   //
@@ -1512,6 +1514,12 @@ public:
 
   inline void SetHornCOCInRad(double r) {fHornCOCInRad = r;}
   inline double GetHornCOCInRad() const {return fHornCOCInRad;}
+
+  inline void SetHornBOCLength(double L) {fHornBOCLength = L;}
+  inline double GetHornBOCLength() const {return fHornBOCLength;}
+
+  inline void SetHornCOCLength(double L) {fHornCOCLength = L;}
+  inline double GetHornCOCLength() const {return fHornCOCLength;}
 
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();
