@@ -484,7 +484,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fStandHornBOCLength = (4338.40 - 149.10)*CLHEP::mm;
   fHornBOCLength = fStandHornBOCLength;
   // Add another 15 cm to the OC length to closely match Horn B OC-to-stripline dimensions
-  fStandHornCOCLength = (2702.83 - 28.58 - 611.19 + 406.4 + 150.0)*CLHEP::mm;
+  fStandHornCOCLength = (2696.96 - 28.58 - 611.19 + 406.4 + 150.0)*CLHEP::mm;
   fHornCOCLength = fStandHornCOCLength;
   
 }

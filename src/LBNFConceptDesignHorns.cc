@@ -3206,7 +3206,7 @@ void LBNEVolumePlacements::PlaceFinalLBNFConceptHornC() {
 
 	  // Cylinder section
 	  std::string aNStrDW2(header); aNStrDW2 += std::string("ICD1Water");
-	  const double lengthDW2 = (2123.87 - 1565.69 + 15.0)*ratioOC*CLHEP::mm - 0.1*CLHEP::mm;
+	  const double lengthDW2 = (2123.87 - 1565.69 + 15.0)*ratioOC*CLHEP::mm - 0.5*CLHEP::mm;
 	  G4Tubs* aVolDW2 = new G4Tubs(aNStrDW2, radOuterW0In, radOuterW0Out, 0.5*lengthDW2,
 				       0.0, 360.0*CLHEP::degree);
 	  G4LogicalVolume *aVolDW2L = new G4LogicalVolume(aVolDW2, myWater, aNStrDW2);
