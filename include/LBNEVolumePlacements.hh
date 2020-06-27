@@ -1207,6 +1207,8 @@ private:
   double fStandHornBOCLength, fStandHornCOCLength; // Nominal outer conductor lengths
   double fHornBOCLength, fHornCOCLength; // Variable outer conductor lengths
   std::vector<G4ThreeVector> fHornBStriplineCorners, fHornCStriplineCorners;
+  // May need to disable tracking planes if we need to move foci of horns B and C
+  bool fUseHorn1TrackingPlane, fUseHorn2TrackingPlane;
     
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
@@ -1520,6 +1522,12 @@ public:
 
   inline void SetHornCOCLength(double L) {fHornCOCLength = L;}
   inline double GetHornCOCLength() const {return fHornCOCLength;}
+
+  inline void SetUseHorn1TrackingPlane(bool f) {fUseHorn1TrackingPlane = f;}
+  inline bool GetUseHorn1TrackingPlane() const {return fUseHorn1TrackingPlane;}
+
+  inline void SetUseHorn2TrackingPlane(bool f) {fUseHorn2TrackingPlane = f;}
+  inline bool GetUseHorn2TrackingPlane() const {return fUseHorn2TrackingPlane;}
 
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();

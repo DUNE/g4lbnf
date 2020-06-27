@@ -1253,7 +1253,40 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fHornCOCLength->SetDefaultUnit("mm");
      fHornCOCLength->AvailableForStates(G4State_PreInit);
    }
-
+   {
+     fHornBFocalZPos = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornBFocalZPos", this);
+     G4String guidance("HornB focal point z coordinate\n");
+     fHornBFocalZPos->SetGuidance(guidance);
+     fHornBFocalZPos->SetParameterName("HornBFocalZPos", true);
+     const double zPos = 2957.0*CLHEP::mm;
+     fHornBFocalZPos->SetDefaultValue(zPos);
+     fHornBFocalZPos->SetDefaultUnit("mm");
+     fHornBFocalZPos->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fHornCFocalZPos = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornCFocalZPos", this);
+     G4String guidance("HornC focal point z coordinate\n");
+     fHornCFocalZPos->SetGuidance(guidance);
+     fHornCFocalZPos->SetParameterName("HornCFocalZPos", true);
+     const double zPos = 17477.0*CLHEP::mm;
+     fHornCFocalZPos->SetDefaultValue(zPos);
+     fHornCFocalZPos->SetDefaultUnit("mm");
+     fHornCFocalZPos->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fUseHorn1TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn1TrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for Horn 1/A is to be used\n");
+     fUseHorn1TrackingPlane->SetGuidance(guidance);
+     fUseHorn1TrackingPlane->SetParameterName("UseHorn1TrackingPlane", true);
+     fUseHorn1TrackingPlane->SetDefaultValue(true);
+   }
+   {
+     fUseHorn2TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn2TrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for Horn 2/B is to be used\n");
+     fUseHorn2TrackingPlane->SetGuidance(guidance);
+     fUseHorn2TrackingPlane->SetParameterName("UseHorn2TrackingPlane", true);
+     fUseHorn2TrackingPlane->SetDefaultValue(true);
+   }
 }
 // Just to avoid code bloat.. 
 
@@ -2176,6 +2209,33 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetHornCOCLength(cmdWD->GetNewDoubleValue(newValue));
    }
 
+   if (command == fHornBFocalZPos) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     // Distance offset from LBNEVolumePlacements::PreparePolyconForConceptHornB()
+     const double distUpstreamToBeginIC = 242.25*CLHEP::mm;
+     const double val = cmdWD->GetNewDoubleValue(newValue);
+     const double zPos = val - 0.5*distUpstreamToBeginIC;
+     volP->SetHornsPolyZStartPos(2, zPos);
+   }
+
+   if (command == fHornCFocalZPos) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     // Distance offset from LBNEVolumePlacements::PreparePolyconForConceptHornC()
+     const double distUpstrCurrEQToBeginIC = (926.0 + 0.025)*CLHEP::mm;
+     const double val = cmdWD->GetNewDoubleValue(newValue);
+     const double zPos = val - distUpstrCurrEQToBeginIC + 0.5*131.254*CLHEP::mm;
+     volP->SetHornsPolyZStartPos(3, zPos);
+   }
+
+   if (command == fUseHorn1TrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHorn1TrackingPlane(cmdWD->GetNewBoolValue(newValue));
+   }
+   if (command == fUseHorn2TrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHorn2TrackingPlane(cmdWD->GetNewBoolValue(newValue));
+   }
+   
    if (command == fUseCDR2015Optimized ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);

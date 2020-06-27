@@ -24,10 +24,20 @@
 /LBNE/det/HornBOCInRad 600.0 mm
 /LBNE/det/HornCOCInRad 600.0 mm
 # Outer conductor lengths, which rescales inner conductor dimensions
-/LBNE/det/HornBOCLength 4190.0 mm
-/LBNE/det/HornCOCLength 2620.0 mm
+/LBNE/det/HornBOCLength 4189.3 mm
+/LBNE/det/HornCOCLength 2613.6 mm
 
-# Enable this to dump horn and stripline magnetic fields to ROOT files
+# Specify starting focal z pos: defaults to 2957 mm (B) & 17477 mm (C)
+/LBNE/det/HornBFocalZPos 2957.0 mm
+/LBNE/det/HornCFocalZPos 17477.0 mm
+
+# Disable tracking planes to avoid geometry overlaps when moving horns
+/LBNE/det/UseHorn1TrackingPlane False
+/LBNE/det/UseHorn2TrackingPlane False
+
+# Enable this to dump horn and stripline magnetic fields to ROOT files.
+# Histogram ranges are hardcoded in LBNEDetectorConstruction::Construct().
+# Change dumpFieldToFile(fileName, zMin_cm, zMax_cm, r_cm) calls if required
 /LBNE/det/DumpMagFields False
 
 # Horn current

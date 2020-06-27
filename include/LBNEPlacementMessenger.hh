@@ -234,6 +234,10 @@ private:
  G4UIcmdWithADoubleAndUnit* fHornCOCInRad;
  G4UIcmdWithADoubleAndUnit* fHornBOCLength;
  G4UIcmdWithADoubleAndUnit* fHornCOCLength;
+ G4UIcmdWithADoubleAndUnit* fHornBFocalZPos;
+ G4UIcmdWithADoubleAndUnit* fHornCFocalZPos;
+ G4UIcmdWithABool* fUseHorn1TrackingPlane;
+ G4UIcmdWithABool* fUseHorn2TrackingPlane;
     
 };
 #endif

@@ -707,7 +707,9 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
        plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
        fieldHorn1->dumpField();
     }
-    this->ConstructLBNEHorn1TrackingPlane(tunnel); //CAll the Horn1TrackingPlane Amit Bashyal
+    if (fPlacementHandler->GetUseHorn1TrackingPlane()) {
+      this->ConstructLBNEHorn1TrackingPlane(tunnel); // Call the Horn1TrackingPlane Amit Bashyal
+    }
     // Horn2 
     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone()) 
                             || (fPlacementHandler->GetUseCDR2015Optimized())) { 
@@ -720,8 +722,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
       aFieldMgr2->SetDetectorField(fieldHorn2); //set the field 
       aFieldMgr2->CreateChordFinder(fieldHorn2); //create the objects which calculate the trajectory
       plH2Dat->fCurrent->SetFieldManager(aFieldMgr2,true); //attach the local field to logical volume
-    
-      this->ConstructLBNEHorn2TrackingPlane(tunnel);  //Call the Horn2TrackingPlane Amit Bashyal
+
+      if (fPlacementHandler->GetUseHorn2TrackingPlane()) {
+	this->ConstructLBNEHorn2TrackingPlane(tunnel); // Call the Horn2TrackingPlane Amit Bashyal
+      }
     } 
     //
     // Convoluted logic here...See above... 

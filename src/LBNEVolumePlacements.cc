@@ -733,7 +733,7 @@ LBNEVolumePlacementData*
 //
 // We now need room for the downstream target support structure. 
 //		      
-    if (fUseLBNFOptimConceptDesignHornA) info.fParams[2] += 400.0*CLHEP::mm; // within a few cm.  		      
+    if (fUseLBNFOptimConceptDesignHornA) info.fParams[2] += 400.0*CLHEP::mm; // within a few cm.
     fTotalLengthTargetAndHorn1Hall = info.fParams[2];
     std::cerr << " ....... Final fTotalLengthTargetAndHorn1Hall " << fTotalLengthTargetAndHorn1Hall << std::endl;
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
@@ -743,7 +743,8 @@ LBNEVolumePlacementData*
     info.fPosition[2] -= fTargetLengthOutsideExtra; 
     const double distHorn1UpstrToZ0 = fTotalLengthTargetAndHorn1Hall/2. - (fHorn1Length 
     				       - 2.0*(2.436*in*fHorn1LongRescale) + 30.0*CLHEP::mm);
-    info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*CLHEP::mm; // Last offset due to various margins.  Adjusted with Geantino's  
+    info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*CLHEP::mm; // Last offset due to various margins.  Adjusted with Geantino's
+    
     if (fUseLBNFOptimConceptDesignHornA) {
        info.fPosition[2] +=  -1.0*fZShiftConceptHornAStartIC + 298.3*CLHEP::mm; // Last term emprically set 
         // to align the Z start of the IC at Z = 0., per convention.  We are innocent victim of our past
