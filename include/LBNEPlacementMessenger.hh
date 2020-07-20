@@ -221,6 +221,23 @@ private:
  // if statements need to be put in place.  
  //
  G4UIcmdWithABool* fUseCDR2015Optimized;
- 
+
+ // March 2020: updates for standardizing Horn B and C shapes, along with conic Horn A upstream
+ // conductor and the 1.5 m RAL cylindrical, cantilevered graphite target
+ G4UIcmdWithABool* fUseStandardEngHornDesign;
+ G4UIcmdWithABool* fUseStandardHornBStriplines;
+ G4UIcmdWithABool* fUseHornBStriplineField;
+ G4UIcmdWithABool* fUseStandardHornCStriplines;
+ G4UIcmdWithABool* fUseHornCStriplineField;
+ G4UIcmdWithABool* fDumpMagFields;
+ G4UIcmdWithADoubleAndUnit* fHornBOCInRad;
+ G4UIcmdWithADoubleAndUnit* fHornCOCInRad;
+ G4UIcmdWithADoubleAndUnit* fHornBOCLength;
+ G4UIcmdWithADoubleAndUnit* fHornCOCLength;
+ G4UIcmdWithADoubleAndUnit* fHornBFocalZPos;
+ G4UIcmdWithADoubleAndUnit* fHornCFocalZPos;
+ G4UIcmdWithABool* fUseHorn1TrackingPlane;
+ G4UIcmdWithABool* fUseHorn2TrackingPlane;
+    
 };
 #endif

@@ -476,6 +476,16 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fHorn1PolyOuterRadius = 0.; // an illicit value.
   fHorn1NeckInnerRadius = 0.; // will be redefined in PlaceFinalNoSplitHorn1 
   fHorn2NeckInnerRadius = 0.; // will be redefined in PlaceFinalHorn2
+
+  // Default values of the inner radii of the outer conductors for the standardized Horns B and C
+  fHornBOCInRad = 600.0*CLHEP::mm;
+  fHornCOCInRad = 600.0*CLHEP::mm;
+  // Default values of the standardized outer conductor lengths for Horns B and C
+  fStandHornBOCLength = (4338.40 - 149.10)*CLHEP::mm;
+  fHornBOCLength = fStandHornBOCLength;
+  // Add another 15 cm to the OC length to closely match Horn B OC-to-stripline dimensions
+  fStandHornCOCLength = (2696.96 - 28.58 - 611.19 + 406.4 + 150.0)*CLHEP::mm;
+  fHornCOCLength = fStandHornCOCLength;
   
 }
 //
@@ -723,7 +733,7 @@ LBNEVolumePlacementData*
 //
 // We now need room for the downstream target support structure. 
 //		      
-    if (fUseLBNFOptimConceptDesignHornA) info.fParams[2] += 400.0*CLHEP::mm; // within a few cm.  		      
+    if (fUseLBNFOptimConceptDesignHornA) info.fParams[2] += 400.0*CLHEP::mm; // within a few cm.
     fTotalLengthTargetAndHorn1Hall = info.fParams[2];
     std::cerr << " ....... Final fTotalLengthTargetAndHorn1Hall " << fTotalLengthTargetAndHorn1Hall << std::endl;
     G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
@@ -733,7 +743,8 @@ LBNEVolumePlacementData*
     info.fPosition[2] -= fTargetLengthOutsideExtra; 
     const double distHorn1UpstrToZ0 = fTotalLengthTargetAndHorn1Hall/2. - (fHorn1Length 
     				       - 2.0*(2.436*in*fHorn1LongRescale) + 30.0*CLHEP::mm);
-    info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*CLHEP::mm; // Last offset due to various margins.  Adjusted with Geantino's  
+    info.fPosition[2] = -1.0*distHorn1UpstrToZ0 - 1.84*CLHEP::mm; // Last offset due to various margins.  Adjusted with Geantino's
+    
     if (fUseLBNFOptimConceptDesignHornA) {
        info.fPosition[2] +=  -1.0*fZShiftConceptHornAStartIC + 298.3*CLHEP::mm; // Last term emprically set 
         // to align the Z start of the IC at Z = 0., per convention.  We are innocent victim of our past
@@ -1228,7 +1239,7 @@ LBNEVolumePlacementData*
 	 }
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[2] << std::endl
-		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
+		   << " ...... fTargetSLengthGraphite " << fTargetSLengthGraphite
 		   << std::endl << " ............. Z pos relative to mother  "  
 	           << info.fPosition[2] << std::endl;
        } else {
@@ -1430,8 +1441,7 @@ LBNEVolumePlacementData*
 	 std::cerr << " ...............Done Creating TargetNoSplitM1, length of mother " 
 	           << lengthMotherNow << " length of TargetNoSplitM1 " << info.fParams[4] +
 		   fTargetOutHeContTubeStraightLength + fTargetOutHeContTubeOuterSphericalEndCap << std::endl
-		   << " ...... Length of Graphite " << fTargetSLengthGraphite 
-		   << std::endl << " ............. Z pos relative to mother  "  
+		   << " ............. Z pos relative to mother  "  
 	           << info.fPosition[2] << "; target length outside Horn = " << fTargetLengthOutsideHorn << std::endl;
         } 
 
@@ -2888,17 +2898,29 @@ LBNEVolumePlacementData*
         for (size_t k=0; k != 2; ++k)  info.fParams[k] = plInfoM->fParams[k] - 0.2*CLHEP::mm;
         info.fParams[2] = fMotherHornsAllLengths[iH][fMotherHornsAllLengths[iH].size() -1] + 2.*CLHEP::mm; //Simply.. They are ordered in Z.  
 //
-// Make it a tube, such that we can stick a plug if need be. Pick the smalles radii 
+// Make it a tube, such that we can stick a plug if need be. Pick the smallest radii 
 //
         info.fParams[0] = 1.0e8;
-	for (size_t k=0; k != fMotherHornsAllRads[iH].size(); k++) 
+	for (size_t k=0; k != fMotherHornsAllRads[iH].size(); k++)
 	  info.fParams[0] = std::min(info.fParams[0], fMotherHornsAllRads[iH][k]);
 	info.fParams[0] -= 0.1*CLHEP::mm;
-	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*CLHEP::mm; 
+	// Owing to code complexity, set the radii and total length of the standardized
+	// Horn B and C "mother" cylindrical volumes here
+	info.fParams[1] = fHornsPolyOuterRadius[iH] + 5.0*CLHEP::mm;
+	if (fUseStandardEngHornB && iH == 1) {
+	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 700.0*CLHEP::mm;
+	} else if (fUseStandardEngHornC && iH == 2) {
+	    info.fParams[0] = 0.0; info.fParams[1] = 1200.0*CLHEP::mm; info.fParams[2] += 1100.0*CLHEP::mm;
+	}
         G4Tubs* hallTube = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
         info.fCurrent = new G4LogicalVolume(hallTube, G4Material::GetMaterial("Air"), volumeName);
 	// Assume the tunnel center is at Z = 0., G4 world coordinate.. 
-	info.fPosition[2] =  fHornsPolyZStartPos[iH] + info.fParams[2]/2.;
+	info.fPosition[2] = fHornsPolyZStartPos[iH] + info.fParams[2]/2.;
+	// We need to increase the size of the standardized Horn C mother volume to fit in the striplines
+	if (fUseStandardEngHornC && iH == 2) {
+	    info.fPosition[2] -= 400.0*CLHEP::mm;
+	}
+
 	std::cerr << " .... Placing Mother volume " << volumeName << " r min " <<  info.fParams[0] 
 	          << " rMax " << info.fParams[1] << " Length " 
 		  << info.fParams[2] << " At Z = " << info.fPosition[2] << std::endl;

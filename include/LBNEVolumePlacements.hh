@@ -392,12 +392,15 @@ public:
   //
   std::vector<double>  fZCoordCDRevisedHornA;
   std::vector<double>  fRInCoordCDRevisedHornA;
+  std::vector<double>  fRMaxHornA;
   double fThickICDRevisedHornA;
   std::vector<double>  fZCoordCDRevisedHornB;
   std::vector<double>  fRInCoordCDRevisedHornB;
+  std::vector<double>  fRMaxHornB;
   double fThickICDRevisedHornB;
-   std::vector<double>  fZCoordCDRevisedHornC;
+  std::vector<double>  fZCoordCDRevisedHornC;
   std::vector<double>  fRInCoordCDRevisedHornC;
+  std::vector<double>  fRMaxHornC;
   double fThickICDRevisedHornC;
  
   
@@ -443,20 +446,25 @@ public:
   // Inefficient, but done once per detector construction, per horn 
   inline std::vector<double> GetHornsPolyInnerConductorZsHornARev2() const {return  fZCoordCDRevisedHornA;} 
   inline double GetThickICDRevisedHornA() const { return fThickICDRevisedHornA; }
- 
+  inline std::vector<double> GetHornsPolyMaxConductorRadiiA() const {return fRMaxHornA;}
+    
   // Same for Horn B. We will also add the point from the IO transition. 
   //
   inline std::vector<double> GetHornsPolyInnerConductorRadiiHornBRev2() const {return  fRInCoordCDRevisedHornB;} 
   inline std::vector<double> GetHornsPolyInnerConductorZsHornBRev2() const {return  fZCoordCDRevisedHornB;} 
   // Thickness is almost constant... Not true in I/O region, where field map very inaccurate, anyhow.. 
   inline double GetThickICDRevisedHornB() const { return fThickICDRevisedHornB; }
-//
+  inline std::vector<double> GetHornsPolyMaxConductorRadiiB() const {return fRMaxHornB;}
+
+  //
   // Same for Horn C. We will also add the point from the IO transition. 
   //
   inline std::vector<double> GetHornsPolyInnerConductorRadiiHornCRev2() const {return  fRInCoordCDRevisedHornC;} 
   inline std::vector<double> GetHornsPolyInnerConductorZsHornCRev2() const {return  fZCoordCDRevisedHornC;} 
   // Thickness is almost constant... Not true in I/O region, where field map very inaccurate, anyhow.. 
   inline double GetThickICDRevisedHornC() const { return fThickICDRevisedHornC; }
+  inline std::vector<double> GetHornsPolyMaxConductorRadiiC() const {return fRMaxHornC;}
+
 // August 2014, add arbitrary shaped Polycone. 
 // 
   inline bool GetUseHorn1Polycone() const { return fUseHorn1Polycone; }
@@ -1189,6 +1197,19 @@ private:
   bool fInstallRALShortTarget;
   bool fInstallDownstTargetSupport;
   size_t fLBNFOptimConceptDesignHornCNumStepIC[10]; // number of major subsections of of the inner conductor. 
+
+  // Use standardized Horn B and C designs (Mar2020)
+  bool fUseStandardEngHornB, fUseStandardHornBStriplines, fUseHornBStriplineField, fDumpMagFields;
+  bool fUseStandardEngHornC, fUseStandardHornCStriplines, fUseHornCStriplineField;
+  double fZStartEngHornBStripL, fRInStartEngHornBStripL, fROutStartEngHornBStripL;
+  double fZStartEngHornCStripL, fRInStartEngHornCStripL, fROutStartEngHornCStripL;
+  double fHornBOCInRad, fHornCOCInRad;
+  double fStandHornBOCLength, fStandHornCOCLength; // Nominal outer conductor lengths
+  double fHornBOCLength, fHornCOCLength; // Variable outer conductor lengths
+  std::vector<G4ThreeVector> fHornBStriplineCorners, fHornCStriplineCorners;
+  // May need to disable tracking planes if we need to move foci of horns B and C
+  bool fUseHorn1TrackingPlane, fUseHorn2TrackingPlane;
+    
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
   // the error messages.   
@@ -1468,6 +1489,56 @@ public:
   inline double GetRALTargetRadius() const {return fRALTargetRadius;}
   inline void SetRALTargetRadius(double r) {fRALTargetRadius = r;}
 
+  // Mar 2020: standardized Horn B and C designs
+  inline void SetUseStandardEngHornB(bool f) {fUseStandardEngHornB = f;}
+  inline bool GetUseStandardEngHornB() const {return fUseStandardEngHornB;}
+
+  inline void SetUseStandardEngHornC(bool f) {fUseStandardEngHornC = f;}
+  inline bool GetUseStandardEngHornC() const {return fUseStandardEngHornC;}
+
+  inline void SetUseStandardHornBStriplines(bool f) {fUseStandardHornBStriplines = f;}
+  inline bool GetUseStandardHornBStriplines() const {return fUseStandardHornBStriplines;}
+
+  inline void SetUseHornBStriplineField(bool f) {fUseHornBStriplineField = f;}
+  inline bool GetUseHornBStriplineField() const {return fUseHornBStriplineField;}
+
+  inline void SetUseStandardHornCStriplines(bool f) {fUseStandardHornCStriplines = f;}
+  inline bool GetUseStandardHornCStriplines() const {return fUseStandardHornCStriplines;}
+
+  inline void SetUseHornCStriplineField(bool f) {fUseHornCStriplineField = f;}
+  inline bool GetUseHornCStriplineField() const {return fUseHornCStriplineField;}
+    
+  inline void SetDumpMagFields(bool f) {fDumpMagFields = f;}
+  inline bool GetDumpMagFields() const {return fDumpMagFields;}
+
+  inline void SetHornBOCInRad(double r) {fHornBOCInRad = r;}
+  inline double GetHornBOCInRad() const {return fHornBOCInRad;}
+
+  inline void SetHornCOCInRad(double r) {fHornCOCInRad = r;}
+  inline double GetHornCOCInRad() const {return fHornCOCInRad;}
+
+  inline void SetHornBOCLength(double L) {fHornBOCLength = L;}
+  inline double GetHornBOCLength() const {return fHornBOCLength;}
+
+  inline void SetHornCOCLength(double L) {fHornCOCLength = L;}
+  inline double GetHornCOCLength() const {return fHornCOCLength;}
+
+  inline void SetUseHorn1TrackingPlane(bool f) {fUseHorn1TrackingPlane = f;}
+  inline bool GetUseHorn1TrackingPlane() const {return fUseHorn1TrackingPlane;}
+
+  inline void SetUseHorn2TrackingPlane(bool f) {fUseHorn2TrackingPlane = f;}
+  inline bool GetUseHorn2TrackingPlane() const {return fUseHorn2TrackingPlane;}
+
+  void PlaceLBNFStandardEngHornB();
+  void PlaceLBNFStandardEngHornC();
+  void PlaceLBNFStandardHornBStriplines(); 
+  void PlaceLBNFStandardHornCStriplines();
+  std::vector<G4ThreeVector> PlaceLBNFStandardHornStriplines(const LBNEVolumePlacementData* plDatMother,
+							     const std::string& containerName,  const std::string& header,
+							     double zStart, double rStartIn, double rStartOut, bool downstream);
+  std::vector<G4ThreeVector> GetHornBStriplineCorners() const {return fHornBStriplineCorners;}
+  std::vector<G4ThreeVector> GetHornCStriplineCorners() const {return fHornCStriplineCorners;}
+    
 };
 
 #endif

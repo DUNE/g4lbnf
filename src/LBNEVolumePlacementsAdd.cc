@@ -126,8 +126,7 @@ void LBNEVolumePlacements::adaptRALTGTv1() {
 //
 // taken from release v3r2p6, December 2016. A re-adaptation.. Note the change in fTargetHeContTubeInnerRadius
 //
-    std::cerr << " Adapting for the RAL target, length of graphite " 
-              << fTargetSLengthGraphite << std::endl;
+    std::cerr << " Adapting for the RAL target " << std::endl;
     fUseSimpleTargetCylinder = true;
     
     //Dimensions for the outer helium containment tube, which is tapered
@@ -974,11 +973,11 @@ void LBNEVolumePlacements::PlaceFinalRALTarget(G4PVPlacement *mother) {
 
 	//std::cout<<"Placing RAL-Target "<<posTmp[2]*CLHEP::mm<<std::endl;		
 	new G4PVPlacement((G4RotationMatrix *) 0, 
-	                            posTmp, fCurrent, 
-				    G4String("TargetSimpleCylinder_P"), 
-				    mother->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);				    
-				    
-				    }
+			  posTmp, fCurrent, 
+			  G4String("TargetSimpleCylinder_P"), 
+			  mother->GetLogicalVolume(), false, 0, fCheckVolumeOverLapWC);				    
+	
+}
 	
 void LBNEVolumePlacements::PlaceFinalUpstrTargetSimpleCylinder(G4PVPlacement *mother) {
 

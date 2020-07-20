@@ -38,6 +38,8 @@
 #include "LBNFMagneticFieldPolyconeHorn.hh"
 #include "G4PhysicalVolumeStore.hh"
 #include "G4LogicalVolumeStore.hh"
+#include "LBNFMagneticFieldStriplines.hh"
+#include "G4UniformMagField.hh"
 
 #include "G4RegionStore.hh"
 #include "G4SolidStore.hh"
@@ -184,7 +186,6 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   G4Element* elCo = new G4Element("Cobalt"  ,"Nb" , 27., 58.9932*CLHEP::g/CLHEP::mole); 
   G4Element* elV = new G4Element("Vanadium"  ,"V" , 23, 50.9415*CLHEP::g/CLHEP::mole); 
 
-
   Air = new G4Material("Air"  , 1.290*CLHEP::mg/CLHEP::cm3, 2);
   Air->AddElement(elN, 0.7);
   Air->AddElement(elO, 0.3);
@@ -305,7 +306,7 @@ void LBNEDetectorConstruction::InitializeMaterials() {
   Mylar->AddElement(elC, 10);
   Mylar->AddElement(elH, 8);
   Mylar->AddElement(elO, 4);
-
+  
 }
 //
 // Declare the material for the target after the data cards have been read. 
@@ -706,7 +707,9 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
        plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
        fieldHorn1->dumpField();
     }
-    this->ConstructLBNEHorn1TrackingPlane(tunnel); //CAll the Horn1TrackingPlane Amit Bashyal
+    if (fPlacementHandler->GetUseHorn1TrackingPlane()) {
+      this->ConstructLBNEHorn1TrackingPlane(tunnel); // Call the Horn1TrackingPlane Amit Bashyal
+    }
     // Horn2 
     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone()) 
                             || (fPlacementHandler->GetUseCDR2015Optimized())) { 
@@ -719,8 +722,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
       aFieldMgr2->SetDetectorField(fieldHorn2); //set the field 
       aFieldMgr2->CreateChordFinder(fieldHorn2); //create the objects which calculate the trajectory
       plH2Dat->fCurrent->SetFieldManager(aFieldMgr2,true); //attach the local field to logical volume
-    
-      this->ConstructLBNEHorn2TrackingPlane(tunnel);  //Call the Horn2TrackingPlane Amit Bashyal
+
+      if (fPlacementHandler->GetUseHorn2TrackingPlane()) {
+	this->ConstructLBNEHorn2TrackingPlane(tunnel); // Call the Horn2TrackingPlane Amit Bashyal
+      }
     } 
     //
     // Convoluted logic here...See above... 
@@ -740,7 +745,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	   fPlacementHandler->Find(G4String("FieldSetting") , vStr.c_str(), "FieldSetting" );
 	const double zStart = plHxPolyDat->fPosition[2] - plHxPolyDat->fParams[2]/2.; 
 	fieldHorn->SetZShiftDrawingCoordinate(zStart); // only used to produce the field map.
-	std::cerr << " Horn1 will start at Z =" << zStart << std::endl;
+	std::cerr << " Horn " << iH+1 << " will start at Z =" << zStart << std::endl;
 	fieldHorn->SetEffectiveLength(plHxPolyDat->fParams[2]); // only used to produce the field map.
         fieldHorn->SetHornCurrent(fCurrentMultiplier[iH]*fHornCurrent);
         fieldHorn->SetSkinDepthInnerRad(fSkinDepthInnerRad);
@@ -769,6 +774,63 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
           std::cerr << " Magnetic field attached to volume " << 
 	    vHornsAfterHornX[iH]->GetLogicalVolume()->GetName() << std::endl;
 	}
+
+	if (iH == 1 && fPlacementHandler->GetUseStandardEngHornB() &&
+	    fPlacementHandler->GetUseStandardHornBStriplines()) {
+	    std::cout<<"Defining the magnetic field for standardized LBNFHorn2StriplineContainer"<<std::endl;
+	    // Check to see if we enable/disable the stripline field
+	    const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
+	    const LBNEVolumePlacementData *h2SContInfo = aPlacementHandler->Find("", "LBNFHorn2StriplineContainer", "");
+	    G4LogicalVolume* h2StriplineContainer = h2SContInfo->fCurrent;
+	    if (fPlacementHandler->GetUseHornBStriplineField()) {
+		LBNFMagneticFieldStriplines *fieldLines = new LBNFMagneticFieldStriplines(h2SContInfo, zStart,
+											  fHornCurrent, true); // boolean => downstream
+		G4FieldManager* sFieldMgr = new G4FieldManager(fieldLines); // Local stripline field
+		sFieldMgr->SetDetectorField(fieldLines);
+		sFieldMgr->CreateChordFinder(fieldLines);
+		h2StriplineContainer->SetFieldManager(sFieldMgr, true); // attach field to stripline mother volume
+		// Dump stripline field to root file
+		if (fPlacementHandler->GetDumpMagFields()) {
+		    fieldLines->dumpFieldToFile(std::string("HornBStriplineField.root"), 700.0, 850.0, 90.0);
+		}
+	    } else {
+		std::cout<<"Setting zero magnetic field inside LBNFHorn2StriplineContainer"<<std::endl;
+		G4MagneticField* zeroField = new G4UniformMagField(G4ThreeVector(0.0, 0.0, 0.0));
+		G4FieldManager* zeroFieldMgr = new G4FieldManager(zeroField);
+		zeroFieldMgr->SetDetectorField(zeroField);
+		zeroFieldMgr->CreateChordFinder(zeroField);
+		h2StriplineContainer->SetFieldManager(zeroFieldMgr, true);
+	    }
+	}
+
+	if (iH == 2 && fPlacementHandler->GetUseStandardEngHornC() &&
+	    fPlacementHandler->GetUseStandardHornCStriplines()) {
+	    std::cout<<"Defining the magnetic field for standardized LBNFHorn3StriplineContainer"<<std::endl;
+	    // Check to see if we enable/disable the stripline field
+	    const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
+	    const LBNEVolumePlacementData *h3SContInfo = aPlacementHandler->Find("", "LBNFHorn3StriplineContainer", "");
+	    G4LogicalVolume* h3StriplineContainer = h3SContInfo->fCurrent;
+	    if (fPlacementHandler->GetUseHornCStriplineField()) {
+		LBNFMagneticFieldStriplines *fieldLines = new LBNFMagneticFieldStriplines(h3SContInfo, zStart,
+											  fHornCurrent, false); // boolean => upstream
+		G4FieldManager* sFieldMgr = new G4FieldManager(fieldLines); // Local stripline field
+		sFieldMgr->SetDetectorField(fieldLines);
+		sFieldMgr->CreateChordFinder(fieldLines);
+		h3StriplineContainer->SetFieldManager(sFieldMgr, true); // attach field to stripline mother volume
+		// Dump stripline field to root file
+		if (fPlacementHandler->GetDumpMagFields()) {
+		    fieldLines->dumpFieldToFile(std::string("HornCStriplineField.root"), 1630.0, 1680.0, 90.0);
+		}
+	    } else {
+		std::cout<<"Setting zero magnetic field inside LBNFHorn3StriplineContainer"<<std::endl;
+		G4MagneticField* zeroField = new G4UniformMagField(G4ThreeVector(0.0, 0.0, 0.0));
+		G4FieldManager* zeroFieldMgr = new G4FieldManager(zeroField);
+		zeroFieldMgr->SetDetectorField(zeroField);
+		zeroFieldMgr->CreateChordFinder(zeroField);
+		h3StriplineContainer->SetFieldManager(zeroFieldMgr, true);
+	    }
+	}
+
 	 //
 	 // Some testing.. Now the horn current is turned on and eventual correction term are uploaded. 
 	 //
@@ -777,10 +839,21 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 //	   fieldHorn->TestDivergence(1);  
 //	   fieldHorn->TestDivergence(2); 
 //	} 
-//       if (iH == 0) {
-//	  std::cerr << " Generating field map Horn A " << std::endl;
-//	  fieldHorn->dumpField();
-//	 }
+
+	// Dump horn fields to ROOT files
+	if (fPlacementHandler->GetDumpMagFields()) {
+	  if (iH == 0) {
+	    std::cout << "Dumping field for Horn A" << std::endl;
+	    fieldHorn->dumpFieldToFile(std::string("HornAField.root"), -10.0, 250.0, 25.0);
+	  } else if (iH == 1) {
+	    std::cout << "Dumping field for Horn B" << std::endl;
+	    fieldHorn->dumpFieldToFile(std::string("HornBField.root"), 260.0, 850.0, 80.0);
+	  } else if (iH == 2) {
+	    std::cout << "Dumping field for Horn C" << std::endl;
+	    fieldHorn->dumpFieldToFile(std::string("HornCField.root"), 1660.0, 2050.0, 80.0);
+	  }
+	}
+
       }
     }
    // we forgot the baffle. So we install it now, that's O.K., but only conditonally. 

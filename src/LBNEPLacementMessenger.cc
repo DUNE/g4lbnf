@@ -1164,8 +1164,129 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUseCDR2015Optimized->SetGuidance(guidance);
      fUseCDR2015Optimized->SetParameterName("UseConceptualDesignOptimizeEngineeredRev2",true);
      fUseCDR2015Optimized->SetDefaultValue(false);
-   } 
+   }
    
+   {
+     fUseStandardEngHornDesign = new G4UIcmdWithABool("/LBNE/det/UseStandardEngHornDesign", this);
+     G4String guidance("Use 1.5 m RAL target with conic Horn A conductor and standardized Horn B and C\n");
+     fUseStandardEngHornDesign->SetGuidance(guidance);
+     fUseStandardEngHornDesign->SetParameterName("UseStandardEngHornDesign", true);
+     fUseStandardEngHornDesign->SetDefaultValue(false);
+   }
+
+   {
+     // This is only used if the standardized Horn (B) design is enabled
+     fUseStandardHornBStriplines = new G4UIcmdWithABool("/LBNE/det/UseStandardHornBStriplines", this);
+     G4String guidance("Use Horn B striplines for the standardized engineering design\n");
+     fUseStandardHornBStriplines->SetGuidance(guidance);
+     fUseStandardHornBStriplines->SetParameterName("UseStandardHornBStriplines", true);
+     fUseStandardHornBStriplines->SetDefaultValue(true);
+   }
+   {
+     // This is only used if the standardized Horn (B) striplines are enabled
+     fUseHornBStriplineField = new G4UIcmdWithABool("/LBNE/det/UseHornBStriplineField", this);
+     G4String guidance("Use Horn B stripline field for the standardized engineering design\n");
+     fUseHornBStriplineField->SetGuidance(guidance);
+     fUseHornBStriplineField->SetParameterName("UseHornBStriplineField", true);
+     fUseHornBStriplineField->SetDefaultValue(true);
+   }
+
+   {
+     // This is only used if the standardized Horn (C) design is enabled
+     fUseStandardHornCStriplines = new G4UIcmdWithABool("/LBNE/det/UseStandardHornCStriplines", this);
+     G4String guidance("Use Horn C striplines for the standardized engineering design\n");
+     fUseStandardHornCStriplines->SetGuidance(guidance);
+     fUseStandardHornCStriplines->SetParameterName("UseStandardHornCStriplines", true);
+     fUseStandardHornCStriplines->SetDefaultValue(true);
+   }
+   {
+     // This is only used if the standardized Horn (C) striplines are enabled
+     fUseHornCStriplineField = new G4UIcmdWithABool("/LBNE/det/UseHornCStriplineField", this);
+     G4String guidance("Use Horn C stripline field for the standardized engineering design\n");
+     fUseHornCStriplineField->SetGuidance(guidance);
+     fUseHornCStriplineField->SetParameterName("UseHornCStriplineField", true);
+     fUseHornCStriplineField->SetDefaultValue(true);
+   }
+
+   {
+     fDumpMagFields = new G4UIcmdWithABool("/LBNE/det/DumpMagFields", this);
+     G4String guidance("Dump Horn B fields into ROOT files\n");
+     fDumpMagFields->SetGuidance(guidance);
+     fDumpMagFields->SetParameterName("DumpMagFields", true);
+     fDumpMagFields->SetDefaultValue(false);
+   }
+
+   {
+     fHornBOCInRad = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornBOCInRad", this);
+     G4String guidance("Inner radius of standardized HornB outer conductor\n");
+     fHornBOCInRad->SetGuidance(guidance);
+     fHornBOCInRad->SetParameterName("HornBOCInRad", true);
+     fHornBOCInRad->SetDefaultValue(600.0);
+     fHornBOCInRad->SetDefaultUnit("mm");
+     fHornBOCInRad->AvailableForStates(G4State_PreInit);     
+   }
+   {
+     fHornCOCInRad = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornCOCInRad", this);
+     G4String guidance("Inner radius of standardized HornC outer conductor\n");
+     fHornCOCInRad->SetGuidance(guidance);
+     fHornCOCInRad->SetParameterName("HornCOCInRad", true);
+     fHornCOCInRad->SetDefaultValue(600.0);
+     fHornCOCInRad->SetDefaultUnit("mm");
+     fHornCOCInRad->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fHornBOCLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornBOCLength", this);
+     G4String guidance("Inner radius of standardized HornB outer conductor\n");
+     fHornBOCLength->SetGuidance(guidance);
+     fHornBOCLength->SetParameterName("HornBOCLength", true);
+     const double BOCLength = (4338.40 - 149.10)*CLHEP::mm;
+     fHornBOCLength->SetDefaultValue(BOCLength);
+     fHornBOCLength->SetDefaultUnit("mm");
+     fHornBOCLength->AvailableForStates(G4State_PreInit);     
+   }
+   {
+     fHornCOCLength = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornCOCLength", this);
+     G4String guidance("Inner radius of standardized HornC outer conductor\n");
+     fHornCOCLength->SetGuidance(guidance);
+     fHornCOCLength->SetParameterName("HornCOCLength", true);
+     fHornCOCLength->SetDefaultValue(600.0);
+     fHornCOCLength->SetDefaultUnit("mm");
+     fHornCOCLength->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fHornBFocalZPos = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornBFocalZPos", this);
+     G4String guidance("HornB focal point z coordinate\n");
+     fHornBFocalZPos->SetGuidance(guidance);
+     fHornBFocalZPos->SetParameterName("HornBFocalZPos", true);
+     const double zPos = 2957.0*CLHEP::mm;
+     fHornBFocalZPos->SetDefaultValue(zPos);
+     fHornBFocalZPos->SetDefaultUnit("mm");
+     fHornBFocalZPos->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fHornCFocalZPos = new G4UIcmdWithADoubleAndUnit("/LBNE/det/HornCFocalZPos", this);
+     G4String guidance("HornC focal point z coordinate\n");
+     fHornCFocalZPos->SetGuidance(guidance);
+     fHornCFocalZPos->SetParameterName("HornCFocalZPos", true);
+     const double zPos = 17477.0*CLHEP::mm;
+     fHornCFocalZPos->SetDefaultValue(zPos);
+     fHornCFocalZPos->SetDefaultUnit("mm");
+     fHornCFocalZPos->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fUseHorn1TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn1TrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for Horn 1/A is to be used\n");
+     fUseHorn1TrackingPlane->SetGuidance(guidance);
+     fUseHorn1TrackingPlane->SetParameterName("UseHorn1TrackingPlane", true);
+     fUseHorn1TrackingPlane->SetDefaultValue(true);
+   }
+   {
+     fUseHorn2TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn2TrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for Horn 2/B is to be used\n");
+     fUseHorn2TrackingPlane->SetGuidance(guidance);
+     fUseHorn2TrackingPlane->SetParameterName("UseHorn2TrackingPlane", true);
+     fUseHorn2TrackingPlane->SetDefaultValue(true);
+   }
 }
 // Just to avoid code bloat.. 
 
@@ -1971,9 +2092,9 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->adaptTargetFor1p2MW();
 //       volP->configureTargetForConceptHornARev2();  Now called from the above.
        volP->SegmentTarget();
-       volP->SetHornsPolyZStartPos(1, 0.*CLHEP::mm);
-       volP->SetHornsPolyZStartPos(2, 2956.51*CLHEP::mm);
-       volP->SetHornsPolyZStartPos(3, 17806.949*CLHEP::mm);
+       volP->SetHornsPolyZStartPos(1, 0.0*CLHEP::mm);
+       volP->SetHornsPolyZStartPos(2, 2957.0*CLHEP::mm); // 2956.51
+       volP->SetHornsPolyZStartPos(3, 17477.0*CLHEP::mm); // 17806.949
        volP->SetUseLBNFOptimConceptDesignHornA(true);
        volP->PreparePolyconForConceptHornA();	
        volP->SetUseLBNFOptimConceptDesignHornB(true);
@@ -1983,6 +2104,138 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetTargetLengthOutsideHorn(0.);
      }
    }
+
+   if (command == fUseStandardEngHornDesign) {
+     // March 2020: Horn A with conic upstream conductor, standardized Horn B & C shapes,
+     // with 1.5 m RAL cylindrical cantilevered graphite target
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);    
+     if (val) {
+
+       volP->SetNumberOfHornsPolycone(3);
+       volP->SetHornsPolyZStartPos(1, 0.0*CLHEP::mm);
+       volP->SetHornsPolyZStartPos(2, 2957.0*CLHEP::mm);
+       volP->SetHornsPolyZStartPos(3, 17477.0*CLHEP::mm);
+
+       volP->SetUseLBNFOptimConceptDesignHornA(true);
+       volP->PreparePolyconForConceptHornA();
+       // Use upstream conic conductor shape
+       volP->SetHorn1UseUpCone(true);
+       // 14 cm tangent radius point, 40 cm cone length
+       volP->SetHorn1StartRVertIOC(140.0*CLHEP::mm);
+       volP->SetHorn1ICdz(400.0*CLHEP::mm);
+
+       // Use most of the code for the optimized engineered horn designs but
+       // apply changes to the equalization volumes, striplines and update other dimensions
+       volP->SetUseLBNFOptimConceptDesignHornB(true);
+       volP->SetUseStandardEngHornB(true);
+       volP->PreparePolyconForConceptHornB();
+       // Enable stripline volumes and field; can be turned off via macro commands
+       volP->SetUseStandardHornBStriplines(true);
+       volP->SetUseHornBStriplineField(true);
+
+       volP->SetUseLBNFOptimConceptDesignHornC(true);
+       volP->SetUseStandardEngHornC(true);
+       volP->PreparePolyconForConceptHornC();
+       // Enable stripline volumes and field; can be turned off via macro commands
+       volP->SetUseStandardHornCStriplines(true);
+       volP->SetUseHornCStriplineField(true);
+
+       // Specify the He-cooled RAL target. We need to use several functions to do
+       // this; should eventually simplify this using just one function call
+       volP->SetUseRALTGTv1(true);
+       volP->adaptRALTGTv1(); // Set target & container dimensions
+
+       // Cylinderical graphite target
+       volP->SetUseSimpleTargetCylinder(true);
+
+       // Cantilevered, 1.5 m long, 8 mm radius, starting at MCZero
+       volP->SetInstallRALShortTarget(true);
+       volP->SetInstallDownstTargetSupport(false);
+       volP->SetRALSimpleTargetLength(1500.0*CLHEP::mm);
+       volP->SetRALTargetRadius(8.0*CLHEP::mm);
+       volP->SetTargetLengthOutsideHorn(0.0);
+       
+     }
+   }
+
+   if (command == fUseStandardHornBStriplines) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseStandardHornBStriplines(val);
+   }
+
+   if (command == fUseHornBStriplineField) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseHornBStriplineField(val);
+   }
+
+   if (command == fUseStandardHornCStriplines) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseStandardHornCStriplines(val);
+   }
+
+   if (command == fUseHornCStriplineField) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseHornCStriplineField(val);
+   }
+
+   if (command == fDumpMagFields) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetDumpMagFields(val);
+   }
+
+   if (command == fHornBOCInRad) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     volP->SetHornBOCInRad(cmdWD->GetNewDoubleValue(newValue));
+   }
+
+   if (command == fHornCOCInRad) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     volP->SetHornCOCInRad(cmdWD->GetNewDoubleValue(newValue));
+   }
+
+   if (command == fHornBOCLength) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     volP->SetHornBOCLength(cmdWD->GetNewDoubleValue(newValue));
+   }
+
+   if (command == fHornCOCLength) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     volP->SetHornCOCLength(cmdWD->GetNewDoubleValue(newValue));
+   }
+
+   if (command == fHornBFocalZPos) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     // Distance offset from LBNEVolumePlacements::PreparePolyconForConceptHornB()
+     const double distUpstreamToBeginIC = 242.25*CLHEP::mm;
+     const double val = cmdWD->GetNewDoubleValue(newValue);
+     const double zPos = val - 0.5*distUpstreamToBeginIC;
+     volP->SetHornsPolyZStartPos(2, zPos);
+   }
+
+   if (command == fHornCFocalZPos) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*>(command);
+     // Distance offset from LBNEVolumePlacements::PreparePolyconForConceptHornC()
+     const double distUpstrCurrEQToBeginIC = (926.0 + 0.025)*CLHEP::mm;
+     const double val = cmdWD->GetNewDoubleValue(newValue);
+     const double zPos = val - distUpstrCurrEQToBeginIC + 0.5*131.254*CLHEP::mm;
+     volP->SetHornsPolyZStartPos(3, zPos);
+   }
+
+   if (command == fUseHorn1TrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHorn1TrackingPlane(cmdWD->GetNewBoolValue(newValue));
+   }
+   if (command == fUseHorn2TrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHorn2TrackingPlane(cmdWD->GetNewBoolValue(newValue));
+   }
+   
    if (command == fUseCDR2015Optimized ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);
