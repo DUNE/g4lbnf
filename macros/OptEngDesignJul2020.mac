@@ -30,6 +30,7 @@
 
 /LBNE/generator/beamSigmaX 2.7 mm
 /LBNE/generator/beamSigmaY 2.7 mm
+/LBNE/primary/protonMomentum 120.0 GeV
 
 #
 # We are at Geant4 stage "idle" 
