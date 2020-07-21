@@ -114,8 +114,8 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
 	const G4TwoVector t2(c2.x(), c2.y());
 	LineEqn line(t1, t2);
 	fLines.push_back(line);
-	std::cout<<"Line "<<i<<": a = "<<line.fA<<", b = "<<line.fB<<", c = "<<line.fC
-		 <<", c1 = ("<<c1.x()<<","<<c1.y()<<"), c2 = ("<<c2.x()<<","<<c2.y()<<")"<<std::endl;
+	//std::cout<<"Line "<<i<<": a = "<<line.fA<<", b = "<<line.fB<<", c = "<<line.fC
+	//	   <<", c1 = ("<<c1.x()<<","<<c1.y()<<"), c2 = ("<<c2.x()<<","<<c2.y()<<")"<<std::endl;
 
 	// Add c1 point to the internal vector of corners in the xy plane
 	fCornersXY.push_back(t1);
@@ -133,8 +133,8 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
 	const G4TwoVector t2(c2.x(), c2.y());
 	LineEqn line(t1, t2);
 	fLines.push_back(line);
-	std::cout<<"Line "<<i+nCorners<<": a = "<<line.fA<<", b = "<<line.fB<<", c = "<<line.fC
-		 <<", c1 = ("<<c1.x()<<","<<c1.y()<<"), c2 = ("<<c2.x()<<","<<c2.y()<<")"<<std::endl;
+	//std::cout<<"Line "<<i+nCorners<<": a = "<<line.fA<<", b = "<<line.fB<<", c = "<<line.fC
+	//	   <<", c1 = ("<<c1.x()<<","<<c1.y()<<"), c2 = ("<<c2.x()<<","<<c2.y()<<")"<<std::endl;
     }
 
     // Finally add two lines that define the lower 45 deg boundary for the plates that
@@ -152,8 +152,8 @@ LBNFMagneticFieldStriplines::LBNFMagneticFieldStriplines(const LBNEVolumePlaceme
 	const G4TwoVector t2(c2.x()+displace, c2.y()+dySign*displace);
 	LineEqn line(t1, t2);
 	fLines.push_back(line);
-	std::cout<<"Line "<<i+nCorners+2<<": a = "<<line.fA<<", b = "<<line.fB<<", c = "<<line.fC
-		 <<", t1 = ("<<t1.x()<<","<<t1.y()<<"), t2 = ("<<t2.x()<<","<<t2.y()<<")"<<std::endl;
+	//std::cout<<"Line "<<i+nCorners+2<<": a = "<<line.fA<<", b = "<<line.fB<<", c = "<<line.fC
+	//	   <<", t1 = ("<<t1.x()<<","<<t1.y()<<"), t2 = ("<<t2.x()<<","<<t2.y()<<")"<<std::endl;
     }
 
     fN = fLines.size();

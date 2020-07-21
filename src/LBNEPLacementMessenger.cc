@@ -1168,7 +1168,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    
    {
      fUseStandardEngHornDesign = new G4UIcmdWithABool("/LBNE/det/UseStandardEngHornDesign", this);
-     G4String guidance("Use 1.5 m RAL target with conic Horn A conductor and standardized Horn B and C\n");
+     G4String guidance("Use 1.8 m RAL target with conic Horn A conductor and standardized Horn B and C\n");
      fUseStandardEngHornDesign->SetGuidance(guidance);
      fUseStandardEngHornDesign->SetParameterName("UseStandardEngHornDesign", true);
      fUseStandardEngHornDesign->SetDefaultValue(false);
@@ -2149,10 +2149,10 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        // Cylinderical graphite target
        volP->SetUseSimpleTargetCylinder(true);
 
-       // Cantilevered, 1.5 m long, 8 mm radius, starting at MCZero
+       // Cantilevered, 1.8 m long, 8 mm radius, starting at MCZero
        volP->SetInstallRALShortTarget(true);
        volP->SetInstallDownstTargetSupport(false);
-       volP->SetRALSimpleTargetLength(1500.0*CLHEP::mm);
+       volP->SetRALSimpleTargetLength(1800.0*CLHEP::mm);
        volP->SetRALTargetRadius(8.0*CLHEP::mm);
        volP->SetTargetLengthOutsideHorn(0.0);
        

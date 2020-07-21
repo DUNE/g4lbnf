@@ -1,0 +1,68 @@
+# An example script for running the G4LBNF simulation.
+# This implements the July 2020 engineered design for the RAL
+# cantilevered target with the 3-horn system, where horn A has
+# a conic inner conductor and horns B & C are standardized, which
+# include full stripline volumes with their (approximate) fields.
+#
+# Place here the commands that modify the default geometry. 
+# We are at Geant4 stage call "PreInit"
+#
+# For 1.2 MW operation
+
+# Enable the 3-horn geometry based on the engineered conceptual (TDR)
+# design, along with the horn A cone and the standardized horns B & C
+# with their striplines. Target is the RAL-designed helium-cooled 1.8 m
+# long cantilevered graphite cylinder with a core radius of 8 mm:
+
+/LBNE/det/UseStandardEngHornDesign True
+
+# For other target & horn geometry options please see DrawHornBCStand.mac;
+# e.g. to change the target length:
+# /LBNE/det/RALSimpleTargetLength 1800.000 mm
+
+# Horn current
+/LBNE/det/seHornCurrent 293 kA
+
+# Construct geometry
+/LBNE/det/construct
+
+/run/initialize
+
+/LBNE/generator/beamSigmaX 2.7 mm
+/LBNE/generator/beamSigmaY 2.7 mm
+
+#
+# We are at Geant4 stage "idle" 
+#
+/event/verbose 0
+/tracking/verbose 0
+
+#
+# Primary vertex setting 
+#
+# Allows the RunID, which is included in the
+# output file name(s), to be set at runtime.
+#
+
+/LBNE/run/SetSelectionByImportanceWeight True
+/LBNE/run/setRunID 11
+/LBNE/rndm/setRndmSeed 11
+
+#
+# If NOT using an external hadron file then this establishes how 
+# many particles(protons) to use during the simulation. To be consistent 
+# with past neutrino ntuples each run uses 500000 or 100000 protons
+#
+/LBNE/run/NEvents 5000
+
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName AA_Dk2nu
+/LBNE/output/OutputNtpFileName test2_100k_B
+
+# This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
+#
+#/tracking/verbose 0
+
+/run/beamOn
+
+exit
