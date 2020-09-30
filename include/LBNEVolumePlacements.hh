@@ -431,8 +431,7 @@ public:
 
   inline bool GetDoubleRALTgt() const { return fDoubleRALTgt; }
   inline void SetDoubleRALTgt(bool t) { fDoubleRALTgt = t; }
-  
-//
+
   inline bool GetUseRoundedTargetFins() const { return fUseRoundedTargetFins; }
   inline void SetUseRoundedTargetFins(bool t) { fUseRoundedTargetFins = t; }
   void adaptTargetFor1p2MW();
@@ -1121,6 +1120,10 @@ private:
    G4bool fUse1p2MWSmallTgt;  // Used in conjunction with the NuMI horns 
    G4bool fUseRALTGTv1;
    G4bool fDoubleRALTgt;
+   G4bool fUseCantileverTarget; // Sept 2020
+   G4bool fUseCantileverFins;
+   G4int fNumCantileverFins;
+   G4double fCantileverFinHoleFrac;
    // degsign, Feb. 2014 
 //
 // Improve accuracy of volumes in target, rounded fins, March 2014
@@ -1239,6 +1242,7 @@ private:
   void PlaceFinalSmallTarget1p2MW(G4PVPlacement *mother);
   void PlaceRALTGTv1(G4PVPlacement *mother);
   void PlaceDoubleRALTgt(G4PVPlacement *mother);
+  void PlaceCantileverTarget();
 
 // 
 // Simple target implementation.. 
@@ -1538,6 +1542,16 @@ public:
 							     double zStart, double rStartIn, double rStartOut, bool downstream);
   std::vector<G4ThreeVector> GetHornBStriplineCorners() const {return fHornBStriplineCorners;}
   std::vector<G4ThreeVector> GetHornCStriplineCorners() const {return fHornCStriplineCorners;}
+
+  // Cantilever target with conic upstream support, He cooling and bafflet (Sept 2020)
+  inline bool GetUseCantileverTarget() const { return fUseCantileverTarget; }
+  inline void SetUseCantileverTarget(bool t) { fUseCantileverTarget = t; }
+  inline bool GetUseCantileverFins() const { return fUseCantileverFins; }
+  inline void SetUseCantileverFins(bool t) { fUseCantileverFins = t; }
+  inline bool GetNumberCantileverFins() const { return fNumCantileverFins; }
+  inline void SetNumberCantileverFins(int N) { fNumCantileverFins = N; }
+  inline bool GetCantileverFinHoleFrac() const { return fCantileverFinHoleFrac; }
+  inline void SetCantileverFinHoleFrac(double frac) { fCantileverFinHoleFrac = frac; }
     
 };
 

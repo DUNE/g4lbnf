@@ -123,8 +123,13 @@ private:
 // 
   G4UIcmdWithABool* fUse1p2MW; 
   G4UIcmdWithABool* fUse1p2MWSmallTgt; 
-  G4UIcmdWithABool* fUseRALTGTv1; 
-  G4UIcmdWithABool* fDoubleRALTgt; 
+  G4UIcmdWithABool* fUseRALTGTv1;
+  G4UIcmdWithABool* fDoubleRALTgt;
+  G4UIcmdWithABool* fUseCantileverTarget;
+  G4UIcmdWithABool* fUseCantileverFins;
+  G4UIcmdWithAnInteger* fNumCantileverFins;
+  G4UIcmdWithADouble* fCantileverFinHoleFrac;
+    
 // March 2014: implementing round corners.  Only for the 1.2 MW target.  
 //
    G4UIcmdWithABool* fUseRoundedTargetFins; 

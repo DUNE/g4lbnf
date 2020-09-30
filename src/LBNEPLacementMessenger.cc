@@ -623,6 +623,39 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    }
    
    { 
+     fUseCantileverTarget = new G4UIcmdWithABool("/LBNE/det/UseCantileverTarget", this);
+     G4String guidance("Use the RAL cantilever target with upstream conic support, He cooling & bafflet\n  ");
+     guidance += std::string("   \n ");
+     fUseCantileverTarget->SetGuidance(guidance);
+     fUseCantileverTarget->SetParameterName("UseCantileverTarget", true);
+     fUseCantileverTarget->SetDefaultValue(true);
+   }
+
+   {
+       fUseCantileverFins = new G4UIcmdWithABool("/LBNE/det/UseCantileverFins", this);
+       G4String guidance("Use longitudinal fins to support the RAL target flow divider to the outer container\n");
+       fUseCantileverFins->SetGuidance(guidance);
+       fUseCantileverFins->SetParameterName("UseCantileverFins", true);
+       fUseCantileverFins->SetDefaultValue(false);
+   }
+
+   {
+       fNumCantileverFins = new G4UIcmdWithAnInteger("/LBNE/det/NumCantileverFins", this);
+       G4String guidance("Specify up to 3 longitudinal fins to support the RAL target flow divider to the outer container\n");
+       fNumCantileverFins->SetGuidance(guidance);
+       fNumCantileverFins->SetParameterName("NumCantileverFins", true);
+       fNumCantileverFins->SetDefaultValue(3);
+   }
+
+   {
+       fCantileverFinHoleFrac = new G4UIcmdWithADouble("/LBNE/det/CantileverFinHoleFrac", this);
+       G4String guidance("Fractional amount of material to remove from the center of each cantilever support fin\n");
+       fCantileverFinHoleFrac->SetGuidance(guidance);
+       fCantileverFinHoleFrac->SetParameterName("CantileverFinHoleFrac", true);
+       fCantileverFinHoleFrac->SetDefaultValue(0.0);
+   }
+     
+   { 
      fUseRoundedTargetFins = new G4UIcmdWithABool("/LBNE/det/UseRoundedTargetFins", this);
      G4String guidance("If true, the vertical fins will rounded. Only implemented for 1.2 MW option. Default is true.    \n  ");
      guidance += std::string(" See IHEP target documentation, serial number 3, received on March 26 from J. Hylen  \n ");
@@ -1638,12 +1671,72 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
       }
    }
    
-
    if (command == fDoubleRALTgt) {
        G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
        volP->SetDoubleRALTgt(cmdB->GetNewBoolValue(newValue.c_str()));
-       std::cout << "Enabling double RAL target" << std::endl;
+       if (volP->GetDoubleRALTgt()) {std::cout << "Enabling double RAL target" << std::endl;}
    }      
+   
+   if (command == fUseCantileverTarget) {
+
+       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+       volP->SetUseCantileverTarget(cmdB->GetNewBoolValue(newValue.c_str()));
+       if (volP->GetUseCantileverTarget()) {
+
+	   std::cout << "Using the RAL cantilever target with conic upstream support, He cooling & bafflet" <<std::endl;
+	   // We must have the upstream horn A cone
+	   volP->SetHorn1UseUpCone(true);
+	   // 14 cm tangent radius point, 40 cm cone length
+	   volP->SetHorn1StartRVertIOC(140.0*CLHEP::mm);
+	   volP->SetHorn1ICdz(400.0*CLHEP::mm);
+	   
+	   // Length = 1.8 m, radius = 8 mm, starting at MCZero
+	   volP->SetRALSimpleTargetLength(1800.0*CLHEP::mm);
+	   volP->SetRALTargetRadius(8.0*CLHEP::mm);
+
+	   // Use spacers not fins to support the flow divider to the outer container
+	   volP->SetUseCantileverFins(false);
+
+	   // Make sure the downstream support is disabled
+	   volP->SetInstallDownstTargetSupport(false);
+
+       }
+       
+   }
+
+   if (command == fUseCantileverFins) {
+       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+       const bool useFins = cmdB->GetNewBoolValue(newValue);
+       volP->SetUseCantileverFins(useFins);
+       if (useFins) {
+	   volP->SetNumberCantileverFins(3);
+	   volP->SetCantileverFinHoleFrac(0.0);
+       } else {
+	   volP->SetNumberCantileverFins(0);
+       }
+   }
+
+   if (command == fNumCantileverFins) {
+       G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*>(command);
+       const int NFins = cmdWD->GetNewIntValue(newValue);
+       volP->SetNumberCantileverFins(NFins);
+       if (NFins > 0) {
+	   volP->SetUseCantileverFins(true);
+       } else {
+	   volP->SetUseCantileverFins(false);
+       }
+   }
+
+   if (command == fCantileverFinHoleFrac) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*>(command);
+       double frac = cmdWD->GetNewDoubleValue(newValue);
+       if (frac > 1.0) {
+	   frac = 1.0;
+       } else if (frac < 0.0) {
+	   frac = 0.0;
+       }       
+       volP->SetCantileverFinHoleFrac(frac);
+   }
    
    if (command == fUse1p2MWSmallTgt) {
       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
@@ -2107,7 +2200,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 
    if (command == fUseStandardEngHornDesign) {
      // March 2020: Horn A with conic upstream conductor, standardized Horn B & C shapes,
-     // with 1.5 m RAL cylindrical cantilevered graphite target
+     // with RAL cylindrical cantilevered graphite target (updated Sept 2020)
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
      const bool val = cmdWD->GetNewBoolValue(newValue);    
      if (val) {
@@ -2121,8 +2214,8 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->PreparePolyconForConceptHornA();
        // Use upstream conic conductor shape
        volP->SetHorn1UseUpCone(true);
-       // 14 cm tangent radius point, 40 cm cone length
-       volP->SetHorn1StartRVertIOC(140.0*CLHEP::mm);
+       // 13.15 cm tangent radius point, 40 cm cone length
+       volP->SetHorn1StartRVertIOC(131.5*CLHEP::mm);
        volP->SetHorn1ICdz(400.0*CLHEP::mm);
 
        // Use most of the code for the optimized engineered horn designs but
@@ -2141,20 +2234,24 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetUseStandardHornCStriplines(true);
        volP->SetUseHornCStriplineField(true);
 
-       // Specify the He-cooled RAL target. We need to use several functions to do
-       // this; should eventually simplify this using just one function call
-       volP->SetUseRALTGTv1(true);
-       volP->adaptRALTGTv1(); // Set target & container dimensions
+       // Disable the old baffle geometry, which gets placed in LBNEDetectorConstruction
+       // even if there is no target at all, and replace it with the new bafflet.
+       // The UpstreamTargetAssembly is also always created, but we make this very small
+       // in size (5 mm) so that it doesn't overlap with the bafflet (in LBNEVolumePlacements);
+       // this is also done for the previous RAL target designs (fUseRALTGTv1 = true)
+       volP->SetInstallBaffle(false);
 
-       // Cylinderical graphite target
-       volP->SetUseSimpleTargetCylinder(true);
+       // Cantilevered target with bafflet (Sept 2020)
+       volP->SetUseCantileverTarget(true);
+       // Use spacers not fins to support the flow divider to the outer container
+       volP->SetUseCantileverFins(false);
 
-       // Cantilevered, 1.8 m long, 8 mm radius, starting at MCZero
-       volP->SetInstallRALShortTarget(true);
-       volP->SetInstallDownstTargetSupport(false);
+       // Target length = 1.8 m, radius = 8 mm, starting at MCZero
        volP->SetRALSimpleTargetLength(1800.0*CLHEP::mm);
        volP->SetRALTargetRadius(8.0*CLHEP::mm);
-       volP->SetTargetLengthOutsideHorn(0.0);
+
+       // Make sure the downstream support is disabled
+       volP->SetInstallDownstTargetSupport(false);
        
      }
    }

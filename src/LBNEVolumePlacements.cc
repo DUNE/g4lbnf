@@ -486,6 +486,9 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   // Add another 15 cm to the OC length to closely match Horn B OC-to-stripline dimensions
   fStandHornCOCLength = (2696.96 - 28.58 - 611.19 + 406.4 + 150.0)*CLHEP::mm;
   fHornCOCLength = fStandHornCOCLength;
+
+  // For RAL cantilevered target
+  fUseCantileverTarget = false;
   
 }
 //
@@ -774,11 +777,11 @@ LBNEVolumePlacementData*
     info.fParams[0] = 64*in - 1.0*CLHEP::cm;
     info.fParams[1] = 60*in - 1.0*CLHEP::cm; // approximate, we need room for the rotation (Horn is tilted with respect to 
                                       // true horizontal 
-    if (fUseRALTGTv1) {fTotalLengthUpstreamAssembly = 5*CLHEP::mm;}				      
+    if (fUseRALTGTv1 || fUseCantileverTarget) {fTotalLengthUpstreamAssembly = 5*CLHEP::mm;}				      
     info.fParams[2] = fTotalLengthUpstreamAssembly - 0.001*CLHEP::mm;
     info.fPosition[2] =-plInfo->fParams[2]/2. + fTotalLengthUpstreamAssembly/2.;
     // August 2014: Push the target into the horn, by pushing the whole assembly. 
-    if (fUseSimpleTargetCylinder || fUseSimpleTargetBox) {  // Remove geometrical constraint, such that 
+    if (fUseSimpleTargetCylinder || fUseSimpleTargetBox || fUseCantileverTarget) {  // Remove geometrical constraint, such that 
      	info.fParams[0] = 2.0*(fTargetHeContTubeInnerRadius + 0.175*CLHEP::mm);
      	info.fParams[1] = info.fParams[0];
      	std::cerr << " Creating UpstreamTargetAssembly with transv. size " 
@@ -2780,13 +2783,15 @@ LBNEVolumePlacementData*
 	std::vector<double> zz(fMotherHorn1AllLengths);
 	for (std::vector<double>::iterator il = zz.begin(); il != zz.end(); il++) *il -= info.fParams[2]/2.;
 	std::cerr << " Dump of Horn1 Polycon, mother,  parameters.. Ih Z r  " << std::endl; 
-	for (size_t k=0; k!= zz.size(); k++) 
+	for (size_t k=0; k!= zz.size(); k++) {
 	  std::cerr << "        " << k << "    " << zz[k] << "     " << fMotherHorn1AllRads[k] << std::endl;
+	}
         std::cerr << "   .... Total length HornPolyM1 " << info.fParams[2] << std::endl; 
 
-        G4GenericPolycone* aPCon = new G4GenericPolycone(volumeName, 0.*CLHEP::degree, 360.0*CLHEP::degree, static_cast<int>(fMotherHorn1AllLengths.size()), 
-	                                    &fMotherHorn1AllRads[0], &zz[0]);
-					    
+        G4GenericPolycone* aPCon = new G4GenericPolycone(volumeName, 0.*CLHEP::degree, 360.0*CLHEP::degree,
+							 static_cast<int>(fMotherHorn1AllLengths.size()), 
+							 &fMotherHorn1AllRads[0], &zz[0]);
+
 	// We need to reduce the polycone radius to allow a gap for the He inlet for the double target
 	if (fDoubleRALTgt) {
 
@@ -2814,13 +2819,70 @@ LBNEVolumePlacementData*
 		info.fCurrent = new G4LogicalVolume(region, G4Material::GetMaterial(std::string("Air")), volumeName);
 	    }
 
+        } else if (fUseCantileverTarget) {
+
+	    // We need to adjust the polycone to more closely follow the inner conductor (inner radius/edge)
+	    // otherwise the upstream target support needs to be placed inside Horn1PolyM1 which won't
+	    // be available; LBNEDetectorConstructor first makes the target, then the first horn
+	    std::vector<double> rVect, zVect;
+	    // Left upper corner
+	    rVect.push_back(fMotherHorn1AllRads[0]);
+	    double z0 = zz[0];
+	    zVect.push_back(z0);
+
+	    // Start of upstream cone (usually r = 14 cm, z = -5 cm)
+	    double deltaR = 0.1*CLHEP::mm;
+	    rVect.push_back(fHorn1StartRVertIOC - deltaR);
+	    zVect.push_back(z0);
+
+	    // End of upstream cone, radius = inner conductor cylinder
+	    double radInnerCyl = 43.0*CLHEP::mm;
+	    rVect.push_back(radInnerCyl - deltaR);
+	    double zUpConeEnd = z0 + fHorn1ICdz + 5.0*CLHEP::cm;
+	    zVect.push_back(zUpConeEnd);
+
+	    // inner conductor cylinder
+	    double zCylEnd = z0 + (117.0 + 5.0)*CLHEP::cm;
+	    rVect.push_back(radInnerCyl - deltaR);
+	    zVect.push_back(zCylEnd);
+
+	    // downstream cone from neck, plus a bit extra
+	    double zConeEnd = zCylEnd + 100.0*CLHEP::cm;
+	    double rConeEnd = 3.20*CLHEP::cm;
+	    rVect.push_back(rConeEnd);
+	    zVect.push_back(zConeEnd);
+	    
+	    // Now use the rest of the earlier polycone r,z values
+	    for (size_t k = 0; k != zz.size(); k++) {
+
+		double rVal = fMotherHorn1AllRads[k];
+		double zVal = zz[k];
+		if (zVal > zConeEnd) {
+
+		    zVect.push_back(zVal);
+		    rVect.push_back(rVal);
+		}
+	    }
+	    //for (size_t k = 0; k < zVect.size(); k++) {
+	    //std::cout<<"New poly: r = "<<rVect[k]<<", z = "<<zVect[k]<<std::endl;
+	    //}
+	    G4GenericPolycone* newPCon = new G4GenericPolycone(volumeName, 0.0*CLHEP::degree, 360.0*CLHEP::degree,
+							       static_cast<int>(zVect.size()), &rVect[0], &zVect[0]);
+
+	    if (fFillHornsWithArgon) {
+		info.fCurrent = new G4LogicalVolume(newPCon, G4Material::GetMaterial(std::string("Argon")), volumeName);
+	    } else {
+		info.fCurrent = new G4LogicalVolume(newPCon, G4Material::GetMaterial(std::string("Air")), volumeName);
+	    }
+	    
 	} else {
-	    if (fFillHornsWithArgon) {  				    
+	    if (fFillHornsWithArgon) {
 		info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Argon")), volumeName); 
 	    } else {
 		info.fCurrent = new G4LogicalVolume(aPCon, G4Material::GetMaterial(std::string("Air")), volumeName); 
 	    }
 	}
+	
 	const double lastCorrOnHorn1 = 9.99*CLHEP::mm*fHorn1LongRescale;
         info.fPosition[2] = plInfoM->fParams[2]/2. - info.fParams[2]/2. - lastCorrOnHorn1; // Probably needs corrections.
 	// Indeed... No need for this last correction.. if Custom Horn1. November 7 2014. 
@@ -3176,7 +3238,11 @@ void LBNEVolumePlacements::PlaceFinalUpstrTarget(G4PVPlacement *mother) {
 //  The 2m. long target require larger diameter cooling tubes, taller fins => bigger Helium container 
 // containment vessel. 
 // 
-   
+    if (fUseCantileverTarget) {
+	this->PlaceCantileverTarget();
+	return;
+    }
+    
     if (!fUseRALTGTv1){
 	if (fUse1p2MWSmallTgt || fUseCDR2015Optimized) {
 	    std::cerr << " LBNEVolumePlacements::PlaceFinalUpstrTarget, small NuMI tgt selected " << std::endl;

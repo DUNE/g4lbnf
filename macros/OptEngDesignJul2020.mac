@@ -17,8 +17,16 @@
 /LBNE/det/UseStandardEngHornDesign True
 
 # For other target & horn geometry options please see DrawHornBCStand.mac;
-# e.g. to change the target length:
-# /LBNE/det/RALSimpleTargetLength 1800.000 mm
+# e.g. to change the target length or radius:
+#/LBNE/det/RALSimpleTargetLength 1800.000 mm
+#/LBNE/det/RALTargetRadius 8.0 mm
+
+# Use spacers (default) or fins to support the cantilevered target
+#/LBNE/det/UseCantileverFins True
+# Number of fin sections (up to 3)
+#/LBNE/det/NumCantileverFins 3
+# Removed material fraction for the support fins (0.0 = solid, 1.0 = edge only)
+#/LBNE/det/CantileverFinHoleFrac 0.5
 
 # Horn current
 /LBNE/det/seHornCurrent 293 kA
