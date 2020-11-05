@@ -499,7 +499,7 @@ void eventRates::Loop()
       double fluxwghtsomedet = (detectorwghtatsomedet*Nimpwt/3.1415)*(refpot/fTotalPOT);
       // Multiply flux weights by cross sections to get event rate weights
 
-      std::string current_string = "NC";
+      std::string current_string = "CC";
       double cceventratewghtsomedet       = fluxwghtsomedet * GetXSec((double)Ntype,nuenergyatsomedet,current_string);
 
       current_string = "NC";
