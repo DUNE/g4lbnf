@@ -2,10 +2,14 @@
 //////////////////////////////////////////////////////////
 // Created by L. Loiacono
 // Modified by L. Fields
+// Modified by P. Weatherly for potperfile retention
 //////////////////////////////////////////////////////////
 
 #ifndef eventRates_h
 #define eventRates_h
+//#define READ_META
+
+//#define check_filesize // Check the file size of each root file to make sure it is non-zero (>10 bytes)
 
 // C++
 #include <string>
@@ -14,6 +18,12 @@
 #include <iostream>
 #include <iomanip>
 #include <sstream>
+
+//   added for filesize checking
+#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <fstream> 
 
 //ROOT
 #include <TROOT.h>
@@ -30,6 +40,7 @@ class eventRates {
 public :
 
    TChain          *fChain;   //!pointer to the analyzed TTree or TChain
+   TChain	   *fChainMeta; //!pointer to the dkmetaTree in dk2nu file
    //TTree          *fChain;   //!pointer to the analyzed TTree or TChain
    Int_t           fCurrent; //!current Tree number in a TChain
    
@@ -40,6 +51,20 @@ public :
    double detx;     // detector location
    double dety;
    double detz;
+   // DUNE Near and Far Detector Locations
+   double DUNEND_x = 0.; 	// [cm]
+   double DUNEND_y = 0.; 	// [cm]
+   double DUNEND_z = 57400.0;	// [cm]
+   double DUNEFD_x = 0.; 	// [cm]
+   double DUNEFD_y = 0.;	// [cm]
+   double DUNEFD_z = 129700000.0;	// [cm]
+   // DUNE Near and Far Detector Location Uncertainties (2016-2020). These may need to be updated
+   double DUNEND_dx = 2.5;	// [cm]
+   double DUNEND_dy = 2.5;	// [cm]
+   double DUNEND_dz = 2.5;	// [cm]
+   double DUNEFD_dx = 2100.0;	// [cm]
+   double DUNEFD_dy = 2100.0; 	// [cm]
+   double DUNEFD_dz = 2100.0;	// [cm]
 
    TRandom3 *rand3;
 
@@ -114,6 +139,13 @@ public :
 
    // List of branches
    bsim::Dk2Nu* dk2nu;
+
+   double potinfile=0;  // pots branch in Meta
+   double all_pots=0;   // total PoT/file put into program = fTotalPOT
+   int    nfiles=0;	// Number of files in list
+#ifdef READ_META
+   bsim::DkMeta* dkMeta;
+#endif
 
    TBranch        *b_data_run;   //!
    TBranch        *b_data_evtno;   //!
@@ -209,7 +241,9 @@ public :
    void ReadXSecsFromFiles(  );
 
    double GetOscillatedNeutrinoType(double E);
-
+   
+   bool fexists(const char* file1);
+   Long64_t fsize(const char* file1);
 
  private:
 
@@ -223,7 +257,33 @@ public :
 
 #endif
 
+
 #ifdef eventRates_cxx
+
+Long64_t eventRates::fsize(const char* file1){
+ Long64_t size=0;
+ std::streampos begin, end;
+ std::ifstream myfile(file1, std::ios::binary);
+ begin = myfile.tellg();
+ myfile.seekg (0, std::ios::end);
+ end = myfile.tellg();
+ myfile.close();
+ size = (Long64_t) end - begin;
+ return size;
+}
+
+bool eventRates::fexists(const char* file1){
+ bool good_file = false;
+ std::ifstream infile(file1);
+ if(infile.good()) good_file = true;
+#  ifdef check_filesize
+ if(good_file){
+	if(fsize(file1)<10) good_file = false; // filled files should have some data in them. This sets an unrealistically low limit of 10 bytes. -Pierce Weatherly
+ }
+#  endif
+ return good_file; //1 is exists, 0 is doesn't exist
+}
+
 
 eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string disk, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu)
 {
@@ -235,41 +295,154 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   // n_files = 250 (default)
   // potperfile = 100000 (default)
 
+  bool file_exists = true, is_zombie=false;
+  char nsigma=0, plus_or_minus=1;
+  double detdx=0, detdy=0, detdz=0;
   isDk2nu = dk2nu;
 
   // Read the cross-sections from files
+  printf("Reading cross section files\n");
   ReadXSecsFromFiles();
 
+  // Systematic Uncertainty tools. Engeneering uncert is 25 mm for ND, 21 m for FD... 25 mm seems way too accurate/small, but whatever. Units are in CM -Pierce Weatherly
+  // DUNEND shifted by 1-sigma in positive x direction: DUNEND_pX_1sig. Other examples DUNEFD_mY_3sig, DUNEND_pZ_5sig.
+  if(location.find("sig") != std::string::npos){
+    // find shifted direction
+    if(location.find("_m") != std::string::npos) plus_or_minus = -1;   // 	DUNE?D_mW_Nsig  for negative shifts W = X,Y,Z, && N = 1,2,3,4,5 
+    else plus_or_minus = 1;						//	DUNE?D_pW_Nsig  for negative shifts W = X,Y,Z, && N = 1,2,3,4,5
+    // find how many sigma shift will be
+    if(location.find("1sig") != std::string::npos) nsigma = 1*plus_or_minus;
+    if(location.find("2sig") != std::string::npos) nsigma = 2*plus_or_minus;
+    if(location.find("3sig") != std::string::npos) nsigma = 3*plus_or_minus;
+    if(location.find("4sig") != std::string::npos) nsigma = 4*plus_or_minus;
+    if(location.find("5sig") != std::string::npos) nsigma = 5*plus_or_minus;
+    // Load in detector postions
+    if(location.find("DUNEND") != std::string::npos){ // see if one can simplify ND, FD shifts via https://stackoverflow.com/questions/2340281/check-if-a-string-contains-a-string-in-c
+      detx = DUNEND_x;    dety = DUNEND_y;    detz = DUNEND_z;
+      detdx = DUNEND_dx;    detdy = DUNEND_dy;    detdz = DUNEND_dz;
+    }
+    if(location.find("DUNEFD") != std::string::npos){ // see if one can simplify ND, FD shifts via https://stackoverflow.com/questions/2340281/check-if-a-string-contains-a-string-in-c
+      detx = DUNEFD_x;    dety = DUNEFD_y;    detz = DUNEFD_z;    
+      detdx = DUNEFD_dx;    detdy = DUNEFD_dy;    detdz = DUNEFD_dz;
+    }
+    // Now shift the required positon    
+    if(location.find("pX") != std::string::npos || location.find("mX") != std::string::npos) detx += detdx*nsigma; 
+    if(location.find("pY") != std::string::npos || location.find("mY") != std::string::npos) dety += detdy*nsigma; 
+    if(location.find("pZ") != std::string::npos || location.find("mZ") != std::string::npos) detz += detdz*nsigma; 
+  }// end if(location.find("sig") != std::string::npos)    
+  
   // Otherwise Set detector coordinates based on requested detector location
-  if(location=="DUNEND") {
-    detx = 0.0;
-    dety = 0.0;
-    detz = 57400.0;
+  if(location=="DUNEND") {	//detx = 0.0;    dety = 0.0;    detz = 57400.0;
+    detx = DUNEND_x;
+    dety = DUNEND_y;
+    detz = DUNEND_z;
   }
 
-  else if(location=="DUNEFD") {
-    detx = 0.0;
-    dety = 0.0;
-    detz = 129700000.0;
+  else if(location=="DUNEFD") {    //detx = 0.0;    dety = 0.0;    detz = 129700000.0;
+    detx = DUNEFD_x;
+    dety = DUNEFD_y;
+    detz = DUNEFD_z;
   }
 
   // Otherwise Set detector coordinates based on requested detector location
   if(location=="DUNEND_X20cm") {
-    detx = 20.0;
-    dety = 0.0;
-    detz = 57400.0;
+    detx = DUNEND_x + 20.0;
+    dety = DUNEND_y;
+    detz = DUNEND_z;	//57400.0;
   }
 
   // Otherwise Set detector coordinates based on requested detector location
   if(location=="DUNEND_X30cm") {
-    detx = 30.0;
-    dety = 0.0;
-    detz = 57400.0;
+    detx = DUNEND_x + 30.0;
+    dety = DUNEND_y;
+    detz = DUNEND_z;
   }
 
-  detectorname = location;
+  // Systematic Uncertainty tools. Engeneering uncert is 25 mm for ND, 21 m for FD... 25 mm seems way too accurate/small, but whatever. Units are in CM -Pierce Weatherly
+  // positive x DUNEND
+  /*
+  if(location=="DUNEND_pX_1sig") {    detx = 2.5;     dety = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_pX_2sig") {    detx = 5.0;     dety = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_pX_3sig") {    detx = 7.5;     dety = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_pX_4sig") {    detx = 10.0;     dety = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_pX_5sig") {    detx = 12.5;     dety = 0.0;     detz = 57400.0;  }
+  // negative x DUNEND
+  if(location=="DUNEND_mX_1sig") {    detx = -2.5;     dety = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_mX_2sig") {    detx = -5.0;     dety = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_mX_3sig") {    detx = -7.5;     dety = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_mX_4sig") {    detx = -10.0;     dety = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_mX_5sig") {    detx = -12.5;     dety = 0.0;     detz = 57400.0;  }
+  // positive y DUNEND
+  if(location=="DUNEND_pY_1sig") {    dety = 2.5;     detx = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_pY_2sig") {    dety = 5.0;     detx = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_pY_3sig") {    dety = 7.5;     detx = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_pY_4sig") {    dety = 10.0;     detx = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_pY_5sig") {    dety = 12.5;     detx = 0.0;     detz = 57400.0;  }
+  // negative y DUNEND
+  if(location=="DUNEND_mY_1sig") {    dety = -2.5;     detx = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_mY_2sig") {    dety = -5.0;     detx = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_mY_3sig") {    dety = -7.5;     detx = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_mY_4sig") {    dety = -10.0;     detx = 0.0;     detz = 57400.0;  }
+  if(location=="DUNEND_mY_5sig") {    dety = -12.5;     detx = 0.0;     detz = 57400.0;  }
+  // positive z DUNEND (assume same tolerance as x,y)
+  if(location=="DUNEND_pZ_1sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 + 2.5;  }
+  if(location=="DUNEND_pZ_2sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 + 5.0;  }
+  if(location=="DUNEND_pZ_3sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 + 7.5;  }
+  if(location=="DUNEND_pZ_4sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 + 10.;  }
+  if(location=="DUNEND_pZ_5sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 + 12.5; }
+  // negative z DUNEND (assume same tolerance as x,y)
+  if(location=="DUNEND_mZ_1sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 - 2.5;  }
+  if(location=="DUNEND_mZ_2sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 - 5.0;  }
+  if(location=="DUNEND_mZ_3sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 - 7.5;  }
+  if(location=="DUNEND_mZ_4sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 - 10.0;  }
+  if(location=="DUNEND_mZ_5sig") {    detx = 0.;     dety = 0.0;     detz = 57400.0 - 12.5;  }
 
-  std::string input_flux_dir =  "/pnfs/dune/"+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  // positive x DUNEFD
+  if(location=="DUNEFD_pX_1sig") {    detx = 2100.0;     dety = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_pX_2sig") {    detx = 4200.0;     dety = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_pX_3sig") {    detx = 6300.0;     dety = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_pX_4sig") {    detx = 8400.0;     dety = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_pX_5sig") {    detx =10500.0;     dety = 0.0;     detz = 129700000.0;  }
+  // negative x DUNEFD
+  if(location=="DUNEFD_mX_1sig") {    detx = -2100.0;     dety = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_mX_2sig") {    detx = -4200.0;     dety = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_mX_3sig") {    detx = -6300.0;     dety = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_mX_4sig") {    detx = -8400.0;     dety = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_mX_5sig") {    detx =-10500.0;     dety = 0.0;     detz = 129700000.0;  }
+  // positive y DUNEFD
+  if(location=="DUNEFD_pY_1sig") {    dety = 2100.0;     detx = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_pY_2sig") {    dety = 4200.0;     detx = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_pY_3sig") {    dety = 6300.0;     detx = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_pY_4sig") {    dety = 8400.0;     detx = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_pY_5sig") {    dety =10500.0;     detx = 0.0;     detz = 129700000.0;  }
+  // negative y DUNEFD
+  if(location=="DUNEFD_mY_1sig") {    dety = -2100.0;     detx = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_mY_2sig") {    dety = -4200.0;     detx = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_mY_3sig") {    dety = -6300.0;     detx = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_mY_4sig") {    dety = -8400.0;     detx = 0.0;     detz = 129700000.0;  }
+  if(location=="DUNEFD_mY_5sig") {    dety =-10500.0;     detx = 0.0;     detz = 129700000.0;  }
+  // positive z DUNEFD (assume same tolerance as x,y)
+  if(location=="DUNEFD_pZ_1sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 + 2100.;  }
+  if(location=="DUNEFD_pZ_2sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 + 4200.;  }
+  if(location=="DUNEFD_pZ_3sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 + 6300.;  }
+  if(location=="DUNEFD_pZ_4sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 + 8400.;  }
+  if(location=="DUNEFD_pZ_5sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 +10500.; }
+  // negative z DUNEFD (assume same tolerance as x,y)
+  if(location=="DUNEFD_mZ_1sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 - 2100.;  }
+  if(location=="DUNEFD_mZ_2sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 - 4200.;  }
+  if(location=="DUNEFD_mZ_3sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 - 6300.;  }
+  if(location=="DUNEFD_mZ_4sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 - 8400.;  }
+  if(location=="DUNEFD_mZ_5sig") {    detx = 0.;     dety = 0.0;     detz = 129700000.0 -10500.;  }
+  */
+
+  detectorname = location;
+  printf("\n\t SET Detector Location: %s\t x = %f \t y = %f \t z = %12.2f\n", location.c_str(), detx, dety, detz);
+
+//  pnfs access via root streaming is now not OK. Must switch to xrootd. June 2020 -Pierce
+  std::string input_flux_dir_fe =  "/pnfs/dune/"+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  std::string rootxdstr = "root://fndca1.fnal.gov:1094/pnfs/fnal.gov/usr/dune/";
+  std::string input_flux_dir =  rootxdstr+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+  std::cout<<"\n\t Using input directory: "<<input_flux_dir<<std::endl;
 
   if(on_grid) {
     input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
@@ -279,8 +452,8 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   }
 
   std::vector<std::string> fFileVec;
+  printf("\n\t start_index %d, n_files %d\n\n",start_index,n_files);
 
-  
   for(int i = start_index; i< start_index+n_files; i++) {
     // convert index into zero-padded string
     std::ostringstream ss_5;
@@ -291,26 +464,69 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
     std::string index_string_3 = ss_3.str();
     
     std::string flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_3+".root";
+    std::string flux_file_fe = input_flux_dir_fe + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_3+".root";
 
-    if(isDk2nu)
+    if(isDk2nu){
       flux_file = input_flux_dir + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_5+".dk2nu.root";
-    // check that the file exists and is a valid root file
-    TFile *f = new TFile(flux_file.c_str());
-    if(f->IsZombie()) {
-      std::string str = flux_file;
-      std::string str2 = "/flux/";
-      std::string str3 = "/flux/dk2nu/";
-      flux_file.replace(str.find(str2),str2.length(),str3);
-      f->Close();
-      f= new TFile(flux_file.c_str());
+      flux_file_fe = input_flux_dir_fe + "g4lbne_"+version+"_"+physics_list+"_"+macro+"_"+current+"_"+index_string_5+".dk2nu.root";
     }
-    if (!f->IsZombie())
-      fFileVec.push_back(flux_file.c_str());
-  }
+    if(i==start_index)  std::cout<<"\n\t First File: "<<flux_file<<std::endl<<std::endl;
 
-  //set number of pot per file !!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  //
+    //----------------------------------------------------------------------
+    //----------------------------------------------------------------------
+    // check that the file exists and is a valid root file
+    //----------------------------------------------------------------------
+    //----------------------------------------------------------------------
+    file_exists = true;
+    is_zombie = false;
+    TFile *f;
+    if(on_grid){
+      f = new TFile(flux_file.c_str());
+      if(f->IsZombie()) {	// WAS:    if(f->IsZombie()) {
+      	std::string str = flux_file;
+      	std::string str2 = "/flux/";
+      	std::string str3 = "/flux/dk2nu/";
+      	flux_file.replace(str.find(str2),str2.length(),str3);
+      	f->Close();
+        f= new TFile(flux_file.c_str());
+      }
+      if (!f->IsZombie())      fFileVec.push_back(flux_file.c_str());      
+    }// done with on grid
+    else{
+      file_exists = fexists( flux_file_fe.c_str() ); // First, check if the file exists before using xrootd, otherwise, if it doesn't exsit, everything crashes, even if you try to use IsZombie.
+      if(!file_exists){
+	std::string str = flux_file;
+      	std::string str2 = "/flux/";
+      	std::string str3 = "/flux/dk2nu/";
+      	flux_file.replace(str.find(str2),str2.length(),str3);
+      	flux_file_fe.replace(str.find(str2),str2.length(),str3);
+	file_exists = fexists( flux_file_fe.c_str() );
+      }
+      if(!file_exists){
+         printf("\n\t\tFile %d opened\t Exists (for off grid)? %s",i, (file_exists)?"YES":"NO");
+      }else{
+      // Now open the file
+	f = TFile::Open(flux_file.c_str());	// Update to use XROOTD protocol    
+	is_zombie = f->IsZombie();
+        printf("\n\t\tFile %d opened\t Exists (for off grid)? %s",i, (file_exists)?"YES":"NO");
+     // done with trying to determine if root file is a good file that exists. Add to fFileVec if it is good
+ 	if(!is_zombie) fFileVec.push_back(flux_file.c_str());
+	else printf("\t File Is Zombie (%s)",is_zombie?"True":"False");
+      }
+    }// done with not on grid with xrootd
+    printf("\t\tFile %d check Complete\n",i);
+  }//  for(int i = start_index; i< start_index+n_files; i++)
+  printf("\n\t %u Good Files\n",fFileVec.size() );
+  
+    //----------------------------------------------------------------------
+    //----------------------------------------------------------------------
+    //set number of pot per file !!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    //----------------------------------------------------------------------
+    //----------------------------------------------------------------------
   fTotalPOT  = potperfile*(double)fFileVec.size();
+  nfiles     = (int)fFileVec.size();
+  potinfile  = potperfile;
+  all_pots   = fTotalPOT;
 
   //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   //set the filename prefix for saving histogram plots 
@@ -355,6 +571,17 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
    }
 
    Init(fChain);
+#ifdef READ_META
+  // Add Meta TTree Read
+  if(isDk2nu){
+   fChainMeta = new TChain("dkmetaTree");
+   for(std::vector<std::string>::const_iterator sit = fFileVec.begin(); sit != fFileVec.end(); ++sit)
+   {
+     fChainMeta -> Add(sit -> c_str());  // Really, I only want the pots varialbe from the Meta Tree
+   }
+   InitMeta(fChainMeta);
+  }
+#endif
 
    // initialize random numbers used for oscillation calculations
    rand3 = new TRandom3(0); 
@@ -478,6 +705,14 @@ void eventRates::Init(TTree *tree)
    }
    Notify();
 }
+
+#ifdef READ_META
+void eventRates::InitMeta(TTree *tree)
+{
+	fChainMeta->SetBranchAddress("pots",&potinfile);
+        fChainMeta->GetEntry(0);
+}//end InitMeta
+#endif
 
 Bool_t eventRates::Notify()
 {
