@@ -16,7 +16,10 @@
 ##			  Single macro file copied to dcache (pnfs) now,
 ##			  and the run & seed are assigned in the macro file
 ##		  	  via sed after copying the macro file during runtime on the grid.
-##			  Alcove histogram files are automatically turned off.
+##			  Alcove histogram files are automatically turned on.
+##
+## 20201130: P Weatherly) Update to make xrootd work on grid.
+##				Search: 'Make enviornment script for grid so xrootd voms doesn't break on grid running'
 ##
 ###################################################
 
@@ -89,10 +92,9 @@ parser.add_option("-e","--test",dest="xtest",action="store_true",help="Option fo
 parser.add_option("-P","--ppfx_options",dest="ppfx_options",action="store_true",
 		  help="Create ppfx ntuples parallely with g4lbnf",default=False)
 parser.add_option("-M","--MODE",dest="MODE",help="specify the setup mode for ppfx (REF or OPT)",default="NA")
-#			If you want alcove histogram files, use -c True or --alcoves True
-parser.add_option("-c","--alcoves",dest="alcoves",action="store_true",help="Option for generating nu flux histos restricted to muon alcoves.",default=False)
+parser.add_option("-c","--alcoves",dest="alcoves",action="store_true",help="Option for generating nu flux histos restricted to muon alcoves.",default=True)
 parser.add_option("--no_absorber_gdml",dest="no_inc_absorber_gdml",action="store_true",
-                  help="Don't include muon alcove gdml file. Set to false. Program will include MuAlcove GDML arguments in output macro unless --no_muon_alcove_gdml False is explicitly used",
+                  help="Don't include muon alcove gdml file. Set to false. Program will include MuAlcove GDML arguments in output macro unless --no_muon_alcove_gdml True is explicitly used",
                   default=False)
 
 (options, args) = parser.parse_args()
@@ -108,7 +110,7 @@ if options.output_dir.find("$USER")>=0:
 # Determine G4LBNE Version
 #
 ###################################################
-version="v3r5p7"
+version="v3r5p6"
 
 ###################################################
 #
@@ -148,9 +150,12 @@ if options.ppfx_options:
 
 
 g4lbne_setup=options.g4lbne_dir+"/setups/setup_g4lbne_cvmfs.sh"
+g4lbne_setup_on_grid=options.g4lbne_dir+"/setups/setup_g4lbne_cvmfs_on_grid_for_"+options.mode+"_"+options.macro+".sh"
 if not os.path.exists(g4lbne_setup):
     print "ERROR: I can't find a g4lbne setup script at "+g4lbne_setup
     sys.exit()
+
+
 
 macro_template = options.macro_dir+"/"+options.macro+".mac"
 if options.macro.startswith("Optimizations"):
@@ -185,9 +190,6 @@ if options.notuples:
     print "Will only write histogram output -- no ntuples"
 if options.alcoves:
     print "Will also generate flux histos restricted to muon alcoves"
-else:
-    print "Will NOT generate flux histos restricted to muon alcoves. Use -c True or --alcoves True to include."
-
 
 ###################################################
 #
@@ -324,6 +326,27 @@ temp_dir = " "
 if not options.interactive:
     temp_dir = "$_CONDOR_SCRATCH_DIR/"
 
+
+###################################################
+#
+# Make enviornment script for grid so xrootd voms doesn't break on grid running
+#
+###################################################
+if not options.interactive:
+	old_envf = open(g4lbne_setup)
+	if os.path.exists(g4lbne_setup_on_grid):
+	  os.remove(g4lbne_setup_on_grid)
+	new_envf = open(g4lbne_setup_on_grid,'w')
+	for s in old_envf.xreadlines():
+		if s.find("kx509")>=0:
+		  new_envf.write("# "+s);
+		elif s.find("voms-proxy-init -rfc")>=0:			#if s.find("voms-proxy-init -rfc -valid 196:00 -noregen -voms dune:/dune/Role=Analysis")
+		  new_envf.write("# "+s);
+		else:
+		  new_envf.write(s);
+	new_envf.close();
+        os.chmod(g4lbne_setup_on_grid,0777);
+
 ###################################################
 #
 # Make a tar file of the user's executable, setup area
@@ -342,6 +365,8 @@ if ifdh_s.ls(executable_file,0):                        #if os.path.exists(execu
         ifdh_s.rm(executable_file)                      #       os.remove(executable_file)
 os.system("ifdh cp local_install.tar.gz "+executable_file)      #os.system("cp local_install.tar.gz "+executable_file)
 os.remove("local_install.tar.gz")                       # local, non-pnfs file, fine to use os.remove
+os.remove(g4lbne_setup_on_grid)	# Can I remove the file? -Pi
+
 
 ###################################################
 #
@@ -463,7 +488,8 @@ if 1>0:
 	wrapper.write("source "+g4lbne_setup+" \n\n")
                 
     else:
-	    local_g4lbne_setup = "setups/"+os.path.basename(g4lbne_setup)
+	    local_g4lbne_setup = "setups/"+os.path.basename(g4lbne_setup_on_grid)		# was:   local_g4lbne_setup = "setups/"+os.path.basename(g4lbne_setup)  #Changed because xrootd enviornment breaks on grid if included in setup script.
+
             local_ppfx_setup = "ppfx/"+os.path.basename(ppfx_setup)
 	    local_tar_path = "$_CONDOR_SCRATCH_DIR/"+os.path.basename(executable_file)
 	    wrapper.write("source /cvmfs/fermilab.opensciencegrid.org/products/common/etc/setups \n\n")
