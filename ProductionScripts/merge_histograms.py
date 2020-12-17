@@ -254,7 +254,7 @@ parser.add_option("-o", "--output_dir", dest="output_dir",
                   help="Output directory", default="/dune/data/users/$USER/fluxfiles/g4lbne")
 #parser.add_option("-l","--location",dest="location",help="detector location",default="LBNEFD")
 parser.add_option("-l","--location",dest="location",help="detector location",default="DUNEFD")
-parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r5p6")
+parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r5p7")
 # Added options to test input, force I/O directories directly. 
 parser.add_option("-t","--test",dest="test",help="test script input only (True)",default=False)
 
