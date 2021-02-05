@@ -900,21 +900,65 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
    fPlacementHandler->PlaceFinal(G4String("DecayPipeOuterWall"), vDecayPipe);
    fPlacementHandler->PlaceFinal(G4String("DecayPipeWall"), vDecayPipe);
    fPlacementHandler->PlaceFinal(G4String("DecayPipeVolume"), vDecayPipe);
+
+
+
+   
+   // Decay pipe magnetic field
+
+   //G4cout << "Just to be sure the value is " << fPlacementHandler->GetApplyDecayPipeMagneticField()  << G4endl;
+  
+
+   //G4cout << "The scale factor for decay pipe magnetic field tune " << fPlacementHandler->GetDecayPipeMagneticFieldScale() << G4endl;
+
+   if (fPlacementHandler->GetApplyDecayPipeMagneticField()) {
+
+     //G4cout << "And Im in here "<< G4endl;
+
+     LBNEMagneticFieldDecayPipe *fieldDecayPipe = new LBNEMagneticFieldDecayPipe(); 
+     G4FieldManager* FieldMngr = new G4FieldManager(fieldDecayPipe);
+     FieldMngr->SetDetectorField(fieldDecayPipe); //set the field                                                                                        
+     FieldMngr->CreateChordFinder(fieldDecayPipe); //create the objects which calculate the trajectory  
+     const LBNEVolumePlacementData *plDCV =                                                                                                              
+       fPlacementHandler->Find("FieldDecayPipe", "DecayPipeVolume", "DetectorConstruction");                                                             
+     plDCV->fCurrent->SetFieldManager(FieldMngr,true); //attach the local field to logical volume      
+   }
+
+   /*
+     LBNEMagneticFieldDecayPipe *fieldDecayPipe = new LBNEMagneticFieldDecayPipe(true);
+
+     G4FieldManager* FieldMngr = new G4FieldManager(fieldDecayPipe); //create a local field                                                  
+     FieldMngr->SetDetectorField(fieldDecayPipe); //set the field                                                                            
+     FieldMngr->CreateChordFinder(fieldDecayPipe); //create the objects which calculate the trajectory                                       
+     const LBNEVolumePlacementData *plDCV =
+       fPlacementHandler->Find("FieldDecayPipe", "DecayPipeVolume", "DetectorConstruction");
+     plDCV->fCurrent->SetFieldManager(FieldMngr,true); //attach the local field to logical volume           
+   */
+
+
+
+
+
+
+
     //
     // March 2015: Milind Diwan suggested to install a wire down the beam pipe. 
     //
+
+
+   /*
     if (std::abs(fPlacementHandler->GetCurrentMilindWire()) > 1.0e-6) {
     
       LBNEMagneticFieldDecayPipe *fieldDecayPipe = new LBNEMagneticFieldDecayPipe(false); // we use the horn field
-      fieldDecayPipe->SetWireCurrent(fPlacementHandler->GetCurrentMilindWire());
-      fieldDecayPipe->SetWireRadius(fPlacementHandler->GetRadiusMilindWire());
+      //fieldDecayPipe->SetWireCurrent(fPlacementHandler->GetCurrentMilindWire());
+      //fieldDecayPipe->SetWireRadius(fPlacementHandler->GetRadiusMilindWire());
       G4FieldManager* aFieldMgr3 = new G4FieldManager(fieldDecayPipe); //create a local field		 
       aFieldMgr3->SetDetectorField(fieldDecayPipe); //set the field 
       aFieldMgr3->CreateChordFinder(fieldDecayPipe); //create the objects which calculate the trajectory
       const LBNEVolumePlacementData *plDCV =
                  fPlacementHandler->Find("FieldDecayPipe", "DecayPipeVolume", "DetectorConstruction");
        plDCV->fCurrent->SetFieldManager(aFieldMgr3,true); //attach the local field to logical volume
-    }
+       }*/
     
    //Define geometry absorber from /LBNE/det/ConstructSimpAbsorber true/false option
    if (!fConstructLBNFNano) { 

@@ -731,6 +731,8 @@ private:
   G4double fDecayPipeWallThick;
   G4double fDecayPipeLongPosition; 
   G4String fDecayPipeGas;
+  G4bool fApplyDecayPipeMagneticField;
+  G4double fDecayPipeMagneticFieldScale;
   
   G4double fWaterLayerThickInHorns;
   G4double fHorn1Length; 
@@ -1285,7 +1287,13 @@ public:
    
   inline bool GetRemoveDecayPipeSnout() const {return fRemoveDecayPipeSnout;}
   inline void SetRemoveDecayPipeSnout(bool t) { fRemoveDecayPipeSnout = t;}
-  
+
+  inline void SetApplyDecayPipeMagneticField(bool t){ fApplyDecayPipeMagneticField = t;}
+  inline bool GetApplyDecayPipeMagneticField() const { return fApplyDecayPipeMagneticField;}
+
+  inline void SetDecayPipeMagneticFieldScale(double r) {fDecayPipeMagneticFieldScale = r;}
+  inline double GetDecayPipeMagneticFieldScale() const {return fDecayPipeMagneticFieldScale;}
+
   inline double GetRadiusMilindWire() const {return fRadiusMilindWire;}
   inline void SetRadiusMilindWire(double r) { fRadiusMilindWire = r;}
   inline double GetCurrentMilindWire() const {return fCurrentMilindWire;}

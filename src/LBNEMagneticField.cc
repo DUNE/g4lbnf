@@ -1,4 +1,4 @@
-//----------------------------------------------------------------------
+//----------------------------c------------------------------------------
 //LBNEMagneticField 
 // $Id
 //----------------------------------------------------------------------
@@ -476,17 +476,37 @@ LBNEMagneticFieldHorn::~LBNEMagneticFieldHorn() {
 //
 // Decay pipe field.. 
 //
-LBNEMagneticFieldDecayPipe::LBNEMagneticFieldDecayPipe(bool isToroidal) : 
-isToroid(isToroidal),
-fWireCurrent(0.),
-fWireRadius(0.)
+LBNEMagneticFieldDecayPipe::LBNEMagneticFieldDecayPipe()  
 {
+  
 }
-void LBNEMagneticFieldDecayPipe::GetFieldValue(const double Point[3],double *Bfield) const
+
+LBNEMagneticFieldDecayPipe::~LBNEMagneticFieldDecayPipe(){;}
+
+/*LBNEMagneticFieldDecayPipe::LBNEMagneticFieldDecayPipe(bool isToroidal) :
+  isToroid(isToroidal),
+  fWireCurrent(0.),
+  fWireRadius(0.)
+{
+}*/
+void LBNEMagneticFieldDecayPipe::GetFieldValue(const double Point[3], double *Bfield) const
 {
 
+  const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
+  static bool first = true;
+
+  //Average values measured by J. Hylen 2003: Z=beam dir, X=beam left, Y=Up for NuMi
+  //This is a placeholder for the LBNF decay pipe magnetic field values. Later measured values for LBNF will need to be put in.
+                                                       
+  Bfield[0] = 0.1*CLHEP::gauss*aPlacementHandler->GetDecayPipeMagneticFieldScale();
+  Bfield[1] = -0.3*CLHEP::gauss*aPlacementHandler->GetDecayPipeMagneticFieldScale();
+  Bfield[2] = -0.07*CLHEP::gauss*aPlacementHandler->GetDecayPipeMagneticFieldScale();
+
+  //std::cerr << " LBNEMagneticFieldDecayPipe::GetFieldValue X= "<<Bfield[0] << " LBNEMagneticFieldDecayPipe::GetFieldValue Y= "<<Bfield[1]<<" LBNEMagneticFieldDecayPipe::GetFieldValue Z= "<<Bfield[2]<<std::endl;
   
-   G4double current = fWireCurrent/CLHEP::ampere/1000.;
+  if ( first )  first = false;
+    
+  /* G4double current = fWireCurrent/CLHEP::ampere/1000.;
    for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
 //
 // No misalignement of this wire..
@@ -498,7 +518,9 @@ void LBNEMagneticFieldDecayPipe::GetFieldValue(const double Point[3],double *Bfi
    Bfield[0] = -magBField*Point[1]/r;
    Bfield[1] = magBField*Point[0]/r;
    
-//   std::cerr << " LBNEMagneticFieldWire::GetFieldValue Z " << Point[2] 
-//             << " current " << current << " r " << r << " magfield " << magBField << std::endl;
+   std::cerr << " LBNEMagneticFieldWire::GetFieldValue Z " << Point[2] 
+             << " current " << current << " r " << r << " magfield " << Bfield[1] << std::endl;
+  */
+
    
 }

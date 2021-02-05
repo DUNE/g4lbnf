@@ -72,6 +72,8 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fRemoveDecayPipeSnout = false; // By default, we have the decay pipe snout, but 
                                   // if we optimize the Horn 1/2, then we may not have room for it. 
 				  // We simplify our life by removing temporarely. See G4UI card of the same name. 
+   fApplyDecayPipeMagneticField = false;
+   fDecayPipeMagneticFieldScale = 1.0; // No units
    fUseHorn1Polycone = false; // By default, we still use the NuMI Horn1 
                               // It's mother is now a Polycone, but the inner conductor 
 			      // is still based on the set of equation froun in drawing 36309x 
@@ -86,6 +88,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fHorn1RadiusBigEnough = false; // To fully contain (~ 1 m. long) the target.  October 2014: a rather stale command...
                                   // No longer recommended for use. 
    fUseRALTGTv1 = false;
+   
    
    //
    // Ferbuary 2017:  Alberto would like to re-run the CDR Optim 2015 case.  We install a new switch, in principle, 
@@ -360,7 +363,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fPlugMaterial = std::string("GraphiteBaffle"); 
    // Default file name forthe GDML file describing the Hadron generator. 
 //
-// Ad the decay pipe snout info, this is not very long... 
+// Add the decay pipe snout info, this is not very long... 
 //
 // Old NuMI definition 
 //   fDecayPipeLongPosition = 17.3*CLHEP::m; // Tentatively fixzed!!! See "Location Plans and List of Drawing, LBNE CD1 review, CDR-30" 
@@ -414,10 +417,11 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 
 // August 2015: restore it, even with Polycone Horns..
    
-   fRadiusMilindWire = 0.;
-   fCurrentMilindWire = 0.;
+   //fRadiusMilindWire = 0.;
+   //fCurrentMilindWire = 0.;
 
    fWriteGDMLFile = false;
+   
 
 //
 // Octobre 2015, John LoSecco, P.L.  
@@ -3049,6 +3053,8 @@ LBNEVolumePlacementData*
 	                         info.fParams[2]/2., 0., 360.0*CLHEP::degree);
         info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("DecayPipeGas"), volumeName);
     }
+
+
      if (name == G4String("DecayPipeSnout")) {
 	LBNERunManager *pRunManager=static_cast<LBNERunManager*> (LBNERunManager::GetRunManager());
         const LBNEDetectorConstruction *pDet = 
@@ -3076,7 +3082,7 @@ LBNEVolumePlacementData*
 	std::cerr << " Z Position  of the snout window " << info.fPosition[2] << std::endl;
 	// the last number deduced from drawing 2251.000-ME-487107, right side (Scale 1/4 ) Correct within an inch 
 	// or so 
-    }
+     }
 
   } // End if decay pipe. 
   fSubVolumes.insert(std::pair<G4String, LBNEVolumePlacementData>(name, info));

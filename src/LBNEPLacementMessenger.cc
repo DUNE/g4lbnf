@@ -74,6 +74,21 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    fDecayPipeGas->SetDefaultValue (G4String("Helium"));
    fDecayPipeGas->AvailableForStates(G4State_PreInit);
    }
+   {
+   fApplyDecayPipeMagneticField = new G4UIcmdWithABool("/LBNE/det/ApplyDecayPipeMagneticField", this);
+   fApplyDecayPipeMagneticField->SetGuidance("Apply magnetic field  Bx=0.1, By=-0.3, Bz=-0.07 gauss - on/off");
+   fApplyDecayPipeMagneticField->SetParameterName("ApplyDecayPipeMagneticField",true);
+   bool value = volP->GetApplyDecayPipeMagneticField(); //defined in LBNEVolumePlacements.hh 
+   fApplyDecayPipeMagneticField->SetDefaultValue(value);
+   }
+
+   {
+     fDecayPipeMagneticFieldScale = new G4UIcmdWithADouble("/LBNE/det/DecayPipeMagneticFieldScale", this);
+     G4String guidance("A unitless scale parameter to tune up decay pipe magnetic field set by default to 1\n  ");
+     fDecayPipeMagneticFieldScale->SetGuidance(guidance);
+     fDecayPipeMagneticFieldScale->SetParameterName("DecayPipeMagneticFieldScale",true);
+     fDecayPipeMagneticFieldScale->SetDefaultValue(1.0);
+   }
 
    fWaterLayerThickInHorn  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/waterThickInHorn",this);
    fWaterLayerThickInHorn->SetGuidance("Water Thicknes on the inner conductor of the horn");
@@ -924,7 +939,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    //
    // March 2015: Adding a wire all the way down the beam pipe. 
    //
-   {
+   /*{
      fRadiusMilindWire =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/MillindWireRadius", this);
      G4String guidance("Set the radius of the write that runs down the beam pipe.     \n  ");
      fRadiusMilindWire->SetGuidance(guidance);
@@ -933,8 +948,8 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fRadiusMilindWire->SetDefaultValue(value);
      fRadiusMilindWire->SetDefaultUnit ("mm");
      fRadiusMilindWire->SetUnitCandidates ("mm cm");
-   }
-   {
+     }*/
+   /*{
      fCurrentMilindWire =  new G4UIcmdWithADoubleAndUnit("/LBNE/det/MillindWireCurrent", this);
      G4String guidance("Set the Current of the write that runs down the beam pipe.     \n  ");
      fCurrentMilindWire->SetGuidance(guidance);
@@ -943,7 +958,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fCurrentMilindWire->SetDefaultValue(value);
      fCurrentMilindWire->SetDefaultUnit ("A");
      fCurrentMilindWire->SetUnitCandidates ("A");
-   }
+     }*/
    // January 2016: Make writing out a gdml file easier:
    {
      fWriteGDMLFile = new G4UIcmdWithABool("/LBNE/det/WriteGDMLFile", this);
@@ -1355,6 +1370,14 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    }
    if (command == fDecayPipeGas) {
      volP->SetDecayPipeGas(newValue);
+   }
+   if (command == fApplyDecayPipeMagneticField) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetApplyDecayPipeMagneticField(cmdWD->GetNewBoolValue(newValue));
+   }
+   if (command == fDecayPipeMagneticFieldScale) {
+     G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+     volP->SetDecayPipeMagneticFieldScale(cmdWD->GetNewDoubleValue(newValue));
    }
    if (command == fHorn1Length) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
@@ -1915,10 +1938,10 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    }
    //
    // Milind Wire in the decay pipe.. 
-    if (command == fRadiusMilindWire) {
-     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
-     volP->SetRadiusMilindWire(cmdWD->GetNewDoubleValue(newValue));
-   }
+   //if (command == fRadiusMilindWire) {
+   //G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+   //volP->SetRadiusMilindWire(cmdWD->GetNewDoubleValue(newValue));
+   //}
     if (command == fCurrentMilindWire) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetCurrentMilindWire(cmdWD->GetNewDoubleValue(newValue));
