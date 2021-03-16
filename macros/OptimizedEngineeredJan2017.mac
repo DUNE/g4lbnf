@@ -13,6 +13,8 @@
 # 
 #/LBNE/det/Use1p2MW True
 /LBNE/det/UseConceptDesignOptimEngineered True
+/LBNE/det/UseSimpleCylindricalTarget True
+/LBNE/det/UseRALTGTv1 True
 #
 /LBNE/det/seHornCurrent 293 kA
 #
@@ -31,6 +33,23 @@
 # Allows the RunID, which is included in the
 # output file name(s), to be set at runtime.
 #
+
+/event/verbose 0
+/tracking/verbose 0
+
+/vis/open HepRepXML
+#/vis/heprep/addPointAttributes
+/vis/heprep/appendGeometry False
+/vis/scene/create G4Data_trial.heprep
+/vis/scene/add/volume
+#/vis/scene/create
+##
+
+
+#/vis/scene/add/trajectories
+/vis/sceneHandler/attach
+/vis/viewer/flush
+
 /LBNE/run/SetSelectionByImportanceWeight True
 /LBNE/run/setRunID 11
 /LBNE/rndm/setRndmSeed 11
@@ -39,7 +58,7 @@
 # many particles(protons) to use during the simulation. To be consistent 
 # with past neutrino ntuples each run uses 500000 or 100000 protons
 #
-/LBNE/run/NEvents 5000
+/LBNE/run/NEvents 2
 
 /LBNE/output/OutputNtpFileName test2_100k_B
 /LBNE/output/CreateDk2NuOutput True
