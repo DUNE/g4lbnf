@@ -395,7 +395,7 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateDoubleTargetVol(const G4Str
 	double L = 990.0*CLHEP::mm;
 	double halfL = 0.5*L;
 
-	std::cout<<"First target core length = "<<L<<std::endl;
+	std::cout<<"First target core length = "<<L<<", radius = "<<radius<<std::endl;
 
 	double dz = 0.5*(L - tubeL);
 
@@ -626,7 +626,7 @@ LBNEVolumePlacementData* LBNEVolumePlacements::CreateDoubleTargetVol(const G4Str
 	double L = fTarget2Length; // 980.0*CLHEP::mm;
 	double halfL = 0.5*L;
 	
-	std::cout<<"Second target core length = "<<L<<std::endl;
+	std::cout<<"Second target core length = "<<L<<", radius = "<<radius<<std::endl;
 
 	G4Tubs* aTube = new G4Tubs(volName, 0.0, radius, halfL, 0.0, 360.0*CLHEP::deg);
 

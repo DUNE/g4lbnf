@@ -1223,6 +1223,22 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    }
 
    {
+     fUseStandardEngHornB = new G4UIcmdWithABool("/LBNE/det/UseStandardEngHornB", this);
+     G4String guidance("Use standardized Horn B\n");
+     fUseStandardEngHornB->SetGuidance(guidance);
+     fUseStandardEngHornB->SetParameterName("UseStandardEngHornB", true);
+     fUseStandardEngHornB->SetDefaultValue(false);
+   }
+
+   {
+     fUseStandardEngHornC = new G4UIcmdWithABool("/LBNE/det/UseStandardEngHornC", this);
+     G4String guidance("Use standardized Horn C\n");
+     fUseStandardEngHornC->SetGuidance(guidance);
+     fUseStandardEngHornC->SetParameterName("UseStandardEngHornC", true);
+     fUseStandardEngHornC->SetDefaultValue(false);
+   }
+
+   {
      // This is only used if the standardized Horn (B) design is enabled
      fUseStandardHornBStriplines = new G4UIcmdWithABool("/LBNE/det/UseStandardHornBStriplines", this);
      G4String guidance("Use Horn B striplines for the standardized engineering design\n");
@@ -2277,6 +2293,20 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        volP->SetInstallDownstTargetSupport(false);
        
      }
+   }
+
+   if (command == fUseStandardEngHornB) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseStandardEngHornB(val);
+     if (val) {volP->PreparePolyconForConceptHornB();}
+   }
+
+   if (command == fUseStandardEngHornC) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     const bool val = cmdWD->GetNewBoolValue(newValue);
+     volP->SetUseStandardEngHornC(val);
+     if (val) {volP->PreparePolyconForConceptHornC();}
    }
 
    if (command == fUseStandardHornBStriplines) {

@@ -1,0 +1,97 @@
+# Example macro for the RAL 2 m double target
+
+# Start with the conceptual (TDR) 3-horn focusing system
+/LBNE/det/UseConceptDesignOptimEngineered True
+
+# Several flags need to be set owing to how various volumes are
+# created, e.g. the bafflet. Would need source code rearranging
+# in LBNEVolumePlacements(Add) to simplify this
+
+/LBNE/det/UseSimpleCylindricalTarget True
+/LBNE/det/Use1p2MWSmallTgt False
+/LBNE/det/UseRALTGTv1 True
+/LBNE/det/InstallDownstTargetSupport False
+
+# Double target inside horn A (without upstream cone)
+/LBNE/det/DoubleRALTgt True
+
+# Target 1 has a fixed (hardcoded) length of 99 cm. See "TargetCore1"
+# from CreateDoubleTargetVol() in src/LBNFDoubleTarget.cc
+# Set target 2 length to give a total length of 2 m
+/LBNE/det/Target2Length 1010.000 mm
+# Target 1 and 2 radius. Max = 14.5 mm owing to "TargetInContainer1"
+/LBNE/det/RALTargetRadius 8.0 mm
+
+# Use standardized horns B and C (updated from TDR design)
+/LBNE/det/UseStandardEngHornB True
+/LBNE/det/UseStandardEngHornC True
+# Enable horn B and C striplines along with their B fields
+/LBNE/det/UseStandardHornBStriplines True
+/LBNE/det/UseHornBStriplineField True
+/LBNE/det/UseStandardHornCStriplines True
+/LBNE/det/UseHornCStriplineField True
+
+# Set the horn B and C focal points
+/LBNE/det/HornBFocalZPos 2957.0 mm
+/LBNE/det/HornCFocalZPos 17477.0 mm
+
+# Horn current
+/LBNE/det/seHornCurrent 293 kA
+
+# Construct geometry
+/LBNE/det/construct
+/run/initialize
+
+# Define proton beam
+/LBNE/generator/beamSigmaX 2.667 mm
+/LBNE/generator/beamSigmaY 2.667 mm
+/LBNE/primary/protonMomentum 120.0 GeV
+
+# Other run parameters
+/event/verbose 0
+/tracking/verbose 0
+/LBNE/run/SetSelectionByImportanceWeight True
+/LBNE/run/setRunID 1
+/LBNE/rndm/setRndmSeed 23
+/LBNE/run/NEvents 10
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName AA_Dk2nu
+/LBNE/output/OutputNtpFileName output
+
+# Geometry y-z plots
+# Horn A
+/vis/wormPlot/xAxis 0.0 0.0 1.0
+/vis/wormPlot/yAxis 0.0 1.0 0.0
+/vis/wormPlot/xMin -30.0 cm
+/vis/wormPlot/xMax 250.0 cm
+/vis/wormPlot/yMin -30.0 cm
+/vis/wormPlot/yMax 30.0 cm
+/vis/wormPlot/xName "z(cm)"
+/vis/wormPlot/yName "y(cm)"
+/vis/wormPlot/createPlot geomZY_A.png
+
+# Horn B
+/vis/wormPlot/xAxis 0.0 0.0 1.0
+/vis/wormPlot/yAxis 0.0 1.0 0.0
+/vis/wormPlot/xMin 200.0 cm
+/vis/wormPlot/xMax 800.0 cm
+/vis/wormPlot/yMin -100.0 cm
+/vis/wormPlot/yMax 100.0 cm
+/vis/wormPlot/xName "z(cm)"
+/vis/wormPlot/yName "y(cm)"
+/vis/wormPlot/createPlot geomZY_B.png
+
+# Horn C
+/vis/wormPlot/xAxis 0.0 0.0 1.0
+/vis/wormPlot/yAxis 0.0 1.0 0.0
+/vis/wormPlot/xMin 1600.0 cm
+/vis/wormPlot/xMax 2000.0 cm
+/vis/wormPlot/yMin -100.0 cm
+/vis/wormPlot/yMax 100.0 cm
+/vis/wormPlot/xName "z(cm)"
+/vis/wormPlot/yName "y(cm)"
+/vis/wormPlot/createPlot geomZY_C.png
+
+/run/beamOn
+
+exit

@@ -233,6 +233,8 @@ private:
  // March 2020: updates for standardizing Horn B and C shapes, along with conic Horn A upstream
  // conductor and the 1.5 m RAL cylindrical, cantilevered graphite target
  G4UIcmdWithABool* fUseStandardEngHornDesign;
+ G4UIcmdWithABool* fUseStandardEngHornB;
+ G4UIcmdWithABool* fUseStandardEngHornC;
  G4UIcmdWithABool* fUseStandardHornBStriplines;
  G4UIcmdWithABool* fUseHornBStriplineField;
  G4UIcmdWithABool* fUseStandardHornCStriplines;
