@@ -67,7 +67,13 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   TrackingPlaneHorn2Output->SetParameterName("TrackingPlaneHorn2output",true);
   TrackingPlaneHorn2Output->SetDefaultValue (false);
   TrackingPlaneHorn2Output->AvailableForStates(G4State_Idle);
-  
+
+  TrackingPlaneHorn3Output = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneHorn3output",this);
+  TrackingPlaneHorn3Output->SetGuidance("set the tracking plane output on and off ");
+  TrackingPlaneHorn3Output->SetParameterName("TrackingPlaneHorn3output",true);
+  TrackingPlaneHorn3Output->SetDefaultValue (false);
+  TrackingPlaneHorn3Output->AvailableForStates(G4State_Idle);  
+
   TrackingPlaneDecayPipeOutput = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneDecayPipeoutput",this);
   TrackingPlaneDecayPipeOutput->SetGuidance("set the tracking plane output on and off ");
   TrackingPlaneDecayPipeOutput->SetParameterName("TrackingPlaneDecayPipeoutput",true);
@@ -215,6 +221,8 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   setDk2NuNtupleFile->SetParameterName("fileNameDk2Nu",true);
   setDk2NuNtupleFile->SetDefaultValue (G4String(""));
   setDk2NuNtupleFile->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+
 
   //Dk2Nu Output Options
 
@@ -377,6 +385,33 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   DoComputeEDepInHornsMARSCmp->SetDefaultValue(false);
   DoComputeEDepInHornsMARSCmp->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+  //----sculpted Horn1 tracking plane                                                                                                                         
+  CreateTrkPlaneH1Output = new G4UIcmdWithABool("/LBNE/output/CreateTrkPlaneH1Output",this);
+  CreateTrkPlaneH1Output->SetGuidance("Create Tracking Plane Horn 1 Output");
+  CreateTrkPlaneH1Output->SetParameterName("CreateTrkPlaneH1Output",true);
+  CreateTrkPlaneH1Output->SetDefaultValue(false);
+  CreateTrkPlaneH1Output->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+  //----sculpted Horn2 tracking plane                                                                                                                                  
+  CreateTrkPlaneH2Output = new G4UIcmdWithABool("/LBNE/output/CreateTrkPlaneH2Output",this);
+  CreateTrkPlaneH2Output->SetGuidance("Create Tracking Plane Horn 2 Output");
+  CreateTrkPlaneH2Output->SetParameterName("CreateTrkPlaneH2Output",true);
+  CreateTrkPlaneH2Output->SetDefaultValue(false);
+  CreateTrkPlaneH2Output->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+  //----sculpted Horn1 tracking plane                                                                                                                                  
+  CreateTrkPlaneH3Output = new G4UIcmdWithABool("/LBNE/output/CreateTrkPlaneH3Output",this);
+  CreateTrkPlaneH3Output->SetGuidance("Create Tracking Plane Horn 3 Output");
+  CreateTrkPlaneH3Output->SetParameterName("CreateTrkPlaneH3Output",true);
+  CreateTrkPlaneH3Output->SetDefaultValue(false);
+  CreateTrkPlaneH3Output->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+  //----sculpted Deacy piipe tracking plane                                                                                                                                   
+  CreateTrkPlaneDPOutput = new G4UIcmdWithABool("/LBNE/output/CreateTrkPlaneDPOutput",this);
+  CreateTrkPlaneDPOutput->SetGuidance("Create Tracking Plane for upstream Deacy pipe Output)");
+  CreateTrkPlaneDPOutput->SetParameterName("CreateTrkPlaneH1Output",true);
+  CreateTrkPlaneDPOutput->SetDefaultValue(false);
+  CreateTrkPlaneDPOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
 
 }
 
@@ -392,6 +427,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         PhysicsListName;
    delete         TrackingPlaneHorn1Output;
    delete         TrackingPlaneHorn2Output;
+   delete         TrackingPlaneHorn3Output;
    delete         ParticlefromTargetOutput;
    delete         ParticlefromTargetOutputASCII;
    delete         SetSelectionByImportanceWeight;
@@ -436,6 +472,10 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         DoComputeEDepInArgonGasHorns;
    delete         CreateAlcoveTrackingOutput;
    delete         DoComputeEDepInHornsMARSCmp;
+   delete         CreateTrkPlaneH1Output;
+   delete         CreateTrkPlaneH2Output;
+   delete         CreateTrkPlaneH3Output;
+   delete         CreateTrkPlaneDPOutput;
 
 }
 
@@ -487,18 +527,23 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
       
 //      LBNEData->SetSimulation(newValues);
    }
-   if (command == TrackingPlaneHorn1Output)
-   {
-     runManager->SetCreateTrkPlaneH1Output(TrackingPlaneHorn1Output->GetNewBoolValue(newValues));
-     }
-    if (command == TrackingPlaneHorn2Output)
-   {
-     runManager->SetCreateTrkPlaneH2Output(TrackingPlaneHorn2Output->GetNewBoolValue(newValues));
-     } 
-     if (command == TrackingPlaneDecayPipeOutput)
-   {
-     runManager->SetCreateTrkPlaneDPOutput(TrackingPlaneDecayPipeOutput->GetNewBoolValue(newValues));
-     }
+   //if (command == TrackingPlaneHorn1Output)
+   //{
+   //runManager->SetCreateTrkPlaneH1Output(TrackingPlaneHorn1Output->GetNewBoolValue(newValues));
+   //}
+   // if (command == TrackingPlaneHorn2Output)
+   //{
+   //runManager->SetCreateTrkPlaneH2Output(TrackingPlaneHorn2Output->GetNewBoolValue(newValues));
+   //} 
+
+   //if (command == TrackingPlaneHorn3Output)
+   // {
+   //	runManager->SetCreateTrkPlaneH3Output(TrackingPlaneHorn3Output->GetNewBoolValue(newValues));
+   // }
+   //if (command == TrackingPlaneDecayPipeOutput)
+   //{
+   //runManager->SetCreateTrkPlaneDPOutput(TrackingPlaneDecayPipeOutput->GetNewBoolValue(newValues));
+   //}
      if (command == ParticlefromTargetOutput)
    {
      runManager->SetCreateTargetOutput(ParticlefromTargetOutput->GetNewBoolValue(newValues));
@@ -731,6 +776,23 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
       const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
      ra->SetDoComputeEDepInHorns(DoComputeEDepInHornsMARSCmp->GetNewBoolValue(newValues));
    }
+
+   if (command == CreateTrkPlaneH1Output)
+     {
+       runManager->SetCreateTrkPlaneH1Output(CreateTrkPlaneH1Output->GetNewBoolValue(newValues));
+     }
+   if (command == CreateTrkPlaneH2Output)
+     {
+       runManager->SetCreateTrkPlaneH2Output(CreateTrkPlaneH2Output->GetNewBoolValue(newValues));
+     }
   
+   if (command == CreateTrkPlaneH3Output)
+     {
+       runManager->SetCreateTrkPlaneH3Output(CreateTrkPlaneH3Output->GetNewBoolValue(newValues));
+     }
+   if (command == TrackingPlaneDecayPipeOutput)
+     {
+       runManager->SetCreateTrkPlaneDPOutput(TrackingPlaneDecayPipeOutput->GetNewBoolValue(newValues));
+     }
 }
 

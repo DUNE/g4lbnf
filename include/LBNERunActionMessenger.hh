@@ -64,6 +64,7 @@ private:
    G4UIcmdWithABool*           DoComputeEDepInArgonGasHorns;
    G4UIcmdWithABool*           TrackingPlaneHorn1Output;
    G4UIcmdWithABool*           TrackingPlaneHorn2Output;
+   G4UIcmdWithABool*           TrackingPlaneHorn3Output;
    G4UIcmdWithABool*           TrackingPlaneDecayPipeOutput;
    G4UIcmdWithABool*           ParticlefromTargetOutput;
    G4UIcmdWithABool*           ParticlefromTargetOutputASCII;
@@ -108,6 +109,10 @@ private:
    G4UIcmdWithABool*           CreateTrkPlaneOutput;
    G4UIcmdWithABool*           CreateAlcoveTrackingOutput;
    G4UIcmdWithABool*           UseRealisticNearDetectorVolume;
+   G4UIcmdWithABool*           CreateTrkPlaneH1Output;
+   G4UIcmdWithABool*           CreateTrkPlaneH2Output;
+   G4UIcmdWithABool*           CreateTrkPlaneH3Output;
+   G4UIcmdWithABool*           CreateTrkPlaneDPOutput;
 
    //
 

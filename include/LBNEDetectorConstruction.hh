@@ -62,6 +62,7 @@ public:
   G4LogicalVolume* GetHadronMonitorLogical(){ return hadronMonitorLogical; }  
   G4LogicalVolume* GetHorn1PlaneLogical(){ return TrackingPlaneH1Logical;}  //Amit Bashyal
   G4LogicalVolume* GetHorn2PlaneLogical(){return TrackingPlaneH2Logical;}  //Amit Bashyal
+  G4LogicalVolume* GetHorn3PlaneLogical(){return TrackingPlaneH3Logical;} // Sudeshna Ganguly
   G4LogicalVolume* GetDecayPipePlaneLogical(){return TrackingPlaneDPLogical;}  //Amit Bashyal
   bool HasBeenConstructed() const {return fHasBeenConstructed; }
 
@@ -158,6 +159,7 @@ private:
   void LBNEDetermineTargetHallShieldingClosestApproach(G4int ii);
   void ConstructLBNEHorn1TrackingPlane(G4VPhysicalVolume* tunnel); //Amit Bashyal	
   void ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume* tunnel); //Amit Bashyal	
+  void ConstructLBNEHorn3TrackingPlane(G4VPhysicalVolume* tunnel);
   void ConstructLBNEDecayPipeTrackingPlane(G4VPhysicalVolume* tunnel); //Amit Bashyal
   G4double fTgtHallShield_closest_yplus;
   G4double fTgtHallShield_closest_yminus;
@@ -279,6 +281,7 @@ private:
   G4LogicalVolume* hadronMonitorLogical;
   G4LogicalVolume* TrackingPlaneH1Logical;
   G4LogicalVolume* TrackingPlaneH2Logical;
+  G4LogicalVolume* TrackingPlaneH3Logical;
   G4LogicalVolume* TrackingPlaneDPLogical;
   // Physical volumes
   //

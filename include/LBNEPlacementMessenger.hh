@@ -103,6 +103,11 @@ private:
   G4UIcmdWithABool* fApplyDecayPipeMagneticField;
   G4UIcmdWithADouble* fDecayPipeMagneticFieldScale;
 
+//July 9, 2021 Set distance from the end of horns to tracking planes                                                                                                             
+  G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane1;
+  G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane2;
+  G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane3;
+
 //
 // March 10-15 Placing a magnetic field inside the decay pipe.  
 // Assuming coming from a wire. Suggested by Millind Diwan 
@@ -248,6 +253,7 @@ private:
  G4UIcmdWithADoubleAndUnit* fHornCFocalZPos;
  G4UIcmdWithABool* fUseHorn1TrackingPlane;
  G4UIcmdWithABool* fUseHorn2TrackingPlane;
+ G4UIcmdWithABool* fUseHorn3TrackingPlane;
     
 };
 #endif

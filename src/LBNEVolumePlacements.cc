@@ -74,6 +74,10 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
 				  // We simplify our life by removing temporarely. See G4UI card of the same name. 
    fApplyDecayPipeMagneticField = false;
    fDecayPipeMagneticFieldScale = 1.0; // No units
+   fDistanceTrkPlane1 = 2.0; //cm  
+   fDistanceTrkPlane2 = 2.0; //cm 
+   fDistanceTrkPlane3 = 2.0; //cm 
+
    fUseHorn1Polycone = false; // By default, we still use the NuMI Horn1 
                               // It's mother is now a Polycone, but the inner conductor 
 			      // is still based on the set of equation froun in drawing 36309x 

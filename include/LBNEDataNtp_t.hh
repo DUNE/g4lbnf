@@ -173,14 +173,21 @@ public:
    Float_t  h2posx;
    Float_t  h2posy;
    Float_t  h2posz;
+   Float_t  h3posx;
+   Float_t  h3posy;
+   Float_t  h3posz;
    Float_t  h1momx;
    Float_t  h1momy;
    Float_t  h1momz;
    Float_t  h2momx;
    Float_t  h2momy;
-   Float_t  h2momz;   
+   Float_t  h2momz;
+   Float_t  h3momx;
+   Float_t  h3momy;
+   Float_t  h3momz;   
    Int_t    h1trackid;
    Int_t    h2trackid;
+   Int_t    h3trackid;
 //-----------------------------------------------------//
 
 

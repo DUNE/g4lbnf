@@ -90,6 +90,37 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fDecayPipeMagneticFieldScale->SetDefaultValue(1.0);
    }
 
+   {
+     fDistanceTrkPlane1 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane1", this);
+     G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     fDistanceTrkPlane1->SetGuidance(guidance);
+     fDistanceTrkPlane1->SetParameterName("DistanceTrkPlane",true);
+     fDistanceTrkPlane1->SetDefaultUnit ("cm");
+     fDistanceTrkPlane1->SetUnitCandidates ("cm");
+     fDistanceTrkPlane1->SetDefaultValue(2.0);
+   }
+
+   {
+     fDistanceTrkPlane2 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane2", this);
+     G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     fDistanceTrkPlane2->SetGuidance(guidance);
+     fDistanceTrkPlane2->SetParameterName("DistanceTrkPlane",true);
+     fDistanceTrkPlane2->SetDefaultUnit ("cm");
+     fDistanceTrkPlane2->SetUnitCandidates ("cm");
+     fDistanceTrkPlane2->SetDefaultValue(2.0);
+   }
+
+   {
+     fDistanceTrkPlane3 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane3", this);
+     G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     fDistanceTrkPlane3->SetGuidance(guidance);
+     fDistanceTrkPlane3->SetParameterName("DistanceTrkPlane",true);
+     fDistanceTrkPlane3->SetDefaultUnit ("cm");
+     fDistanceTrkPlane3->SetUnitCandidates ("cm");
+     fDistanceTrkPlane3->SetDefaultValue(2.0);
+   }
+
+
    fWaterLayerThickInHorn  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/waterThickInHorn",this);
    fWaterLayerThickInHorn->SetGuidance("Water Thicknes on the inner conductor of the horn");
    fWaterLayerThickInHorn->SetParameterName("waterThickInHorn",true);
@@ -1351,6 +1382,13 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fUseHorn2TrackingPlane->SetParameterName("UseHorn2TrackingPlane", true);
      fUseHorn2TrackingPlane->SetDefaultValue(true);
    }
+   {
+     fUseHorn3TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn3TrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for Horn 3/C is to be used\n");
+     fUseHorn3TrackingPlane->SetGuidance(guidance);
+     fUseHorn3TrackingPlane->SetParameterName("UseHorn3TrackingPlane", true);
+     fUseHorn3TrackingPlane->SetDefaultValue(true);
+   }
 }
 // Just to avoid code bloat.. 
 
@@ -1394,6 +1432,19 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fDecayPipeMagneticFieldScale) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetDecayPipeMagneticFieldScale(cmdWD->GetNewDoubleValue(newValue));
+   }
+
+   if (command == fDistanceTrkPlane1) {
+     G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+     volP->SetDistanceTrkPlane1(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fDistanceTrkPlane2) {
+     G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+     volP->SetDistanceTrkPlane2(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fDistanceTrkPlane3) {
+     G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+     volP->SetDistanceTrkPlane3(cmdWD->GetNewDoubleValue(newValue));
    }
    if (command == fHorn1Length) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
@@ -2385,7 +2436,11 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
      volP->SetUseHorn2TrackingPlane(cmdWD->GetNewBoolValue(newValue));
    }
-   
+
+   if (command == fUseHorn3TrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHorn3TrackingPlane(cmdWD->GetNewBoolValue(newValue));
+   }   
    if (command == fUseCDR2015Optimized ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);

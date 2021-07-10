@@ -707,9 +707,11 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
        plH1Dat->fCurrent->SetFieldManager(aFieldMgr,true); //attach the local field to logical volume
        fieldHorn1->dumpField();
     }
-    if (fPlacementHandler->GetUseHorn1TrackingPlane()) {
-      this->ConstructLBNEHorn1TrackingPlane(tunnel); // Call the Horn1TrackingPlane Amit Bashyal
-    }
+
+                                     
+    //if (fPlacementHandler->GetUseHorn1TrackingPlane()) {
+    //this->ConstructLBNEHorn1TrackingPlane(tunnel); // Call the Horn1TrackingPlane Amit Bashyal
+    //}
     // Horn2 
     if ((!useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone()) 
                             || (fPlacementHandler->GetUseCDR2015Optimized())) { 
@@ -722,11 +724,12 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
       aFieldMgr2->SetDetectorField(fieldHorn2); //set the field 
       aFieldMgr2->CreateChordFinder(fieldHorn2); //create the objects which calculate the trajectory
       plH2Dat->fCurrent->SetFieldManager(aFieldMgr2,true); //attach the local field to logical volume
+    }
 
-      if (fPlacementHandler->GetUseHorn2TrackingPlane()) {
-	this->ConstructLBNEHorn2TrackingPlane(tunnel); // Call the Horn2TrackingPlane Amit Bashyal
-      }
-    } 
+    //if (fPlacementHandler->GetUseHorn2TrackingPlane()) {
+    //	this->ConstructLBNEHorn2TrackingPlane(tunnel); // Call the Horn2TrackingPlane Amit Bashyal
+    //}
+      
     //
     // Convoluted logic here...See above... 
     // 
@@ -855,7 +858,12 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	}
 
       }
+    
+      this->ConstructLBNEHorn1TrackingPlane(tunnel);//Call Horn1TrackingPlane
+      this->ConstructLBNEHorn2TrackingPlane(tunnel);//Call Horn2TrackingPlane
+    this->ConstructLBNEHorn3TrackingPlane(tunnel); // Call the Horn3TrackingPlane
     }
+
    // we forgot the baffle. So we install it now, that's O.K., but only conditonally. 
    // Agust 1 2016 : Laura asked us to remove it, as it confused the study of the neutrino flux with 
    // Conceptual Design HornA. What did shift the baffle upstream by 17.8 cm., compare to the simple optimized horn. 
@@ -894,7 +902,11 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
    fPlacementHandler->Create(G4String("DecayPipeWall"));
    fPlacementHandler->Create(G4String("DecayPipeVolume"));
    //   fPlacementHandler->Create(G4String("DecayPipeUpstrWindow")); // Now in Snout region 
+
+
    this->ConstructLBNEDecayPipeTrackingPlane(tunnel); //Amit Bashyal
+
+
    
    fPlacementHandler->PlaceFinal(G4String("DecayPipeConcrete"), vDecayPipe);
    fPlacementHandler->PlaceFinal(G4String("DecayPipeOuterWall"), vDecayPipe);
@@ -1558,7 +1570,7 @@ void LBNEDetectorConstruction::ConstructLBNEHorn1TrackingPlane(G4VPhysicalVolume
    const LBNEVolumePlacementData *plH1 = 
          fPlacementHandler->Find(G4String("Horn1TrackingPlane"), G4String("TargetHallAndHorn1"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn1TrackingPlane"));
-   const double z = plH1->fPosition[2] + plH1->fParams[2]/2.0 + 2.0*CLHEP::cm; //Position set at 2 cm after the end of Horn 1.
+   const double z = plH1->fPosition[2] + plH1->fParams[2]/2.0 + fPlacementHandler->GetDistanceTrkPlane1(); //Position set at 2 cm after the end of Horn 1. 
 
    const double widthTop =  80.00*CLHEP::cm; //Set the Dimension such that it just covers the mouth of Horn 1 end.
    const double heightTop = 80.00*CLHEP::cm;
@@ -1579,7 +1591,6 @@ std::cerr
     }
   						
 }
-
 
 
 void LBNEDetectorConstruction::ConstructLBNEShieldingHorn2(G4PVPlacement *mother) {
@@ -1704,24 +1715,24 @@ void LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume
 //         fPlacementHandler->Find(G4String("Horn2TrackingPlane"), nameM, 
 //	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
    const LBNEVolumePlacementData *plH2 = 
-         fPlacementHandler->Find(G4String("Horn2TrackingPlane"), G4String("Horn2Hall"), 
+         fPlacementHandler->Find(G4String("Horn2TrackingPlane"), G4String("LBNFSimpleHorn2Container"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
-   const size_t usedNumberOfHornsPoly = static_cast<size_t>(fPlacementHandler->GetNumberOfHornsPolycone());
+   //const size_t usedNumberOfHornsPoly = static_cast<size_t>(fPlacementHandler->GetNumberOfHornsPolycone());
    //
    // Re-install Tracking 2, after HornB. It's position is Horn Geometry dependent.
    //
-   double z = 1.0e20;
-   if (usedNumberOfHornsPoly > 1) {
-      std::cerr << " .. Using Conceptual Design 2015, fixed position of the HornBtracking place at z = 7500. mm " << std::endl;
-      z = 75000*CLHEP::mm;
-   } else {
-      const LBNEVolumePlacementData *plH2 = 
-         fPlacementHandler->Find(G4String("Horn2TrackingPlane"), G4String("Horn2Hall"), 
-	                         G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
-        z = plH2->fPosition[2] + plH2->fParams[2]/2.0 + 2*CLHEP::cm; //2cm after the end of Horn 2
-  }
-   const double widthTop = 400*CLHEP::cm; //
-   const double heightTop =400*CLHEP::cm;
+   //double z = 1.0e20;
+   //if (usedNumberOfHornsPoly > 1) {
+   //std::cerr << " .. Using Conceptual Design 2015, fixed position of the HornBtracking place at z = 7500. mm " << std::endl;
+   //z = 8000*CLHEP::mm;
+   //} else {
+   //const LBNEVolumePlacementData *plH2 = 
+   //fPlacementHandler->Find(G4String("Horn2TrackingPlane"), G4String("LBNFSimpleHorn2Container"), 
+   //G4String("LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane"));
+   const double z = plH2->fPosition[2] + plH2->fParams[2]/2.0 + fPlacementHandler->GetDistanceTrkPlane2(); //2cm after the end of Horn 2
+//}
+   const double widthTop = 200*CLHEP::cm; //
+   const double heightTop =200*CLHEP::cm;
 //   G4String topNameBetween = G4String("Horn2TrackingPlane");
    G4Box *topBox = new G4Box("Horn2TrackingPlane", widthTop/2., heightTop/2.,0.5*CLHEP::mm);
    TrackingPlaneH2Logical = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")),"Horn2TrackingPlaneLogical"); 
@@ -1733,6 +1744,51 @@ void LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume
     new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
                                                 TrackingPlaneH2Logical,"Horn2TrackingPlane_P",
                                                 mother->GetLogicalVolume(), false, 1, true);
+}
+
+
+
+//Call the Function to construct the Horn3 tracking plane Sudeshna Ganguly                                                                            
+void LBNEDetectorConstruction::ConstructLBNEHorn3TrackingPlane(G4VPhysicalVolume *mother) {
+  const G4String nameM = mother->GetLogicalVolume()->GetName();
+  std::cerr<<"Logical Volumes are as follows: "<<nameM<<std::endl;
+  if(nameM != G4String("Tunnel")){
+    std::cerr
+      <<"Unexpected Mother Volume in LBNEDetectorConstruction::ConstructLBNEHorn3TrackingPlane(G4VPhysicalVolume *mother)"<<std::endl;
+    exit(2);
+  }
+
+ const LBNEVolumePlacementData *plH3 =
+   fPlacementHandler->Find(G4String("Horn3TrackingPlane"), G4String("LBNFSimpleHorn3Container"),
+			   G4String("LBNEDetectorConstruction::ConstructLBNEHorn3TrackingPlane"));
+ //const size_t usedNumberOfHornsPoly = static_cast<size_t>(fPlacementHandler->GetNumberOfHornsPolycone());
+ //                                                                                                                                              
+ // Re-install Tracking 3, after HornC. It's position is Horn Geometry dependent.                                                                
+ //                                                                                                                                              
+ //double z = 1.0e20;
+ //if (usedNumberOfHornsPoly > 1) {
+   //std::cerr << " .. Using Conceptual Design 2015, fixed position of the HornBtracking place at z = 7500. mm " << std::endl;
+   //z = 25500*CLHEP::mm;
+   //} else {
+ //const LBNEVolumePlacementData *plH3 =
+ //fPlacementHandler->Find(G4String("Horn3TrackingPlane"), G4String("LBNFSimpleHorn3Container"),
+ //G4String("LBNEDetectorConstruction::ConstructLBNEHorn3TrackingPlane"));
+ const double z = plH3->fPosition[2] + plH3->fParams[2]/2.0 + fPlacementHandler->GetDistanceTrkPlane3(); //2cm after the end of Horn 3                                                 
+      //}
+ const double widthTop = 200*CLHEP::cm; //                                                                                                      
+ const double heightTop =200*CLHEP::cm;
+
+ //   G4String topNameBetween = G4String("Horn2TrackingPlane");                                                                                     
+ G4Box *topBox = new G4Box("Horn3TrackingPlane", widthTop/2., heightTop/2.,0.5*CLHEP::mm);
+ TrackingPlaneH3Logical = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")),"Horn3TrackingPlaneLogical");
+ G4ThreeVector posTopLevel (0., 0., z);
+ std::cerr
+   <<"The value of Z in Horn3Plane is:" << z<<"   "<< plH3->fPosition[2]<<"   "<<plH3->fParams[2]<<std::endl;
+ std::cerr
+   <<"Width of Horn3TrackingPlane is:" <<widthTop/2<<" Height of Horn3TrackingPlane is: "<<heightTop/2<<std::endl;
+ new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel,
+		   TrackingPlaneH3Logical,"Horn3TrackingPlane_P",
+		   mother->GetLogicalVolume(), false, 1, true);
 }
 
 void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVolume *mother) {

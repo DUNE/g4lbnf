@@ -58,6 +58,7 @@ LBNEAnalysis::LBNEAnalysis() :
     fDk2NuDetectorFileRead(false),
     fHorn1TrackingTree(0),
     fHorn2TrackingTree(0),
+    fHorn3TrackingTree(0),
     fDPTrackingTree(0),
     fTargetOutputTree(0),
     fOutFile(0),
@@ -275,6 +276,8 @@ G4bool LBNEAnalysis::CreateOutput()
 
 	 }
 
+       
+
 	 return true;
 	 
       }
@@ -318,6 +321,124 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
          fOutTreeDk2Nu->Branch("dk2nu", "bsim::Dk2Nu", &fDk2Nu, 32000, 99);
          fOutTreeDk2NuMeta  = new TTree("dkmetaTree", "g4lbne neutrino ntuple, dk2Nu format, metadata");
          fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,99);
+	
+
+
+
+	 if (pRunManager->GetCreateTrkPlaneH1Output()) {
+           // Create Horn3 Tracking plane data in separate tree - Sudeshna Ganguly July 2021
+                                    
+	   std::cout << spaces << "Creating Horn1 Tracking Plane Ntuple..." << std::endl;
+           fHorn1TrackingTree = new TTree("H1trackingdata", "Particles in Horn1 Tracking Plane");
+           fHorn1TrackingTree->Branch("nH1P", &fH1NParticles, "fH1NParticles/I");
+           fHorn1TrackingTree->Branch("trackID", &fH1TrackID, "fH1TrackID/I]");
+           fHorn1TrackingTree->Branch("pdgCode", &fH1ParticlePDG, "fH1ParticlePDG/I");
+           fHorn1TrackingTree->Branch("H1ImpWeight", &fH1NImpWt, "fH1NImpWt/D");
+           fHorn1TrackingTree->Branch("H1positionX", &fH1ParticleX, "fH1ParticleX/D");
+           fHorn1TrackingTree->Branch("H1positionY", &fH1ParticleY, "fH1ParticleY/D");
+           fHorn1TrackingTree->Branch("H1positionZ", &fH1ParticleZ, "fH1ParticleZ/D");
+           fHorn1TrackingTree->Branch("H1momentumdirX", &fH1ParticleDX, "fH1ParticleDX/D");
+           fHorn1TrackingTree->Branch("H1momentumdirY", &fH1ParticleDY, "fH1ParticleDY/D");
+           fHorn1TrackingTree->Branch("H1momentumdirZ", &fH1ParticleDZ, "fH1ParticleDZ/D");
+           fHorn1TrackingTree->Branch("mass", &fH1ParticleMass, "fH1ParticleMass/D");
+           fHorn1TrackingTree->Branch("energy", &fH1ParticleEnergy, "fH1ParticleEnergy/D");
+           fHorn1TrackingTree->Branch("H1momentumX",&fH1ParticlePX,"fH1ParticlePX/D");
+           fHorn1TrackingTree->Branch("H1momentumY",&fH1ParticlePY,"fH1ParticlePY/D");
+           fHorn1TrackingTree->Branch("H1momentumZ",&fH1ParticlePZ,"fH1ParticlePZ/D");
+           fHorn1TrackingTree->Branch("H1PXPZ",&fH1ParticlePXPZ,"fH1ParticlePXPZ/D");
+           fHorn1TrackingTree->Branch("H1PYPZ",&fH1ParticlePYPZ,"fH1ParticlePYPZ/D");
+           fHorn1TrackingTree->Branch("H1PProductionX",&fH1PProductionX,"fH1PProductionX/D");
+           fHorn1TrackingTree->Branch("H1PProductionY",&fH1PProductionY,"fH1PProductionY/D");
+           fHorn1TrackingTree->Branch("H1PProductionZ",&fH1PProductionZ,"fH1PProductionZ/D");
+           fHorn1TrackingTree->Branch("H1PmomentumdirX",&fH1PProductionDX,"fH1PProductionDX/D");
+           fHorn1TrackingTree->Branch("H1PmomentmdirY",&fH1PProductionDY,"fH1PProductionDY/D");
+           fHorn1TrackingTree->Branch("H1PmomentumdirZ",&fH1PProductionDZ,"fH1PProductionDZ/D");
+	 }
+
+
+	 if  (pRunManager->GetCreateTrkPlaneH2Output()) {
+           // Create Horn2 Tracking plane data in separate tree - Sudeshna Ganguly July 2021                                                                                                                    
+	   std::cout << spaces << "Creating Horn2 Tracking Plane Ntuple..." << std::endl;
+           fHorn2TrackingTree = new TTree("H2trackingdata", "Particles in Horn2 Tracking Plane");
+           fHorn2TrackingTree->Branch("nH2P", &fH2NParticles, "fH2NParticles/I");
+           fHorn2TrackingTree->Branch("trackID", &fH2TrackID, "fH2TrackID/I]");
+           fHorn2TrackingTree->Branch("pdgCode", &fH2ParticlePDG, "fH2ParticlePDG/I");
+           fHorn2TrackingTree->Branch("H2ImpWeight", &fH2NImpWt, "fH2NImpWt/D");
+           fHorn2TrackingTree->Branch("H2positionX", &fH2ParticleX, "fH2ParticleX/D");
+           fHorn2TrackingTree->Branch("H2positionY", &fH2ParticleY, "fH2ParticleY/D");
+           fHorn2TrackingTree->Branch("H2positionZ", &fH2ParticleZ, "fH2ParticleZ/D");
+           fHorn2TrackingTree->Branch("H2momentumdirX", &fH2ParticleDX, "fH2ParticleDX/D");
+           fHorn2TrackingTree->Branch("H2momentumdirY", &fH2ParticleDY, "fH2ParticleDY/D");
+           fHorn2TrackingTree->Branch("H2momentumdirZ", &fH2ParticleDZ, "fH2ParticleDZ/D");
+           fHorn2TrackingTree->Branch("mass", &fH2ParticleMass, "fH2ParticleMass/D");
+           fHorn2TrackingTree->Branch("energy", &fH2ParticleEnergy, "fH2ParticleEnergy/D");
+           fHorn2TrackingTree->Branch("H2momentumX",&fH2ParticlePX,"fH2ParticlePX/D");
+           fHorn2TrackingTree->Branch("H2momentumY",&fH2ParticlePY,"fH2ParticlePY/D");
+           fHorn2TrackingTree->Branch("H2momentumZ",&fH2ParticlePZ,"fH2ParticlePZ/D");
+           fHorn2TrackingTree->Branch("H2PXPZ",&fH2ParticlePXPZ,"fH2ParticlePXPZ/D");
+           fHorn2TrackingTree->Branch("H2PYPZ",&fH2ParticlePYPZ,"fH2ParticlePYPZ/D");
+           fHorn2TrackingTree->Branch("H2PProductionX",&fH2PProductionX,"fH2PProductionX/D");
+           fHorn2TrackingTree->Branch("H2PProductionY",&fH2PProductionY,"fH2PProductionY/D");
+           fHorn2TrackingTree->Branch("H2PProductionZ",&fH2PProductionZ,"fH2PProductionZ/D");
+           fHorn2TrackingTree->Branch("H2PmomentumdirX",&fH2PProductionDX,"fH2PProductionDX/D");
+           fHorn2TrackingTree->Branch("H2PmomentumdirY",&fH2PProductionDY,"fH2PProductionDY/D");
+           fHorn2TrackingTree->Branch("H2PmomentumdirZ",&fH2PProductionDZ,"fH2PProductionDZ/D");
+           fHorn2TrackingTree->Branch("H2CNProcess",&fH2CNProcess,"fH2CNProcess/I");
+
+         }
+
+
+	 if  (pRunManager->GetCreateTrkPlaneH3Output()) {
+           // Create Horn3 Tracking plane data in separate tree - Sudeshna Ganguly July 2021                                                                                                                     
+	   std::cout << spaces << "Creating Horn3 Tracking Plane Ntuple..." << std::endl;
+           fHorn3TrackingTree = new TTree("H3trackingdata", "Particles in Horn3 Tracking Plane");
+           fHorn3TrackingTree->Branch("nH3P", &fH3NParticles, "fH3NParticles/I");
+           fHorn3TrackingTree->Branch("trackID", &fH3TrackID, "fH3TrackID/I]");
+           fHorn3TrackingTree->Branch("pdgCode", &fH3ParticlePDG, "fH3ParticlePDG/I");
+           fHorn3TrackingTree->Branch("H3ImpWeight", &fH3NImpWt, "fH3NImpWt/D");
+           fHorn3TrackingTree->Branch("H3positionX", &fH3ParticleX, "fH3ParticleX/D");
+           fHorn3TrackingTree->Branch("H3positionY", &fH3ParticleY, "fH3ParticleY/D");
+           fHorn3TrackingTree->Branch("H3positionZ", &fH3ParticleZ, "fH3ParticleZ/D");
+           fHorn3TrackingTree->Branch("H3momentumdirX", &fH3ParticleDX, "fH3ParticleDX/D");
+           fHorn3TrackingTree->Branch("H3momentumdirY", &fH3ParticleDY, "fH3ParticleDY/D");
+           fHorn3TrackingTree->Branch("H3momentumdirZ", &fH3ParticleDZ, "fH3ParticleDZ/D");
+           fHorn3TrackingTree->Branch("mass", &fH3ParticleMass, "fH3ParticleMass/D");
+           fHorn3TrackingTree->Branch("energy", &fH3ParticleEnergy, "fH3ParticleEnergy/D");
+           fHorn3TrackingTree->Branch("H3momentumX",&fH3ParticlePX,"fH3ParticlePX/D");
+           fHorn3TrackingTree->Branch("H3momentumY",&fH3ParticlePY,"fH3ParticlePY/D");
+           fHorn3TrackingTree->Branch("H3momentumZ",&fH3ParticlePZ,"fH3ParticlePZ/D");
+           fHorn3TrackingTree->Branch("H3PXPZ",&fH3ParticlePXPZ,"fH3ParticlePXPZ/D");
+           fHorn3TrackingTree->Branch("H3PYPZ",&fH3ParticlePYPZ,"fH3ParticlePYPZ/D");
+           fHorn3TrackingTree->Branch("H3PProductionX",&fH3PProductionX,"fH3PProductionX/D");
+           fHorn3TrackingTree->Branch("H3PProductionY",&fH3PProductionY,"fH3PProductionY/D");
+           fHorn3TrackingTree->Branch("H3PProductionZ",&fH3PProductionZ,"fH3PProductionZ/D");
+           fHorn3TrackingTree->Branch("H3PmomentumdirX",&fH3PProductionDX,"fH3PProductionDX/D");
+           fHorn3TrackingTree->Branch("H3PmomentumdirY",&fH3PProductionDY,"fH3PProductionDY/D");
+           fHorn3TrackingTree->Branch("H3PmomentumdirZ",&fH3PProductionDZ,"fH3PProductionDZ/D");
+           fHorn3TrackingTree->Branch("H3CNProcess",&fH3CNProcess,"fH3CNProcess/I");
+
+         }
+
+	 if (pRunManager->GetCreateTrkPlaneDPOutput()) {
+	   // Create Planes for Decay Pipe End Tracking Plane in separate tree - Sudeshna Ganguly July 2021                                                                                                 
+           fDPTrackingTree = new TTree("DecayPipetrackingdata", "Particles Making to the Decay Pipe");
+	   std::cerr << spaces << "Creating DecaypipeOutput Ntuples"<<std::endl;
+           fDPTrackingTree->Branch("DPImpWeight", &fDPNImpWt, "fDPNImpWt/D");
+           fDPTrackingTree->Branch("DPPProductionX",&fDPPProductionX,"fDPPProductionX/D");
+           fDPTrackingTree->Branch("DPPProductionY",&fDPPProductionY,"fDPPProductionY/D");
+           fDPTrackingTree->Branch("DPPProductionZ",&fDPPProductionZ,"fDPPProductionZ/D");
+           fDPTrackingTree->Branch("DPPtrackID", &fDPTrackID, "fDPTrackID/I]");
+           fDPTrackingTree->Branch("DPParentID", &fDPParentID, "fDPParentID/I]");
+           fDPTrackingTree->Branch("DPenergy", &fDPParticleEnergy, "fDPParticleEnergy/D");
+           fDPTrackingTree->Branch("DPpositionX", &fDPParticleX, "fDPParticleX/D");
+           fDPTrackingTree->Branch("DPpositionY", &fDPParticleY, "fDPParticleY/D");
+           fDPTrackingTree->Branch("DPpositionZ", &fDPParticleZ, "fDPParticleZ/D");
+           fDPTrackingTree->Branch("DPmomentumX",&fDPParticlePX,"fDPParticlePX/D");
+           fDPTrackingTree->Branch("DPmomentumY",&fDPParticlePY,"fDPParticlePY/D");
+           fDPTrackingTree->Branch("DPmomentumZ",&fDPParticlePZ,"fDPParticlePZ/D");
+           fDPTrackingTree->Branch("DPpdgCode", &fDPParticlePDG, "fDPParticlePDG/I");
+	 }
+
 
          //output muon alcove data in separate tree - T. Rehak Dec 2019
      if (pRunManager->GetCreateAlcoveTrackingOutput()){
@@ -616,6 +737,13 @@ void LBNEAnalysis::CloseOutput()
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
 	  if (fHorn2TrackingTree != 0) fHorn2TrackingTree->Write();
 	}
+
+	if (pRunManager->GetCreateTrkPlaneH3Output()){
+	  //---tracking plane data                                                                                                                   
+	  std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
+          if (fHorn3TrackingTree != 0) fHorn3TrackingTree->Write();
+        }
+
         if
           (pRunManager->GetCreateTrkPlaneDPOutput()){
 	//---tracking plane data 
@@ -665,6 +793,30 @@ void LBNEAnalysis::CloseDk2NuOutput()
            if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
 
         }
+	if (pRunManager->GetCreateTrkPlaneH1Output())
+	  {
+	    std::cout << "  Writing out horn1 tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+	    if (fHorn1TrackingTree != 0 ) fHorn1TrackingTree->Write();
+	  }
+
+	if (pRunManager->GetCreateTrkPlaneH2Output())
+          {
+	    std::cout << "  Writing out horn2 tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+            if (fHorn2TrackingTree != 0 ) fHorn2TrackingTree->Write();
+          }
+
+	if (pRunManager->GetCreateTrkPlaneH3Output())
+          {
+	    std::cout << "  Writing out horn3 tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+            if (fHorn3TrackingTree != 0 ) fHorn3TrackingTree->Write();
+          }
+
+	if (pRunManager->GetCreateTrkPlaneDPOutput())
+          {
+	    std::cout << "  Writing out upstream of decay pipe tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+            if (fDPTrackingTree != 0 ) fDPTrackingTree->Write();
+          }
+
 	fOutFileDk2Nu->Close();
 	delete fOutFileDk2Nu;
 	//}
@@ -1037,8 +1189,11 @@ std::vector<G4VTrajectory*>& history)
      G4int trackIDTmp = track.GetParentID();
      LBNETrajectory *tmpTraj = GetTrajectory(trackIDTmp);
      const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
-     std::vector<G4String> Horn2ICList = aPlacementHandler->GetHorn2ICList();
-     std::vector<G4String>Horn1ICList = aPlacementHandler->GetHorn1ICList();     
+    
+     std::vector<G4String> Horn1ICList = aPlacementHandler->GetHorn1ICList();
+     std::vector<G4String>Horn2ICList = aPlacementHandler->GetHorn2ICList();     
+     //std::vector<G4String>Horn3ICList = aPlacementHandler->GetHorn3ICList();
+
      while (trackIDTmp > 0) {
        numAncestors++;
        trackIDTmp = tmpTraj->GetParentID();
@@ -1114,6 +1269,10 @@ std::vector<G4VTrajectory*>& history)
        for(size_t j = 0;j!=Horn2ICList.size();j++){
        if(volname==Horn2ICList.at(j))volname="Horn2IC";
        }
+       //for(size_t j = 0;j!=Horn3ICList.size();j++){
+       //if(volname==Horn3ICList.at(j))volname="Horn3IC";
+       //}
+       
        //if(volname=="TargetNoSplitSegmentLeft"||volname=="TargetNoSplitSegmentRight")volname="TargetNoSplitSegment"; 
        //below changes are made because of the naming convention in the ppfx-ral
         if(volname=="TargetUpstrDownstrSegmentRight"||volname=="TargetUpstrDownstrSegmentLeft"||volname=="RAL-Target"){
@@ -1146,6 +1305,8 @@ std::vector<G4VTrajectory*>& history)
         for(int ii = 0;ii<Nanc;ii++){
           dist_IC1[ii] = -1*fact_Al;
           dist_IC2[ii] = -1*fact_Al;
+	  //dist_IC3[ii] = -1*fact_Al;
+	  
           dist_DPIP[ii] = -1*fact_steel316;
           dist_DVOL[ii] = -1*fact_helium;
          }
@@ -1155,6 +1316,8 @@ std::vector<G4VTrajectory*>& history)
 	  for(int ii = 0;ii<Nanc;ii++){
           dist_IC1[ii] = 0;
           dist_IC2[ii] = 0;
+	  //dist_IC3[ii] = 0;
+
           dist_DPIP[ii] =0;
           dist_DVOL[ii] = 0;
          }	
@@ -1170,15 +1333,19 @@ std::vector<G4VTrajectory*>& history)
 
 	double horn1IC = 0;
 	double horn2IC = 0;
+	//double horn3IC = 0;
 	//implementation...yeah!!
 	for(size_t i = 0;i != Horn1ICList.size();i++)horn1IC += GetDistanceInVolume(temp_traj,Horn1ICList.at(i));
 	for(size_t i = 0;i != Horn2ICList.size();i++)horn2IC += GetDistanceInVolume(temp_traj,Horn2ICList.at(i));
-	
+	//for(size_t i = 0;i != Horn3ICList.size();i++)horn3IC += GetDistanceInVolume(temp_traj,Horn3ICList.at(i));
+
 	//std::cout<<"Total IC1 and IC2 distance "<<horn1IC/fact_Al<<"   "<<horn2IC/fact_Al<<std::endl;
 	
 	if(horn1IC != 0.)dist_IC1[ii]=horn1IC/fact_Al;
 	
 	if(horn2IC != 0.)dist_IC2[ii]=horn2IC/fact_Al;
+
+	//if(horn3IC != 0.)dist_IC3[ii]=horn3IC/fact_Al;
 
    	 dist_DPIP[ii] = GetDistanceInVolume(temp_traj,"DecayPipeWall")/fact_steel316;
     	 dist_DVOL[ii] = GetDistanceInVolume(temp_traj,"DecayPipeVolume")/fact_helium;
@@ -1188,6 +1355,8 @@ std::vector<G4VTrajectory*>& history)
 	for(int ii=0;ii<3;ii++){
 		fDk2Nu->vdbl.push_back(dist_IC1[ii]); 					
 		fDk2Nu->vdbl.push_back(dist_IC2[ii]); 
+		//fDk2Nu->vdbl.push_back(dist_IC3[ii]);
+		
 		fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
 		fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
 	}	 	 
@@ -1523,6 +1692,19 @@ std::vector<G4VTrajectory*>& history)
 	 fLBNEOutNtpData -> h2momz = ParticleMomentum[2]/CLHEP::GeV;
          fLBNEOutNtpData ->h2trackid = NuParentTrack->GetTrackID();
       } 
+
+      if(prevolname.contains("Horn3TrackingPlane"))
+	{ //For the Neutrino Ancestors passing through Horn 3 end plane Sudeshna Ganguly                                                                 
+	  fLBNEOutNtpData -> h3posx = ParticlePosition[0]/CLHEP::cm;
+	  fLBNEOutNtpData -> h3posy = ParticlePosition[1]/CLHEP::cm;
+	  fLBNEOutNtpData -> h3posz = ParticlePosition[2]/CLHEP::cm;
+	  fLBNEOutNtpData -> h3momx = ParticleMomentum[0]/CLHEP::GeV;
+	  fLBNEOutNtpData -> h3momy = ParticleMomentum[1]/CLHEP::GeV;
+	  fLBNEOutNtpData -> h3momz = ParticleMomentum[2]/CLHEP::GeV;
+	  fLBNEOutNtpData ->h3trackid = NuParentTrack->GetTrackID();
+	}
+
+
      }//end for loop (G4int ii=numberOfPoints-1; ii > -1; --ii)
    }//end if (pRunManager->GetCreateOutput())
       
@@ -1851,6 +2033,31 @@ void LBNEAnalysis::TrackThroughGeometry(const LBNETrajectory* TrackTrajectory)
       {
 	 fLBNEOutNtpData -> AddTrkPoint(TrkPoint::StringToEnum("Horn2EndPlane"), TrkPt);
       }
+
+
+      //particle enters horn 3                                                                                                                     
+      if ((prevolname.contains("Tunnel")) && postvolname.contains("Horn3"))
+	{
+	  fLBNEOutNtpData -> AddTrkPoint(TrkPoint::StringToEnum("Horn3Enter"), TrkPt);
+	}
+      //particle at neck of horn 3 the last entry will be just before it leaves the neck                                                           
+      if (prevolname.contains("Horn3Part2"))
+	{
+	  fLBNEOutNtpData -> AddTrkPoint(TrkPoint::StringToEnum("Horn3NeckPlane"), TrkPt);
+	}
+      //particle exits horn 3
+                                                                                                              
+      if ((prevolname.contains("Horn3")) && postvolname.contains("Tunnel"))
+	{
+	  fLBNEOutNtpData -> AddTrkPoint(TrkPoint::StringToEnum("Horn3Exit"), TrkPt);
+	}
+      //particle at end plane of horn 3                                                                                                            
+      if (prevolname.contains("PH03EndPlane"))
+	{
+	  fLBNEOutNtpData -> AddTrkPoint(TrkPoint::StringToEnum("Horn3EndPlane"), TrkPt);
+	}
+
+
       //Particle enters DP
       if ( (prevolname.contains("DecayPipeUsptrWindow")) &&  
            (postvolname.contains("DecayPipeVolume"))) {
@@ -2171,6 +2378,101 @@ void LBNEAnalysis::FillTrackingPlaneH2Data(const G4Step& step){
  }// end if track planes is on
 
 }
+
+
+//The ntuples for Horn3 End plane are generated here. Sudeshna Ganguly                                                                                 
+void LBNEAnalysis::FillTrackingPlaneH3Data(const G4Step& step){
+
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+
+  if (pRunManager->GetCreateTrkPlaneH3Output()){
+
+                                                                                                                   
+    G4Track *track = step.GetTrack();
+    LBNETrackInformation *info =
+      (LBNETrackInformation*)(track->GetUserInformation());
+    if(info != 0){
+      fH3NImpWt = info->GetNImpWt();
+    }
+
+    if(track->GetCreatorProcess()!=0){
+
+      fH3CProcess = track->GetCreatorProcess()->GetProcessName();
+      if( fH3CProcess.contains("alphaInelastic"))fH3CNProcess = 1;
+      else if(fH3CProcess.contains("AntiLambdaInelastic"))fH3CNProcess = 2;
+      else if(fH3CProcess.contains("AntiNeutronInelastic"))fH3CNProcess = 3;
+      else if(fH3CProcess.contains("AntiProtonInelastic"))fH3CNProcess = 4;
+      else if(fH3CProcess.contains("AntiSigmaMinusInelastic"))fH3CNProcess = 5;
+      else if(fH3CProcess.contains("AntiSigmaPlusInelastic"))fH3CNProcess = 6;
+      else if(fH3CProcess.contains("AntiXiMinusInelastic"))fH3CNProcess = 7;
+      else if(fH3CProcess.contains("Decay"))fH3CNProcess = 8;
+      else if(fH3CProcess.contains("hadElastic"))fH3CNProcess = 9;
+      else if(fH3CProcess.contains("KaonMinusInelastic"))fH3CNProcess = 10;
+      else if(fH3CProcess.contains("KaonZeroLInelastic"))fH3CNProcess = 11;
+      else if(fH3CProcess.contains("KaonZeroSInelastic"))fH3CNProcess = 12;
+      else if(fH3CProcess.contains("LambdaInelastic"))fH3CNProcess = 13;
+      else if(fH3CProcess.contains("NeutronInelastic"))fH3CNProcess = 14;
+      else if(fH3CProcess.contains("PionMinusInelastic"))fH3CNProcess = 15;
+      else if(fH3CProcess.contains("PionPlusInelastic"))fH3CNProcess = 16;
+      else if(fH3CProcess.contains("ProtonInelastic"))fH3CNProcess = 17;
+      else if(fH3CProcess.contains("SigmaMinusInelastic"))fH3CNProcess = 18;
+      else if(fH3CProcess.contains("SigmaPlusInelastic"))fH3CNProcess = 19;
+      else if(fH3CProcess.contains("XiMinusInelastic"))fH3CNProcess = 20;
+      else if(fH3CProcess.contains("XiZeroInelastic"))fH3CNProcess = 21;
+      else if(fH3CProcess.contains("tInelastic"))fH3CNProcess = 22;
+
+      else fH3CNProcess = 25;
+
+    }
+    else{
+      fH3CProcess = "NA";
+      fH3CNProcess = 0;
+    }
+
+    const G4ThreeVector ppoint = track->GetVertexPosition();
+    const G4ThreeVector pmom = track->GetVertexMomentumDirection();
+    fH3PProductionDX = pmom.x();
+    fH3PProductionDY = pmom.y();
+    fH3PProductionDZ = pmom.z();
+    G4StepPoint *point = step.GetPostStepPoint();
+    G4ThreeVector pos = point->GetPosition();
+    G4ThreeVector dir = point->GetMomentumDirection();
+    G4ParticleDefinition *def = track->GetDefinition();
+    G4ThreeVector mom = point->GetMomentum();
+    fH3PProductionX = ppoint.x()/CLHEP::cm;
+    fH3PProductionY = ppoint.y()/CLHEP::cm;
+    fH3PProductionZ = ppoint.z()/CLHEP::cm;
+    fH3ParticlePX = mom.x()/CLHEP::GeV;
+    fH3ParticlePY = mom.y()/CLHEP::GeV;
+    fH3ParticlePZ = mom.z()/CLHEP::GeV;
+    fH3ParticlePXPZ = mom[0]/mom[2];
+    fH3ParticlePYPZ = mom[1]/mom[2];
+    fH3ParticleX = pos.x()/CLHEP::cm;
+    fH3ParticleY = pos.y()/CLHEP::cm;
+    fH3ParticleZ = pos.z()/CLHEP::cm;
+    fH3ParticleDX = dir.x();
+    fH3ParticleDY = dir.y();
+    fH3ParticleDZ = dir.z();
+    fH3ParticlePDG = def->GetPDGEncoding();
+    fH3ParticleMass = def->GetPDGMass();
+    fH3ParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
+    fH3TrackID = track->GetTrackID();
+    
+    //      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;                                                      
+
+
+    fH3NParticles++;
+    if (fHorn3TrackingTree != 0) fHorn3TrackingTree->Fill();
+
+                                                                                                                                               
+
+  }// end if track planes is on                                                                                                                     
+
+}
+
+
+
 
 //The ntuples for Decay Pipe End plane are created here. Amit Bashyal
 void LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){

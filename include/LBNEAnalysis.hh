@@ -56,6 +56,7 @@ public:
    void FillTrackingPlaneData(const G4Step& aStep);  //---- for tracking planes
    void FillTrackingPlaneH1Data(const G4Step& aStep);
    void FillTrackingPlaneH2Data(const G4Step& aStep);
+   void FillTrackingPlaneH3Data(const G4Step& aStep);
    void FillTrackingPlaneDPData(const G4Step& aStep);
    void FillTargetOutputData(const G4Step& aStep);
 
@@ -157,6 +158,36 @@ private:
    int fH2CNProcess;
    int fH2NParticles;
 
+  //----- variables to store the tracking plane info in Horn2 Plane Amit Bashyal                                        
+  //  for each track it makes one entry per particle per tracking plane. There                                          
+  //  can also be multiple particles per event.                                                                         
+  int fH3TrackID;
+  int fH3ParticlePDG;
+  double fH3NImpWt;
+  double fH3ParticleX;
+  double fH3ParticleY;
+  double fH3ParticleZ;
+  double fH3ParticleEnergy;
+  double fH3ParticleMass;
+  double fH3ParticleDX;
+  double fH3ParticleDY;
+  double fH3ParticleDZ;
+  double fH3ParticlePX;
+  double fH3ParticlePY;
+  double fH3ParticlePZ;
+  double fH3ParticlePXPZ;
+  double fH3ParticlePYPZ;
+  double fH3PProductionX;
+  double fH3PProductionY;
+  double fH3PProductionZ;
+  double fH3PProductionDX;
+  double fH3PProductionDY;
+  double fH3PProductionDZ;
+  G4String fH3CProcess;
+  int fH3CNProcess;
+  int fH3NParticles;
+
+
 //Variables to be stored in the Decay Pipe Tracking Plane. All the Variables are
 // not used as they are not useful for this study.  Amit Bashyal
   int fDPTrackID;
@@ -243,6 +274,7 @@ private:
 
  TTree* fHorn1TrackingTree; //Tree for Horn1 Tracking Plane Data
   TTree* fHorn2TrackingTree;
+  TTree* fHorn3TrackingTree;//Tree for Horn3 TRacking Plane Data
   TTree* fDPTrackingTree;
   TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
   TTree* fAlcoveTrackingTree; 
@@ -298,6 +330,8 @@ private:
    int nVdblTot;
    G4double dist_IC1[3];
    G4double dist_IC2[3];
+  //G4double dist_IC3[3];
+  
    G4double dist_DPIP[3];
    G4double dist_DVOL[3];
    vstring_t VolVdblName;

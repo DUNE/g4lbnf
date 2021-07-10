@@ -52,6 +52,7 @@ private:
    G4LogicalVolume *TrkPlnLogical;   // tracking plane stuff
    G4LogicalVolume *TrkPlnH1Logical; //tracking plane in the end of Horn1
    G4LogicalVolume *TrkPlnH2Logical; //tracking plane in the end of Horn2
+   G4LogicalVolume *TrkPlnH3Logical;
    G4LogicalVolume  *DecayPipeHall;
    G4LogicalVolume *TrkPlnDPLogical;   //tracking plane at the end of DecayPipe
 //
@@ -136,6 +137,7 @@ private:
 public:
  void CheckInTrackingDetectorH1Plane(const G4Step *theStep);
   void CheckInTrackingDetectorH2Plane(const G4Step *theStep);
+  void CheckInTrackingDetectorH3Plane(const G4Step *theStep);
   void CheckInTrackingDetectorDPPlane(const G4Step *theStep);
   void CheckInTargetOutput(const G4Step *theStep);
   void CheckInTrackingDetectorPlane(const G4Step *theStep);

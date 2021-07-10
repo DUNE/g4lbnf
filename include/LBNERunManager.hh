@@ -76,6 +76,7 @@ protected:
    bool fCreateTrkPlaneOutput;
    bool fCreateTrkPlaneH1Output; //Amit Bashyal
    bool fCreateTrkPlaneH2Output;  //Amit Bashyal
+  bool fCreateTrkPlaneH3Output;
    bool fCreateTrkPlaneDPOutput;   //Amit Bashyal
    bool fCreateTrackingOutput;
    bool fCreateTrackingTargetOutASCII;
@@ -185,9 +186,11 @@ public:
    inline void SetCreateTargetOutput(bool t) {fCreateTargetOutput = t;}
     inline bool GetCreateTrkPlaneH1Output() const {return fCreateTrkPlaneH1Output;}
    inline bool GetCreateTrkPlaneH2Output() const {return fCreateTrkPlaneH2Output;}
+  inline bool GetCreateTrkPlaneH3Output() const {return fCreateTrkPlaneH3Output;}
    inline bool GetCreateTrkPlaneDPOutput() const {return fCreateTrkPlaneDPOutput;}
    inline void SetCreateTrkPlaneH1Output (bool t) {fCreateTrkPlaneH1Output = t;}     
    inline void SetCreateTrkPlaneH2Output (bool t) {fCreateTrkPlaneH2Output = t;}
+  inline void SetCreateTrkPlaneH3Output (bool t) {fCreateTrkPlaneH3Output = t;}
    inline void SetCreateTrkPlaneDPOutput (bool t) {fCreateTrkPlaneDPOutput = t;}
    inline bool GetCreateAlcoveTrackingOutput() const {return fCreateAlcoveTrackingOutput;}
    inline void SetCreateAlcoveTrackingOutput (bool t) {fCreateAlcoveTrackingOutput = t;}     
