@@ -64,9 +64,9 @@ public:
    LBNETrajectory* GetTrajectory(G4int trackID);
    static LBNEAnalysis* getInstance();
 
-  void CalcLocationWeights(const bsim::DkMeta* dkmeta, bsim::Dk2Nu* dk2nu, bool useRealisticNearDetectorVolume);	
+   void CalcLocationWeights(const bsim::DkMeta* dkmeta, bsim::Dk2Nu* dk2nu, bool useRealisticNearDetectorVolume);	
    
-  void ResetEvent();  //---needed for tracking planes
+   void ResetEvent();  //---needed for tracking planes
    void FillEvent();
    void SetCount(G4int count);
    G4int GetCount();
@@ -101,7 +101,7 @@ private:
    double fParticleDZ[kMaxP];
    int fNParticles;
 // Variables to store the Horn 1 tracking plane info. Amit Bashyal
- int fH1TrackID;
+   int fH1TrackID;
    int fH1ParticlePDG;
    double fH1NImpWt;
    int fH1DParticlePDG;
@@ -161,37 +161,37 @@ private:
   //----- variables to store the tracking plane info in Horn2 Plane Amit Bashyal                                        
   //  for each track it makes one entry per particle per tracking plane. There                                          
   //  can also be multiple particles per event.                                                                         
-  int fH3TrackID;
-  int fH3ParticlePDG;
-  double fH3NImpWt;
-  double fH3ParticleX;
-  double fH3ParticleY;
-  double fH3ParticleZ;
-  double fH3ParticleEnergy;
-  double fH3ParticleMass;
-  double fH3ParticleDX;
-  double fH3ParticleDY;
-  double fH3ParticleDZ;
-  double fH3ParticlePX;
-  double fH3ParticlePY;
-  double fH3ParticlePZ;
-  double fH3ParticlePXPZ;
-  double fH3ParticlePYPZ;
-  double fH3PProductionX;
-  double fH3PProductionY;
-  double fH3PProductionZ;
-  double fH3PProductionDX;
-  double fH3PProductionDY;
-  double fH3PProductionDZ;
-  G4String fH3CProcess;
-  int fH3CNProcess;
-  int fH3NParticles;
+   int fH3TrackID;
+   int fH3ParticlePDG;
+   double fH3NImpWt;
+   double fH3ParticleX;
+   double fH3ParticleY;
+   double fH3ParticleZ;
+   double fH3ParticleEnergy;
+   double fH3ParticleMass;
+   double fH3ParticleDX;
+   double fH3ParticleDY;
+   double fH3ParticleDZ;
+   double fH3ParticlePX;
+   double fH3ParticlePY;
+   double fH3ParticlePZ;
+   double fH3ParticlePXPZ;
+   double fH3ParticlePYPZ;
+   double fH3PProductionX;
+   double fH3PProductionY;
+   double fH3PProductionZ;
+   double fH3PProductionDX;
+   double fH3PProductionDY;
+   double fH3PProductionDZ;
+   G4String fH3CProcess;
+   int fH3CNProcess;
+   int fH3NParticles;
 
 
 //Variables to be stored in the Decay Pipe Tracking Plane. All the Variables are
 // not used as they are not useful for this study.  Amit Bashyal
-  int fDPTrackID;
-  int fDPParentID;
+   int fDPTrackID;
+   int fDPParentID;
    int fDPParticlePDG;
    double fDPNImpWt;
    double fDPParticleX;
@@ -272,12 +272,12 @@ private:
 
 
 
- TTree* fHorn1TrackingTree; //Tree for Horn1 Tracking Plane Data
-  TTree* fHorn2TrackingTree;
-  TTree* fHorn3TrackingTree;//Tree for Horn3 TRacking Plane Data
-  TTree* fDPTrackingTree;
-  TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
-  TTree* fAlcoveTrackingTree; 
+   TTree* fHorn1TrackingTree; //Tree for Horn1 Tracking Plane Data
+   TTree* fHorn2TrackingTree;
+   TTree* fHorn3TrackingTree;//Tree for Horn3 TRacking Plane Data
+   TTree* fDPTrackingTree;
+   TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
+   TTree* fAlcoveTrackingTree; 
 
 // What it should be..    
  //  std::string nuNtupleFileName;
@@ -298,14 +298,14 @@ private:
    TTree* fOutTreeDk2Nu;
    TTree* fOutTreeDk2NuMeta;
 
-  TTree* fTrackingTree; // tree for tracking plane data
+   TTree* fTrackingTree; // tree for tracking plane data  (horn tracking planes?)
 
    
    bsim::Dk2Nu*  fDk2Nu;
    bsim::DkMeta*  fDkMeta;
             
    LBNEDataNtp_t *fLBNEOutNtpData; // Not used for Dk2Nu, we rely solely on G4Trajectory and G4TrajectoryPt
-  LBNEDataNtp_t *fTrackingPlaneData; // not used?
+   LBNEDataNtp_t *fTrackingPlaneData; // not used?
 
    
    
@@ -330,8 +330,6 @@ private:
    int nVdblTot;
    G4double dist_IC1[3];
    G4double dist_IC2[3];
-  //G4double dist_IC3[3];
-  
    G4double dist_DPIP[3];
    G4double dist_DVOL[3];
    vstring_t VolVdblName;

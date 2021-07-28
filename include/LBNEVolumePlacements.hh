@@ -167,6 +167,30 @@ public:
   inline double GetDecayPipeUpstrWindowThick()  const { return fDecayPipeUpstrWindowThick; }
   inline double GetDecayPipeLongPosition()  const { return fDecayPipeLongPosition; }
   inline G4String GetDecayPipeGas() const {return fDecayPipeGas; }
+
+  inline bool GetUseEllipticalDecayPipe() const {return fUseEllipticalDecayPipe; }
+  inline double GetDecayPipeEllipticalDeviationXA() const {return fDecayPipeEllipticalDeviationXA; }
+  inline double GetDecayPipeEllipticalDeviationYB() const {return fDecayPipeEllipticalDeviationYB; }
+  inline double GetDecayPipeEllipseXA() const {return fDecayPipeEllipseXA; }
+  inline double GetDecayPipeEllipseYB() const {return fDecayPipeEllipseYB; }
+
+  inline bool   GetUseSegmentedDecayPipe() const {return fUseSegmentedDecayPipe; }
+  inline int    GetNumberSegmentedDecayPipe() const {return fNumberSegmentedDecayPipe; }
+  inline double GetDecayPipeSegment1_CentPosZ() const {return fDecayPipeSegment1_CentPosZ; }
+  inline double GetDecayPipeSegment2_CentPosZ() const {return fDecayPipeSegment2_CentPosZ; }
+  inline double GetDecayPipeSegment3_CentPosZ() const {return fDecayPipeSegment3_CentPosZ; }
+ // offset in z-direction for decay pipe segement 3 (Downstream piece) based on DecayPipeHall location and fDecayPipeLength/fNumberSegmentedDecayPipe.
+  inline bool   GetOffsetSegmentedDecayPipes() const {return fOffsetSegmentedDecayPipes; }
+  inline double GetDecayPipeSegment1_XOffset() const {return fDecayPipeSegment1_XOffset; } // offset in x-direction for decay pipe segement 1 (Upstream piece).  Maybe someone can turn this into a vector or such later
+  inline double GetDecayPipeSegment1_YOffset() const {return fDecayPipeSegment1_YOffset; } // offset in y-direction for decay pipe segement 1 (Upstream piece).
+  inline double GetDecayPipeSegment2_XOffset() const {return fDecayPipeSegment2_XOffset; } // offset in x-direction for decay pipe segement 2 (Center piece).
+  inline double GetDecayPipeSegment2_YOffset() const {return fDecayPipeSegment2_YOffset; } // offset in y-direction for decay pipe segement 2 (Center piece).
+  inline double GetDecayPipeSegment3_XOffset() const {return fDecayPipeSegment3_XOffset; } // offset in x-direction for decay pipe segement 3 (Downstream piece).
+  inline double GetDecayPipeSegment3_YOffset() const {return fDecayPipeSegment3_YOffset; } // offset in y-direction for decay pipe segement 3 (Downstream piece).
+  //    G4UIcmdWithABool* fUseDifferentRadiiForSegmentedDecayPipe; // If someone wants to get crazy for some reason, they can add in different radii/Elliptical
+
+
+
   inline G4String GetHorn1InnerConductorMaterial() const {return fHorn1InnerCondMat; }
   inline G4String GetHorn2InnerConductorMaterial() const {return fHorn2InnerCondMat; }
   inline G4String GetHorn3InnerConductorMaterial() const {return fHorn3InnerCondMat; }
@@ -207,6 +231,28 @@ public:
   inline void SetDecayPipeLongPosition(double l) {fDecayPipeLongPosition=l;}
   inline void SetDecayPipeUpstrWindowThick(double l) {fDecayPipeUpstrWindowThick=l;}
   inline void SetDecayPipeGas(G4String &name) {fDecayPipeGas = name;}
+
+  inline void SetUseEllipticalDecayPipe(bool b) {fUseEllipticalDecayPipe = b; }
+  inline void SetDecayPipeEllipticalDeviationXA(double d)  {fDecayPipeEllipticalDeviationXA = d; }
+  inline void SetDecayPipeEllipticalDeviationYB(double d)  {fDecayPipeEllipticalDeviationYB = d; }
+  inline void SetDecayPipeEllipseXA(double d)  {fDecayPipeEllipseXA = d; }
+  inline void SetDecayPipeEllipseYB(double d)  {fDecayPipeEllipseYB = d; }
+  inline void SetUseSegmentedDecayPipe(int b)  {fUseSegmentedDecayPipe = b; }
+  inline void SetNumberSegmentedDecayPipe(int npipeseg)  {fNumberSegmentedDecayPipe = npipeseg; }
+  inline void SetDecayPipeSegment1_CentPosZ(double d)  {fDecayPipeSegment1_CentPosZ = d; }
+  inline void SetDecayPipeSegment2_CentPosZ(double d)  {fDecayPipeSegment2_CentPosZ = d; }
+  inline void SetDecayPipeSegment3_CentPosZ(double d)  {fDecayPipeSegment3_CentPosZ = d; }
+ // offset in z-direction for decay pipe segement 3 (Downstream piece) based on DecayPipeHall location and fDecayPipeLength/fNumberSegmentedDecayPipe.
+  inline void SetOffsetSegmentedDecayPipes(bool d)  {fOffsetSegmentedDecayPipes = d; }
+  inline void SetDecayPipeSegment1_XOffset(double d)  {fDecayPipeSegment1_XOffset = d; } // offset in x-direction for decay pipe segement 1 (Upstream piece).  Maybe someone can turn this into a vector or such later
+  inline void SetDecayPipeSegment1_YOffset(double d)  {fDecayPipeSegment1_YOffset = d; } // offset in y-direction for decay pipe segement 1 (Upstream piece).
+  inline void SetDecayPipeSegment2_XOffset(double d)  {fDecayPipeSegment2_XOffset = d; } // offset in x-direction for decay pipe segement 2 (Center piece).
+  inline void SetDecayPipeSegment2_YOffset(double d)  {fDecayPipeSegment2_YOffset = d; } // offset in y-direction for decay pipe segement 2 (Center piece).
+  inline void SetDecayPipeSegment3_XOffset(double d)  {fDecayPipeSegment3_XOffset = d; } // offset in x-direction for decay pipe segement 3 (Downstream piece).
+  inline void SetDecayPipeSegment3_YOffset(double d)  {fDecayPipeSegment3_YOffset = d; } // offset in y-direction for decay pipe segement 3 (Downstream piece).
+  //    G4UIcmdWithABool* fUseDifferentRadiiForSegmentedDecayPipe; // If someone wants to get crazy for some reason, they can add in different radii/Elliptical
+
+
   inline void SetHorn1InnerConductorMaterial(G4String &name) {fHorn1InnerCondMat = name;}
   inline void SetHorn2InnerConductorMaterial(G4String &name) {fHorn2InnerCondMat = name;}
   inline void SetHorn3InnerConductorMaterial(G4String &name) {fHorn3InnerCondMat = name;}
@@ -734,6 +780,31 @@ private:
   G4String fDecayPipeGas;
   G4bool fApplyDecayPipeMagneticField;
   G4double fDecayPipeMagneticFieldScale;
+  // Add in out-of-round commands to make decay pipe elipticial. 20210108 -Pierce Weatherly
+  G4bool   fUseEllipticalDecayPipe;  // Check for seeing if user wishes to make decay pipe cross-section Elliptical, notation:  1 = x^2/a^2 + y^2/b^2
+  G4double fDecayPipeEllipticalDeviationXA; // The deviation from the set radius in the X-axis (horrizontal) direction: fDecayPipeEllipseXA = fDecayPipeRadius + fDecayPipeEllipticalDeviationXA
+  G4double fDecayPipeEllipticalDeviationYB; // The deviation from the set radius in the Y-axis (horrizontal) direction: fDecayPipeEllipseYB = fDecayPipeRadius + fDecayPipeEllipticalDeviationYB
+  G4double fDecayPipeEllipseXA; // The deviation from the set radius in the X-axis (horrizontal) direction: fDecayPipeEllipseXA = fDecayPipeRadius + fDecayPipeEllipticalDeviationXA
+  G4double fDecayPipeEllipseYB; // The deviation from the set radius in the Y-axis (horrizontal) direction: fDecayPipeEllipseYB = fDecayPipeRadius + fDecayPipeEllipticalDeviationYB
+  // Add in option to segment the decay pipe to offset pieces of the pipe (the steel tube parts) individually. The concrete outer pipe will retain the same external geometry.
+  // Use to make a 'bowed' pipe. Use G4UnionSolid command   https://www.ge.infn.it/geant4/training/ptb_2009/geometry_lp.pdf
+  G4bool fUseSegmentedDecayPipe;
+  G4int fNumberSegmentedDecayPipe; // Store number of pipe segments = 3 (how many are there actually)?
+  G4double fSegmentedDecayPipeLengths;
+  G4double fOuterDecayPipeSegmentBuffer; // Buffer put in to make object surveyable.
+  G4double fDecayPipeSegment1_CentPosZ; // offset in z-direction for decay pipe segement 1 (Upstream piece) based on DecayPipeHall location and fDecayPipeLength/fNumberSegmentedDecayPipe.
+  G4double fDecayPipeSegment2_CentPosZ; // offset in z-direction for decay pipe segement 2 (Center piece) based on DecayPipeHall location and fDecayPipeLength/fNumberSegmentedDecayPipe.
+  G4double fDecayPipeSegment3_CentPosZ; // offset in z-direction for decay pipe segement 3 (Downstream piece) based on DecayPipeHall location and fDecayPipeLength/fNumberSegmentedDecayPipe.
+  //    G4UIcmdWithABool* fUseDifferentRadiiForSegmentedDecayPipe; // If someone wants to get crazy for some reason, they can add in different radii/Elliptical
+  G4bool fOffsetSegmentedDecayPipes;
+  G4double fDecayPipeSegment1_XOffset; // offset in x-direction for decay pipe segement 1 (Upstream piece).  Maybe someone can turn this into a vector or such later
+  G4double fDecayPipeSegment1_YOffset; // offset in y-direction for decay pipe segement 1 (Upstream piece).
+  G4double fDecayPipeSegment2_XOffset; // offset in x-direction for decay pipe segement 2 (Center piece).
+  G4double fDecayPipeSegment2_YOffset; // offset in y-direction for decay pipe segement 2 (Center piece).
+  G4double fDecayPipeSegment3_XOffset; // offset in x-direction for decay pipe segement 3 (Downstream piece).
+  G4double fDecayPipeSegment3_YOffset; // offset in y-direction for decay pipe segement 3 (Downstream piece).
+
+  // Distance from end of horns for the Horn Tracking Planes
   G4double fDistanceTrkPlane1;
   G4double fDistanceTrkPlane2;
   G4double fDistanceTrkPlane3;

@@ -100,8 +100,32 @@ private:
   G4UIcmdWithADoubleAndUnit* fDecayPipeLongPosition; // From the target 
   G4UIcmdWithADoubleAndUnit* fDecayPipeUpstreamWindowThickness;
   G4UIcmdWithAString* fDecayPipeGas; // Air or Helium supported 
-  G4UIcmdWithABool* fApplyDecayPipeMagneticField;
-  G4UIcmdWithADouble* fDecayPipeMagneticFieldScale;
+  G4UIcmdWithABool* fApplyDecayPipeMagneticField;	// Added by Sudeshna Ganguly 07/2021
+  G4UIcmdWithADouble* fDecayPipeMagneticFieldScale;	// Added by Sudeshna Ganguly 07/2021
+  
+  // Add in out-of-round commands to make decay pipe elipticial. 20210108 -Pierce Weatherly
+  G4UIcmdWithABool* fUseEllipticalDecayPipe;  // Check for seeing if user wishes to make decay pipe cross-section Elliptical, notation:  1 = x^2/a^2 + y^2/b^2
+  G4UIcmdWithADoubleAndUnit* fDecayPipeEllipticalDeviationXA; // The deviation from the set radius in the X-axis (horrizontal) direction: fDecayPipeEllipseXA = fDecayPipeRadius + fDecayPipeEllipticalDeviationXA
+  G4UIcmdWithADoubleAndUnit* fDecayPipeEllipticalDeviationYB; // The deviation from the set radius in the Y-axis (horrizontal) direction: fDecayPipeEllipseYB = fDecayPipeRadius + fDecayPipeEllipticalDeviationYB
+  G4UIcmdWithADoubleAndUnit* fDecayPipeEllipseXA; // The deviation from the set radius in the X-axis (horrizontal) direction: fDecayPipeEllipseXA = fDecayPipeRadius + fDecayPipeEllipticalDeviationXA
+  G4UIcmdWithADoubleAndUnit* fDecayPipeEllipseYB; // The deviation from the set radius in the Y-axis (horrizontal) direction: fDecayPipeEllipseYB = fDecayPipeRadius + fDecayPipeEllipticalDeviationYB
+  // Add in option to segment the decay pipe to offset pieces of the pipe (the steel tube parts) individually. The concrete outer pipe will retain the same external geometry.
+  // Use to make a 'bowed' pipe. Use G4UnionSolid command   https://www.ge.infn.it/geant4/training/ptb_2009/geometry_lp.pdf
+  G4UIcmdWithABool* fUseSegmentedDecayPipe;
+  G4UIcmdWithAnInteger* fNumberSegmentedDecayPipe; // Store number of pipe segments = 3 (how many are there actually)?
+  //G4double fSegmentedDecayPipeLengths; // Length of each segment of the segmented pipe: fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment1_CentPosZ; // offset in z-direction for decay pipe segement 1 (Upstream piece) based on DecayPipeHall location and fDecayPipeLength/fNumberSegmentedDecayPipe.
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment2_CentPosZ; // offset in z-direction for decay pipe segement 2 (Center piece) based on DecayPipeHall location and fDecayPipeLength/fNumberSegmentedDecayPipe.
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment3_CentPosZ; // offset in z-direction for decay pipe segement 3 (Downstream piece) based on DecayPipeHall location and fDecayPipeLength/fNumberSegmentedDecayPipe.
+  //    G4UIcmdWithABool* fUseDifferentRadiiForSegmentedDecayPipe; // If someone wants to get crazy for some reason, they can add in different radii/Elliptical
+  G4UIcmdWithABool* fOffsetSegmentedDecayPipes;
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment1_XOffset; // offset in x-direction for decay pipe segement 1 (Upstream piece).  Maybe someone can turn this into a vector or such later
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment1_YOffset; // offset in y-direction for decay pipe segement 1 (Upstream piece).
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment2_XOffset; // offset in x-direction for decay pipe segement 2 (Center piece).
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment2_YOffset; // offset in y-direction for decay pipe segement 2 (Center piece).
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment3_XOffset; // offset in x-direction for decay pipe segement 3 (Downstream piece).
+  G4UIcmdWithADoubleAndUnit* fDecayPipeSegment3_YOffset; // offset in y-direction for decay pipe segement 3 (Downstream piece).
+
 
 //July 9, 2021 Set distance from the end of horns to tracking planes                                                                                                             
   G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane1;

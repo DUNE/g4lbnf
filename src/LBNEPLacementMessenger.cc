@@ -44,7 +44,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    double value = volP->GetDecayPipeLongPosition();
     fDecayPipeLongPosition->SetDefaultValue (value);
    fDecayPipeLongPosition->SetDefaultUnit ("m");
-   fDecayPipeLongPosition->SetUnitCandidates ("m");
+   fDecayPipeLongPosition->SetUnitCandidates ("m cm");
    fDecayPipeLongPosition->AvailableForStates(G4State_PreInit);
    }
    {
@@ -64,7 +64,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    double value = volP->GetDecayPipeUpstrWindowThick();
     fDecayPipeUpstreamWindowThickness->SetDefaultValue (value);
    fDecayPipeUpstreamWindowThickness->SetDefaultUnit ("mm");
-   fDecayPipeUpstreamWindowThickness->SetUnitCandidates ("cm");
+   fDecayPipeUpstreamWindowThickness->SetUnitCandidates ("cm mm");
    fDecayPipeUpstreamWindowThickness->AvailableForStates(G4State_PreInit);
    }
    {
@@ -74,6 +74,131 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    fDecayPipeGas->SetDefaultValue (G4String("Helium"));
    fDecayPipeGas->AvailableForStates(G4State_PreInit);
    }
+   // Added elliptical decay pipe cross-sections, segmented decay pipe options 20210720 -Pierce Weatherly
+   {
+   fUseEllipticalDecayPipe  = new G4UIcmdWithABool("/LBNE/det/UseEllipticalDecayPipe",this);
+   fUseEllipticalDecayPipe->SetGuidance("Use an elliptical decay pipe. Enables use of the elliptical parameters XA and YB, & deviations dXA and dYB commands");
+   fUseEllipticalDecayPipe->SetParameterName("UseEllipticalDecayPipe",true);
+   fUseEllipticalDecayPipe->SetDefaultValue (false);
+   fUseEllipticalDecayPipe->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeEllipticalDeviationXA  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeEllipticalDeviationXA",this);
+   fDecayPipeEllipticalDeviationXA->SetGuidance("dXA = Deviation in the X-direction. A = R0 + dXA, where 1 = (X/A)^2 + (Y/B)^2.\nPos (Neg) X is Left (Right) direction; +Y is up, +Z points downstream.");
+   fDecayPipeEllipticalDeviationXA->SetParameterName("DecayPipeEllipticalDeviationXA",true);
+   double value = volP->GetDecayPipeEllipticalDeviationXA();
+   fDecayPipeEllipticalDeviationXA->SetDefaultValue (value);
+   fDecayPipeEllipticalDeviationXA->SetDefaultUnit ("cm");
+   fDecayPipeEllipticalDeviationXA->SetUnitCandidates ("mm cm m");
+   fDecayPipeEllipticalDeviationXA->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeEllipticalDeviationYB  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeEllipticalDeviationYB",this);
+   fDecayPipeEllipticalDeviationYB->SetGuidance("dYB = Deviation in the Y-direction. B = R0 + dYB, where 1 = (X/A)^2 + (Y/B)^2.\nPos (Neg) X is Left (Right) direction; +Y is up, +Z points downstream.");
+   fDecayPipeEllipticalDeviationYB->SetParameterName("DecayPipeEllipticalDeviationYB",true);
+   double value = volP->GetDecayPipeEllipticalDeviationYB();
+   fDecayPipeEllipticalDeviationYB->SetDefaultValue (value);
+   fDecayPipeEllipticalDeviationYB->SetDefaultUnit ("cm");
+   fDecayPipeEllipticalDeviationYB->SetUnitCandidates ("mm cm m");
+   fDecayPipeEllipticalDeviationYB->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeEllipseXA  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeEllipseXA",this);
+   fDecayPipeEllipseXA->SetGuidance("XA = ellipse X-axis parameter A, where 1 = (X/A)^2 + (Y/B)^2.\nPos (Neg) X is Left (Right) direction; +Y is up, +Z points downstream.");
+   fDecayPipeEllipseXA->SetParameterName("DecayPipeEllipseXA",true);
+   double value = volP->GetDecayPipeEllipseXA();
+   fDecayPipeEllipseXA->SetDefaultValue (value);
+   fDecayPipeEllipseXA->SetDefaultUnit ("m");
+   fDecayPipeEllipseXA->SetUnitCandidates ("mm cm m");
+   fDecayPipeEllipseXA->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeEllipseYB  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeEllipseYB",this);
+   fDecayPipeEllipseYB->SetGuidance("YB = ellipse Y-axis parameter B, where 1 = (X/A)^2 + (Y/B)^2.\nPos (Neg) X is Left (Right) direction; +Y is up, +Z points downstream.");
+   fDecayPipeEllipseYB->SetParameterName("DecayPipeEllipseYB",true);
+   double value = volP->GetDecayPipeEllipseYB();
+   fDecayPipeEllipseYB->SetDefaultValue (value);
+   fDecayPipeEllipseYB->SetDefaultUnit ("m");
+   fDecayPipeEllipseYB->SetUnitCandidates ("mm cm m");
+   fDecayPipeEllipseYB->AvailableForStates(G4State_PreInit);
+   }
+   // Add in segmented decay pipe from here. Someone can come in and turn this into a G4 vector command with a unit if they want -Pierce Weatherly
+   {
+   fUseSegmentedDecayPipe  = new G4UIcmdWithABool("/LBNE/det/UseSegmentedDecayPipe",this);
+   fUseSegmentedDecayPipe->SetGuidance("Use a segmented decay pipe. Currently, only 3 segments are enabled.");
+   fUseSegmentedDecayPipe->SetParameterName("UseSegmentedDecayPipe",true);
+   fUseSegmentedDecayPipe->SetDefaultValue (false);
+   fUseSegmentedDecayPipe->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fOffsetSegmentedDecayPipes  = new G4UIcmdWithABool("/LBNE/det/OffsetSegmentedDecayPipes",this);
+   fOffsetSegmentedDecayPipes->SetGuidance("Transverse offset of the individual segments of the  segmented decay pipe. Currently, only 3 segments are enabled. ");
+   fOffsetSegmentedDecayPipes->SetParameterName("OffsetSegmentedDecayPipes",true);
+   fOffsetSegmentedDecayPipes->SetDefaultValue (false);
+   fOffsetSegmentedDecayPipes->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeSegment1_XOffset  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeSegment1_XOffset",this);
+   fDecayPipeSegment1_XOffset->SetGuidance("X-axis offset of decay pipe segment 1/3 (upstream piece).");
+   fDecayPipeSegment1_XOffset->SetParameterName("DecayPipeSegment1_XOffset",true);
+   double value = volP->GetDecayPipeSegment1_XOffset();
+   fDecayPipeSegment1_XOffset->SetDefaultValue (value);
+   fDecayPipeSegment1_XOffset->SetDefaultUnit ("cm");
+   fDecayPipeSegment1_XOffset->SetUnitCandidates ("mm cm m");
+   fDecayPipeSegment1_XOffset->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeSegment1_YOffset  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeSegment1_YOffset",this);
+   fDecayPipeSegment1_YOffset->SetGuidance("Y-axis offset of decay pipe segment 1/3 (upstream piece).");
+   fDecayPipeSegment1_YOffset->SetParameterName("DecayPipeSegment1_YOffset",true);
+   double value = volP->GetDecayPipeSegment1_YOffset();
+   fDecayPipeSegment1_YOffset->SetDefaultValue (value);
+   fDecayPipeSegment1_YOffset->SetDefaultUnit ("cm");
+   fDecayPipeSegment1_YOffset->SetUnitCandidates ("mm cm m");
+   fDecayPipeSegment1_YOffset->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeSegment2_XOffset  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeSegment2_XOffset",this);
+   fDecayPipeSegment2_XOffset->SetGuidance("X-axis offset of decay pipe segment 2/3 (central piece).");
+   fDecayPipeSegment2_XOffset->SetParameterName("DecayPipeSegment2_XOffset",true);
+   double value = volP->GetDecayPipeSegment2_XOffset();
+   fDecayPipeSegment2_XOffset->SetDefaultValue (value);
+   fDecayPipeSegment2_XOffset->SetDefaultUnit ("cm");
+   fDecayPipeSegment2_XOffset->SetUnitCandidates ("mm cm m");
+   fDecayPipeSegment2_XOffset->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeSegment2_YOffset  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeSegment2_YOffset",this);
+   fDecayPipeSegment2_YOffset->SetGuidance("Y-axis offset of decay pipe segment 2/3 (central piece).");
+   fDecayPipeSegment2_YOffset->SetParameterName("DecayPipeSegment2_YOffset",true);
+   double value = volP->GetDecayPipeSegment2_YOffset();
+   fDecayPipeSegment2_YOffset->SetDefaultValue (value);
+   fDecayPipeSegment2_YOffset->SetDefaultUnit ("cm");
+   fDecayPipeSegment2_YOffset->SetUnitCandidates ("mm cm m");
+   fDecayPipeSegment2_YOffset->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeSegment3_XOffset  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeSegment3_XOffset",this);
+   fDecayPipeSegment3_XOffset->SetGuidance("X-axis offset of decay pipe segment 3/3 (downstream piece).");
+   fDecayPipeSegment3_XOffset->SetParameterName("DecayPipeSegment3_XOffset",true);
+   double value = volP->GetDecayPipeSegment3_XOffset();
+   fDecayPipeSegment3_XOffset->SetDefaultValue (value);
+   fDecayPipeSegment3_XOffset->SetDefaultUnit ("cm");
+   fDecayPipeSegment3_XOffset->SetUnitCandidates ("mm cm m");
+   fDecayPipeSegment3_XOffset->AvailableForStates(G4State_PreInit);
+   }
+   {
+   fDecayPipeSegment3_YOffset  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DecayPipeSegment3_YOffset",this);
+   fDecayPipeSegment3_YOffset->SetGuidance("Y-axis offset of decay pipe segment 3/3 (downstream piece).");
+   fDecayPipeSegment3_YOffset->SetParameterName("DecayPipeSegment3_YOffset",true);
+   double value = volP->GetDecayPipeSegment3_YOffset();
+   fDecayPipeSegment3_YOffset->SetDefaultValue (value);
+   fDecayPipeSegment3_YOffset->SetDefaultUnit ("cm");
+   fDecayPipeSegment3_YOffset->SetUnitCandidates ("mm cm m");
+   fDecayPipeSegment3_YOffset->AvailableForStates(G4State_PreInit);
+   }
+   // End of elliptical decay pipe cross-sections, segmented decay pipe options 20210720 -Pierce Weatherly
+   // Added by Sudeshna Ganguly 07/2021
    {
    fApplyDecayPipeMagneticField = new G4UIcmdWithABool("/LBNE/det/ApplyDecayPipeMagneticField", this);
    fApplyDecayPipeMagneticField->SetGuidance("Apply magnetic field  Bx=0.1, By=-0.3, Bz=-0.07 gauss - on/off");
@@ -92,34 +217,37 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
 
    {
      fDistanceTrkPlane1 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane1", this);
-     G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     G4String guidance("Place tracking plane 1 for HornA at a certain distance downstream from horn volume. Set by default to 2 cm\n  ");
      fDistanceTrkPlane1->SetGuidance(guidance);
      fDistanceTrkPlane1->SetParameterName("DistanceTrkPlane",true);
      fDistanceTrkPlane1->SetDefaultUnit ("cm");
-     fDistanceTrkPlane1->SetUnitCandidates ("cm");
+     fDistanceTrkPlane1->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane1->SetDefaultValue(2.0);
    }
 
    {
      fDistanceTrkPlane2 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane2", this);
-     G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     G4String guidance("Place tracking plane 2 for HornB at a certain distance downstream from horn volume. Set by default to 2 cm\n  ");
      fDistanceTrkPlane2->SetGuidance(guidance);
      fDistanceTrkPlane2->SetParameterName("DistanceTrkPlane",true);
      fDistanceTrkPlane2->SetDefaultUnit ("cm");
-     fDistanceTrkPlane2->SetUnitCandidates ("cm");
+     fDistanceTrkPlane2->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane2->SetDefaultValue(2.0);
    }
 
    {
      fDistanceTrkPlane3 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane3", this);
-     G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     G4String guidance("Place tracking plane 3 for HornC at a certain distance downstream from horn volume. Set by default to 2 cm\n  ");
      fDistanceTrkPlane3->SetGuidance(guidance);
      fDistanceTrkPlane3->SetParameterName("DistanceTrkPlane",true);
      fDistanceTrkPlane3->SetDefaultUnit ("cm");
-     fDistanceTrkPlane3->SetUnitCandidates ("cm");
+     fDistanceTrkPlane3->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane3->SetDefaultValue(2.0);
    }
-
+   // Finished additions from Sudeshna Ganguly
 
    fWaterLayerThickInHorn  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/waterThickInHorn",this);
    fWaterLayerThickInHorn->SetGuidance("Water Thicknes on the inner conductor of the horn");
@@ -1425,6 +1553,70 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fDecayPipeGas) {
      volP->SetDecayPipeGas(newValue);
    }
+   // Added Elliptical and Segmented Decay Pipe options from here -Pierce Weathelry 20210720
+ // Insert elliptical decay pipe commands from here
+   if (command == fUseEllipticalDecayPipe) {
+     G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetUseEllipticalDecayPipe( cmdB->GetNewBoolValue(newValue.c_str()) );
+   }
+   if (command == fDecayPipeEllipticalDeviationXA) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeEllipticalDeviationXA(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fDecayPipeEllipticalDeviationYB) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeEllipticalDeviationYB(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fDecayPipeEllipseXA) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeEllipseXA(cmdWD->GetNewDoubleValue(newValue));
+   }
+   if (command == fDecayPipeEllipseYB) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeEllipseYB(cmdWD->GetNewDoubleValue(newValue));
+   }
+ // Elliptical decay pipe commands inserted to here
+ // Segmented Decay Pipe from here
+   if (command == fUseSegmentedDecayPipe) {
+     G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetUseSegmentedDecayPipe( cmdB->GetNewBoolValue(newValue.c_str()) );
+   }
+   if (command == fOffsetSegmentedDecayPipes) {
+     G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
+     volP->SetOffsetSegmentedDecayPipes( cmdB->GetNewBoolValue(newValue.c_str()) );
+   }
+   if (command == fDecayPipeSegment1_XOffset) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeSegment1_XOffset(cmdWD->GetNewDoubleValue(newValue));
+     if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+   }
+   if (command == fDecayPipeSegment1_YOffset) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeSegment1_YOffset(cmdWD->GetNewDoubleValue(newValue));
+     if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+   }
+   if (command == fDecayPipeSegment2_XOffset) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeSegment2_XOffset(cmdWD->GetNewDoubleValue(newValue));
+     if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+   }
+   if (command == fDecayPipeSegment2_YOffset) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeSegment2_YOffset(cmdWD->GetNewDoubleValue(newValue));
+     if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+   }
+   if (command == fDecayPipeSegment3_XOffset) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeSegment3_XOffset(cmdWD->GetNewDoubleValue(newValue));
+     if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+   }
+   if (command == fDecayPipeSegment3_YOffset) {
+     G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
+     volP->SetDecayPipeSegment3_YOffset(cmdWD->GetNewDoubleValue(newValue));
+     if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+   }
+   // Added Elliptical and Segmented Decay Pipe options to here -Pierce Weathelry 20210720
+   // Sudeshna Ganguly added Decay Pipe Geo. B-field, Horn Tracking Planes from here 07/2020
    if (command == fApplyDecayPipeMagneticField) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetApplyDecayPipeMagneticField(cmdWD->GetNewBoolValue(newValue));
@@ -1446,6 +1638,7 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetDistanceTrkPlane3(cmdWD->GetNewDoubleValue(newValue));
    }
+   // Sudeshna Ganguly added to here 07/2020
    if (command == fHorn1Length) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      G4Exception("LBNEPlacementMessenger::SetNewValue ", " ", FatalErrorInArgument,
@@ -2276,8 +2469,8 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 //       volP->configureTargetForConceptHornARev2();  Now called from the above.
        volP->SegmentTarget();
        volP->SetHornsPolyZStartPos(1, 0.0*CLHEP::mm);
-       volP->SetHornsPolyZStartPos(2, 2957.0*CLHEP::mm); // 2956.51
-       volP->SetHornsPolyZStartPos(3, 17477.0*CLHEP::mm); // 17806.949
+       volP->SetHornsPolyZStartPos(2, 2957.0*CLHEP::mm); // 2956.51		<< When and why did this change? 2020 Beam Focusing Uncertainties uses 2956.51 mm, since /LBNE/det/UseConceptDesignOptimEngineered true
+       volP->SetHornsPolyZStartPos(3, 17477.0*CLHEP::mm); // 17806.949		<< When and why did this change? 2020 Beam Focusing Uncertainties uses 17806.949 mm 		-Pierce Weatherly
        volP->SetUseLBNFOptimConceptDesignHornA(true);
        volP->PreparePolyconForConceptHornA();	
        volP->SetUseLBNFOptimConceptDesignHornB(true);

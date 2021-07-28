@@ -13,6 +13,7 @@
 #include "G4Material.hh"
 #include "G4Box.hh"
 #include "G4Tubs.hh"
+#include "G4EllipticalTube.hh" // Added for elliptical decay pipe -Pierce Weatherly 20210501
 #include "G4Polycone.hh"
 #include "G4Trap.hh"
 #include "G4Cons.hh"
@@ -122,6 +123,28 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
    fDecayPipeLongPosition = 22.2*CLHEP::m; // From the target, CDR-Vol2, March 2012, Decay pipe section, p. 3.130
    // The above will be overwritten in placing the DecayPipeHall, downstream of the decay pipe snout. 
    fDecayPipeGas = G4String("Helium");
+
+   // Added for elliptical decay pipe by -Pierce Weatherly 20210501
+   fUseEllipticalDecayPipe = false;
+   fDecayPipeEllipticalDeviationXA = 0.*CLHEP::mm;
+   fDecayPipeEllipticalDeviationYB = 0.*CLHEP::mm;
+   fDecayPipeEllipseXA = -1.*CLHEP::mm; // Set Negative so that it can be fixed the first time it is encountered if not set by user.
+   fDecayPipeEllipseYB = -1.*CLHEP::mm;
+
+   fUseSegmentedDecayPipe = false;
+   fNumberSegmentedDecayPipe = 3;
+   fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;             // was length_for_seg
+   fOuterDecayPipeSegmentBuffer = 0.25*CLHEP::cm; // This is basically the default for most of the time.
+   fDecayPipeSegment1_CentPosZ = -fSegmentedDecayPipeLengths;  // May need to use the set command
+   fDecayPipeSegment2_CentPosZ = 0.*CLHEP::mm;  // May need to use the set command
+   fDecayPipeSegment3_CentPosZ = fSegmentedDecayPipeLengths;  // May need to use the set command
+   fOffsetSegmentedDecayPipes = false;
+   fDecayPipeSegment1_XOffset = 0.*CLHEP::mm;
+   fDecayPipeSegment1_YOffset = 0.*CLHEP::mm;
+   fDecayPipeSegment2_XOffset = 0.*CLHEP::mm;
+   fDecayPipeSegment2_YOffset = 0.*CLHEP::mm;
+   fDecayPipeSegment3_XOffset = 0.*CLHEP::mm;
+   fDecayPipeSegment3_YOffset = 0.*CLHEP::mm;
     
    fHorn1Length = 138.0*in; // Oversized.. Drawing 8875 - ME - 363093
    fHorn1DownstreamPlateLength = in*(0.00005); // To be defined later... 
@@ -687,8 +710,14 @@ LBNEVolumePlacementData*
   std::string volumeName(name); // volumeName += std::string("_solid"); Not necessary 
   if (name == G4String("Tunnel")) {
     info.fParams[0] = std::max((18.5*CLHEP::m), 2.0*(fDecayPipeRadius)); 
-       // Note: the total volume is 60 m. wide => plenty enough rocks. The last term is for the Hadron Absorber cavern  
     info.fParams[1] = std::max((50*CLHEP::m), 2.0*(fDecayPipeRadius)); // Too tall... Set by the Hadron absorber requirement 
+    // elliptical-cx decay pipe logic
+    if(GetUseEllipticalDecayPipe()){ // Standard circular-cx decay pipe logic. Elliptical-cx case added 20210108 -Pierce Weatherly
+      info.fParams[0] = std::max(info.fParams[0], 2.0*(fDecayPipeEllipseXA + fDecayPipeEllipticalDeviationXA) );
+                // Add in fDecayPipeEllipseXA and fDecayPipeEllipseYB into these max checks 20210108 -Pierce Weatherly
+      info.fParams[1] = std::max(info.fParams[1], 2.0*(fDecayPipeEllipseYB + fDecayPipeEllipticalDeviationYB) ); // Max can only compare 2 entries at a time, not a list.
+    }
+       // Note: the total volume is 60 m. wide => plenty enough rocks. The last term is for the Hadron Absorber cavern  
     info.fParams[2] = fTotalLength - fLengthOfRockDownstr -2.0*CLHEP::cm;
     std::cerr << " Total half length of the tunnel " << info.fParams[2]/2. << std::endl;
     std::cerr << " Total half Height of the tunnel " << info.fParams[1]/2. << std::endl;
@@ -2996,6 +3025,8 @@ LBNEVolumePlacementData*
 		  << info.fParams[2] << " At Z = " << info.fPosition[2] << std::endl;
   }
 
+  // Modifed Decay Pipe for segmentation (3 pieces) & elliptical cross-sections 20210719 -Pierce Weatherly
+  G4double InitialPipeXYPosition[3] = {0.*CLHEP::mm, 0.*CLHEP::mm, 0.*CLHEP::mm};   bool segmented_offset=false;
   if (name.find("DecayPipe") == 0) {
     if (name == G4String("DecayPipeHall")) { // Surveyable, for ease of convenience, let us do it at this level. 
        const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));
@@ -3006,6 +3037,7 @@ LBNEVolumePlacementData*
        G4Box* hallBox = new G4Box(volumeName, info.fParams[0]/2., info.fParams[1]/2., info.fParams[2]/2. );
        info.fCurrent = new G4LogicalVolume(hallBox, G4Material::GetMaterial("Air"), volumeName);
 	// we decide to place the decay pipe after the snout, and save 
+       std::cerr << " 00000000000000000000000000000000000000000 Decay Pipe Start 0000000000000000000000000000000000000000" <<std::endl;
        if (!fRemoveDecayPipeSnout) {              
             const LBNEVolumePlacementData *plInfoS = Find(name, G4String("DecayPipeSnout"), G4String("Create"));
 	    fDecayPipeLongPosition = plInfoS->fPosition[2] + plInfoS->fParams[2]/2.;
@@ -3016,7 +3048,405 @@ LBNEVolumePlacementData*
 	// longitudinal position of the entrance of the decay pipe hall. 
        info.fPosition[2] = info.fParams[2]/2. +  fDecayPipeLongPosition + 2.0*CLHEP::cm;
        std::cerr << " VolumePlacement, decay pipe, position " <<  info.fPosition[2] << std::endl;
-    }
+       std::cerr << " VolumePlacement, decay pipe hall, xyz-position (" <<  info.fPosition[0] <<", "<<  info.fPosition[1]<<", " <<  info.fPosition[2] <<")" << std::endl; // 20201130 -Pierce Weatherly
+       std::cerr << "           Decay Pipe R = " << fDecayPipeRadius <<std::endl;
+       std::cerr << "           Pipe Hall Length " << info.fParams[2] << std::endl;
+       std::cerr << "           Dist upstream end of pipe from target: fDecayPipeLongPosition: "<< fDecayPipeLongPosition << std::endl;
+    }  // end if (name == G4String("DecayPipeHall"))
+    // Begin elliptical decay pipe, segmented decay pipe addition. 20210719	-Pierce Weatherly
+    if(!fUseEllipticalDecayPipe){ // This is all the origional code for a normal circular-cx decay pipe. The hall / Tunnel should be unaffected(?) 20210108 -Pierce Weatherly
+      std::cerr<<"  Creating Standard Decay Pipe " << name << std::endl;
+      if (name == G4String("DecayPipeConcrete")) {
+        const LBNEVolumePlacementData *plInfo = Find(name, G4String("DecayPipeHall"), G4String("Create"));
+        info.fParams[0] = fDecayPipeRadius + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm + 2.0*CLHEP::cm;
+        info.fParams[1] = std::min(plInfo->fParams[0], plInfo->fParams[1])/2.0 - 1.0*CLHEP::m;
+        info.fParams[2] = fDecayPipeLength + 2.0*CLHEP::cm; // Add extra margin, 2 on each side, as there will be the container volume
+        std::cout<<"        "<<name<<" info.fParams: "<<info.fParams[0]<<", "<<info.fParams[1]<<", "<<info.fParams[2]<<std::endl;
+#define ENABLE_SEGMENTED_DECAY_PIPE
+#ifndef ENABLE_SEGMENTED_DECAY_PIPE
+          G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
+                info.fParams[2]/2., 0., 360.0*CLHEP::degree );
+          info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Concrete"), volumeName);
+#else
+        if(!fUseSegmentedDecayPipe){ // Standard decay pipe volume
+          // fill with concrete.  Rock is a bit different from concrete, but O.K. at such last distance from beam axis. Leave one meter for misalignment..
+          G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
+                info.fParams[2]/2., 0., 360.0*CLHEP::degree );
+          info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Concrete"), volumeName);
+        }else{ // segmented decay pipe volume
+          // fill with concrete.  Rock is a bit different from concrete, but O.K. at such last distance from beam axis. Leave one meter for misalignment..
+          // We want to union the three pieces of decay pipe. There may be a simpler solution without having an intermediate object to hold the curent union(s).
+          G4Tubs* concrete_solid = new G4Tubs(volumeName+"SolidVolume", 0., info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
+          G4Tubs* pipe_segments[30];  // just have a large array. I don't know how many pipe segments there are, but it's probably not this many.
+          G4VSolid* unioned_pipe_segments[30];
+          G4double SegPosition[4];              // xyz, segment length
+        /*
+          G4double fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;
+          fDecayPipeSegment1_CentPosZ = -fSegmentedDecayPipeLengths;  // May need to use the set command. Probably don't need to offset by info.fPosition[2] as we are local coords?
+          fDecayPipeSegment2_CentPosZ = 0.;  // May need to use the set command
+          fDecayPipeSegment3_CentPosZ = fSegmentedDecayPipeLengths;  // May need to use the set command
+        */
+          for(int ipipeseg=0; ipipeseg<fNumberSegmentedDecayPipe; ipipeseg++){ // go from upstream to downstream
+                for( int isegposition = 0; isegposition<2; isegposition++) SegPosition[isegposition] = info.fPosition[isegposition];
+                SegPosition[2] = 0.*CLHEP::cm;
+                SegPosition[3] = 0.*CLHEP::cm;
+                switch(ipipeseg){ // use switch statement in lieu of arrays for xyz-offsets
+                  case 0:       // upstream
+                        SegPosition[0] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment1_XOffset : 0.;
+                        SegPosition[1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment1_YOffset : 0.;
+                        SegPosition[2] = fDecayPipeSegment1_CentPosZ - 0.5*CLHEP::cm; // offset for the extra margin, 1cm for the outer ends, and will need to extend the length of the end pieces by 1 cm
+                        SegPosition[3] = fSegmentedDecayPipeLengths/2. + 0.5*CLHEP::cm;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+                        break;
+                  case 1:       // center
+                        SegPosition[0] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment2_XOffset : 0.;
+                        SegPosition[1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment2_YOffset : 0.;
+                        SegPosition[2] = fDecayPipeSegment2_CentPosZ; // offset for the extra margin, 1cm for the outer ends, and will need to extend the length of the end pieces by 1 cm
+                        SegPosition[3] = fSegmentedDecayPipeLengths/2.;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+                        break;
+                  default:      // downstream:
+                        SegPosition[0] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment3_XOffset : 0.;
+                        SegPosition[1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment3_YOffset : 0.;
+                        SegPosition[2] = fDecayPipeSegment3_CentPosZ + 0.5*CLHEP::cm; // offset for the extra margin, 1cm for the outer ends, and will need to extend the length of the end pieces by 1 cm
+                        SegPosition[3] = fSegmentedDecayPipeLengths/2. + 0.5*CLHEP::cm;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+                        break;
+                }// end switch statement
+                pipe_segments[ipipeseg] = new G4Tubs(volumeName+"PipeSegmentCavity"+std::to_string(ipipeseg), 0., info.fParams[0], SegPosition[3], 0.,360.0*CLHEP::degree );
+                // Done with inner volume creation, Now build cavity. Then we will subtract the segmented pipe cavity from the solid concrete volume and store than in tubs
+                if(ipipeseg==0) unioned_pipe_segments[ipipeseg] = new G4SubtractionSolid(volumeName+"SubtractPipeSection"+std::to_string(ipipeseg),
+                                        concrete_solid, pipe_segments[ipipeseg], 0, G4ThreeVector(SegPosition[0],SegPosition[1],SegPosition[2]));
+                else{
+                    if(ipipeseg==fNumberSegmentedDecayPipe-1)
+                                unioned_pipe_segments[ipipeseg] = new G4SubtractionSolid(volumeName, // final volume
+                                        unioned_pipe_segments[ipipeseg-1], pipe_segments[ipipeseg], 0, G4ThreeVector(SegPosition[0],SegPosition[1],SegPosition[2]));
+                    else        unioned_pipe_segments[ipipeseg] = new G4SubtractionSolid(volumeName+"SubtractPipeSection"+std::to_string(ipipeseg),
+                                        unioned_pipe_segments[ipipeseg-1], pipe_segments[ipipeseg], 0, G4ThreeVector(SegPosition[0],SegPosition[1],SegPosition[2]));
+                }
+          }// done with build
+          info.fCurrent = new G4LogicalVolume(unioned_pipe_segments[fNumberSegmentedDecayPipe-1], G4Material::GetMaterial("Concrete"), volumeName);
+        }// end else segmented decay pipe volume
+#endif
+      }// end if (name == G4String("DecayPipeConcrete"))
+      if (name == G4String("DecayPipeWall")) {
+        std::cerr << "    Place "<<name<<" w/ Decay Pipe R = " << fDecayPipeRadius <<std::endl;
+        info.fParams[0] = fDecayPipeRadius; // such that the decay pipe wall & volume can be surveyable.
+        info.fParams[1] = fDecayPipeRadius + fDecayPipeWallThick;
+        info.fParams[2] = fDecayPipeLength + 1.0*CLHEP::cm; // Add extra margin
+#ifndef ENABLE_SEGMENTED_DECAY_PIPE
+          G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
+                                 info.fParams[2]/2., 0., 360.*CLHEP::degree);
+          info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Steel316"), volumeName);
+#else
+        if(!fUseSegmentedDecayPipe){ // Standard decay pipe volume
+          // fill with concrete.  Rock is a bit different from concrete, but O.K. at such last distance from beam axis. Leave one meter for misalignment..
+          G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
+                                 info.fParams[2]/2., 0., 360.*CLHEP::degree);
+          info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Steel316"), volumeName);
+        }else{ // segmented decay pipe volume
+          // fill with concrete.  Rock is a bit different from concrete, but O.K. at such last distance from beam axis. Leave one meter for misalignment..
+          // We want to union the three pieces of decay pipe. There may be a simpler solution without having an intermediate object to hold the curent union(s).
+          G4Tubs* pipe_segments[30];  // just have a large array. I don't know how many pipe segments there are, but it's probably not this many.
+          G4VSolid* unioned_pipe_segments[30];
+          segmented_offset=fOffsetSegmentedDecayPipes;
+          for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
+        /*
+          G4double fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;
+          fDecayPipeSegment1_CentPosZ = -fSegmentedDecayPipeLengths;  // May need to use the set command
+          fDecayPipeSegment2_CentPosZ = 0.;  // May need to use the set command
+          fDecayPipeSegment3_CentPosZ = fSegmentedDecayPipeLengths;  // May need to use the set command
+        */
+          // So, the problem here is that there isn't a mother volume to embed the pipe in. So, first assume the central segment is centered in XY. If it isn't, then the offset will be applied to info.fPosition[0,1].
+          G4double SegPosition[4][3];           // [centroid x,y,z, & 1/2 segment length][pipe segment]
+          fOuterDecayPipeSegmentBuffer = 1.*CLHEP::cm / 4.;
+          for(int ipipeseg=0; ipipeseg<fNumberSegmentedDecayPipe; ipipeseg++){ // go from upstream to downstream
+                for( int isegposition = 0; isegposition<2; isegposition++) SegPosition[isegposition][ipipeseg] = info.fPosition[isegposition];
+                SegPosition[2][ipipeseg] = 0.*CLHEP::cm;
+                SegPosition[3][ipipeseg] = 0.*CLHEP::cm;
+          }
+          // DO each pipe segment manually
+          // Central: Segment2  Store the SegPosition in XY for later use
+          SegPosition[0][1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment2_XOffset : 0.;
+          SegPosition[1][1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment2_YOffset : 0.;
+          SegPosition[2][1] = fDecayPipeSegment2_CentPosZ; // offset for the extra margin, 1cm for the outer ends, and will need to extend the length of the end pieces by 1 cm
+          SegPosition[3][1] = fSegmentedDecayPipeLengths/2.;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+          pipe_segments[1] = new G4Tubs(volumeName+"PipeSegment2", info.fParams[0], info.fParams[1], SegPosition[3][1], 0.,360.0*CLHEP::degree );
+          // Upstream: Segment1  Need to
+          SegPosition[0][0] = fDecayPipeSegment1_XOffset - SegPosition[0][1]; // p1 - p2
+          SegPosition[1][0] = fDecayPipeSegment1_YOffset - SegPosition[1][1];
+          SegPosition[2][0] = fDecayPipeSegment1_CentPosZ - fOuterDecayPipeSegmentBuffer; // offset for the extra margin, 0.5cm for the outer ends, and will need to extend the length of the end pieces by .5 cm
+          SegPosition[3][0] = fSegmentedDecayPipeLengths/2. + fOuterDecayPipeSegmentBuffer;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+          pipe_segments[0] = new G4Tubs(volumeName+"PipeSegment1", info.fParams[0], info.fParams[1], SegPosition[3][0], 0.,360.0*CLHEP::degree );
+          // Downstream: Segment3
+          SegPosition[0][2] = fDecayPipeSegment3_XOffset - SegPosition[0][1];
+          SegPosition[1][2] = fDecayPipeSegment3_YOffset - SegPosition[1][1];
+          SegPosition[2][2] = fDecayPipeSegment3_CentPosZ + fOuterDecayPipeSegmentBuffer; // offset for the extra margin, 1cm for the outer ends, and will need to extend the length of the end pieces by 1 cm
+          SegPosition[3][2] = fSegmentedDecayPipeLengths/2. + fOuterDecayPipeSegmentBuffer;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+          pipe_segments[2] = new G4Tubs(volumeName+"PipeSegment3", info.fParams[0], info.fParams[1], SegPosition[3][2], 0.,360.0*CLHEP::degree );
+          // Done with pipe segment creation, Now build the decay pipe object.
+          unioned_pipe_segments[0] = new G4UnionSolid(volumeName+"UnionPipeSections12",pipe_segments[1],pipe_segments[0],0, G4ThreeVector(SegPosition[0][0],SegPosition[1][0],SegPosition[2][0]));
+          unioned_pipe_segments[1] = new G4UnionSolid(volumeName+"UnionPipeSections123",unioned_pipe_segments[0],pipe_segments[2],0, G4ThreeVector(SegPosition[0][2],SegPosition[1][2],SegPosition[2][2]));
+          info.fCurrent = new G4LogicalVolume(unioned_pipe_segments[1], G4Material::GetMaterial("Steel316"), volumeName);
+          // Now shift the central position of the central segment by the amount we desire to move it off-axis. We only want to do this once...
+          if( abs(info.fPosition[0]) < 1e-12*CLHEP::mm && abs(SegPosition[0][1]) > 1e-12*CLHEP::mm ) info.fPosition[0] += SegPosition[0][1];
+          if( abs(info.fPosition[1]) < 1e-12*CLHEP::mm && abs(SegPosition[1][1]) > 1e-12*CLHEP::mm ) info.fPosition[1] += SegPosition[1][1];
+        }// end segmented decay pipe volume
+#endif
+      } // end if (name == G4String("DecayPipeWall"))
+      //if (name == G4String("DecayPipeOuterWall")) {        info.fParams[0] = fDecayPipeRadius + 20.0*CLHEP::cm + fDecayPipeWallThick; // such that the decay pipe wall & volume can be surveyable.         info.fParams[1] = fDecayPipeRadius + 2.0*fDecayPipeWallThi$
+      if (name == G4String("DecayPipeOuterWall")) {
+        info.fParams[0] = fDecayPipeRadius + 20.0*CLHEP::cm + fDecayPipeWallThick; // such that the decay pipe wall & volume can be surveyable.
+        info.fParams[1] = fDecayPipeRadius + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm ;
+        info.fParams[2] = fDecayPipeLength + 1.0*CLHEP::cm; // Add extra margin
+#ifndef ENABLE_SEGMENTED_DECAY_PIPE
+        G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
+                                 info.fParams[2]/2., 0., 360.*CLHEP::degree);
+        info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Steel316"), volumeName);
+#else
+        if(!fUseSegmentedDecayPipe){ // Standard decay pipe volume
+          G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
+                                 info.fParams[2]/2., 0., 360.0*CLHEP::degree);
+          info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Steel316"), volumeName);
+        }else{ //segmented decay pipe
+          G4Tubs* pipe_segments[30];  // just have a large array. I don't know how many pipe segments there are, but it's probably not this many.
+          G4VSolid* unioned_pipe_segments[30];
+          segmented_offset=fOffsetSegmentedDecayPipes;
+          for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
+        /*
+          G4double fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;
+          fDecayPipeSegment1_CentPosZ = -fSegmentedDecayPipeLengths;  // May need to use the set command
+          fDecayPipeSegment2_CentPosZ = 0.;  // May need to use the set command
+          fDecayPipeSegment3_CentPosZ = fSegmentedDecayPipeLengths;  // May need to use the set command
+        */
+          // So, the problem here is that there isn't a mother volume to embed the pipe in. So, first assume the central segment is centered in XY. If it isn't, then the offset will be applied to info.fPosition[0,1].
+          fOuterDecayPipeSegmentBuffer = 1.0*CLHEP::cm / 4.; // half of extra margin to apply to the outer segments (gets doubled by the z-drawing)
+          G4double SegPosition[4][3];            // [centroid x,y,z, & 1/2 segment length][pipe segment]
+          for(int ipipeseg=0; ipipeseg<fNumberSegmentedDecayPipe; ipipeseg++){ // go from upstream to downstream
+                for( int isegposition = 0; isegposition<2; isegposition++) SegPosition[isegposition][ipipeseg] = info.fPosition[isegposition];
+                SegPosition[2][ipipeseg] = 0.*CLHEP::cm;
+                SegPosition[3][ipipeseg] = 0.*CLHEP::cm;
+          }
+          // DO each pipe segment manually
+          // Central: Segment2  Store the SegPosition in XY for later use
+          SegPosition[0][1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment2_XOffset : 0.;
+          SegPosition[1][1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment2_YOffset : 0.;
+          SegPosition[2][1] = fDecayPipeSegment2_CentPosZ; // offset for the extra margin, 1cm for the outer ends, and will need to extend the length of the end pieces by 1 cm
+          SegPosition[3][1] = fSegmentedDecayPipeLengths/2.;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+          pipe_segments[1] = new G4Tubs(volumeName+"PipeSegment2", info.fParams[0], info.fParams[1], SegPosition[3][1], 0.,360.0*CLHEP::degree );
+          // Upstream: Segment1  Need to
+          SegPosition[0][0] = fDecayPipeSegment1_XOffset - SegPosition[0][1]; // p1 - p2
+          SegPosition[1][0] = fDecayPipeSegment1_YOffset - SegPosition[1][1];
+          SegPosition[2][0] = fDecayPipeSegment1_CentPosZ - fOuterDecayPipeSegmentBuffer; // offset for the extra margin, 0.5cm for the outer ends, and will need to extend the length of the end pieces by .5 cm
+          SegPosition[3][0] = fSegmentedDecayPipeLengths/2. + fOuterDecayPipeSegmentBuffer;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+          pipe_segments[0] = new G4Tubs(volumeName+"PipeSegment1", info.fParams[0], info.fParams[1], SegPosition[3][0], 0.,360.0*CLHEP::degree );
+          // Downstream: Segment3
+          SegPosition[0][2] = fDecayPipeSegment3_XOffset - SegPosition[0][1];
+          SegPosition[1][2] = fDecayPipeSegment3_YOffset - SegPosition[1][1];
+          SegPosition[2][2] = fDecayPipeSegment3_CentPosZ + fOuterDecayPipeSegmentBuffer; // offset for the extra margin, 1cm for the outer ends, and will need to extend the length of the end pieces by 1 cm
+          SegPosition[3][2] = fSegmentedDecayPipeLengths/2. + fOuterDecayPipeSegmentBuffer;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+          pipe_segments[2] = new G4Tubs(volumeName+"PipeSegment3", info.fParams[0], info.fParams[1], SegPosition[3][2], 0.,360.0*CLHEP::degree );
+          // Done with pipe segment creation, Now build the decay pipe object.
+          unioned_pipe_segments[0] = new G4UnionSolid(volumeName+"UnionPipeSections12",pipe_segments[1],pipe_segments[0],0, G4ThreeVector(SegPosition[0][0],SegPosition[1][0],SegPosition[2][0]));
+          unioned_pipe_segments[1] = new G4UnionSolid(volumeName+"UnionPipeSections123",unioned_pipe_segments[0],pipe_segments[2],0, G4ThreeVector(SegPosition[0][2],SegPosition[1][2],SegPosition[2][2]));
+          info.fCurrent = new G4LogicalVolume(unioned_pipe_segments[1], G4Material::GetMaterial("Steel316"), volumeName);
+          // Now shift the central position of the central segment by the amount we desire to move it off-axis. We only want to do this once...
+          if( abs(info.fPosition[0]) < 1e-12*CLHEP::mm && abs(SegPosition[0][1]) > 1e-12*CLHEP::mm ) info.fPosition[0] += SegPosition[0][1];
+          if( abs(info.fPosition[1]) < 1e-12*CLHEP::mm && abs(SegPosition[1][1]) > 1e-12*CLHEP::mm ) info.fPosition[1] += SegPosition[1][1];
+        }// end else for if(!fUseSegmentedDecayPipe)
+#endif
+      }// end if (name == G4String("DecayPipeOuterWall"))
+
+      //if (name == G4String("DecayPipeVolume")) {  info.fParams[0] = 0.; // such that the decay pipe wall & volume can be surveyable.         info.fParams[1] = fDecayPipeRadius - 0.010*CLHEP::mm;        info.fParams[2] = fDecayPipeLength ; G4Tubs* tubs = new G4T$
+      if (name == G4String("DecayPipeVolume")) {
+        info.fParams[0] = 0.; // such that the decay pipe wall & volume can be surveyable.
+        info.fParams[1] = fDecayPipeRadius - 0.010*CLHEP::mm;
+        info.fParams[2] = fDecayPipeLength ;
+#ifndef ENABLE_SEGMENTED_DECAY_PIPE
+        G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
+                                 info.fParams[2]/2., 0., 360.0*CLHEP::degree);
+        info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("DecayPipeGas"), volumeName);
+#else
+        if(!fUseSegmentedDecayPipe){ // Standard decay pipe volume
+          G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1],
+                                 info.fParams[2]/2., 0., 360.0*CLHEP::degree);
+          info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("DecayPipeGas"), volumeName);
+        }else{ //segmented decay pipe
+          G4Tubs* pipe_segments[30];  // just have a large array. I don't know how many pipe segments there are, but it's probably not this many.
+          G4VSolid* unioned_pipe_segments[30];
+          segmented_offset=fOffsetSegmentedDecayPipes;
+          for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
+        /*
+          G4double fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;
+          fDecayPipeSegment1_CentPosZ = -fSegmentedDecayPipeLengths;  // May need to use the set command
+          fDecayPipeSegment2_CentPosZ = 0.;  // May need to use the set command
+          fDecayPipeSegment3_CentPosZ = fSegmentedDecayPipeLengths;  // May need to use the set command
+        */
+          // So, the problem here is that there isn't a mother volume to embed the pipe in. So, first assume the central segment is centered in XY. If it isn't, then the offset will be applied to info.fPosition[0,1].
+          fOuterDecayPipeSegmentBuffer = 0.*CLHEP::cm;
+          G4double SegPosition[4][3];            // [centroid x,y,z, & 1/2 segment length][pipe segment]
+          for(int ipipeseg=0; ipipeseg<fNumberSegmentedDecayPipe; ipipeseg++){ // go from upstream to downstream
+                for( int isegposition = 0; isegposition<2; isegposition++) SegPosition[isegposition][ipipeseg] = info.fPosition[isegposition];
+                SegPosition[2][ipipeseg] = 0.*CLHEP::cm;
+                SegPosition[3][ipipeseg] = 0.*CLHEP::cm;
+          }
+          // DO each pipe segment manually
+          // Central: Segment2  Store the SegPosition in XY for later use
+          SegPosition[0][1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment2_XOffset : 0.;
+          SegPosition[1][1] += fOffsetSegmentedDecayPipes ? fDecayPipeSegment2_YOffset : 0.;
+          SegPosition[2][1] = fDecayPipeSegment2_CentPosZ; // offset for the extra margin, 1cm for the outer ends, and will need to extend the length of the end pieces by 1 cm
+          SegPosition[3][1] = fSegmentedDecayPipeLengths/2.;  // slightly increase ends overall length by 1 cm (1/2 for half-length).
+          pipe_segments[1] = new G4Tubs(volumeName+"PipeSegment2", info.fParams[0], info.fParams[1], SegPosition[3][1], 0.,360.0*CLHEP::degree );
+          // Upstream: Segment1  Need to
+          SegPosition[0][0] = fDecayPipeSegment1_XOffset - SegPosition[0][1]; // p1 - p2
+          SegPosition[1][0] = fDecayPipeSegment1_YOffset - SegPosition[1][1];
+          SegPosition[2][0] = fDecayPipeSegment1_CentPosZ ;
+          SegPosition[3][0] = fSegmentedDecayPipeLengths/2. ;
+          pipe_segments[0] = new G4Tubs(volumeName+"PipeSegment1", info.fParams[0], info.fParams[1], SegPosition[3][0], 0.,360.0*CLHEP::degree );
+          // Downstream: Segment3
+          SegPosition[0][2] = fDecayPipeSegment3_XOffset - SegPosition[0][1];
+          SegPosition[1][2] = fDecayPipeSegment3_YOffset - SegPosition[1][1];
+          SegPosition[2][2] = fDecayPipeSegment3_CentPosZ ;
+          SegPosition[3][2] = fSegmentedDecayPipeLengths/2. ;
+          pipe_segments[2] = new G4Tubs(volumeName+"PipeSegment3", info.fParams[0], info.fParams[1], SegPosition[3][2], 0.,360.0*CLHEP::degree );
+          // Done with pipe segment creation, Now build the decay pipe object.
+          unioned_pipe_segments[0] = new G4UnionSolid(volumeName+"UnionPipeSections12",pipe_segments[1],pipe_segments[0],0, G4ThreeVector(SegPosition[0][0],SegPosition[1][0],SegPosition[2][0]));
+          unioned_pipe_segments[1] = new G4UnionSolid(volumeName+"UnionPipeSections123",unioned_pipe_segments[0],pipe_segments[2],0, G4ThreeVector(SegPosition[0][2],SegPosition[1][2],SegPosition[2][2]));
+          info.fCurrent = new G4LogicalVolume(unioned_pipe_segments[1], G4Material::GetMaterial("DecayPipeGas"), volumeName);
+          // Now shift the central position of the central segment by the amount we desire to move it off-axis. We only want to do this once...
+          if( abs(info.fPosition[0]) < 1e-12*CLHEP::mm && abs(SegPosition[0][1]) > 1e-12*CLHEP::mm ) info.fPosition[0] += SegPosition[0][1];
+          if( abs(info.fPosition[1]) < 1e-12*CLHEP::mm && abs(SegPosition[1][1]) > 1e-12*CLHEP::mm ) info.fPosition[1] += SegPosition[1][1];
+        }// end else for if(!fUseSegmentedDecayPipe)
+#endif
+      } // end if (name == G4String("DecayPipeVolume"))
+    }else{
+// 0000000000000000000000000000 if the user wishes to attempt to make an elliptical decay pipe  20210108 -Pierce Weatherly  000000000000000000000000000000000000000000000000
+        // Set them if not set
+      if(fDecayPipeEllipseXA < 0.){
+        if(abs(fDecayPipeEllipticalDeviationXA) > 1e-7*CLHEP::mm )  SetDecayPipeEllipseXA(fDecayPipeRadius + fDecayPipeEllipticalDeviationXA);
+        else SetDecayPipeEllipseXA(fDecayPipeRadius);
+        std::cerr<<  "    >>SetDecayPipeEllipseXA: XA (or A) = R + dXA = "<< fDecayPipeEllipseXA << " = "<<fDecayPipeRadius <<" + "<<fDecayPipeEllipticalDeviationXA<<" [mm]"<<std::endl;
+          // Now set fDecayPipeEllipticalDeviationXA to zero to fix the Elliptical Parameter A
+          SetDecayPipeEllipticalDeviationXA(0.);
+      }else{  // if using XA & dXA simultaneously
+        if( abs(fDecayPipeEllipticalDeviationXA) > 1e-6*CLHEP::mm ){
+          std::cerr<<"    >>SetDecayPipeEllipseXA: XA* (or A*) = XA + dXA = "<< fDecayPipeEllipseXA << " + "<< fDecayPipeEllipticalDeviationXA;
+          SetDecayPipeEllipseXA(fDecayPipeEllipseXA + fDecayPipeEllipticalDeviationXA);
+          std::cerr<<" = "<<fDecayPipeEllipseXA<<" [mm]"<<std::endl;
+          // Now set fDecayPipeEllipticalDeviationXA to zero to fix the Elliptical Parameter A
+          SetDecayPipeEllipticalDeviationXA(0.);
+        }
+      }
+      if(fDecayPipeEllipseYB < 0.){
+        if(abs(fDecayPipeEllipticalDeviationYB) > 1e-7*CLHEP::mm ) SetDecayPipeEllipseYB(fDecayPipeRadius + fDecayPipeEllipticalDeviationYB);
+        else SetDecayPipeEllipseYB(fDecayPipeRadius);
+        std::cerr<<  "    >>SetDecayPipeEllipseYB: YB (or B) = R + dYB = "<< fDecayPipeEllipseYB << " = "<<fDecayPipeRadius <<" + "<<fDecayPipeEllipticalDeviationYB<<" [mm]"<<std::endl;
+          // Now set fDecayPipeEllipticalDeviationYB to zero to fix the Elliptical Parameter B
+          SetDecayPipeEllipticalDeviationYB(0.);
+      }else{  // if using YB & dYB simultaneously
+        if( abs(fDecayPipeEllipticalDeviationYB) > 1e-6*CLHEP::mm ){
+          std::cerr<<"    >>SetDecayPipeEllipseYB: YB* (or B*) = YB + dYB = "<< fDecayPipeEllipseYB << " + "<< fDecayPipeEllipticalDeviationYB;
+          SetDecayPipeEllipseYB(fDecayPipeEllipseYB + fDecayPipeEllipticalDeviationYB);
+          std::cerr<<" = "<<fDecayPipeEllipseYB<<" [mm]"<<std::endl;
+          // Now set fDecayPipeEllipticalDeviationYB to zero to fix the Elliptical Parameter B
+          SetDecayPipeEllipticalDeviationYB(0.);
+        }
+      }
+      std::cerr << "  Now Creating Elliptical Decay Pipe Component: " << name <<std::endl;
+        //      Keep outer concrete cyllindrical and subtract the solid G4EllipticalTube from solid cylinder/elliptical    https://www.researchgate.net/post/How_can_I_create_a_Hollow_box_in_Geant4_geometry
+      if (name == G4String("DecayPipeConcrete")) {
+        info.fParams.resize(5,0.);      // Expand to go from (r, r+dr, z) to (r, r+dr, z, a=dx, b=dy).
+        const LBNEVolumePlacementData *plInfo = Find(name, G4String("DecayPipeHall"), G4String("Create"));
+        info.fTypeName = G4String("EllipticalTube");
+        // WAS: info.fParams[0] = std::min(fDecayPipeRadius, std::min(fDecayPipeEllipseXA, fDecayPipeEllipseYB)) + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm + 2.0*CLHEP::cm; // Semi-minor axis of of concrete ellipsoid
+        info.fParams[0] = 0.; //Overly complicated, just make it solid instead by setting r_inner = 0.
+        info.fParams[1] = std::min(plInfo->fParams[0], plInfo->fParams[1])/2.0 - 1.0*CLHEP::m;          // Outer radius of concrete tube is either the inner hall wall or a meter away from half the outer hall wall?
+        // fill with concrete.  Rock is a bit different
+        // from concrete, but O.K. at such last distance from beam axis. Leave one meter for misalignment..
+        info.fParams[2] = fDecayPipeLength + 2.0*CLHEP::cm; // Add extra margin, 2 on each side, as there will be the container volume
+        info.fParams[3] = fDecayPipeEllipseXA + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm + 2.0*CLHEP::cm;  // Inner radius of concrete, carved ellipsoid XA parameter
+        info.fParams[4] = fDecayPipeEllipseYB + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm + 2.0*CLHEP::cm;  // Inner radius of concrete, carved ellipsoid YB parameter
+        std::cout<<"        "<<name<<" info.fParams: "<<info.fParams[0]<<", "<<info.fParams[1]<<", "<<info.fParams[2]<< ", "<<info.fParams[3]<<", "<<info.fParams[4]<<std::endl;
+        // Generate outer volume of DecayPipeConcrete
+        G4Tubs* tubs0 = new G4Tubs(volumeName+"OuterSolidVolume", info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
+        // Create Inner volumes to hollow out of DecayPipeConcreteOuterVolume
+        G4EllipticalTube* elliptube0 = new G4EllipticalTube(volumeName+"EllipticalInnerCavity", info.fParams[3], info.fParams[4], info.fParams[2]/2.);  // A, B, Z
+        // This will be the final volume       Old:  G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree );
+        G4SubtractionSolid* tubs = new G4SubtractionSolid(volumeName, tubs0, elliptube0); // Solid volume. May need to use G4Solid* ? A subtracted volume: tubs = tubs0 - elliptube0
+        info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Concrete"), volumeName);
+        std::cerr << "   DecayPipe Elliptical Cross-Section for " << name <<" ("<<volumeName<<")  Parameters "<<std::endl;
+        std::cerr << "      OuterSolidVolume: r_inner = " << info.fParams[0] << " , r_outer = "<< info.fParams[1] << " , DecayPipeLength + 2 cm = "<< info.fParams[2] << std::endl;
+        std::cerr << "      EllipticalInnerCavity: A = " << info.fParams[3] << " , B = "<< info.fParams[4] << std::endl;
+        // Now, re-store the info for the survey. [1] and [2] are the same
+        info.fParams[0] = std::min(info.fParams[3], info.fParams[4]);
+        info.fParams.resize(3,0.);      // Expand to go from (r, r+dr, z) to (r, r+dr, z, a=dx, b=dy).
+
+      }// end DecayPipeConcrete EllipticalCX
+      if (name == G4String("DecayPipeWall")) {
+        info.fParams.resize(5,0.);      // Expand to go from (r, r+dr, z) to (z, a_inner, b_inner, a_outer, b_outer).
+        info.fTypeName = G4String("EllipticalTube");
+        //see comments on "DecayPipeConcrete" build above
+        info.fParams[0] = fDecayPipeLength + 1.0*CLHEP::cm; // z, Add extra margin
+        info.fParams[1] = fDecayPipeEllipseXA;  // Inner radius of concrete, carved ellipsoid XA parameter      was) fDecayPipeRadius; // such that the decay pipe wall & volume can be surveyable.
+        info.fParams[2] = fDecayPipeEllipseYB;  //      fDecayPipeRadius + fDecayPipeWallThick;
+        info.fParams[3] = fDecayPipeEllipseXA + fDecayPipeWallThick;  // Inner radius of concrete, carved ellipsoid XA parameter
+        info.fParams[4] = fDecayPipeEllipseYB + fDecayPipeWallThick ;  // Inner radius of concrete, carved ellipsoid YB parameter
+        std::cout<<"        "<<name<<" info.fParams: "<<info.fParams[0]<<", "<<info.fParams[1]<<", "<<info.fParams[2]<< ", "<<info.fParams[3]<<", "<<info.fParams[4]<<std::endl;
+
+        // was)        G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
+        G4EllipticalTube* elliptube_inner = new G4EllipticalTube(volumeName+"EllipInnerShell", info.fParams[1], info.fParams[2], info.fParams[0]/2.);
+        G4EllipticalTube* elliptube_outer = new G4EllipticalTube(volumeName+"EllipOuterShell", info.fParams[3], info.fParams[4], info.fParams[0]/2.);
+        G4SubtractionSolid* tubs = new G4SubtractionSolid(volumeName,elliptube_outer,elliptube_inner);
+        info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Steel316"), volumeName);
+        std::cerr << "   DecayPipe Elliptical Cross-Section for " << name <<" ("<<volumeName<<")  Parameters "<<std::endl;
+        std::cerr << "      Length + 1 cm = "<< info.fParams[0] <<" , thickness = "<< fDecayPipeWallThick << std::endl;
+        std::cerr << "      InnerSolidVolume:  A = " << info.fParams[1] << " , B = "<< info.fParams[2] <<std::endl;
+        std::cerr << "      OuterHollowCavity: A + thickness = " << info.fParams[3] << " , B + thickness = "<< info.fParams[4] << std::endl;
+        // Now, re-store the info for the survey. [1] and [2] are the same
+        info.fParams[0] = std::min(info.fParams[1], info.fParams[2]);
+        info.fParams[1] = std::max(info.fParams[3], info.fParams[4]);
+        info.fParams[2] = fDecayPipeLength + 1.0*CLHEP::cm;
+        info.fParams.resize(3,0.);      // Expand to go from (r, r+dr, z) to (r, r+dr, z, a=dx, b=dy).
+      }// end DecayPipeWall EllipticalCX
+      if (name == G4String("DecayPipeOuterWall")) {
+        info.fTypeName = G4String("EllipticalTube");
+        info.fParams.resize(5,0.);      // Expand to go from (r, r+dr, z) to (r, r+dr, z, a=dx, b=dy).
+        info.fParams[0] = fDecayPipeLength + 1.0*CLHEP::cm;     // z, add extra margin
+        info.fParams[1] = fDecayPipeEllipseXA + 20.0*CLHEP::cm + fDecayPipeWallThick;    // such that the decay pipe wall & volume  can be surveyable.
+        info.fParams[2] = fDecayPipeEllipseYB + 20.0*CLHEP::cm + fDecayPipeWallThick;    // such that the decay pipe wall & volume  can be surveyable.
+        info.fParams[3] = fDecayPipeEllipseXA + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm ;
+        info.fParams[4] = fDecayPipeEllipseYB + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm ;
+        std::cout<<"        "<<name<<" info.fParams: "<<info.fParams[0]<<", "<<info.fParams[1]<<", "<<info.fParams[2]<< ", "<<info.fParams[3]<<", "<<info.fParams[4]<<std::endl;
+        //      G4Tubs* tubs = new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.*CLHEP::degree);
+        G4EllipticalTube* elliptube_inner = new G4EllipticalTube(volumeName+"EllipInnerShell", info.fParams[1], info.fParams[2], info.fParams[0]/2.);
+        G4EllipticalTube* elliptube_outer = new G4EllipticalTube(volumeName+"EllipOuterShell", info.fParams[3], info.fParams[4], info.fParams[0]/2.);
+        G4SubtractionSolid* tubs = new G4SubtractionSolid(volumeName,elliptube_outer,elliptube_inner);
+        info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("Steel316"), volumeName);
+        std::cerr << "   DecayPipe Elliptical Cross-Section for " << name <<" ("<<volumeName<<")  Parameters "<<std::endl;
+        std::cerr << "      Length + 1 cm = "<< info.fParams[0] <<" , thickness*2 +20cm = "<< 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm << std::endl;
+        std::cerr << "      InnerSolidVolume:  A = " << info.fParams[1] << " , B = "<< info.fParams[2] << std::endl;
+        std::cerr << "      OuterHollowCavity: A + thickness = " << info.fParams[3] << " , B + thickness = "<< info.fParams[4] << std::endl;
+        info.fParams[0] = std::min(info.fParams[1], info.fParams[2]);
+        info.fParams[1] = std::max(info.fParams[3], info.fParams[4]);
+        info.fParams[2] = fDecayPipeLength + 1.0*CLHEP::cm;
+        info.fParams.resize(3,0.);      // Expand to go from (r, r+dr, z) to (r, r+dr, z, a=dx, b=dy).
+      }// end DecayPipeOuterWall EllipticalCX
+       if (name == G4String("DecayPipeVolume")) {
+        info.fTypeName = G4String("EllipticalTube");
+        info.fParams.resize(3,0.);      // Expand to go from (r, r+dr, z) to (r, r+dr, z, a=dx, b=dy).
+                //Old)  info.fParams[0] = 0.; // such that the decay pipe wall & volume can be surveyable.         info.fParams[1] = fDecayPipeRadius - 0.010*CLHEP::mm;
+        info.fParams[0] = fDecayPipeEllipseXA - 0.010*CLHEP::mm;
+        info.fParams[1] = fDecayPipeEllipseYB - 0.010*CLHEP::mm;
+        info.fParams[2] = fDecayPipeLength ;
+        std::cout<<"        "<<name<<" info.fParams: "<<info.fParams[0]<<", "<<info.fParams[1]<<", "<<info.fParams[2]<<std::endl;
+        // G4Tubs* tubs =       new G4Tubs(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2., 0., 360.0*CLHEP::degree);
+        G4EllipticalTube* tubs =        new G4EllipticalTube(volumeName, info.fParams[0], info.fParams[1], info.fParams[2]/2.);
+        info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("DecayPipeGas"), volumeName);
+        std::cerr << "   DecayPipe Elliptical Cross-Section for " << name <<" ("<<volumeName<<")  Parameters "<<std::endl;
+        std::cerr << "      Length = "<< info.fParams[2]  << std::endl;
+        std::cerr << "      GasSolidVolume:  A - 10 um= " << info.fParams[0] << " , B - 10 um = "<< info.fParams[1] <<std::endl;
+      }// end DecayPipeVolume (gas vol) EllipticalCX
+   }// end elliptical-cx decay pipe
+
+
+/*	// Old simple decay pipe code start; kept for posterity
     if (name == G4String("DecayPipeConcrete")) {
        const LBNEVolumePlacementData *plInfo = Find(name, G4String("DecayPipeHall"), G4String("Create"));       
         info.fParams[0] = fDecayPipeRadius + 2.0*fDecayPipeWallThick + 20.0*CLHEP::cm + 2.0*CLHEP::cm;
@@ -3057,8 +3487,11 @@ LBNEVolumePlacementData*
 	                         info.fParams[2]/2., 0., 360.0*CLHEP::degree);
         info.fCurrent = new G4LogicalVolume(tubs, G4Material::GetMaterial("DecayPipeGas"), volumeName);
     }
+	// Old simple decay pipe code end. Replaced with segmented, elliptical enabled decay pipe	20210719 -Pierce Weatherly
+*/
+     //Resume normal code from elliptical/segmented addition
 
-
+     // Don't know if snout should be made elliptical or not for the elliptical decay pipe study? 20210112 -Pierce Weatherly
      if (name == G4String("DecayPipeSnout")) {
 	LBNERunManager *pRunManager=static_cast<LBNERunManager*> (LBNERunManager::GetRunManager());
         const LBNEDetectorConstruction *pDet = 
