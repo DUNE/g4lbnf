@@ -30,6 +30,19 @@ file(GLOB headers  ${PROJECT_SOURCE_DIR}/include/*.h)
 
 set(CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -g" )
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/build) # just for libg4lbnfDict.so
+
+
+set(libraries ${libraries} 
+	      ${ROOT_LIBRARIES}
+	      $ENV{ROOTSYS}/lib/libCore.so
+	      $ENV{ROOTSYS}/lib/libRIO.so
+	      $ENV{ROOTSYS}/lib/libHist.so
+	      $ENV{ROOTSYS}/lib/libGpad.so
+	      $ENV{ROOTSYS}/lib/libTree.so
+	      $ENV{ROOTSYS}/lib/libPhysics.so
+	      $ENV{ROOTSYS}/lib/libMathCore.so
+	      )
+
 #----------------------------------------------------------------------------
 #g4lbnfCint
 #
@@ -52,7 +65,8 @@ add_library(myVersion SHARED ${PROJECT_SOURCE_DIR}/VersionAndContext.cc )
 #
 link_directories($ENV{CLHEP_LIB_DIR} $ENV{DK2NU_FQ_DIR}/lib ${PROJECT_SOURCE_DIR}/build)
 add_executable(g4lbnf g4lbnf.cc ${sources} ${headers} ${hheaders} ${physics} )
-target_link_libraries(g4lbnf myVersion g4lbnfDict ${Geant4_LIBRARIES} libdk2nuTree.so ${ROOT_LIBRARIES} )
+#target_link_libraries(g4lbnf myVersion g4lbnfDict ${Geant4_LIBRARIES} libdk2nuTree.so ${ROOT_LIBRARIES} )
+target_link_libraries(g4lbnf myVersion g4lbnfDict ${Geant4_LIBRARIES} libdk2nuTree.so ${libraries} )
 
 #----------------------------------------------------------------------------
 # Install the executable to 'bin' directory under CMAKE_INSTALL_PREFIX
