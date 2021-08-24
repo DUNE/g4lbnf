@@ -76,8 +76,9 @@ protected:
    bool fCreateTrkPlaneOutput;
    bool fCreateTrkPlaneH1Output; //Amit Bashyal
    bool fCreateTrkPlaneH2Output;  //Amit Bashyal
-  bool fCreateTrkPlaneH3Output;
+   bool fCreateTrkPlaneH3Output;  // Sudeshna Ganguly
    bool fCreateTrkPlaneDPOutput;   //Amit Bashyal
+   bool fCreateTrkPlaneHaDeSOutput; // 20210803 -Pierce Weatherly
    bool fCreateTrackingOutput;
    bool fCreateTrackingTargetOutASCII;
    bool fCreateTargetOutput;  //Amit Bashyal
@@ -186,12 +187,14 @@ public:
    inline void SetCreateTargetOutput(bool t) {fCreateTargetOutput = t;}
     inline bool GetCreateTrkPlaneH1Output() const {return fCreateTrkPlaneH1Output;}
    inline bool GetCreateTrkPlaneH2Output() const {return fCreateTrkPlaneH2Output;}
-  inline bool GetCreateTrkPlaneH3Output() const {return fCreateTrkPlaneH3Output;}
+   inline bool GetCreateTrkPlaneH3Output() const {return fCreateTrkPlaneH3Output;}
    inline bool GetCreateTrkPlaneDPOutput() const {return fCreateTrkPlaneDPOutput;}
+   inline bool GetCreateTrkPlaneHaDeSOutput() const {return fCreateTrkPlaneHaDeSOutput;}	// 20210803 -Pierce Weatherly	Muon Monitor tracking plane
    inline void SetCreateTrkPlaneH1Output (bool t) {fCreateTrkPlaneH1Output = t;}     
    inline void SetCreateTrkPlaneH2Output (bool t) {fCreateTrkPlaneH2Output = t;}
-  inline void SetCreateTrkPlaneH3Output (bool t) {fCreateTrkPlaneH3Output = t;}
+   inline void SetCreateTrkPlaneH3Output (bool t) {fCreateTrkPlaneH3Output = t;}
    inline void SetCreateTrkPlaneDPOutput (bool t) {fCreateTrkPlaneDPOutput = t;}
+   inline void SetCreateTrkPlaneHaDeSOutput (bool t) {fCreateTrkPlaneHaDeSOutput = t;}		// 20210803 -Pierce Weatherl    Muon Monitor tracking plane
    inline bool GetCreateAlcoveTrackingOutput() const {return fCreateAlcoveTrackingOutput;}
    inline void SetCreateAlcoveTrackingOutput (bool t) {fCreateAlcoveTrackingOutput = t;}     
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  

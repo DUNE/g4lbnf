@@ -58,6 +58,7 @@ public:
    void FillTrackingPlaneH2Data(const G4Step& aStep);
    void FillTrackingPlaneH3Data(const G4Step& aStep);
    void FillTrackingPlaneDPData(const G4Step& aStep);
+   void FillTrackingPlaneHaDeSData(const G4Step& aStep);	// added 20210803 -Pierce Weatherly
    void FillTargetOutputData(const G4Step& aStep);
 
    LBNETrajectory* GetParentTrajectory(G4int parentID);
@@ -100,6 +101,7 @@ private:
    double fParticleDY[kMaxP];
    double fParticleDZ[kMaxP];
    int fNParticles;
+
 // Variables to store the Horn 1 tracking plane info. Amit Bashyal
    int fH1TrackID;
    int fH1ParticlePDG;
@@ -158,7 +160,7 @@ private:
    int fH2CNProcess;
    int fH2NParticles;
 
-  //----- variables to store the tracking plane info in Horn2 Plane Amit Bashyal                                        
+  //----- variables to store the tracking plane info in Horn3 Plane, Sudeshna Ganguly, Summer 2021                                        
   //  for each track it makes one entry per particle per tracking plane. There                                          
   //  can also be multiple particles per event.                                                                         
    int fH3TrackID;
@@ -214,8 +216,8 @@ private:
    double fDPPProductionDY;
    double fDPPProductionDZ;
    int fDPNParticles;
-   //Variables to Study the Particles coming out of Target Amit Bashyal
-   
+
+   //Variables to Study the Particles coming out of Target Amit Bashyal  
    int fTTrackID;
    int fTParentID;
    double fTParticleX;
@@ -228,10 +230,40 @@ private:
    double fTParticlePZ;
    int fTNParticles;
   
+ //----- variables to store the tracking plane info in HaDeS Hadron Absorber Tracking Plane, 	-Pierce Weatherly 20210728
+  //  For each track it makes one entry per particle per tracking plane. 
+  //  There can also be multiple particles per event.
+   int fHaDeSTrackID;
+   int fHaDeSParticlePDG;
+   double fHaDeSNImpWt;
+   double fHaDeSParticleX;
+   double fHaDeSParticleY;
+   double fHaDeSParticleZ;
+   double fHaDeSParticleEnergy;
+   double fHaDeSParticleMass;
+   double fHaDeSParticleDX;
+   double fHaDeSParticleDY;
+   double fHaDeSParticleDZ;
+   double fHaDeSParticlePX;
+   double fHaDeSParticlePY;
+   double fHaDeSParticlePZ;
+   double fHaDeSParticlePXPZ;
+   double fHaDeSParticlePYPZ;
+   double fHaDeSPProductionX;
+   double fHaDeSPProductionY;
+   double fHaDeSPProductionZ;
+   double fHaDeSPProductionDX;
+   double fHaDeSPProductionDY;
+   double fHaDeSPProductionDZ;
+   G4String fHaDeSCProcess;
+   int fHaDeSCNProcess;
+   int fHaDeSNParticles;
+
+
   G4double noProtons;
 
 
-   //Variables to study particles in the sculpted absorber tracking plane
+   //Variables to study particles in the sculpted absorber tracking plane	Muon Alcoves, Tyler Rehak, Early 2020
    int fMuRunNo;
    int fMuEvtNo;
    int fMuNParticles;
@@ -276,6 +308,7 @@ private:
    TTree* fHorn2TrackingTree;
    TTree* fHorn3TrackingTree;//Tree for Horn3 TRacking Plane Data
    TTree* fDPTrackingTree;
+   TTree* fHaDeSTrackingTree;	// HaDeS / Hadron Absorber Tracking plane TTree  20210728 -Pierce Weatherly
    TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
    TTree* fAlcoveTrackingTree; 
 

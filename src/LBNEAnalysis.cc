@@ -60,6 +60,7 @@ LBNEAnalysis::LBNEAnalysis() :
     fHorn2TrackingTree(0),
     fHorn3TrackingTree(0),
     fDPTrackingTree(0),
+    fHaDeSTrackingTree(0),
     fTargetOutputTree(0),
     fOutFile(0),
     fOutTree(0),
@@ -180,7 +181,7 @@ G4bool LBNEAnalysis::CreateOutput()
 	   fTrackingTree->Branch("mass", &fParticleMass, "fParticleMass[fNParticles]/D");
 	   fTrackingTree->Branch("energy", &fParticleEnergy, "fParticleEnergy[fNParticles]/D");
 	 }
- if (pRunManager->GetCreateTrkPlaneH1Output()) {
+         if (pRunManager->GetCreateTrkPlaneH1Output()) {
 	   // create tree for Horn 1 tracking planes Amit Bashyal   
 	   std::cout << spaces << "Creating Horn1 Tracking Plane Ntuple..." << std::endl;
 	   fHorn1TrackingTree = new TTree("H1trackingdata", "Particles in Horn1 Tracking Plane");
@@ -439,6 +440,36 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
            fDPTrackingTree->Branch("DPpdgCode", &fDPParticlePDG, "fDPParticlePDG/I");
 	 }
 
+
+	 if  (pRunManager->GetCreateTrkPlaneHaDeSOutput()) {
+           // Create HaDeS Hadron Monitor Tracking plane data in separate tree 20210703 -Pierce Weatherly
+	   std::cout << spaces << "Creating HaDeS Hadron Monitor Tracking Plane Ntuple..." << std::endl;
+           fHaDeSTrackingTree = new TTree("HaDeSTrackingData", "Particles in HaDeS Hadron Monitor Tracking Plane");
+           fHaDeSTrackingTree->Branch("nHaDeSP", &fHaDeSNParticles, "fHaDeSNParticles/I");
+           fHaDeSTrackingTree->Branch("trackID", &fHaDeSTrackID, "fHaDeSTrackID/I]");
+           fHaDeSTrackingTree->Branch("pdgCode", &fHaDeSParticlePDG, "fHaDeSParticlePDG/I");
+           fHaDeSTrackingTree->Branch("HaDeSImpWeight", &fHaDeSNImpWt, "fHaDeSNImpWt/D");
+           fHaDeSTrackingTree->Branch("HaDeSpositionX", &fHaDeSParticleX, "fHaDeSParticleX/D");
+           fHaDeSTrackingTree->Branch("HaDeSpositionY", &fHaDeSParticleY, "fHaDeSParticleY/D");
+           fHaDeSTrackingTree->Branch("HaDeSpositionZ", &fHaDeSParticleZ, "fHaDeSParticleZ/D");
+           fHaDeSTrackingTree->Branch("HaDeSmomentumdirX", &fHaDeSParticleDX, "fHaDeSParticleDX/D");
+           fHaDeSTrackingTree->Branch("HaDeSmomentumdirY", &fHaDeSParticleDY, "fHaDeSParticleDY/D");
+           fHaDeSTrackingTree->Branch("HaDeSmomentumdirZ", &fHaDeSParticleDZ, "fHaDeSParticleDZ/D");
+           fHaDeSTrackingTree->Branch("mass", &fHaDeSParticleMass, "fHaDeSParticleMass/D");
+           fHaDeSTrackingTree->Branch("energy", &fHaDeSParticleEnergy, "fHaDeSParticleEnergy/D");
+           fHaDeSTrackingTree->Branch("HaDeSmomentumX",&fHaDeSParticlePX,"fHaDeSParticlePX/D");
+           fHaDeSTrackingTree->Branch("HaDeSmomentumY",&fHaDeSParticlePY,"fHaDeSParticlePY/D");
+           fHaDeSTrackingTree->Branch("HaDeSmomentumZ",&fHaDeSParticlePZ,"fHaDeSParticlePZ/D");
+           fHaDeSTrackingTree->Branch("HaDeSPXPZ",&fHaDeSParticlePXPZ,"fHaDeSParticlePXPZ/D");
+           fHaDeSTrackingTree->Branch("HaDeSPYPZ",&fHaDeSParticlePYPZ,"fHaDeSParticlePYPZ/D");
+           fHaDeSTrackingTree->Branch("HaDeSPProductionX",&fHaDeSPProductionX,"fHaDeSPProductionX/D");
+           fHaDeSTrackingTree->Branch("HaDeSPProductionY",&fHaDeSPProductionY,"fHaDeSPProductionY/D");
+           fHaDeSTrackingTree->Branch("HaDeSPProductionZ",&fHaDeSPProductionZ,"fHaDeSPProductionZ/D");
+           fHaDeSTrackingTree->Branch("HaDeSPmomentumdirX",&fHaDeSPProductionDX,"fHaDeSPProductionDX/D");
+           fHaDeSTrackingTree->Branch("HaDeSPmomentumdirY",&fHaDeSPProductionDY,"fHaDeSPProductionDY/D");
+           fHaDeSTrackingTree->Branch("HaDeSPmomentumdirZ",&fHaDeSPProductionDZ,"fHaDeSPProductionDZ/D");
+           fHaDeSTrackingTree->Branch("HaDeSCNProcess",&fHaDeSCNProcess,"fHaDeSCNProcess/I");
+         }
 
          //output muon alcove data in separate tree - T. Rehak Dec 2019
      if (pRunManager->GetCreateAlcoveTrackingOutput()){
@@ -751,6 +782,11 @@ void LBNEAnalysis::CloseOutput()
 	   if (fDPTrackingTree != 0) fDPTrackingTree->Write();
 	}
 
+	if (pRunManager->GetCreateTrkPlaneHaDeSOutput()){	// Add HaDeS hadron monitor Data	  //---tracking plane data                                                                                                                   
+	  std::cout << "   Writing out HaDeS Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
+          if (fHaDeSTrackingTree != 0) fHaDeSTrackingTree->Write();
+        }	
+
         if (pRunManager->GetCreateTargetOutput()){
 	//---tracking plane data 
    	   std::cout << "   Writing out Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
@@ -815,6 +851,11 @@ void LBNEAnalysis::CloseDk2NuOutput()
           {
 	    std::cout << "  Writing out upstream of decay pipe tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
             if (fDPTrackingTree != 0 ) fDPTrackingTree->Write();
+          }
+
+	if (pRunManager->GetCreateTrkPlaneHaDeSOutput()) {
+	    std::cout << "  Writing out HaDeS hadron monitor tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+            if (fHaDeSTrackingTree != 0 ) fHaDeSTrackingTree->Write();
           }
 
 	fOutFileDk2Nu->Close();
@@ -2472,8 +2513,6 @@ void LBNEAnalysis::FillTrackingPlaneH3Data(const G4Step& step){
 }
 
 
-
-
 //The ntuples for Decay Pipe End plane are created here. Amit Bashyal
 void LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){
 
@@ -2523,7 +2562,88 @@ void LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){
 
  }// end if track planes is on
 
-}
+}  // End LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){
+
+//The ntuples for HaDeS hadron monitor tracking plane are generated here. 20210803 -Pierce Weatherly
+void LBNEAnalysis::FillTrackingPlaneHaDeSData(const G4Step& step){
+
+  LBNERunManager *pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+
+  if (pRunManager->GetCreateTrkPlaneH3Output()){
+    G4Track *track = step.GetTrack();
+    LBNETrackInformation *info = (LBNETrackInformation*)(track->GetUserInformation());
+    if(info != 0){
+      fHaDeSNImpWt = info->GetNImpWt();
+    }
+
+    if(track->GetCreatorProcess()!=0){
+      fHaDeSCProcess = track->GetCreatorProcess()->GetProcessName();
+      if( fHaDeSCProcess.contains("alphaInelastic"))fHaDeSCNProcess = 1;
+      else if(fHaDeSCProcess.contains("AntiLambdaInelastic"))fHaDeSCNProcess = 2;
+      else if(fHaDeSCProcess.contains("AntiNeutronInelastic"))fHaDeSCNProcess = 3;
+      else if(fHaDeSCProcess.contains("AntiProtonInelastic"))fHaDeSCNProcess = 4;
+      else if(fHaDeSCProcess.contains("AntiSigmaMinusInelastic"))fHaDeSCNProcess = 5;
+      else if(fHaDeSCProcess.contains("AntiSigmaPlusInelastic"))fHaDeSCNProcess = 6;
+      else if(fHaDeSCProcess.contains("AntiXiMinusInelastic"))fHaDeSCNProcess = 7;
+      else if(fHaDeSCProcess.contains("Decay"))fHaDeSCNProcess = 8;
+      else if(fHaDeSCProcess.contains("hadElastic"))fHaDeSCNProcess = 9;
+      else if(fHaDeSCProcess.contains("KaonMinusInelastic"))fHaDeSCNProcess = 10;
+      else if(fHaDeSCProcess.contains("KaonZeroLInelastic"))fHaDeSCNProcess = 11;
+      else if(fHaDeSCProcess.contains("KaonZeroSInelastic"))fHaDeSCNProcess = 12;
+      else if(fHaDeSCProcess.contains("LambdaInelastic"))fHaDeSCNProcess = 13;
+      else if(fHaDeSCProcess.contains("NeutronInelastic"))fHaDeSCNProcess = 14;
+      else if(fHaDeSCProcess.contains("PionMinusInelastic"))fHaDeSCNProcess = 15;
+      else if(fHaDeSCProcess.contains("PionPlusInelastic"))fHaDeSCNProcess = 16;
+      else if(fHaDeSCProcess.contains("ProtonInelastic"))fHaDeSCNProcess = 17;
+      else if(fHaDeSCProcess.contains("SigmaMinusInelastic"))fHaDeSCNProcess = 18;
+      else if(fHaDeSCProcess.contains("SigmaPlusInelastic"))fHaDeSCNProcess = 19;
+      else if(fHaDeSCProcess.contains("XiMinusInelastic"))fHaDeSCNProcess = 20;
+      else if(fHaDeSCProcess.contains("XiZeroInelastic"))fHaDeSCNProcess = 21;
+      else if(fHaDeSCProcess.contains("tInelastic"))fHaDeSCNProcess = 22;
+      else fHaDeSCNProcess = 25;
+    }
+    else{
+      fHaDeSCProcess = "NA";
+      fHaDeSCNProcess = 0;
+    }
+
+    const G4ThreeVector ppoint = track->GetVertexPosition();
+    const G4ThreeVector pmom = track->GetVertexMomentumDirection();
+    fHaDeSPProductionDX = pmom.x();
+    fHaDeSPProductionDY = pmom.y();
+    fHaDeSPProductionDZ = pmom.z();
+    G4StepPoint *point = step.GetPostStepPoint();
+    G4ThreeVector pos = point->GetPosition();
+    G4ThreeVector dir = point->GetMomentumDirection();
+    G4ParticleDefinition *def = track->GetDefinition();
+    G4ThreeVector mom = point->GetMomentum();
+    fHaDeSPProductionX = ppoint.x()/CLHEP::cm;
+    fHaDeSPProductionY = ppoint.y()/CLHEP::cm;
+    fHaDeSPProductionZ = ppoint.z()/CLHEP::cm;
+    fHaDeSParticlePX = mom.x()/CLHEP::GeV;
+    fHaDeSParticlePY = mom.y()/CLHEP::GeV;
+    fHaDeSParticlePZ = mom.z()/CLHEP::GeV;
+    fHaDeSParticlePXPZ = mom[0]/mom[2];
+    fHaDeSParticlePYPZ = mom[1]/mom[2];
+    fHaDeSParticleX = pos.x()/CLHEP::cm;
+    fHaDeSParticleY = pos.y()/CLHEP::cm;
+    fHaDeSParticleZ = pos.z()/CLHEP::cm;
+    fHaDeSParticleDX = dir.x();
+    fHaDeSParticleDY = dir.y();
+    fHaDeSParticleDZ = dir.z();
+    fHaDeSParticlePDG = def->GetPDGEncoding();
+    fHaDeSParticleMass = def->GetPDGMass();
+    fHaDeSParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
+    fHaDeSTrackID = track->GetTrackID();
+    //      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
+    fHaDeSNParticles++;
+    if (fHaDeSTrackingTree != 0) fHaDeSTrackingTree->Fill();
+  }// end if track planes is on
+} // end LBNEAnalysis::FillTrackingPlaneHaDeSData
+
+
+
+
 // I tried to write the ntuples for the particles coming out of the target without implementing any target plane. However, because the LBNE target is made up of
 // small segments, the info of same particle is stored multiple times as it enters from one segment of the target to the another segment.
 // At this point, it is unreliable. Amit Bashyal

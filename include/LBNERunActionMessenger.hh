@@ -65,7 +65,8 @@ private:
    G4UIcmdWithABool*           TrackingPlaneHorn1Output;
    G4UIcmdWithABool*           TrackingPlaneHorn2Output;
    G4UIcmdWithABool*           TrackingPlaneHorn3Output;
-   G4UIcmdWithABool*           TrackingPlaneDecayPipeOutput;
+   G4UIcmdWithABool*           TrackingPlaneDecayPipeOutput;	
+   G4UIcmdWithABool*           TrackingPlaneHaDeSOutput;		// 20210803 -Pierce Weatherly 	HaDeS hadron monitor
    G4UIcmdWithABool*           ParticlefromTargetOutput;
    G4UIcmdWithABool*           ParticlefromTargetOutputASCII;
    //
@@ -113,6 +114,7 @@ private:
    G4UIcmdWithABool*           CreateTrkPlaneH2Output;
    G4UIcmdWithABool*           CreateTrkPlaneH3Output;
    G4UIcmdWithABool*           CreateTrkPlaneDPOutput;
+   G4UIcmdWithABool*           CreateTrkPlaneHaDeSOutput;		// 20210803 -Pierce Weatherly	Hadron Monitor
 
    //
 

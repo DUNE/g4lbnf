@@ -59,11 +59,12 @@ public:
   G4LogicalVolume* GetMuonDetectorLogical(){ return TrackingPlaneLogical; }
   G4LogicalVolume* GetSecondMuonDetectorLogical(){return SecondTrackingPlaneLogical;}
   G4LogicalVolume* GetStoppedMuonDetector() {return StoppedMuonDetectorLogical;}
-  G4LogicalVolume* GetHadronMonitorLogical(){ return hadronMonitorLogical; }  
   G4LogicalVolume* GetHorn1PlaneLogical(){ return TrackingPlaneH1Logical;}  //Amit Bashyal
   G4LogicalVolume* GetHorn2PlaneLogical(){return TrackingPlaneH2Logical;}  //Amit Bashyal
   G4LogicalVolume* GetHorn3PlaneLogical(){return TrackingPlaneH3Logical;} // Sudeshna Ganguly
   G4LogicalVolume* GetDecayPipePlaneLogical(){return TrackingPlaneDPLogical;}  //Amit Bashyal
+  G4LogicalVolume* GetHaDeSPlaneLogical(){ return TrackingPlaneHaDeSLogical; }  // HaDeS	-Pierce Weathelry		  G4LogicalVolume* GetMonitorLogical(){ return HadronMonitorLogical; }  // HaDeS	-Pierce Weathelry
+
   bool HasBeenConstructed() const {return fHasBeenConstructed; }
 
   //Set boolean for simple geometry of Absorber
@@ -278,7 +279,9 @@ private:
   G4LogicalVolume* SecondTrackingPlaneLogical;
   //for Stopped Muon Detection
   G4LogicalVolume* StoppedMuonDetectorLogical;
-  G4LogicalVolume* hadronMonitorLogical;
+  // For HaDeS 
+  G4LogicalVolume* TrackingPlaneHaDeSLogical; //	HadronMonitorLogical;	// HaDeS	20210803 -Pierce Weatherly
+  // Horn & Decay Pipe Tracking Planes
   G4LogicalVolume* TrackingPlaneH1Logical;
   G4LogicalVolume* TrackingPlaneH2Logical;
   G4LogicalVolume* TrackingPlaneH3Logical;

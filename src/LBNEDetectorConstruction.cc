@@ -499,9 +499,10 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
   }
 
 }
+
 G4VisAttributes* LBNEDetectorConstruction::GetMaterialVisAttrib(G4String mName){
   G4VisAttributes* visAtt;
-  if(mName == "Vacuum")  visAtt = new G4VisAttributes(false);
+  if(mName == "Vacuum")  visAtt = new G4VisAttributes(false);	//this is originallly false...A. Bashyal. Needs to be true for Paraview -Sudeshna Ganguly
   else if(mName=="Aluminum") visAtt = new G4VisAttributes(G4Color(0.2, 0.8, 1));
   else if(mName=="Air") visAtt = new G4VisAttributes(G4Color(0.6,0.7,0.8));
   else if(mName=="Iron" || mName=="Slab_Stl") visAtt=new G4VisAttributes(G4Color(0.5,0.3,0));
@@ -861,8 +862,8 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     
       this->ConstructLBNEHorn1TrackingPlane(tunnel);//Call Horn1TrackingPlane
       this->ConstructLBNEHorn2TrackingPlane(tunnel);//Call Horn2TrackingPlane
-    this->ConstructLBNEHorn3TrackingPlane(tunnel); // Call the Horn3TrackingPlane
-    }
+      this->ConstructLBNEHorn3TrackingPlane(tunnel); // Call the Horn3TrackingPlane
+    }  // END if ((fPlacementHandler->GetUseCDR2015Optimized()) ||  (useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) {
 
    // we forgot the baffle. So we install it now, that's O.K., but only conditonally. 
    // Agust 1 2016 : Laura asked us to remove it, as it confused the study of the neutrino flux with 
@@ -1009,6 +1010,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 
   return fRock;
 }
+
 void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mother)
 {
 
@@ -1088,18 +1090,34 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
 //     const double marsTopLength = topSol->GetZHalfLength();
      std::cerr << " Dimension of top level Hadron absorber MARS container, X " << topSol->GetXHalfLength() << 
 	 " Y  "  << topSol->GetYHalfLength() <<   " Z  "  << topSol->GetZHalfLength() << std::endl;
-     std::cerr << " Number of daughters for TOP " << topAbs->GetNoDaughters() << std::endl;
+     std::cerr << " Number of daughters for TOP Absorber " << topAbs->GetNoDaughters() << std::endl;
      double maxHalfHeight = -1.0;
      double maxHalfWidth = -1.0;
      double maxHalfLength = -1.0;
+     double HaDeS_hm_al[6]={0};  // To save hades info from GDML file: x,y,z, 1/2 width, 1/2 height, 1/2 length
      for (int i=0; i != topAbs->GetNoDaughters(); ++i) {
        G4VPhysicalVolume *pVol = topAbs->GetDaughter(i);
        G4LogicalVolume *lVol = pVol->GetLogicalVolume();
        // std::cerr << " Daughther " << lVol->GetName();
        const G4Box *aBox = static_cast<const G4Box *>(lVol->GetSolid());
        G4ThreeVector loc = pVol->GetObjectTranslation();
-       // std::cerr << " at MARS coordinates " << loc[0] << ", " <<loc[1] << ", " << loc[2] << 
-		     // " zLength " << 2.0*aBox->GetZHalfLength() << std::endl;
+       // std::cerr << " at MARS coordinates " << loc[0] << ", " <<loc[1] << ", " << loc[2] <<  " zLength " << 2.0*aBox->GetZHalfLength() << std::endl;
+//	#define print_hadron_abs_daughters
+#ifdef print_hadron_abs_daughters
+        	std::cerr << " Daughther " << lVol->GetName();
+        	std::cerr << "   at MARS coordinates " << loc[0] << ", " <<loc[1] << ", " << loc[2] <<  " zLength " << 2.0*aBox->GetZHalfLength() << std::endl;
+        	std::cerr << "   Geometries:  Width " << 2.*aBox->GetYHalfLength() << ", Height " <<   2.0*aBox->GetXHalfLength() << std::endl;
+#endif
+        if(lVol->GetName().find("hm_al") != std::string::npos){
+  		// To save hades info from GDML file in HaDeS_hm_al: x,y,z, 1/2 width, 1/2 height, 1/2 length
+         	HaDeS_hm_al[0] = loc[1]; 
+		HaDeS_hm_al[1] = loc[0]; 
+		HaDeS_hm_al[2] = loc[2]; 
+		HaDeS_hm_al[3] = aBox->GetYHalfLength(); 
+		HaDeS_hm_al[4] = aBox->GetXHalfLength(); 
+		HaDeS_hm_al[5] = aBox->GetZHalfLength();
+	}
+
        // Compute the maximum height, width.  Note the confusion about  X and Y X is up, vertical, in MArs  
        if ((std::abs(loc[2]) + aBox->GetZHalfLength()) > maxHalfLength)
            maxHalfLength = std::abs(loc[2]) + aBox->GetZHalfLength();
@@ -1108,6 +1126,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
        if ((std::abs(loc[0]) + aBox->GetXHalfLength()) >  maxHalfHeight)
            maxHalfHeight = std::abs(loc[0]) + aBox->GetXHalfLength();
 	    // Height is along Y G4lbne orientation, which is negative X in MARS 
+	
      }
      maxHalfHeight += 5.0*CLHEP::cm;
      maxHalfWidth += 5.0*CLHEP::cm;
@@ -1123,15 +1142,16 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
          fPlacementHandler->Find(G4String("HadronAbsorber"), G4String("DecayPipeHall"), 
 	                         G4String("LBNEDetectorConstruction::ConstructLBNEHadronAbsorber"));
      const double zzz = maxHalfLength + plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 
-         std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*CLHEP::cm;
-	 	
+         std::abs(maxHalfHeight*std::sin(fBeamlineAngle)) +  5.0*CLHEP::cm;	 	
+
+
+     G4ThreeVector posTmpHM; 
+//     	const double z_HaDeS = plDecayPipe->fParams[2]/2 + plDecayPipe->fPosition[2] + 3.5*CLHEP::cm; // stick in between decay pipe and Hadron Absorber 20210703 -Pierce Weatherly
      // std::cerr << " half length Decay Pipe " << plDecayPipe->fParams[2]/2 
      //           << " Position in tunnel (center) " << plDecayPipe->fPosition[2] 
-	    //    << " half width decay pipe " << plDecayPipe->fParams[0]/2 << " 1/2 height " << plDecayPipe->fParams[1]/2
-	    //    << " ZPosAbs " << zzz <<  std::endl;
-// One must adjust the height of the Absorber such the the beam line crosses the center of the 3 rth Core block in it's 
-// center.. 
-//
+	    //    << " half width decay pipe " << plDecayPipe->fParams[0]/2 << " 1/2 height " << plDecayPipe->fParams[1]/2 << std::endl;
+	std::cerr   << " Hadron Absorber ZPosAbs " << zzz <<  std::endl;
+// One must adjust the height of the Absorber such the the beam line crosses the center of the 3 rth Core block in it's center.. 
      // const double yyy = 2.3*CLHEP::m; // Adjusted by hand, looking Geantino's Acuracy: for crossing of block 3 and 4 
                                // Average of crossing -4 mm . Min Max average is 0.6 mm.  
      // G4ThreeVector posTopHA(0., yyy, zzz);
@@ -1158,9 +1178,8 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
        if (lVol->GetName().find("AH_top") != std::string::npos) {
           yyyI += 0.1*CLHEP::mm; // To avoid clash.. Cosmetic 
        // Note: for release v3r0px up to v3r0p10, this was set to 27.9 m 
-    // zzzI = loc[2] - 27.0*CLHEP::m; // Also to avoid clash.  Note that this volume is not 
-    zzzI = loc[2] ; // Also to avoid clash.  Note that this volume is not 
-	                         // in the pion beam, it is up ~ 8 m. above the beam line. 
+	    // zzzI = loc[2] - 27.0*CLHEP::m; // Also to avoid clash.  Note that this volume is not in the pion beam, it is up ~ 8 m. above the beam line. 
+   	 zzzI = loc[2] ; // Also to avoid clash.  Note that this volume is not in the pion beam, it is up ~ 8 m. above the beam line. 
        }
        G4ThreeVector posTmp(xxx, yyyI, zzzI);
 //       std::cerr << " Placing volume " << lVol->GetName() << " at " << posTmp << " 1/2 sizes (G4 coord)  " 
@@ -1173,17 +1192,47 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorber(G4VPhysicalVolume *mo
 //       std::cerr << "  .... Extend in Z " << posTmp[2] - aBox->GetZHalfLength() 
 //		 << " to " << posTmp[2] + aBox->GetZHalfLength() << std::endl;
        new G4PVPlacement(marsRot, posTmp, lVol, lVol->GetName() + std::string("_P"), aHATopL, false, 1, true);
-     }
+
+       if(lVol->GetName().find("hm_") != std::string::npos)
+		std::cerr<< " HaDeS hadron monitor part placement: "<< lVol->GetName() << ":  x "<< xxx << ", y "<<yyyI<<", z "<<zzzI<<std::endl;
+       
+       if(lVol->GetName().find("hm_al") != std::string::npos){
+                posTmpHM[0] = xxx;
+                posTmpHM[1] = yyyI;     // Old stuff->  -0.45*CLHEP::m;  Why? Is this the drop across the pipe?
+                posTmpHM[2] = zzzI - HaDeS_hm_al[5]*CLHEP::cm - 2.0*CLHEP::cm; // Try placing it 1 cm in front of the hm_al ring.
+                std::cerr << " --||-- Placing test HaDeS hadron monitor tracking plane in absorber hall at beam <x,y,z> < " << posTmpHM[0] << ", "<<posTmpHM[1]<<", "<<posTmpHM[2]<<" > " << std::endl;
+       }
+     }  // done looping over top absorber daughters
+
+       // hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh	Add in seperate HaDeS hadron tracking plane  20210802 -Pierce Weatherly
+      		//Position of planes is dynamically coded so that they are 2.7m apart from each other and 4m away from the end of the absorber and surround the Blueblock.
+      		//If you change geometry of "simple detector" consider changing those measures (2.7m and 4m).
+      		//Container Absorber(Air) (those measures are hard-coded but it would be better to define them dynamically)
+     		/* G4double air_box_x = 16.223*CLHEP::m;     G4double air_box_y = 19.355*CLHEP::m;     G4double air_box_z = 20*CLHEP::m;
+        	G4ThreeVector air_posBox; air_posBox[0] =0.; air_posBox[1] =0.45*CLHEP::m; air_posBox[2] = 231.0*CLHEP::m;
+        	G4Box *air_Box = new G4Box("AirBox",air_box_x/2,air_box_y/2,air_box_z/2);	*/  
+
+  		// To save hades info from GDML file in HaDeS_hm_al: x,y,z, 1/2 width, 1/2 height, 1/2 length; make the grid 25% larger than the  r = 1 m  hm_al ring, but no larger than r = 2m.
+     	G4Box *detSolid_HaDeS = new G4Box("detSolid_HaDeS",1.25*CLHEP::m,1.25*CLHEP::m, 1.0*CLHEP::cm);  // HaDeS tracking plane 20210803 -Pierce Weatherly
+     		//G4LogicalVolume *air_logBox_HaDeS =  new G4LogicalVolume(detSolid_HaDeS, G4Material::GetMaterial("Air"), G4String("LogicalVAirBox_HaDeS"),0,0,0);
+     	TrackingPlaneHaDeSLogical = new G4LogicalVolume(detSolid_HaDeS , G4Material::GetMaterial("Air"), "detLogical_HaDeS", 0,0,0);
+     	std::cerr << " --||-- Placing test HaDeS hadron monitor tracking plane in absorber hall at beam <x,y,z> < " << posTmpHM[0] << ", "<<posTmpHM[1]<<", "<<posTmpHM[2]<<" > " << std::endl;
+		//     new G4PVPlacement((G4RotationMatrix *) 0, posTmpHM, TrackingPlaneHaDeSLogical, "HaDeS_trackPlane", mother->GetLogicalVolume(), false, 1, true);//		,air_logBox_HaDeS, false, 1, true);
+     		//new G4PVPlacement(&fRotBeamlineAngle, posTmpHM, TrackingPlaneHaDeSLogical, "HaDeS_trackPlane", mother->GetLogicalVolume(), false, 1, true);//		,air_logBox_HaDeS, false, 1, true);
+     	new G4PVPlacement(marsRot, posTmpHM, TrackingPlaneHaDeSLogical, "HaDeS_trackPlane", aHATopL, false, 1, true);//		,air_logBox_HaDeS, false, 1, true);
+		// this->ConstructLBNEHorn3TrackingPlane(tunnel); // Call the Horn3TrackingPlane
+     	  /* 	G4ThreeVector posTmp2; posTmp2[0] =0.; posTmp2[1] =-0.45*CLHEP::m;     posTmp2[2] =posTmp[2]+2.7*CLHEP::m; // placed after blue block
+     		new G4PVPlacement((G4RotationMatrix *) 0,posTmp2, TrackingPlaneLogical,     "trackPln2",air_logBox, false, 1, true); */
+
+      // hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhadded HaDeS down to here
 
      //adding muon alcove volume - T. Rehak November 2019
      G4Box *aHABoxAlc = new G4Box(G4String("HadronAbsorberAlc"), maxHalfWidth, maxHalfHeight, 9.5*CLHEP::m);
-     G4LogicalVolume *aHAAlcL = 
-        new G4LogicalVolume(aHABoxAlc, G4Material::GetMaterial("Air"), G4String("HadronAbsorberAlc"));
+     G4LogicalVolume *aHAAlcL = new G4LogicalVolume(aHABoxAlc, G4Material::GetMaterial("Air"), G4String("HadronAbsorberAlc"));
   
      G4ThreeVector posTopHAAlc(0., 1.6*CLHEP::m, zzz+maxHalfLength+9.4*CLHEP::m);
      
-     new G4PVPlacement(&fRotBeamlineAngle, posTopHAAlc, aHAAlcL, "HadronAbsorberAlc", 
-           mother->GetLogicalVolume(), false, 1, true);
+     new G4PVPlacement(&fRotBeamlineAngle, posTopHAAlc, aHAAlcL, "HadronAbsorberAlc", mother->GetLogicalVolume(), false, 1, true);
 
      //volume air1_alc contains the muon alcoves and planes
       std::cerr << " Number of daughters for alc " << topAlc->GetNoDaughters() << std::endl;
@@ -1444,9 +1493,8 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
 
    //~~~~~Tracking Planes ~~~~~~~
    //Position of planes is dynamically coded so that they are 2.7m apart from each other and 4m away from the end of the absorber and surround the Blueblock. 
-   //If you change geometry of "simple detector" consider changing those measures (2.7m and 4m). 
-    G4Box *detSolid = new G4Box("detSolid",2.5*CLHEP::m,2.5*CLHEP::m,1.0*CLHEP::cm);
-      
+   //If you change geometry of "simple detector" consider changing those measures (2.7m and 4m).       
+   G4Box *detSolid = new G4Box("detSolid",2.5*CLHEP::m,2.5*CLHEP::m,1.0*CLHEP::cm);
    TrackingPlaneLogical= new G4LogicalVolume(detSolid , G4Material::GetMaterial("Air"), "detLogical", 0,0,0);
 
    G4ThreeVector posTmp; posTmp[0] =0.; posTmp[1] =-0.45*CLHEP::m;
@@ -1463,7 +1511,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
   // G4VPhysicalVolume *trackerPhysBox =
   //  new G4VPhysicalVolume((G4RotationMatrix *)0,posBox,"TrackerBox",logBox, mother->GetLogicalVolume(), false, 1, true);         
    
-	   //**********************DONE**************************
+	   //**********************DONE**************************//
 	
 }
 //end simpler Absorber
@@ -1758,7 +1806,7 @@ void LBNEDetectorConstruction::ConstructLBNEHorn3TrackingPlane(G4VPhysicalVolume
     exit(2);
   }
 
- const LBNEVolumePlacementData *plH3 =
+  const LBNEVolumePlacementData *plH3 =
    fPlacementHandler->Find(G4String("Horn3TrackingPlane"), G4String("LBNFSimpleHorn3Container"),
 			   G4String("LBNEDetectorConstruction::ConstructLBNEHorn3TrackingPlane"));
  //const size_t usedNumberOfHornsPoly = static_cast<size_t>(fPlacementHandler->GetNumberOfHornsPolycone());

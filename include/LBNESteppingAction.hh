@@ -54,6 +54,7 @@ private:
    G4LogicalVolume *TrkPlnH2Logical; //tracking plane in the end of Horn2
    G4LogicalVolume *TrkPlnH3Logical;
    G4LogicalVolume  *DecayPipeHall;
+   G4LogicalVolume *TrkPlnHaDeSLogical;	// 20210803 -Pierce Weatherly HaDeS Hadron Monitor
    G4LogicalVolume *TrkPlnDPLogical;   //tracking plane at the end of DecayPipe
 //
 // This partly "private code" from P. Lebrun, but could be used as template for other studies. 
@@ -139,6 +140,7 @@ public:
   void CheckInTrackingDetectorH2Plane(const G4Step *theStep);
   void CheckInTrackingDetectorH3Plane(const G4Step *theStep);
   void CheckInTrackingDetectorDPPlane(const G4Step *theStep);
+  void CheckInTrackingDetectorHaDeSPlane(const G4Step *theStep);	// 20210803 -Pierce Weatherly HaDeS Hadron Monitor
   void CheckInTargetOutput(const G4Step *theStep);
   void CheckInTrackingDetectorPlane(const G4Step *theStep);
   void CheckInAlcoveTrackingPlane(const G4Step *theStep);

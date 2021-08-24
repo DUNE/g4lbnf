@@ -147,7 +147,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 // }
  // Killing tracks that are stuck on a boundary crossing 
  // This should not happen if the geometry has no overlap and is strictly 
- // correct.  For the nominal case, except for the hadron absorver, 
+ // correct.  For the nominal case, except for the hadron absorber, 
  // no overlaps have been detected at construction stage. 
  // However, the tests are "weak", i.e., do not explore all corners. 
  // Let us protect our-self here again infinite loop 
@@ -388,11 +388,9 @@ if (pRunManager->GetCreateTrkPlaneH2Output()){
     }
  }
 
-
-
-//Although the tracking plane at the end (or start) of Decay Pipe has been created and the method to save the particle info is set, the Hadron monitor is likely to
-// be in this position.
-if (pRunManager->GetCreateTrkPlaneDPOutput()){
+  //Although the tracking plane at the end (or start) of Decay Pipe has been created and the method to save the particle info is set, the Hadron monitor is likely to be in this position.   << Amit?
+ 	// -Pierce Weatherly: Adding a dedicated HaDeS (hadron monitor tracking plane) seperate (below this one) from the decay pipe one. Just so that the Decay pipe one is free to be used elsewise.
+  if (pRunManager->GetCreateTrkPlaneDPOutput()){
     //---tracking planes
     TrkPlnDPLogical =
 	 ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
@@ -409,9 +407,27 @@ if (pRunManager->GetCreateTrkPlaneDPOutput()){
 	    }
         }
    }
-}
+  }
 
-//Sculpted absorber alcove tracking plane
+  // 	20210803	-Pierce Weatherly	Add the dedciated HaDeS hadron monitor tracking plane here; based on horn tracking plane, so more info than Decay pipe tracking plane.
+ if (pRunManager->GetCreateTrkPlaneHaDeSOutput()){
+   //---tracking planes		TrackingPlaneHaDeSLogical
+    TrkPlnHaDeSLogical = ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()->GetUserDetectorConstruction())->GetHaDeSPlaneLogical();
+    G4StepPoint *postStep = theStep->GetPostStepPoint();
+    if(postStep->GetPhysicalVolume()){
+        G4LogicalVolume *postStepVolume =
+          postStep->GetPhysicalVolume()->GetLogicalVolume();
+        if(postStepVolume){
+          //  std::cout << postStepVolume->GetName() << std::endl;
+          if(postStepVolume == TrkPlnHaDeSLogical){
+            CheckInTrackingDetectorHaDeSPlane(theStep);	// CheckInTrackingDetectorHaDeSPlane
+          }
+        }
+    }
+ }// HaDeS Hadron Monitor
+
+
+  //Sculpted absorber alcove tracking plane
   if (pRunManager->GetCreateAlcoveTrackingOutput()){
     CheckInAlcoveTrackingPlane(theStep);
   }
@@ -1473,7 +1489,7 @@ void LBNESteppingAction::CheckInTrackingDetectorH2Plane(const G4Step *theStep)
   }
 }
 
-void LBNESteppingAction::CheckInTrackingDetectorH3Plane(const G4Step *theStep)
+void LBNESteppingAction::CheckInTrackingDetectorH3Plane(const G4Step *theStep)	// Sudeshna Ganguly
 {
   //  std::cout << "I am here" << std::endl;                                                                                              
   if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
@@ -1516,6 +1532,30 @@ void LBNESteppingAction::CheckInTrackingDetectorDPPlane(const G4Step *theStep)
     }
   }
 }
+
+void LBNESteppingAction::CheckInTrackingDetectorHaDeSPlane(const G4Step *theStep)	// 20210803 -Pierce Weatherly
+{
+  //  std::cout << "I am here" << std::endl;                                                                                              
+  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
+     theStep->GetPostStepPoint()->GetPhysicalVolume()){
+    G4LogicalVolume *preStepVolume =
+      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    G4LogicalVolume *postStepVolume =
+      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    if(postStepVolume == TrkPlnHaDeSLogical){
+      if(preStepVolume != TrkPlnHaDeSLogical){
+        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+        analysis->FillTrackingPlaneHaDeSData(*theStep);
+      }
+    }
+  }
+}// end LBNESteppingAction::CheckInTrackingDetectorHaDeSPlane
+
+
+
 void LBNESteppingAction::InitiateHadronFluxFromTargetASCII() const {
    doGenerateHadronFluxFromTargetASCII=true;
    // Set a file name that can be unique.. Particularly, tailored for the use on FermiGrid
