@@ -1,0 +1,99 @@
+# An 'official' example script for running the G4LBNF simulation 
+# for the version v3r5p8 tagged release at the begining of Sept 2021.
+# This implements the July 2020 engineered design for the RAL
+# cantilevered target with the 3-horn system, where horn A has
+# a conic inner conductor and horns B & C are standardized, which
+# include full stripline volumes with their (approximate) fields.
+#
+# dk2nu output only. All dk2nu information is written. 
+#  See README_Dk2Nu_output_mac_options.txt to cater to your needs.
+#  If you only wish to make flux plots, the command (search below)
+#   /LBNE/output/MinimizeDk2NuOutputKeepingFlux True
+#  will retain only the necessairy information, and reduce disk
+#  ussage by 10x.
+#
+# Place here the commands that modify the default geometry. 
+# We are at Geant4 stage call "PreInit"
+#
+# For 1.2 MW operation
+
+# Enable the 3-horn geometry based on the engineered conceptual (TDR)
+# design, along with the horn A cone and the standardized horns B & C
+# with their striplines. Target is the RAL-designed helium-cooled 1.8 m
+# long cantilevered graphite cylinder with a core radius of 8 mm:
+
+/LBNE/det/UseStandardEngHornDesign True
+
+# For other target & horn geometry options please see DrawHornBCStand.mac;
+# e.g. to change the target length or radius (was 1500. mm):
+#/LBNE/det/RALSimpleTargetLength 1800.000 mm
+#/LBNE/det/RALTargetRadius 8.0 mm
+
+# Use spacers (default) or fins to support the cantilevered target
+#/LBNE/det/UseCantileverFins True
+# Number of fin sections (up to 3)
+#/LBNE/det/NumCantileverFins 3
+# Removed material fraction for the support fins (0.0 = solid, 1.0 = edge only)
+#/LBNE/det/CantileverFinHoleFrac 0.5
+
+# Horn current should be 300 kA for standard operations, not 293 kA
+/LBNE/det/seHornCurrent 300 kA
+
+# Construct geometry
+/LBNE/det/construct
+
+/run/initialize
+
+/LBNE/generator/beamSigmaX 2.7 mm
+/LBNE/generator/beamSigmaY 2.7 mm
+/LBNE/primary/protonMomentum 120.0 GeV
+
+#
+# We are at Geant4 stage "idle" 
+#
+/event/verbose 0
+/tracking/verbose 0
+
+#
+# Primary vertex setting 
+#
+# Allows the RunID, which is included in the
+# output file name(s), to be set at runtime.
+#
+
+/LBNE/run/SetSelectionByImportanceWeight True
+/LBNE/run/setRunID 11
+/LBNE/rndm/setRndmSeed 11
+
+#
+# If NOT using an external hadron file then this establishes how 
+# many particles(protons) to use during the simulation. To be consistent 
+# with past neutrino ntuples each run uses 500000 or 100000 protons
+#
+/LBNE/run/NEvents 5000
+
+# Write the Dk2Nu file
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName AA_Dk2nu
+# Do not write out old Ntuple file
+/LBNE/output/CreateOutput False
+
+# Control output in dk2nu tree (see g4lbnf/README_Dk2Nu_output_mac_options.txt)
+# Only write out the necessairy information for making flux predictions: /LBNE/output/MinimizeDk2NuOutputKeepingFlux True
+# Do not write out a bunch of extra ancestor information, only the information needed for Nu2Mu (also includes Flux info): /LBNE/output/MinimizeDk2NuOutputKeepingNu2Mu True
+
+### muon alcove, other tracking plane output controls
+# Generates AlcoveTracks tree in dk2nu.root file:	/LBNE/output/CreateAlcoveTrackingOutput true
+# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornA (horn1):	/LBNE/output/CreateTrkPlaneH1Output true
+# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornB (horn2):	/LBNE/output/CreateTrkPlaneH2Output true
+# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornC (horn3):	/LBNE/output/CreateTrkPlaneH3Output true
+# Generates Tracking Plane (& ttree in dk2nu file)  at HaDeS (hadron monitor) location:	/LBNE/output/CreateTrkPlaneHaDeSOutput true
+
+
+# This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
+#
+#/tracking/verbose 0
+
+/run/beamOn
+
+exit
