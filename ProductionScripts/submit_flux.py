@@ -80,8 +80,8 @@ parser.add_option("-f", "--first_job", dest="first_job",
 parser.add_option("-l", "--last_job", dest="last_job",
                   help="Last job number", default="1")
 parser.add_option("-o", "--output_dir", dest="output_dir",
-#                  help="Output directory", default="/pnfs/dune/scratch/users/$USER/fluxfiles/g4lbne")
-                  help="Output directory", default="/pnfs/dune/persistent/users/$USER/fluxfiles/g4lbne")
+                  help="Output directory", default="/pnfs/dune/scratch/users/$USER/fluxfiles/g4lbne")
+#                  help="Output directory", default="/pnfs/dune/persistent/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-a", "--macro_dir", dest="macro_dir",
                   help="Macro directory", default="macros")
 parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
