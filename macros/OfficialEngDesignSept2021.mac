@@ -19,15 +19,18 @@
 
 # Enable the 3-horn geometry based on the engineered conceptual (TDR)
 # design, along with the horn A cone and the standardized horns B & C
-# with their striplines. Target is the RAL-designed helium-cooled 1.8 m
+# with their striplines. Target is the RAL-designed helium-cooled 1.8 m 
+# (should be 1.5 m for DUNE start)
 # long cantilevered graphite cylinder with a core radius of 8 mm:
 
 /LBNE/det/UseStandardEngHornDesign True
 
 # For other target & horn geometry options please see DrawHornBCStand.mac;
 # e.g. to change the target length or radius (was 1500. mm):
-#/LBNE/det/RALSimpleTargetLength 1800.000 mm
 #/LBNE/det/RALTargetRadius 8.0 mm
+# 1.5 m target is the standard; not 1.8 m. 
+# See BIWG parallel session in the DUNE Collab Meeting Sept 22, 2021
+/LBNE/det/RALSimpleTargetLength 1500.000 mm
 
 # Use spacers (default) or fins to support the cantilevered target
 #/LBNE/det/UseCantileverFins True
