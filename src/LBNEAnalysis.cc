@@ -2569,7 +2569,7 @@ void LBNEAnalysis::FillTrackingPlaneHaDeSData(const G4Step& step){
 
   LBNERunManager *pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
 
-  if (pRunManager->GetCreateTrkPlaneH3Output()){
+  if (pRunManager->GetCreateTrkPlaneHaDeSOutput()){
     G4Track *track = step.GetTrack();
     LBNETrackInformation *info = (LBNETrackInformation*)(track->GetUserInformation());
     if(info != 0){
