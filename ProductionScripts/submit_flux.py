@@ -20,7 +20,9 @@
 ##
 ## 20201130: P Weatherly) Update to make xrootd work on grid.
 ##				Search: 'Make enviornment script for grid so xrootd voms doesn't break on grid running'
-##
+## 20210901: P Weatherly) Update version to v3r5p8 which included downstream tracking planes for horns & HaDeS Hadron Monitor
+## 20210929: P Weatherly) Update version to v3r5p9 which included PreTarget tracking plane (upstream of HornA/1), 
+##				change default MuAlcove output to false, make sure default is to write to /pnfs/dune/scratch/
 ###################################################
 
 from optparse import OptionParser
@@ -109,9 +111,10 @@ if options.output_dir.find("$USER")>=0:
 #
 # Determine G4LBNE Version
 # v3r5p8 tagged Sept 1, 2021
+# v3r5p9 tagged ??
 #
 ###################################################
-version="v3r5p8"
+version="v3r5p9"
 
 ###################################################
 #
@@ -449,7 +452,10 @@ if 1>0:	# With ifdh, this just hangs up badly bc if one times out, the program c
             elif s.find("/LBNE/output/CreateAlcoveTrackingOutput False"):
                 alcoves_trackgin_set = True
                 output_dk2nu_set = -1
-                newmac.write(s);
+                if not options.alcoves:
+                  newmac.write(s);
+                else:
+                  newmac.write("/LBNE/output/CreateAlcoveTrackingOutput True");
             elif s.find("/run/beamOn")>=0:
                 if output_dk2nu_set == 2 and options.alcoves and not alcoves_trackgin_set:
                     newmac.write("# muon alcove output controls\n#generates alcovetracks tree in dk2nu.root file\n/LBNE/output/CreateAlcoveTrackingOutput True\n")
