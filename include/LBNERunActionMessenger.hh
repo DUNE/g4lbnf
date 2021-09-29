@@ -62,6 +62,8 @@ private:
    G4UIcmdWithABool*           GenerateOutputNTuple;
    G4UIcmdWithABool*           DoComputeEDepInGraphite;
    G4UIcmdWithABool*           DoComputeEDepInArgonGasHorns;
+   G4UIcmdWithABool*           IncludeProtonBeamInPreTargetTracking;		//20210929 -Pierce Weatherly
+   G4UIcmdWithABool*           TrackingPlanePreTargetOutput;		//20210927 -Pierce Weatherly
    G4UIcmdWithABool*           TrackingPlaneHorn1Output;
    G4UIcmdWithABool*           TrackingPlaneHorn2Output;
    G4UIcmdWithABool*           TrackingPlaneHorn3Output;
@@ -110,6 +112,7 @@ private:
    G4UIcmdWithABool*           CreateTrkPlaneOutput;
    G4UIcmdWithABool*           CreateAlcoveTrackingOutput;
    G4UIcmdWithABool*           UseRealisticNearDetectorVolume;
+   G4UIcmdWithABool*           CreateTrkPlanePreTargetOutput;		//20210927 -Pierce Weatherly	PreTarget for backscattering/BeWires
    G4UIcmdWithABool*           CreateTrkPlaneH1Output;
    G4UIcmdWithABool*           CreateTrkPlaneH2Output;
    G4UIcmdWithABool*           CreateTrkPlaneH3Output;

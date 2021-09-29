@@ -54,6 +54,7 @@ public:
    void FillAlcoveTrackingPlaneData(const G4Step& aStep);
 
    void FillTrackingPlaneData(const G4Step& aStep);  //---- for tracking planes
+   void FillTrackingPlanePreTargetData(const G4Step& aStep);	// added 20210924 -Pierce Weatherly
    void FillTrackingPlaneH1Data(const G4Step& aStep);
    void FillTrackingPlaneH2Data(const G4Step& aStep);
    void FillTrackingPlaneH3Data(const G4Step& aStep);
@@ -101,6 +102,38 @@ private:
    double fParticleDY[kMaxP];
    double fParticleDZ[kMaxP];
    int fNParticles;
+
+ //----- variables to store the tracking plane info in PreTarget Tracking Plane for backscatter & Be Wires, 	-Pierce Weatherly 20210924
+  //  For each track it makes one entry per particle per tracking plane. There can also be multiple particles per event.
+  //  Also, only particles that are either traveling backwards or have a parent particle will be tracked, not the incident protons in the beam.
+   int fPreTargetTrackID;
+   int fPreTargetParticlePDG;
+   double fPreTargetNImpWt;
+   double fPreTargetParticleX;
+   double fPreTargetParticleY;
+   double fPreTargetParticleZ;
+   double fPreTargetParticleEnergy;
+   double fPreTargetParticleMass;
+   double fPreTargetParticleDX;
+   double fPreTargetParticleDY;
+   double fPreTargetParticleDZ;
+   double fPreTargetParticlePX;
+   double fPreTargetParticlePY;
+   double fPreTargetParticlePZ;
+   double fPreTargetParticlePXPZ;
+   double fPreTargetParticlePYPZ;
+   double fPreTargetPProductionX;
+   double fPreTargetPProductionY;
+   double fPreTargetPProductionZ;
+   double fPreTargetPProductionDX;
+   double fPreTargetPProductionDY;
+   double fPreTargetPProductionDZ;
+   G4String fPreTargetCProcess;
+   char fPreTargetCProcessName[30];
+   int fPreTargetCNProcess;
+   bool fIsIncidentBeamProton;
+   int fPreTargetNParticles;
+
 
 // Variables to store the Horn 1 tracking plane info. Amit Bashyal
    int fH1TrackID;
@@ -304,6 +337,7 @@ private:
 
 
 
+   TTree* fPreTargetTrackingTree;	// PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924
    TTree* fHorn1TrackingTree; //Tree for Horn1 Tracking Plane Data
    TTree* fHorn2TrackingTree;
    TTree* fHorn3TrackingTree;//Tree for Horn3 TRacking Plane Data

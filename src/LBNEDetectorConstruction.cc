@@ -502,7 +502,7 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
 
 G4VisAttributes* LBNEDetectorConstruction::GetMaterialVisAttrib(G4String mName){
   G4VisAttributes* visAtt;
-  if(mName == "Vacuum")  visAtt = new G4VisAttributes(false);	//this is originallly false...A. Bashyal. Needs to be true for Paraview -Sudeshna Ganguly
+  if(mName == "Vacuum")  visAtt = new G4VisAttributes(true);	//this is originallly false...A. Bashyal. Needs to be true for Paraview -Sudeshna Ganguly
   else if(mName=="Aluminum") visAtt = new G4VisAttributes(G4Color(0.2, 0.8, 1));
   else if(mName=="Air") visAtt = new G4VisAttributes(G4Color(0.6,0.7,0.8));
   else if(mName=="Iron" || mName=="Slab_Stl") visAtt=new G4VisAttributes(G4Color(0.5,0.3,0));
@@ -861,6 +861,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
       }
     
       this->ConstructLBNEHorn1TrackingPlane(tunnel);//Call Horn1TrackingPlane
+      this->ConstructLBNEPreTargetTrackingPlane(tunnel);//Call PreTargetTrackingPlane	20210927 -Pierce Weatherly
       this->ConstructLBNEHorn2TrackingPlane(tunnel);//Call Horn2TrackingPlane
       this->ConstructLBNEHorn3TrackingPlane(tunnel); // Call the Horn3TrackingPlane
     }  // END if ((fPlacementHandler->GetUseCDR2015Optimized()) ||  (useHornsPolycone) || (fPlacementHandler->GetUseHorn1Polycone())) {
@@ -1517,6 +1518,33 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSimple(G4VPhysicalVolu
 //end simpler Absorber
 
 
+//Call the Function to construct the PreTarget tracking plane for backscatter & BeWire studies 20210927 -Pierce Weatherly
+void LBNEDetectorConstruction::ConstructLBNEPreTargetTrackingPlane(G4VPhysicalVolume *mother) {
+  const G4String nameM = mother->GetLogicalVolume()->GetName();
+  std::cerr<<"Logical Volumes are as follows: "<<nameM<<std::endl;
+  if(nameM != G4String("Tunnel")){
+    std::cerr
+      <<"Unexpected Mother Volume in LBNEDetectorConstruction::ConstructLBNEPreTargetTrackingPlane(G4VPhysicalVolume *mother)"<<std::endl;
+    exit(2);
+  }
+
+  const LBNEVolumePlacementData *plPreTarget =
+   fPlacementHandler->Find(G4String("PreTargetTrackingPlane"), G4String("TargetHallAndHorn1"),
+			   G4String("LBNEDetectorConstruction::ConstructLBNEPreTargetTrackingPlane"));
+ const double z = plPreTarget->fPosition[2] - plPreTarget->fParams[2]/2.0 - fPlacementHandler->GetDistanceTrkPlanePreTarget(); //2cm upstream of HornA/1 container
+ const double widthTop = 200*CLHEP::cm;
+ const double heightTop =200*CLHEP::cm;
+ G4Box *topBox = new G4Box("PreTargetTrackingPlane", widthTop/2., heightTop/2.,0.5*CLHEP::mm);
+ TrackingPlanePreTargetLogical = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")),"PreTargetTrackingPlaneLogical");
+ G4ThreeVector posTopLevel (0., 0., z);
+ std::cerr<<"The value of Z in PreTargetPlane is:" << z<<"   "<< plPreTarget->fPosition[2]<<"   "<<plPreTarget->fParams[2]<<std::endl;
+ std::cerr<<"Width of PreTargetTrackingPlane is:" <<widthTop/2<<" Height of PreTargetTrackingPlane is: "<<heightTop/2<<std::endl;
+ new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel,
+		   TrackingPlanePreTargetLogical,"PreTargetTrackingPlane_P",
+		   mother->GetLogicalVolume(), false, 1, true);
+}//	ConstructLBNEPreTargetTrackingPlane
+
+
 void LBNEDetectorConstruction::ConstructLBNEShieldingHorn1(G4VPhysicalVolume *mother) {
 
    const double in = 25.4*CLHEP::mm;
@@ -1627,10 +1655,8 @@ void LBNEDetectorConstruction::ConstructLBNEHorn1TrackingPlane(G4VPhysicalVolume
    G4Box *topBox = new G4Box("Horn1TrackingPlane", widthTop/2., heightTop/2.,0.5*CLHEP::mm); //Thickness of  0.5mm
    TrackingPlaneH1Logical = new G4LogicalVolume(topBox, G4Material::GetMaterial(std::string("Air")),"Horn1TrackingPlaneLogical"); 
    G4ThreeVector posTopLevel (0., 0., z);
-std::cerr
-      <<"The value of Z in Horn1Plane is:" << z<<"   "<< plH1->fPosition[2]<<"   "<<plH1->fParams[2]<<std::endl;
-std::cerr
-     <<"Width of Horn1TrackingPlane is:" <<widthTop/2<<" Height of Horn1TrackingPlane is: "<<heightTop/2<<std::endl;
+	std::cerr     <<"The value of Z in Horn1Plane is:" << z<<"   "<< plH1->fPosition[2]<<"   "<<plH1->fParams[2]<<std::endl;
+	std::cerr     <<"Width of Horn1TrackingPlane is:" <<widthTop/2<<" Height of Horn1TrackingPlane is: "<<heightTop/2<<std::endl;
    G4PVPlacement *vTopLevel = new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
                                                 TrackingPlaneH1Logical,"Horn1TrackingPlane_P",
                                                 mother->GetLogicalVolume(), false, 1, true);
@@ -1792,7 +1818,7 @@ void LBNEDetectorConstruction::ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume
     new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel, 
                                                 TrackingPlaneH2Logical,"Horn2TrackingPlane_P",
                                                 mother->GetLogicalVolume(), false, 1, true);
-}
+}//	ConstructLBNEHorn2TrackingPlane
 
 
 
@@ -1837,7 +1863,8 @@ void LBNEDetectorConstruction::ConstructLBNEHorn3TrackingPlane(G4VPhysicalVolume
  new G4PVPlacement((G4RotationMatrix *) 0, posTopLevel,
 		   TrackingPlaneH3Logical,"Horn3TrackingPlane_P",
 		   mother->GetLogicalVolume(), false, 1, true);
-}
+}//	ConstructLBNEHorn3TrackingPlane
+
 
 void LBNEDetectorConstruction::ConstructLBNEShieldingBetweenHorns(G4VPhysicalVolume *mother) {
 //

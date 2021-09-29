@@ -50,6 +50,7 @@ private:
    G4EventManager *EvtManager;
    LBNEEventAction *LBNEEvtAct;
    G4LogicalVolume *TrkPlnLogical;   // tracking plane stuff
+   G4LogicalVolume *TrkPlnPreTargetLogical;	// PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924
    G4LogicalVolume *TrkPlnH1Logical; //tracking plane in the end of Horn1
    G4LogicalVolume *TrkPlnH2Logical; //tracking plane in the end of Horn2
    G4LogicalVolume *TrkPlnH3Logical;
@@ -136,14 +137,15 @@ private:
   
    
 public:
- void CheckInTrackingDetectorH1Plane(const G4Step *theStep);
-  void CheckInTrackingDetectorH2Plane(const G4Step *theStep);
-  void CheckInTrackingDetectorH3Plane(const G4Step *theStep);
-  void CheckInTrackingDetectorDPPlane(const G4Step *theStep);
-  void CheckInTrackingDetectorHaDeSPlane(const G4Step *theStep);	// 20210803 -Pierce Weatherly HaDeS Hadron Monitor
-  void CheckInTargetOutput(const G4Step *theStep);
-  void CheckInTrackingDetectorPlane(const G4Step *theStep);
-  void CheckInAlcoveTrackingPlane(const G4Step *theStep);
+   void CheckInTrackingDetectorPreTargetPlane(const G4Step *theStep);	// PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924
+   void CheckInTrackingDetectorH1Plane(const G4Step *theStep);
+   void CheckInTrackingDetectorH2Plane(const G4Step *theStep);
+   void CheckInTrackingDetectorH3Plane(const G4Step *theStep);
+   void CheckInTrackingDetectorDPPlane(const G4Step *theStep);
+   void CheckInTrackingDetectorHaDeSPlane(const G4Step *theStep);	// 20210803 -Pierce Weatherly HaDeS Hadron Monitor
+   void CheckInTargetOutput(const G4Step *theStep);
+   void CheckInTrackingDetectorPlane(const G4Step *theStep);
+   void CheckInAlcoveTrackingPlane(const G4Step *theStep);
    void  SetKillTrackingThreshold(double t) {fKillTrackingThreshold = t;} 
    double GetKillTrackingThreshold() const {return fKillTrackingThreshold;} 
    G4String GetStudyGeantinoMode() const { return fStudyGeantinoMode; } 

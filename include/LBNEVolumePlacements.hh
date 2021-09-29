@@ -805,6 +805,7 @@ private:
   G4double fDecayPipeSegment3_YOffset; // offset in y-direction for decay pipe segement 3 (Downstream piece).
 
   // Distance from end of horns for the Horn Tracking Planes
+  G4double fDistanceTrkPlanePreTarget;
   G4double fDistanceTrkPlane1;
   G4double fDistanceTrkPlane2;
   G4double fDistanceTrkPlane3;
@@ -1288,7 +1289,7 @@ private:
   double fHornBOCLength, fHornCOCLength; // Variable outer conductor lengths
   std::vector<G4ThreeVector> fHornBStriplineCorners, fHornCStriplineCorners;
   // May need to disable tracking planes if we need to move foci of horns B and C
-  bool fUseHorn1TrackingPlane, fUseHorn2TrackingPlane, fUseHorn3TrackingPlane;
+  bool fUseHorn1TrackingPlane, fUseHorn2TrackingPlane, fUseHorn3TrackingPlane, fUsePreTargetTrackingPlane;
     
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
@@ -1368,6 +1369,9 @@ public:
 
   inline void SetDecayPipeMagneticFieldScale(double r) {fDecayPipeMagneticFieldScale = r;}
   inline double GetDecayPipeMagneticFieldScale() const {return fDecayPipeMagneticFieldScale;}
+
+  inline void SetDistanceTrkPlanePreTarget(double r) {fDistanceTrkPlanePreTarget = r;}
+  inline double GetDistanceTrkPlanePreTarget() const {return fDistanceTrkPlanePreTarget;}
 
   inline void SetDistanceTrkPlane1(double r) {fDistanceTrkPlane1 = r;}
   inline double GetDistanceTrkPlane1() const {return fDistanceTrkPlane1;}
@@ -1618,6 +1622,9 @@ public:
 
   inline void SetHornCOCLength(double L) {fHornCOCLength = L;}
   inline double GetHornCOCLength() const {return fHornCOCLength;}
+
+  inline void SetUsePreTargetTrackingPlane(bool t) {fUsePreTargetTrackingPlane = t;}
+  inline bool GetUsePreTargetTrackingPlane() const {return fUsePreTargetTrackingPlane;}
 
   inline void SetUseHorn1TrackingPlane(bool t) {fUseHorn1TrackingPlane = t;}
   inline bool GetUseHorn1TrackingPlane() const {return fUseHorn1TrackingPlane;}

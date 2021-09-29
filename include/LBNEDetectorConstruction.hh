@@ -59,11 +59,12 @@ public:
   G4LogicalVolume* GetMuonDetectorLogical(){ return TrackingPlaneLogical; }
   G4LogicalVolume* GetSecondMuonDetectorLogical(){return SecondTrackingPlaneLogical;}
   G4LogicalVolume* GetStoppedMuonDetector() {return StoppedMuonDetectorLogical;}
+  G4LogicalVolume* GetPreTargetPlaneLogical(){ return TrackingPlanePreTargetLogical; }  // PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924  fDistanceTrkPlanePreTarget
   G4LogicalVolume* GetHorn1PlaneLogical(){ return TrackingPlaneH1Logical;}  //Amit Bashyal
   G4LogicalVolume* GetHorn2PlaneLogical(){return TrackingPlaneH2Logical;}  //Amit Bashyal
   G4LogicalVolume* GetHorn3PlaneLogical(){return TrackingPlaneH3Logical;} // Sudeshna Ganguly
   G4LogicalVolume* GetDecayPipePlaneLogical(){return TrackingPlaneDPLogical;}  //Amit Bashyal
-  G4LogicalVolume* GetHaDeSPlaneLogical(){ return TrackingPlaneHaDeSLogical; }  // HaDeS	-Pierce Weathelry		  G4LogicalVolume* GetMonitorLogical(){ return HadronMonitorLogical; }  // HaDeS	-Pierce Weathelry
+  G4LogicalVolume* GetHaDeSPlaneLogical(){ return TrackingPlaneHaDeSLogical; }  // HaDeS	-Pierce Weathelry
 
   bool HasBeenConstructed() const {return fHasBeenConstructed; }
 
@@ -158,9 +159,10 @@ private:
   void ConstructLBNEShieldingBetweenHorns(G4VPhysicalVolume* tunnel);
   void ConstructLBNFShielding(G4VPhysicalVolume* vPhys); // And target 
   void LBNEDetermineTargetHallShieldingClosestApproach(G4int ii);
+  void ConstructLBNEPreTargetTrackingPlane(G4VPhysicalVolume* tunnel); // -Pierce Weatherly 20210927
   void ConstructLBNEHorn1TrackingPlane(G4VPhysicalVolume* tunnel); //Amit Bashyal	
   void ConstructLBNEHorn2TrackingPlane(G4VPhysicalVolume* tunnel); //Amit Bashyal	
-  void ConstructLBNEHorn3TrackingPlane(G4VPhysicalVolume* tunnel);
+  void ConstructLBNEHorn3TrackingPlane(G4VPhysicalVolume* tunnel); // Sudeshna Ganguly
   void ConstructLBNEDecayPipeTrackingPlane(G4VPhysicalVolume* tunnel); //Amit Bashyal
   G4double fTgtHallShield_closest_yplus;
   G4double fTgtHallShield_closest_yminus;
@@ -279,13 +281,14 @@ private:
   G4LogicalVolume* SecondTrackingPlaneLogical;
   //for Stopped Muon Detection
   G4LogicalVolume* StoppedMuonDetectorLogical;
-  // For HaDeS 
-  G4LogicalVolume* TrackingPlaneHaDeSLogical; //	HadronMonitorLogical;	// HaDeS	20210803 -Pierce Weatherly
+  G4LogicalVolume* TrackingPlanePreTargetLogical;   // PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924	
   // Horn & Decay Pipe Tracking Planes
   G4LogicalVolume* TrackingPlaneH1Logical;
   G4LogicalVolume* TrackingPlaneH2Logical;
   G4LogicalVolume* TrackingPlaneH3Logical;
   G4LogicalVolume* TrackingPlaneDPLogical;
+  // For HaDeS 
+  G4LogicalVolume* TrackingPlaneHaDeSLogical; //	HadronMonitorLogical;	// HaDeS	20210803 -Pierce Weatherly
   // Physical volumes
   //
   G4VPhysicalVolume* fRock;

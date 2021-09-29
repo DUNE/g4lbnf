@@ -216,11 +216,22 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    }
 
    {
+     fDistanceTrkPlanePreTarget = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlanePreTarget", this);
+     //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     G4String guidance("Place PreTarget tracking plane for backscattering/BeWires at a specific distance UPstream from horn volume (positive values shift upstream). Set by default to 2 cm\n.");
+     fDistanceTrkPlanePreTarget->SetGuidance(guidance);
+     fDistanceTrkPlanePreTarget->SetParameterName("DistanceTrkPlanePreTarget",true);
+     fDistanceTrkPlanePreTarget->SetDefaultUnit ("cm");
+     fDistanceTrkPlanePreTarget->SetUnitCandidates ("cm mm");
+     fDistanceTrkPlanePreTarget->SetDefaultValue(2.0);
+   }
+
+   {
      fDistanceTrkPlane1 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane1", this);
      //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
      G4String guidance("Place tracking plane 1 for HornA at a certain distance downstream from horn volume. Set by default to 2 cm\n  ");
      fDistanceTrkPlane1->SetGuidance(guidance);
-     fDistanceTrkPlane1->SetParameterName("DistanceTrkPlane",true);
+     fDistanceTrkPlane1->SetParameterName("DistanceTrkPlane1",true);
      fDistanceTrkPlane1->SetDefaultUnit ("cm");
      fDistanceTrkPlane1->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane1->SetDefaultValue(2.0);
@@ -231,7 +242,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
      G4String guidance("Place tracking plane 2 for HornB at a certain distance downstream from horn volume. Set by default to 2 cm\n  ");
      fDistanceTrkPlane2->SetGuidance(guidance);
-     fDistanceTrkPlane2->SetParameterName("DistanceTrkPlane",true);
+     fDistanceTrkPlane2->SetParameterName("DistanceTrkPlane2",true);
      fDistanceTrkPlane2->SetDefaultUnit ("cm");
      fDistanceTrkPlane2->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane2->SetDefaultValue(2.0);
@@ -242,7 +253,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
      G4String guidance("Place tracking plane 3 for HornC at a certain distance downstream from horn volume. Set by default to 2 cm\n  ");
      fDistanceTrkPlane3->SetGuidance(guidance);
-     fDistanceTrkPlane3->SetParameterName("DistanceTrkPlane",true);
+     fDistanceTrkPlane3->SetParameterName("DistanceTrkPlane3",true);
      fDistanceTrkPlane3->SetDefaultUnit ("cm");
      fDistanceTrkPlane3->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane3->SetDefaultValue(2.0);
@@ -1626,6 +1637,10 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetDecayPipeMagneticFieldScale(cmdWD->GetNewDoubleValue(newValue));
    }
 
+   if (command == fDistanceTrkPlanePreTarget) {
+     G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+     volP->SetDistanceTrkPlanePreTarget(cmdWD->GetNewDoubleValue(newValue));
+   }
    if (command == fDistanceTrkPlane1) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetDistanceTrkPlane1(cmdWD->GetNewDoubleValue(newValue));

@@ -56,6 +56,7 @@ LBNEAnalysis* LBNEAnalysis::instance = 0;
 //------------------------------------------------------------------------------------
 LBNEAnalysis::LBNEAnalysis() :
     fDk2NuDetectorFileRead(false),
+    fPreTargetTrackingTree(0),
     fHorn1TrackingTree(0),
     fHorn2TrackingTree(0),
     fHorn3TrackingTree(0),
@@ -325,6 +326,39 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 	
 
 
+
+	 if  (pRunManager->GetCreateTrkPlanePreTargetOutput()) {
+           // Create PreTarget back-scattered particles & for Be wires tracking plane data in separate tree 20210924 -Pierce Weatherly
+	   std::cout << spaces << "Creating PreTarget Tracking Plane Ntuple for back-scattered particles & for Be wires..." << std::endl;
+           fPreTargetTrackingTree = new TTree("PreTargetTrackingData", "Particles in PreTarget Tracking Plane for back-scattered particles & for Be wires");
+	   fPreTargetNParticles=0;
+           fPreTargetTrackingTree->Branch("nPreTargetP", &fPreTargetNParticles, "fPreTargetNParticles/I");
+           fPreTargetTrackingTree->Branch("trackID", &fPreTargetTrackID, "fPreTargetTrackID/I]");
+           fPreTargetTrackingTree->Branch("pdgCode", &fPreTargetParticlePDG, "fPreTargetParticlePDG/I");
+           fPreTargetTrackingTree->Branch("PreTargetImpWeight", &fPreTargetNImpWt, "fPreTargetNImpWt/D");
+           fPreTargetTrackingTree->Branch("PreTargetpositionX", &fPreTargetParticleX, "fPreTargetParticleX/D");
+           fPreTargetTrackingTree->Branch("PreTargetpositionY", &fPreTargetParticleY, "fPreTargetParticleY/D");
+           fPreTargetTrackingTree->Branch("PreTargetpositionZ", &fPreTargetParticleZ, "fPreTargetParticleZ/D");
+           fPreTargetTrackingTree->Branch("PreTargetmomentumdirX", &fPreTargetParticleDX, "fPreTargetParticleDX/D");
+           fPreTargetTrackingTree->Branch("PreTargetmomentumdirY", &fPreTargetParticleDY, "fPreTargetParticleDY/D");
+           fPreTargetTrackingTree->Branch("PreTargetmomentumdirZ", &fPreTargetParticleDZ, "fPreTargetParticleDZ/D");
+           fPreTargetTrackingTree->Branch("mass", &fPreTargetParticleMass, "fPreTargetParticleMass/D");
+           fPreTargetTrackingTree->Branch("energy", &fPreTargetParticleEnergy, "fPreTargetParticleEnergy/D");
+           fPreTargetTrackingTree->Branch("PreTargetmomentumX",&fPreTargetParticlePX,"fPreTargetParticlePX/D");
+           fPreTargetTrackingTree->Branch("PreTargetmomentumY",&fPreTargetParticlePY,"fPreTargetParticlePY/D");
+           fPreTargetTrackingTree->Branch("PreTargetmomentumZ",&fPreTargetParticlePZ,"fPreTargetParticlePZ/D");
+           fPreTargetTrackingTree->Branch("PreTargetPXPZ",&fPreTargetParticlePXPZ,"fPreTargetParticlePXPZ/D");
+           fPreTargetTrackingTree->Branch("PreTargetPYPZ",&fPreTargetParticlePYPZ,"fPreTargetParticlePYPZ/D");
+           fPreTargetTrackingTree->Branch("PreTargetPProductionX",&fPreTargetPProductionX,"fPreTargetPProductionX/D");
+           fPreTargetTrackingTree->Branch("PreTargetPProductionY",&fPreTargetPProductionY,"fPreTargetPProductionY/D");
+           fPreTargetTrackingTree->Branch("PreTargetPProductionZ",&fPreTargetPProductionZ,"fPreTargetPProductionZ/D");
+           fPreTargetTrackingTree->Branch("PreTargetPmomentumdirX",&fPreTargetPProductionDX,"fPreTargetPProductionDX/D");
+           fPreTargetTrackingTree->Branch("PreTargetPmomentumdirY",&fPreTargetPProductionDY,"fPreTargetPProductionDY/D");
+           fPreTargetTrackingTree->Branch("PreTargetPmomentumdirZ",&fPreTargetPProductionDZ,"fPreTargetPProductionDZ/D");
+           fPreTargetTrackingTree->Branch("PreTargetCNProcess",&fPreTargetCNProcess,"fPreTargetCNProcess/I");
+	   fPreTargetTrackingTree->Branch("PreTargetCProcessName",fPreTargetCProcessName,"fPreTargetCProcessName[30]/C"); // save the name of the CN process
+           fPreTargetTrackingTree->Branch("IsIncidentBeamProton",&fIsIncidentBeamProton,"fIsIncidentBeamProton/O"); // If true, will be an incident proton from the beam, otherwise, backscatter or previous CNProcess
+         }
 
 	 if (pRunManager->GetCreateTrkPlaneH1Output()) {
            // Create Horn3 Tracking plane data in separate tree - Sudeshna Ganguly July 2021
@@ -755,6 +789,10 @@ void LBNEAnalysis::CloseOutput()
 	   fTrackingTree->Write();
 	}
 
+	if (pRunManager->GetCreateTrkPlanePreTargetOutput()){	// Add PreTarget back-scatter/BeWire Track Plane Data	  //---tracking plane data    --Pierce Weatherly 20210924   
+	  std::cout << "   Writing out PreTarget Tracking Plane Ntuple to " << fOutFile -> GetName() << std::endl;
+          if (fPreTargetTrackingTree != 0) fPreTargetTrackingTree->Write();
+        }	
 
 	  
         if(pRunManager->GetCreateTrkPlaneH1Output()){
@@ -829,6 +867,10 @@ void LBNEAnalysis::CloseDk2NuOutput()
            if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
 
         }
+	if (pRunManager->GetCreateTrkPlanePreTargetOutput()) {	// Add PreTarget BackScatterBeWire --Pierce Weatherly 20210924
+	    std::cout << "  Writing out PreTarget Backscattering/BeWires tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+            if (fPreTargetTrackingTree != 0 ) fPreTargetTrackingTree->Write();
+          }
 	if (pRunManager->GetCreateTrkPlaneH1Output())
 	  {
 	    std::cout << "  Writing out horn1 tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
@@ -1744,7 +1786,16 @@ std::vector<G4VTrajectory*>& history)
 	  fLBNEOutNtpData -> h3momz = ParticleMomentum[2]/CLHEP::GeV;
 	  fLBNEOutNtpData ->h3trackid = NuParentTrack->GetTrackID();
 	}
-
+      /*if(prevolname.contains("PreTargetTrackingPlane"))
+	{ //For the Neutrino Ancestors passing through PreTarget plane -Pierce Weatherly
+	  fLBNEOutNtpData -> h3posx = ParticlePosition[0]/CLHEP::cm;
+	  fLBNEOutNtpData -> h3posy = ParticlePosition[1]/CLHEP::cm;
+	  fLBNEOutNtpData -> h3posz = ParticlePosition[2]/CLHEP::cm;
+	  fLBNEOutNtpData -> h3momx = ParticleMomentum[0]/CLHEP::GeV;
+	  fLBNEOutNtpData -> h3momy = ParticleMomentum[1]/CLHEP::GeV;
+	  fLBNEOutNtpData -> h3momz = ParticleMomentum[2]/CLHEP::GeV;
+	  fLBNEOutNtpData ->h3trackid = NuParentTrack->GetTrackID();
+	}*/
 
      }//end for loop (G4int ii=numberOfPoints-1; ii > -1; --ii)
    }//end if (pRunManager->GetCreateOutput())
@@ -2271,6 +2322,89 @@ void LBNEAnalysis::FillTrackingPlaneData(const G4Step& step){
 
 }
 
+
+void LBNEAnalysis::FillTrackingPlanePreTargetData(const G4Step& step){	// PreTarget for backscatter & Be Wires --Pierce Weatherly 20210924
+  LBNERunManager *pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+  if (pRunManager->GetCreateTrkPlanePreTargetOutput()){
+    G4Track *track = step.GetTrack();
+    LBNETrackInformation *info = (LBNETrackInformation*)(track->GetUserInformation());
+    if(info != 0){
+      fPreTargetNImpWt = info->GetNImpWt();
+    }
+
+    if(track->GetCreatorProcess()!=0){
+      fPreTargetCProcess = track->GetCreatorProcess()->GetProcessName();
+      sprintf(fPreTargetCProcessName,"%s",fPreTargetCProcess.c_str());
+      if( fPreTargetCProcess.contains("alphaInelastic"))fPreTargetCNProcess = 1;
+      else if(fPreTargetCProcess.contains("AntiLambdaInelastic"))fPreTargetCNProcess = 2;
+      else if(fPreTargetCProcess.contains("AntiNeutronInelastic"))fPreTargetCNProcess = 3;
+      else if(fPreTargetCProcess.contains("AntiProtonInelastic"))fPreTargetCNProcess = 4;
+      else if(fPreTargetCProcess.contains("AntiSigmaMinusInelastic"))fPreTargetCNProcess = 5;
+      else if(fPreTargetCProcess.contains("AntiSigmaPlusInelastic"))fPreTargetCNProcess = 6;
+      else if(fPreTargetCProcess.contains("AntiXiMinusInelastic"))fPreTargetCNProcess = 7;
+      else if(fPreTargetCProcess.contains("Decay"))fPreTargetCNProcess = 8;
+      else if(fPreTargetCProcess.contains("hadElastic"))fPreTargetCNProcess = 9;
+      else if(fPreTargetCProcess.contains("KaonMinusInelastic"))fPreTargetCNProcess = 10;
+      else if(fPreTargetCProcess.contains("KaonZeroLInelastic"))fPreTargetCNProcess = 11;
+      else if(fPreTargetCProcess.contains("KaonZeroSInelastic"))fPreTargetCNProcess = 12;
+      else if(fPreTargetCProcess.contains("LambdaInelastic"))fPreTargetCNProcess = 13;
+      else if(fPreTargetCProcess.contains("NeutronInelastic"))fPreTargetCNProcess = 14;
+      else if(fPreTargetCProcess.contains("PionMinusInelastic"))fPreTargetCNProcess = 15;
+      else if(fPreTargetCProcess.contains("PionPlusInelastic"))fPreTargetCNProcess = 16;
+      else if(fPreTargetCProcess.contains("ProtonInelastic"))fPreTargetCNProcess = 17;
+      else if(fPreTargetCProcess.contains("SigmaMinusInelastic"))fPreTargetCNProcess = 18;
+      else if(fPreTargetCProcess.contains("SigmaPlusInelastic"))fPreTargetCNProcess = 19;
+      else if(fPreTargetCProcess.contains("XiMinusInelastic"))fPreTargetCNProcess = 20;
+      else if(fPreTargetCProcess.contains("XiZeroInelastic"))fPreTargetCNProcess = 21;
+      else if(fPreTargetCProcess.contains("tInelastic"))fPreTargetCNProcess = 22;
+      else fPreTargetCNProcess = 25;
+    }
+    else{
+      fPreTargetCProcess = "NA";
+      sprintf(fPreTargetCProcessName,"p-beam_incident_p");
+      fPreTargetCNProcess = 0;
+    }
+    const G4ThreeVector pmom = track->GetVertexMomentumDirection();
+    bool include_protons_from_beam = pRunManager->GetIncludeProtonBeamInPreTargetTracking();
+    // I think this requires the particles to undergo some kind of interaction first, or at least be traveling upstream. I don't want any of the the incident/initial protons from the beam.
+    fIsIncidentBeamProton = (fPreTargetCNProcess != 0   ||   pmom.z() < 0. ) ? false : true;	// Backscatter condition:  (fPreTargetCNProcess != 0   ||   pmom.z() < 0. ) 
+    if( include_protons_from_beam || (!include_protons_from_beam && !fIsIncidentBeamProton) ){	// include everything, or only include backscatter
+    	const G4ThreeVector ppoint = track->GetVertexPosition();
+    	fPreTargetPProductionDX = pmom.x();
+    	fPreTargetPProductionDY = pmom.y();
+    	fPreTargetPProductionDZ = pmom.z();
+    	G4StepPoint *point = step.GetPostStepPoint();
+    	G4ThreeVector pos = point->GetPosition();
+    	G4ThreeVector dir = point->GetMomentumDirection();
+    	G4ParticleDefinition *def = track->GetDefinition();
+    	G4ThreeVector mom = point->GetMomentum();
+    	fPreTargetPProductionX = ppoint.x()/CLHEP::cm;
+    	fPreTargetPProductionY = ppoint.y()/CLHEP::cm;
+    	fPreTargetPProductionZ = ppoint.z()/CLHEP::cm;
+    	fPreTargetParticlePX = mom.x()/CLHEP::GeV;
+    	fPreTargetParticlePY = mom.y()/CLHEP::GeV;
+    	fPreTargetParticlePZ = mom.z()/CLHEP::GeV;
+    	fPreTargetParticlePXPZ = mom[0]/mom[2];
+    	fPreTargetParticlePYPZ = mom[1]/mom[2];
+    	fPreTargetParticleX = pos.x()/CLHEP::cm;
+    	fPreTargetParticleY = pos.y()/CLHEP::cm;
+    	fPreTargetParticleZ = pos.z()/CLHEP::cm;
+    	fPreTargetParticleDX = dir.x();
+    	fPreTargetParticleDY = dir.y();
+    	fPreTargetParticleDZ = dir.z();
+    	fPreTargetParticlePDG = def->GetPDGEncoding();
+    	fPreTargetParticleMass = def->GetPDGMass();
+    	fPreTargetParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
+    	fPreTargetTrackID = track->GetTrackID();
+    	//      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
+    	fPreTargetNParticles++;
+    	if (fPreTargetTrackingTree != 0) fPreTargetTrackingTree->Fill();
+    }// end if fPreTargetCNProcess != 0
+
+  }// end if track planes is on
+} // end LBNEAnalysis::FillTrackingPlanePreTargetData
+
+
 // The ntuples for the Horn 1 end plane are generated here. Amit Bashyal
 void LBNEAnalysis::FillTrackingPlaneH1Data(const G4Step& step){
 
@@ -2566,10 +2700,8 @@ void LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){
 
 //The ntuples for HaDeS hadron monitor tracking plane are generated here. 20210803 -Pierce Weatherly
 void LBNEAnalysis::FillTrackingPlaneHaDeSData(const G4Step& step){
-
   LBNERunManager *pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-
-  if (pRunManager->GetCreateTrkPlaneHaDeSOutput()){
+  if (pRunManager->GetCreateTrkPlaneHaDeSOutput()){	// Was wrong H3->HaDeS (fixed 20210927) -Pierce Weatherly
     G4Track *track = step.GetTrack();
     LBNETrackInformation *info = (LBNETrackInformation*)(track->GetUserInformation());
     if(info != 0){

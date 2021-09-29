@@ -74,6 +74,8 @@ protected:
    bool fRemoveFromDk2NuOutputIsSetForVdbl;     //<< && ^^ 20191122 -Pierce Weatherly: Override the MinimizeDk2NuOutputIsSetForKeepingFlux & MinimizeDk2NuOutputIsSetForKeepingNu2Mu options
    bool fCreateAsciiOutput;
    bool fCreateTrkPlaneOutput;
+   bool fIncludeProtonBeamInPreTargetTracking; // PreTarget Tracking Plane info includes incident protons from beam --Pierce Weatherly 20210929
+   bool fCreateTrkPlanePreTargetOutput; // PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 202109274
    bool fCreateTrkPlaneH1Output; //Amit Bashyal
    bool fCreateTrkPlaneH2Output;  //Amit Bashyal
    bool fCreateTrkPlaneH3Output;  // Sudeshna Ganguly
@@ -183,18 +185,22 @@ public:
    inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
    inline G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
    inline void SetDetectorLocationFileName(G4String &sDetLocName) { fDetectorLocationFileName = sDetLocName;}
-    inline bool GetCreateTargetOutput() const {return fCreateTargetOutput;}
+   inline bool GetCreateTargetOutput() const {return fCreateTargetOutput;}
    inline void SetCreateTargetOutput(bool t) {fCreateTargetOutput = t;}
-    inline bool GetCreateTrkPlaneH1Output() const {return fCreateTrkPlaneH1Output;}
+   inline bool GetIncludeProtonBeamInPreTargetTracking() const {return fIncludeProtonBeamInPreTargetTracking;}	// PreTarget Tracking Plane info includes incident protons from beam --Pierce Weatherly 20210929
+   inline bool GetCreateTrkPlanePreTargetOutput() const {return fCreateTrkPlanePreTargetOutput;}	// PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924
+   inline bool GetCreateTrkPlaneH1Output() const {return fCreateTrkPlaneH1Output;}
    inline bool GetCreateTrkPlaneH2Output() const {return fCreateTrkPlaneH2Output;}
    inline bool GetCreateTrkPlaneH3Output() const {return fCreateTrkPlaneH3Output;}
    inline bool GetCreateTrkPlaneDPOutput() const {return fCreateTrkPlaneDPOutput;}
-   inline bool GetCreateTrkPlaneHaDeSOutput() const {return fCreateTrkPlaneHaDeSOutput;}	// 20210803 -Pierce Weatherly	Muon Monitor tracking plane
+   inline bool GetCreateTrkPlaneHaDeSOutput() const {return fCreateTrkPlaneHaDeSOutput;}	// 20210803 -Pierce Weatherly	Hadron Monitor tracking plane
+   inline void SetIncludeProtonBeamInPreTargetTracking (bool t) {fIncludeProtonBeamInPreTargetTracking = t;}	// PreTarget Tracking Plane info includes incident protons from beam --Pierce Weatherly 20210929
+   inline void SetCreateTrkPlanePreTargetOutput (bool t) {fCreateTrkPlanePreTargetOutput = t;}		// PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924
    inline void SetCreateTrkPlaneH1Output (bool t) {fCreateTrkPlaneH1Output = t;}     
    inline void SetCreateTrkPlaneH2Output (bool t) {fCreateTrkPlaneH2Output = t;}
    inline void SetCreateTrkPlaneH3Output (bool t) {fCreateTrkPlaneH3Output = t;}
    inline void SetCreateTrkPlaneDPOutput (bool t) {fCreateTrkPlaneDPOutput = t;}
-   inline void SetCreateTrkPlaneHaDeSOutput (bool t) {fCreateTrkPlaneHaDeSOutput = t;}		// 20210803 -Pierce Weatherl    Muon Monitor tracking plane
+   inline void SetCreateTrkPlaneHaDeSOutput (bool t) {fCreateTrkPlaneHaDeSOutput = t;}		// 20210803 -Pierce Weatherl    Hadron Monitor tracking plane
    inline bool GetCreateAlcoveTrackingOutput() const {return fCreateAlcoveTrackingOutput;}
    inline void SetCreateAlcoveTrackingOutput (bool t) {fCreateAlcoveTrackingOutput = t;}     
 // Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  

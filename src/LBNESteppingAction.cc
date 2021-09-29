@@ -426,6 +426,23 @@ if (pRunManager->GetCreateTrkPlaneH2Output()){
     }
  }// HaDeS Hadron Monitor
 
+  // 	20210927	-Pierce Weatherly	PreTarget Tracking Plane for backscatter & Be Wires
+ if (pRunManager->GetCreateTrkPlanePreTargetOutput()){
+   //---tracking planes		TrackingPlanePreTargetLogical
+    TrkPlnPreTargetLogical = ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()->GetUserDetectorConstruction())->GetPreTargetPlaneLogical();
+    G4StepPoint *postStep = theStep->GetPostStepPoint();
+    if(postStep->GetPhysicalVolume()){
+        G4LogicalVolume *postStepVolume =
+          postStep->GetPhysicalVolume()->GetLogicalVolume();
+        if(postStepVolume){
+          //  std::cout << postStepVolume->GetName() << std::endl;
+          if(postStepVolume == TrkPlnPreTargetLogical){
+            CheckInTrackingDetectorPreTargetPlane(theStep);	// CheckInTrackingDetectorPreTargetPlane
+          }
+        }
+    }
+ }// PreTarget backscattering & Be Wires
+
 
   //Sculpted absorber alcove tracking plane
   if (pRunManager->GetCreateAlcoveTrackingOutput()){
@@ -1553,6 +1570,27 @@ void LBNESteppingAction::CheckInTrackingDetectorHaDeSPlane(const G4Step *theStep
     }
   }
 }// end LBNESteppingAction::CheckInTrackingDetectorHaDeSPlane
+
+void LBNESteppingAction::CheckInTrackingDetectorPreTargetPlane(const G4Step *theStep)	// 20210803 -Pierce Weatherly
+{
+  //  std::cout << "I am here" << std::endl;                                                                                              
+  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
+
+  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
+     theStep->GetPostStepPoint()->GetPhysicalVolume()){
+    G4LogicalVolume *preStepVolume =
+      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    G4LogicalVolume *postStepVolume =
+      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
+    if(postStepVolume == TrkPlnPreTargetLogical){
+      if(preStepVolume != TrkPlnPreTargetLogical){
+        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();	
+        analysis->FillTrackingPlanePreTargetData(*theStep);	// Probably need to put track selection logic in this function
+      }
+    }
+  }
+}// end LBNESteppingAction::CheckInTrackingDetectorPreTargetPlane
 
 
 

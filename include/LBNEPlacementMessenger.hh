@@ -128,6 +128,7 @@ private:
 
 
 //July 9, 2021 Set distance from the end of horns to tracking planes                                                                                                             
+  G4UIcmdWithADoubleAndUnit* fDistanceTrkPlanePreTarget;
   G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane1;
   G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane2;
   G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane3;
@@ -275,6 +276,7 @@ private:
  G4UIcmdWithADoubleAndUnit* fHornCOCLength;
  G4UIcmdWithADoubleAndUnit* fHornBFocalZPos;
  G4UIcmdWithADoubleAndUnit* fHornCFocalZPos;
+ G4UIcmdWithABool* fUsePreTargetTrackingPlane;
  G4UIcmdWithABool* fUseHorn1TrackingPlane;
  G4UIcmdWithABool* fUseHorn2TrackingPlane;
  G4UIcmdWithABool* fUseHorn3TrackingPlane;
