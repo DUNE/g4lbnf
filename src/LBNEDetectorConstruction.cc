@@ -502,7 +502,7 @@ void LBNEDetectorConstruction::InitializeMaterialsPostPreIdle() {
 
 G4VisAttributes* LBNEDetectorConstruction::GetMaterialVisAttrib(G4String mName){
   G4VisAttributes* visAtt;
-  if(mName == "Vacuum")  visAtt = new G4VisAttributes(true);	//this is originallly false...A. Bashyal. Needs to be true for Paraview -Sudeshna Ganguly
+  if(mName == "Vacuum")  visAtt = new G4VisAttributes(false);	//this is originallly false...A. Bashyal. Needs to be true for Paraview -Sudeshna Ganguly
   else if(mName=="Aluminum") visAtt = new G4VisAttributes(G4Color(0.2, 0.8, 1));
   else if(mName=="Air") visAtt = new G4VisAttributes(G4Color(0.6,0.7,0.8));
   else if(mName=="Iron" || mName=="Slab_Stl") visAtt=new G4VisAttributes(G4Color(0.5,0.3,0));
