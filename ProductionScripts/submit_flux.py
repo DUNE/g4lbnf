@@ -94,7 +94,7 @@ parser.add_option("-e","--test",dest="xtest",action="store_true",help="Option fo
 parser.add_option("-P","--ppfx_options",dest="ppfx_options",action="store_true",
 		  help="Create ppfx ntuples parallely with g4lbnf",default=False)
 parser.add_option("-M","--MODE",dest="MODE",help="specify the setup mode for ppfx (REF or OPT)",default="NA")
-parser.add_option("-c","--alcoves",dest="alcoves",action="store_true",help="Option for generating nu flux histos restricted to muon alcoves.",default=True)
+parser.add_option("-c","--alcoves",dest="alcoves",action="store_true",help="Option for generating nu flux histos restricted to muon alcoves.",default=False)
 parser.add_option("--no_absorber_gdml",dest="no_inc_absorber_gdml",action="store_true",
                   help="Don't include muon alcove gdml file. Set to false. Program will include MuAlcove GDML arguments in output macro unless --no_muon_alcove_gdml True is explicitly used",
                   default=False)
