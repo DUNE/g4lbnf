@@ -68,9 +68,11 @@ fRemoveFromDk2NuOutputIsSetForVint(false),
 fRemoveFromDk2NuOutputIsSetForVdbl(false),      //<< && ^^ 20191122 -Pierce Weatherly: Override OutputIsSetFor Options MinimizeDk2NuOutputIsSetForKeepingFlux && MinimizeDk2NuOutputIsSetForKeepingNu2Mu
 fCreateAsciiOutput(false),
 fCreateTrkPlaneOutput(false),
+fCreateTrkPlanePreTargetOutput(false), //Amit Bashyal To turn on and off the Horn 1 output
 fCreateTrkPlaneH1Output(false), //Amit Bashyal To turn on and off the Horn 1 output
 fCreateTrkPlaneH2Output(false),  //Amit Bashyal To turn on and off the Horn 2 output
 fCreateTrkPlaneDPOutput(false),  //Amit Bashyal To turn on and off the Decay Pipe output
+fCreateTrkPlaneHaDeSOutput(false), //Amit Bashyal To turn on and off the Horn 1 output
 fCreateTrackingTargetOutASCII(false),
 fCreateTargetOutput(false),  //Amit Bashyal To turn on and off the Target Output
 fUseRealisticNearDetectorVolume(false),

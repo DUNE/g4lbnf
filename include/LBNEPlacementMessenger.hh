@@ -127,11 +127,20 @@ private:
   G4UIcmdWithADoubleAndUnit* fDecayPipeSegment3_YOffset; // offset in y-direction for decay pipe segement 3 (Downstream piece).
 
 
-//July 9, 2021 Set distance from the end of horns to tracking planes                                                                                                             
+//July 9, 2021 Set distance from the end of horns to tracking planes. Update with bools for toggling tracking plane creation on/off 20211004 -Pierce Weatherly
+  G4UIcmdWithABool* fUsePreTargetTrackingPlane;
+  G4UIcmdWithABool* fIncludeProtonBeamInPreTargetTracking;
+  G4UIcmdWithABool* fUseHorn1TrackingPlane;
+  G4UIcmdWithABool* fUseHorn2TrackingPlane;
+  G4UIcmdWithABool* fUseHorn3TrackingPlane;
+  G4UIcmdWithABool* fUseDecayPipeTrackingPlane;
+  G4UIcmdWithABool* fUseHaDeSTrackingPlane;
+
   G4UIcmdWithADoubleAndUnit* fDistanceTrkPlanePreTarget;
   G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane1;
   G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane2;
   G4UIcmdWithADoubleAndUnit* fDistanceTrkPlane3;
+  G4UIcmdWithADoubleAndUnit* fDistanceTrkPlaneDecayPipe;
 
 //
 // March 10-15 Placing a magnetic field inside the decay pipe.  
@@ -275,11 +284,6 @@ private:
  G4UIcmdWithADoubleAndUnit* fHornBOCLength;
  G4UIcmdWithADoubleAndUnit* fHornCOCLength;
  G4UIcmdWithADoubleAndUnit* fHornBFocalZPos;
- G4UIcmdWithADoubleAndUnit* fHornCFocalZPos;
- G4UIcmdWithABool* fUsePreTargetTrackingPlane;
- G4UIcmdWithABool* fUseHorn1TrackingPlane;
- G4UIcmdWithABool* fUseHorn2TrackingPlane;
- G4UIcmdWithABool* fUseHorn3TrackingPlane;
-    
+ G4UIcmdWithADoubleAndUnit* fHornCFocalZPos;    
 };
 #endif

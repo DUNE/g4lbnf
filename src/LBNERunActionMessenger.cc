@@ -61,7 +61,7 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   TrackingPlanePreTargetOutput->SetGuidance("Create Tracking Plane for PreTarget, i.e. for target backscatter & Be Wires upstream of the target & bafflet (& HornA)");
   TrackingPlanePreTargetOutput->SetParameterName("TrackingPlanePreTargetOutput",true);
   TrackingPlanePreTargetOutput->SetDefaultValue(false);
-  TrackingPlanePreTargetOutput->AvailableForStates(G4State_Idle);
+  TrackingPlanePreTargetOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
 
   
   //---- Horn 1/A Tracking Plane	Same functionality as CreateTrkPlaneH1Output
@@ -69,35 +69,35 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   TrackingPlaneHorn1Output->SetGuidance("set the tracking plane output on and off ");
   TrackingPlaneHorn1Output->SetParameterName("TrackingPlaneHorn1output",true);
   TrackingPlaneHorn1Output->SetDefaultValue (false);
-  TrackingPlaneHorn1Output->AvailableForStates(G4State_Idle);
+  TrackingPlaneHorn1Output->AvailableForStates(G4State_PreInit,G4State_Idle);
   
   //---- Horn 2/B Tracking Plane	Same functionality as CreateTrkPlaneH2Output
   TrackingPlaneHorn2Output = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneHorn2output",this);
   TrackingPlaneHorn2Output->SetGuidance("set the tracking plane output on and off ");
   TrackingPlaneHorn2Output->SetParameterName("TrackingPlaneHorn2output",true);
   TrackingPlaneHorn2Output->SetDefaultValue (false);
-  TrackingPlaneHorn2Output->AvailableForStates(G4State_Idle);
+  TrackingPlaneHorn2Output->AvailableForStates(G4State_PreInit,G4State_Idle);
 
   //---- Horn 3/C Tracking Plane	Same functionality as CreateTrkPlaneH3Output
   TrackingPlaneHorn3Output = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneHorn3output",this);
   TrackingPlaneHorn3Output->SetGuidance("set the tracking plane output on and off ");
   TrackingPlaneHorn3Output->SetParameterName("TrackingPlaneHorn3output",true);
   TrackingPlaneHorn3Output->SetDefaultValue (false);
-  TrackingPlaneHorn3Output->AvailableForStates(G4State_Idle);  
+  TrackingPlaneHorn3Output->AvailableForStates(G4State_PreInit,G4State_Idle);  
 
   //---- Decay Pipe Tracking Plane	Same functionality as CreateTrkPlaneDPOutput
   TrackingPlaneDecayPipeOutput = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneDecayPipeoutput",this);
   TrackingPlaneDecayPipeOutput->SetGuidance("set the tracking plane output on and off ");
   TrackingPlaneDecayPipeOutput->SetParameterName("TrackingPlaneDecayPipeoutput",true);
   TrackingPlaneDecayPipeOutput->SetDefaultValue (false);
-  TrackingPlaneDecayPipeOutput->AvailableForStates(G4State_Idle);
+  TrackingPlaneDecayPipeOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
 
   //---- HaDeS Hadron Monitor tracking plane	20210803 -Pierce Weatherly	  // HaDeS added later, same functionality as  CreateTrkPlaneHaDeSOutput  
   TrackingPlaneHaDeSOutput = new G4UIcmdWithABool("/LBNE/run/TrackingPlaneHaDeSoutput",this);
   TrackingPlaneHaDeSOutput->SetGuidance("Create Tracking Plane for HaDeS hadron monitor output");
   TrackingPlaneHaDeSOutput->SetParameterName("TrackingPlaneHaDeSOutput",true);
   TrackingPlaneHaDeSOutput->SetDefaultValue(false);
-  TrackingPlaneHaDeSOutput->AvailableForStates(G4State_Idle);
+  TrackingPlaneHaDeSOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
 
   ParticlefromTargetOutput = new G4UIcmdWithABool("/LBNE/run/ParticlefromTargetoutput",this);
   ParticlefromTargetOutput->SetGuidance("set the tracking plane output on and off ");	// Where is this tracking plane??? Or is this for general tracking?
@@ -602,15 +602,15 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    	runManager->SetIncludeProtonBeamInPreTargetTracking(IncludeProtonBeamInPreTargetTracking->GetNewBoolValue(newValues));
    }
 
-     if (command == ParticlefromTargetOutput)
+   if (command == ParticlefromTargetOutput)
    {
      runManager->SetCreateTargetOutput(ParticlefromTargetOutput->GetNewBoolValue(newValues));
-     } 
-     if (command == ParticlefromTargetOutputASCII)
+   } 
+   if (command == ParticlefromTargetOutputASCII)
    {
      runManager->SetCreateTrackingTargetOutASCII(ParticlefromTargetOutputASCII->GetNewBoolValue(newValues));
-     } 
-    if (command == SetSelectionByImportanceWeight) {
+   } 
+   if (command == SetSelectionByImportanceWeight) {
     
        const LBNEStackingAction *staAct = reinterpret_cast<const LBNEStackingAction *> (runManager->GetUserStackingAction());
        staAct->SetDoImportanceWeightSelection(SetSelectionByImportanceWeight->GetNewBoolValue(newValues));
@@ -620,7 +620,7 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
        const LBNETrackingAction *traAct = reinterpret_cast<const LBNETrackingAction *> (runManager->GetUserTrackingAction());
        traAct->SetDoImportanceWeightSelection(SetSelectionByImportanceWeight->GetNewBoolValue(newValues));
    
-    }
+   }
    if (command == InputNtpTreeName)
    {
       std::ostringstream mStrStr;
@@ -835,34 +835,33 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
      ra->SetDoComputeEDepInHorns(DoComputeEDepInHornsMARSCmp->GetNewBoolValue(newValues));
    }
 
-   if (command == CreateTrkPlaneH1Output)
-     {
-       runManager->SetCreateTrkPlaneH1Output(CreateTrkPlaneH1Output->GetNewBoolValue(newValues));
-     }
-   if (command == CreateTrkPlaneH2Output)
-     {
-       runManager->SetCreateTrkPlaneH2Output(CreateTrkPlaneH2Output->GetNewBoolValue(newValues));
-     }
-  
-   if (command == CreateTrkPlaneH3Output)
-     {
-       runManager->SetCreateTrkPlaneH3Output(CreateTrkPlaneH3Output->GetNewBoolValue(newValues));
-     }
-   if (command == TrackingPlaneDecayPipeOutput)
-     {
-       runManager->SetCreateTrkPlaneDPOutput(TrackingPlaneDecayPipeOutput->GetNewBoolValue(newValues));
-     }
-   if (command == CreateTrkPlaneHaDeSOutput)	// 20210803 -Pierce Weatherly	Hadron Monitor
-     {
-       runManager->SetCreateTrkPlaneHaDeSOutput(CreateTrkPlaneHaDeSOutput->GetNewBoolValue(newValues));
-     }
    if (command == CreateTrkPlanePreTargetOutput)	// 20210927 -Pierce Weatherly	PreTarget Tracking Plane for backscatter & Be Wires
-     {
+   {
        runManager->SetCreateTrkPlanePreTargetOutput(CreateTrkPlanePreTargetOutput->GetNewBoolValue(newValues));
-     }
+   }
    if (command == IncludeProtonBeamInPreTargetTracking)	// 2021929 -Pierce Weatherly	PreTarget Tracking Plane info includes incident protons from beam
-     {
+   {
        runManager->SetIncludeProtonBeamInPreTargetTracking(IncludeProtonBeamInPreTargetTracking->GetNewBoolValue(newValues));
-     }
+   }
+   if (command == CreateTrkPlaneH1Output)
+   {
+       runManager->SetCreateTrkPlaneH1Output(CreateTrkPlaneH1Output->GetNewBoolValue(newValues));
+   }
+   if (command == CreateTrkPlaneH2Output)
+   {
+       runManager->SetCreateTrkPlaneH2Output(CreateTrkPlaneH2Output->GetNewBoolValue(newValues));
+   }  
+   if (command == CreateTrkPlaneH3Output)
+   {
+       runManager->SetCreateTrkPlaneH3Output(CreateTrkPlaneH3Output->GetNewBoolValue(newValues));
+   }
+   if (command == TrackingPlaneDecayPipeOutput)
+   {
+       runManager->SetCreateTrkPlaneDPOutput(TrackingPlaneDecayPipeOutput->GetNewBoolValue(newValues));
+   }
+   if (command == CreateTrkPlaneHaDeSOutput)	// 20210803 -Pierce Weatherly	Hadron Monitor
+   {
+       runManager->SetCreateTrkPlaneHaDeSOutput(CreateTrkPlaneHaDeSOutput->GetNewBoolValue(newValues));
+   }
 }
 

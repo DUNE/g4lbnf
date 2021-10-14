@@ -185,7 +185,7 @@ G4bool LBNEAnalysis::CreateOutput()
          if (pRunManager->GetCreateTrkPlaneH1Output()) {
 	   // create tree for Horn 1 tracking planes Amit Bashyal   
 	   std::cout << spaces << "Creating Horn1 Tracking Plane Ntuple..." << std::endl;
-	   fHorn1TrackingTree = new TTree("H1trackingdata", "Particles in Horn1 Tracking Plane");
+	   fHorn1TrackingTree = new TTree("H1trackingdata", "Particles in Horn 1/A Downstream Tracking Plane");
 	   fHorn1TrackingTree->Branch("nH1P", &fH1NParticles, "fH1NParticles/I");
 	   fHorn1TrackingTree->Branch("trackID", &fH1TrackID, "fH1TrackID/I]");
 	   fHorn1TrackingTree->Branch("pdgCode", &fH1ParticlePDG, "fH1ParticlePDG/I");
@@ -250,7 +250,7 @@ G4bool LBNEAnalysis::CreateOutput()
 	 if  (pRunManager->GetCreateTrkPlaneH2Output()) {
 	   // create tree for Horn 2 tracking planes
 	   std::cout << spaces << "Creating Horn2 Tracking Plane Ntuple..." << std::endl;
-	   fHorn2TrackingTree = new TTree("H2trackingdata", "Particles in Horn2 Tracking Plane");
+	   fHorn2TrackingTree = new TTree("H2trackingdata", "Particles in Horn 2/B Downstream Tracking Plane");
 	   fHorn2TrackingTree->Branch("nH2P", &fH2NParticles, "fH2NParticles/I");
 	   fHorn2TrackingTree->Branch("trackID", &fH2TrackID, "fH2TrackID/I]");
 	   fHorn2TrackingTree->Branch("pdgCode", &fH2ParticlePDG, "fH2ParticlePDG/I");
@@ -312,6 +312,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 
          pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
          fDk2Nu  = new bsim::Dk2Nu;
+	 fDk2Nu->jobindx = 0; // added to initialize
          fDkMeta = new bsim::DkMeta;
 	 snprintf(nuNtupleFileName, 1023, "%s_%05d.dk2nu.root",
 	   (pRunManager->GetOutputDk2NuFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
@@ -329,149 +330,173 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 
 	 if  (pRunManager->GetCreateTrkPlanePreTargetOutput()) {
            // Create PreTarget back-scattered particles & for Be wires tracking plane data in separate tree 20210924 -Pierce Weatherly
-	   std::cout << spaces << "Creating PreTarget Tracking Plane Ntuple for back-scattered particles & for Be wires..." << std::endl;
+	   std::cout << spaces << "Creating PreTarget Tracking Plane dk2nu Ntuple for back-scattered particles & for Be wires..." << std::endl;
            fPreTargetTrackingTree = new TTree("PreTargetTrackingData", "Particles in PreTarget Tracking Plane for back-scattered particles & for Be wires");
 	   fPreTargetNParticles=0;
-           fPreTargetTrackingTree->Branch("nPreTargetP", &fPreTargetNParticles, "fPreTargetNParticles/I");
-           fPreTargetTrackingTree->Branch("trackID", &fPreTargetTrackID, "fPreTargetTrackID/I]");
-           fPreTargetTrackingTree->Branch("pdgCode", &fPreTargetParticlePDG, "fPreTargetParticlePDG/I");
-           fPreTargetTrackingTree->Branch("PreTargetImpWeight", &fPreTargetNImpWt, "fPreTargetNImpWt/D");
-           fPreTargetTrackingTree->Branch("PreTargetpositionX", &fPreTargetParticleX, "fPreTargetParticleX/D");
-           fPreTargetTrackingTree->Branch("PreTargetpositionY", &fPreTargetParticleY, "fPreTargetParticleY/D");
-           fPreTargetTrackingTree->Branch("PreTargetpositionZ", &fPreTargetParticleZ, "fPreTargetParticleZ/D");
-           fPreTargetTrackingTree->Branch("PreTargetmomentumdirX", &fPreTargetParticleDX, "fPreTargetParticleDX/D");
-           fPreTargetTrackingTree->Branch("PreTargetmomentumdirY", &fPreTargetParticleDY, "fPreTargetParticleDY/D");
-           fPreTargetTrackingTree->Branch("PreTargetmomentumdirZ", &fPreTargetParticleDZ, "fPreTargetParticleDZ/D");
-           fPreTargetTrackingTree->Branch("mass", &fPreTargetParticleMass, "fPreTargetParticleMass/D");
-           fPreTargetTrackingTree->Branch("energy", &fPreTargetParticleEnergy, "fPreTargetParticleEnergy/D");
-           fPreTargetTrackingTree->Branch("PreTargetmomentumX",&fPreTargetParticlePX,"fPreTargetParticlePX/D");
-           fPreTargetTrackingTree->Branch("PreTargetmomentumY",&fPreTargetParticlePY,"fPreTargetParticlePY/D");
-           fPreTargetTrackingTree->Branch("PreTargetmomentumZ",&fPreTargetParticlePZ,"fPreTargetParticlePZ/D");
-           fPreTargetTrackingTree->Branch("PreTargetPXPZ",&fPreTargetParticlePXPZ,"fPreTargetParticlePXPZ/D");
-           fPreTargetTrackingTree->Branch("PreTargetPYPZ",&fPreTargetParticlePYPZ,"fPreTargetParticlePYPZ/D");
-           fPreTargetTrackingTree->Branch("PreTargetPProductionX",&fPreTargetPProductionX,"fPreTargetPProductionX/D");
-           fPreTargetTrackingTree->Branch("PreTargetPProductionY",&fPreTargetPProductionY,"fPreTargetPProductionY/D");
-           fPreTargetTrackingTree->Branch("PreTargetPProductionZ",&fPreTargetPProductionZ,"fPreTargetPProductionZ/D");
-           fPreTargetTrackingTree->Branch("PreTargetPmomentumdirX",&fPreTargetPProductionDX,"fPreTargetPProductionDX/D");
-           fPreTargetTrackingTree->Branch("PreTargetPmomentumdirY",&fPreTargetPProductionDY,"fPreTargetPProductionDY/D");
-           fPreTargetTrackingTree->Branch("PreTargetPmomentumdirZ",&fPreTargetPProductionDZ,"fPreTargetPProductionDZ/D");
-           fPreTargetTrackingTree->Branch("PreTargetCNProcess",&fPreTargetCNProcess,"fPreTargetCNProcess/I");
-	   fPreTargetTrackingTree->Branch("PreTargetCProcessName",fPreTargetCProcessName,"fPreTargetCProcessName[30]/C"); // save the name of the CN process
-           fPreTargetTrackingTree->Branch("IsIncidentBeamProton",&fIsIncidentBeamProton,"fIsIncidentBeamProton/O"); // If true, will be an incident proton from the beam, otherwise, backscatter or previous CNProcess
+	   fPreTargetTrackingTree->Branch("run", &fCurrent_job, "run/I");  // Job/Run ID Number
+	   fPreTargetTrackingTree->Branch("potnum", &fCurrent_potnum, "potnum/I");  // PoT ID Number
+           fPreTargetTrackingTree->Branch("trackID", &fPreTargetTrackID, "PreTargetTrackID/I"); // geant4 track id of the particle passing through (the unique ID number of the simulated proton from the beam).
+           fPreTargetTrackingTree->Branch("nP", &fPreTargetNParticles, "PreTargetNParticle/I");	// order in which the particle in question was added to the ntuple
+           fPreTargetTrackingTree->Branch("pdgCode", &fPreTargetParticlePDG, "PreTargetParticlePDG/I"); // pdg ID of the particle in question
+           fPreTargetTrackingTree->Branch("ImpWeight", &fPreTargetNImpWt, "PreTargetNImpWt/D"); // importance weight of event (all distributions must be weighted with this value)
+           fPreTargetTrackingTree->Branch("positionX", &fPreTargetParticleX, "PreTargetParticlePosX/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fPreTargetTrackingTree->Branch("positionY", &fPreTargetParticleY, "PreTargetParticlePosY/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fPreTargetTrackingTree->Branch("positionZ", &fPreTargetParticleZ, "PreTargetParticlePosZ/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fPreTargetTrackingTree->Branch("momentumdirX", &fPreTargetParticleDX, "PreTargetParticleMomDirX/D"); // direction of particle's momentum when it entered the tracking plane
+           fPreTargetTrackingTree->Branch("momentumdirY", &fPreTargetParticleDY, "PreTargetParticleDMomDirY/D"); // direction of particle's momentum when it entered the tracking plane
+           fPreTargetTrackingTree->Branch("momentumdirZ", &fPreTargetParticleDZ, "PreTargetParticleMomDirZ/D"); // direction of particle's momentum when it entered the tracking plane
+           fPreTargetTrackingTree->Branch("mass", &fPreTargetParticleMass, "PreTargetParticleMass/D");	// mass of particle [MeV]
+           fPreTargetTrackingTree->Branch("energy", &fPreTargetParticleEnergy, "PreTargetParticleEnergy/D");	// energy of particle [GeV]
+           fPreTargetTrackingTree->Branch("momentumX",&fPreTargetParticlePX,"PreTargetParticleMomX/D");	// momentum of particle [GeV]
+           fPreTargetTrackingTree->Branch("momentumY",&fPreTargetParticlePY,"PreTargetParticleMomY/D"); // momentum of particle [GeV]
+           fPreTargetTrackingTree->Branch("momentumZ",&fPreTargetParticlePZ,"PreTargetParticleMomZ/D"); // momentum of particle [GeV]
+           fPreTargetTrackingTree->Branch("PXPZ",&fPreTargetParticlePXPZ,"PreTargetParticleMomXbyMomZ/D"); // x momentum / z momentum
+           fPreTargetTrackingTree->Branch("PYPZ",&fPreTargetParticlePYPZ,"PreTargetParticleMomYbyMomZ/D"); // y momentum / z momentum
+           fPreTargetTrackingTree->Branch("PProductionX",&fPreTargetPProductionX,"PreTargetParentProductionPosX/D"); // parent production location [cm]
+           fPreTargetTrackingTree->Branch("PProductionY",&fPreTargetPProductionY,"PreTargetParentProductionPosY/D"); // parent production location [cm]
+           fPreTargetTrackingTree->Branch("PProductionZ",&fPreTargetPProductionZ,"PreTargetParentProductionPozZ/D"); // parent production location [cm]
+           fPreTargetTrackingTree->Branch("PmomentumdirX",&fPreTargetPProductionDX,"PreTargetParentProductionMomDirX/D"); // parent momentum direction at production [GeV]
+           fPreTargetTrackingTree->Branch("PmomentumdirY",&fPreTargetPProductionDY,"PreTargetParentProductionMomDirY/D"); // parent momentum direction at production [GeV]
+           fPreTargetTrackingTree->Branch("PmomentumdirZ",&fPreTargetPProductionDZ,"PreTargetParentProductionMomDirZ/D"); // parent momentum direction at production [GeV]
+           fPreTargetTrackingTree->Branch("CProcessIDNum",&fPreTargetCNProcess,"PreTargetCreationProcessIDNum/I");  // ID number of creation process, defined in ...
+	   fPreTargetTrackingTree->Branch("CProcessName",fPreTargetCProcessName,"PreTargetCreationProcessName[30]/C"); // save the name of the Creation process
+           fPreTargetTrackingTree->Branch("IsIncidentBeamProton",&fIsIncidentBeamProton,"IsIncidentBeamProton/O"); // If true, will be an incident proton from the beam, otherwise, backscatter or previous CNProcess
          }
 
 	 if (pRunManager->GetCreateTrkPlaneH1Output()) {
            // Create Horn3 Tracking plane data in separate tree - Sudeshna Ganguly July 2021
                                     
-	   std::cout << spaces << "Creating Horn1 Tracking Plane Ntuple..." << std::endl;
-           fHorn1TrackingTree = new TTree("H1trackingdata", "Particles in Horn1 Tracking Plane");
-           fHorn1TrackingTree->Branch("nH1P", &fH1NParticles, "fH1NParticles/I");
-           fHorn1TrackingTree->Branch("trackID", &fH1TrackID, "fH1TrackID/I]");
-           fHorn1TrackingTree->Branch("pdgCode", &fH1ParticlePDG, "fH1ParticlePDG/I");
-           fHorn1TrackingTree->Branch("H1ImpWeight", &fH1NImpWt, "fH1NImpWt/D");
-           fHorn1TrackingTree->Branch("H1positionX", &fH1ParticleX, "fH1ParticleX/D");
-           fHorn1TrackingTree->Branch("H1positionY", &fH1ParticleY, "fH1ParticleY/D");
-           fHorn1TrackingTree->Branch("H1positionZ", &fH1ParticleZ, "fH1ParticleZ/D");
-           fHorn1TrackingTree->Branch("H1momentumdirX", &fH1ParticleDX, "fH1ParticleDX/D");
-           fHorn1TrackingTree->Branch("H1momentumdirY", &fH1ParticleDY, "fH1ParticleDY/D");
-           fHorn1TrackingTree->Branch("H1momentumdirZ", &fH1ParticleDZ, "fH1ParticleDZ/D");
-           fHorn1TrackingTree->Branch("mass", &fH1ParticleMass, "fH1ParticleMass/D");
-           fHorn1TrackingTree->Branch("energy", &fH1ParticleEnergy, "fH1ParticleEnergy/D");
-           fHorn1TrackingTree->Branch("H1momentumX",&fH1ParticlePX,"fH1ParticlePX/D");
-           fHorn1TrackingTree->Branch("H1momentumY",&fH1ParticlePY,"fH1ParticlePY/D");
-           fHorn1TrackingTree->Branch("H1momentumZ",&fH1ParticlePZ,"fH1ParticlePZ/D");
-           fHorn1TrackingTree->Branch("H1PXPZ",&fH1ParticlePXPZ,"fH1ParticlePXPZ/D");
-           fHorn1TrackingTree->Branch("H1PYPZ",&fH1ParticlePYPZ,"fH1ParticlePYPZ/D");
-           fHorn1TrackingTree->Branch("H1PProductionX",&fH1PProductionX,"fH1PProductionX/D");
-           fHorn1TrackingTree->Branch("H1PProductionY",&fH1PProductionY,"fH1PProductionY/D");
-           fHorn1TrackingTree->Branch("H1PProductionZ",&fH1PProductionZ,"fH1PProductionZ/D");
-           fHorn1TrackingTree->Branch("H1PmomentumdirX",&fH1PProductionDX,"fH1PProductionDX/D");
-           fHorn1TrackingTree->Branch("H1PmomentmdirY",&fH1PProductionDY,"fH1PProductionDY/D");
-           fHorn1TrackingTree->Branch("H1PmomentumdirZ",&fH1PProductionDZ,"fH1PProductionDZ/D");
+	   std::cout << spaces << "Creating Horn1 Tracking Plane dk2nu Ntuple..." << std::endl;
+           fHorn1TrackingTree = new TTree("Horn1TrackingData", "Particles in Horn 1/A Downstream Tracking Plane");
+	   fH1NParticles=0;
+	   fHorn1TrackingTree->Branch("run", &fCurrent_job, "run/I");  // Job/Run ID Number
+	   fHorn1TrackingTree->Branch("potnum", &fCurrent_potnum, "potnum/I");  // PoT ID Number
+           fHorn1TrackingTree->Branch("trackID", &fH1TrackID, "H1TrackID/I"); // geant4 track id of the particle passing through (the unique ID number of the simulated proton from the beam).
+           fHorn1TrackingTree->Branch("nP", &fH1NParticles, "H1NParticle/I");	// order in which the particle in question was added to the ntuple
+           fHorn1TrackingTree->Branch("pdgCode", &fH1ParticlePDG, "H1ParticlePDG/I"); // pdg ID of the particle in question
+           fHorn1TrackingTree->Branch("ImpWeight", &fH1NImpWt, "H1NImpWt/D"); // importance weight of event (all distributions must be weighted with this value)
+           fHorn1TrackingTree->Branch("positionX", &fH1ParticleX, "H1ParticlePosX/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn1TrackingTree->Branch("positionY", &fH1ParticleY, "H1ParticlePosY/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn1TrackingTree->Branch("positionZ", &fH1ParticleZ, "H1ParticlePosZ/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn1TrackingTree->Branch("momentumdirX", &fH1ParticleDX, "H1ParticleMomDirX/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn1TrackingTree->Branch("momentumdirY", &fH1ParticleDY, "H1ParticleDMomDirY/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn1TrackingTree->Branch("momentumdirZ", &fH1ParticleDZ, "H1ParticleMomDirZ/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn1TrackingTree->Branch("mass", &fH1ParticleMass, "H1ParticleMass/D");	// mass of particle [MeV]
+           fHorn1TrackingTree->Branch("energy", &fH1ParticleEnergy, "H1ParticleEnergy/D");	// energy of particle [GeV]
+           fHorn1TrackingTree->Branch("momentumX",&fH1ParticlePX,"H1ParticleMomX/D");	// momentum of particle [GeV]
+           fHorn1TrackingTree->Branch("momentumY",&fH1ParticlePY,"H1ParticleMomY/D"); // momentum of particle [GeV]
+           fHorn1TrackingTree->Branch("momentumZ",&fH1ParticlePZ,"H1ParticleMomZ/D"); // momentum of particle [GeV]
+           fHorn1TrackingTree->Branch("PXPZ",&fH1ParticlePXPZ,"H1ParticleMomXbyMomZ/D"); // x momentum / z momentum
+           fHorn1TrackingTree->Branch("PYPZ",&fH1ParticlePYPZ,"H1ParticleMomYbyMomZ/D"); // y momentum / z momentum
+           fHorn1TrackingTree->Branch("PProductionX",&fH1PProductionX,"H1ParentProductionPosX/D"); // parent production location [cm]
+           fHorn1TrackingTree->Branch("PProductionY",&fH1PProductionY,"H1ParentProductionPosY/D"); // parent production location [cm]
+           fHorn1TrackingTree->Branch("PProductionZ",&fH1PProductionZ,"H1ParentProductionPozZ/D"); // parent production location [cm]
+           fHorn1TrackingTree->Branch("PmomentumdirX",&fH1PProductionDX,"H1ParentProductionMomDirX/D"); // parent momentum direction at production [GeV]
+           fHorn1TrackingTree->Branch("PmomentumdirY",&fH1PProductionDY,"H1ParentProductionMomDirY/D"); // parent momentum direction at production [GeV]
+           fHorn1TrackingTree->Branch("PmomentumdirZ",&fH1PProductionDZ,"H1ParentProductionMomDirZ/D"); // parent momentum direction at production [GeV]
+           fHorn1TrackingTree->Branch("CProcessIDNum",&fH1CNProcess,"H1CreationProcessIDNum/I");  // ID number of creation process, defined in ...
 	 }
 
 
 	 if  (pRunManager->GetCreateTrkPlaneH2Output()) {
            // Create Horn2 Tracking plane data in separate tree - Sudeshna Ganguly July 2021                                                                                                                    
-	   std::cout << spaces << "Creating Horn2 Tracking Plane Ntuple..." << std::endl;
-           fHorn2TrackingTree = new TTree("H2trackingdata", "Particles in Horn2 Tracking Plane");
-           fHorn2TrackingTree->Branch("nH2P", &fH2NParticles, "fH2NParticles/I");
-           fHorn2TrackingTree->Branch("trackID", &fH2TrackID, "fH2TrackID/I]");
-           fHorn2TrackingTree->Branch("pdgCode", &fH2ParticlePDG, "fH2ParticlePDG/I");
-           fHorn2TrackingTree->Branch("H2ImpWeight", &fH2NImpWt, "fH2NImpWt/D");
-           fHorn2TrackingTree->Branch("H2positionX", &fH2ParticleX, "fH2ParticleX/D");
-           fHorn2TrackingTree->Branch("H2positionY", &fH2ParticleY, "fH2ParticleY/D");
-           fHorn2TrackingTree->Branch("H2positionZ", &fH2ParticleZ, "fH2ParticleZ/D");
-           fHorn2TrackingTree->Branch("H2momentumdirX", &fH2ParticleDX, "fH2ParticleDX/D");
-           fHorn2TrackingTree->Branch("H2momentumdirY", &fH2ParticleDY, "fH2ParticleDY/D");
-           fHorn2TrackingTree->Branch("H2momentumdirZ", &fH2ParticleDZ, "fH2ParticleDZ/D");
-           fHorn2TrackingTree->Branch("mass", &fH2ParticleMass, "fH2ParticleMass/D");
-           fHorn2TrackingTree->Branch("energy", &fH2ParticleEnergy, "fH2ParticleEnergy/D");
-           fHorn2TrackingTree->Branch("H2momentumX",&fH2ParticlePX,"fH2ParticlePX/D");
-           fHorn2TrackingTree->Branch("H2momentumY",&fH2ParticlePY,"fH2ParticlePY/D");
-           fHorn2TrackingTree->Branch("H2momentumZ",&fH2ParticlePZ,"fH2ParticlePZ/D");
-           fHorn2TrackingTree->Branch("H2PXPZ",&fH2ParticlePXPZ,"fH2ParticlePXPZ/D");
-           fHorn2TrackingTree->Branch("H2PYPZ",&fH2ParticlePYPZ,"fH2ParticlePYPZ/D");
-           fHorn2TrackingTree->Branch("H2PProductionX",&fH2PProductionX,"fH2PProductionX/D");
-           fHorn2TrackingTree->Branch("H2PProductionY",&fH2PProductionY,"fH2PProductionY/D");
-           fHorn2TrackingTree->Branch("H2PProductionZ",&fH2PProductionZ,"fH2PProductionZ/D");
-           fHorn2TrackingTree->Branch("H2PmomentumdirX",&fH2PProductionDX,"fH2PProductionDX/D");
-           fHorn2TrackingTree->Branch("H2PmomentumdirY",&fH2PProductionDY,"fH2PProductionDY/D");
-           fHorn2TrackingTree->Branch("H2PmomentumdirZ",&fH2PProductionDZ,"fH2PProductionDZ/D");
-           fHorn2TrackingTree->Branch("H2CNProcess",&fH2CNProcess,"fH2CNProcess/I");
-
+	   std::cout << spaces << "Creating Horn2 Tracking Plane dk2nu Ntuple..." << std::endl;
+           fHorn2TrackingTree = new TTree("Horn2TrackingData", "Particles in Horn 2/B Downstream Tracking Plane");
+	   fH2NParticles=0;
+	   fHorn2TrackingTree->Branch("run", &fCurrent_job, "run/I");  // Job/Run ID Number
+	   fHorn2TrackingTree->Branch("potnum", &fCurrent_potnum, "potnum/I");  // PoT ID Number
+           fHorn2TrackingTree->Branch("trackID", &fH2TrackID, "H2TrackID/I"); // geant4 track id of the particle passing through (the unique ID number of the simulated proton from the beam).
+           fHorn2TrackingTree->Branch("nP", &fH2NParticles, "H2NParticle/I");	// order in which the particle in question was added to the ntuple
+           fHorn2TrackingTree->Branch("pdgCode", &fH2ParticlePDG, "H2ParticlePDG/I"); // pdg ID of the particle in question
+           fHorn2TrackingTree->Branch("ImpWeight", &fH2NImpWt, "H2NImpWt/D"); // importance weight of event (all distributions must be weighted with this value)
+           fHorn2TrackingTree->Branch("positionX", &fH2ParticleX, "H2ParticlePosX/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn2TrackingTree->Branch("positionY", &fH2ParticleY, "H2ParticlePosY/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn2TrackingTree->Branch("positionZ", &fH2ParticleZ, "H2ParticlePosZ/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn2TrackingTree->Branch("momentumdirX", &fH2ParticleDX, "H2ParticleMomDirX/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn2TrackingTree->Branch("momentumdirY", &fH2ParticleDY, "H2ParticleDMomDirY/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn2TrackingTree->Branch("momentumdirZ", &fH2ParticleDZ, "H2ParticleMomDirZ/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn2TrackingTree->Branch("mass", &fH2ParticleMass, "H2ParticleMass/D");	// mass of particle [MeV]
+           fHorn2TrackingTree->Branch("energy", &fH2ParticleEnergy, "H2ParticleEnergy/D");	// energy of particle [GeV]
+           fHorn2TrackingTree->Branch("momentumX",&fH2ParticlePX,"H2ParticleMomX/D");	// momentum of particle [GeV]
+           fHorn2TrackingTree->Branch("momentumY",&fH2ParticlePY,"H2ParticleMomY/D"); // momentum of particle [GeV]
+           fHorn2TrackingTree->Branch("momentumZ",&fH2ParticlePZ,"H2ParticleMomZ/D"); // momentum of particle [GeV]
+           fHorn2TrackingTree->Branch("PXPZ",&fH2ParticlePXPZ,"H2ParticleMomXbyMomZ/D"); // x momentum / z momentum
+           fHorn2TrackingTree->Branch("PYPZ",&fH2ParticlePYPZ,"H2ParticleMomYbyMomZ/D"); // y momentum / z momentum
+           fHorn2TrackingTree->Branch("PProductionX",&fH2PProductionX,"H2ParentProductionPosX/D"); // parent production location [cm]
+           fHorn2TrackingTree->Branch("PProductionY",&fH2PProductionY,"H2ParentProductionPosY/D"); // parent production location [cm]
+           fHorn2TrackingTree->Branch("PProductionZ",&fH2PProductionZ,"H2ParentProductionPozZ/D"); // parent production location [cm]
+           fHorn2TrackingTree->Branch("PmomentumdirX",&fH2PProductionDX,"H2ParentProductionMomDirX/D"); // parent momentum direction at production [GeV]
+           fHorn2TrackingTree->Branch("PmomentumdirY",&fH2PProductionDY,"H2ParentProductionMomDirY/D"); // parent momentum direction at production [GeV]
+           fHorn2TrackingTree->Branch("PmomentumdirZ",&fH2PProductionDZ,"H2ParentProductionMomDirZ/D"); // parent momentum direction at production [GeV]
+           fHorn2TrackingTree->Branch("CProcessIDNum",&fH2CNProcess,"H2CreationProcessIDNum/I");  // ID number of creation process, defined in ...
          }
 
 
 	 if  (pRunManager->GetCreateTrkPlaneH3Output()) {
            // Create Horn3 Tracking plane data in separate tree - Sudeshna Ganguly July 2021                                                                                                                     
-	   std::cout << spaces << "Creating Horn3 Tracking Plane Ntuple..." << std::endl;
-           fHorn3TrackingTree = new TTree("H3trackingdata", "Particles in Horn3 Tracking Plane");
-           fHorn3TrackingTree->Branch("nH3P", &fH3NParticles, "fH3NParticles/I");
-           fHorn3TrackingTree->Branch("trackID", &fH3TrackID, "fH3TrackID/I]");
-           fHorn3TrackingTree->Branch("pdgCode", &fH3ParticlePDG, "fH3ParticlePDG/I");
-           fHorn3TrackingTree->Branch("H3ImpWeight", &fH3NImpWt, "fH3NImpWt/D");
-           fHorn3TrackingTree->Branch("H3positionX", &fH3ParticleX, "fH3ParticleX/D");
-           fHorn3TrackingTree->Branch("H3positionY", &fH3ParticleY, "fH3ParticleY/D");
-           fHorn3TrackingTree->Branch("H3positionZ", &fH3ParticleZ, "fH3ParticleZ/D");
-           fHorn3TrackingTree->Branch("H3momentumdirX", &fH3ParticleDX, "fH3ParticleDX/D");
-           fHorn3TrackingTree->Branch("H3momentumdirY", &fH3ParticleDY, "fH3ParticleDY/D");
-           fHorn3TrackingTree->Branch("H3momentumdirZ", &fH3ParticleDZ, "fH3ParticleDZ/D");
-           fHorn3TrackingTree->Branch("mass", &fH3ParticleMass, "fH3ParticleMass/D");
-           fHorn3TrackingTree->Branch("energy", &fH3ParticleEnergy, "fH3ParticleEnergy/D");
-           fHorn3TrackingTree->Branch("H3momentumX",&fH3ParticlePX,"fH3ParticlePX/D");
-           fHorn3TrackingTree->Branch("H3momentumY",&fH3ParticlePY,"fH3ParticlePY/D");
-           fHorn3TrackingTree->Branch("H3momentumZ",&fH3ParticlePZ,"fH3ParticlePZ/D");
-           fHorn3TrackingTree->Branch("H3PXPZ",&fH3ParticlePXPZ,"fH3ParticlePXPZ/D");
-           fHorn3TrackingTree->Branch("H3PYPZ",&fH3ParticlePYPZ,"fH3ParticlePYPZ/D");
-           fHorn3TrackingTree->Branch("H3PProductionX",&fH3PProductionX,"fH3PProductionX/D");
-           fHorn3TrackingTree->Branch("H3PProductionY",&fH3PProductionY,"fH3PProductionY/D");
-           fHorn3TrackingTree->Branch("H3PProductionZ",&fH3PProductionZ,"fH3PProductionZ/D");
-           fHorn3TrackingTree->Branch("H3PmomentumdirX",&fH3PProductionDX,"fH3PProductionDX/D");
-           fHorn3TrackingTree->Branch("H3PmomentumdirY",&fH3PProductionDY,"fH3PProductionDY/D");
-           fHorn3TrackingTree->Branch("H3PmomentumdirZ",&fH3PProductionDZ,"fH3PProductionDZ/D");
-           fHorn3TrackingTree->Branch("H3CNProcess",&fH3CNProcess,"fH3CNProcess/I");
+	   std::cout << spaces << "Creating Horn3 Tracking Plane dk2nu Ntuple..." << std::endl;
+           fHorn3TrackingTree = new TTree("Horn3TrackingData", "Particles in Horn 3/C Downstream Tracking Plane");
+	   fH3NParticles=0;
+	   fHorn3TrackingTree->Branch("run", &fCurrent_job, "run/I");  // Job/Run ID Number
+	   fHorn3TrackingTree->Branch("potnum", &fCurrent_potnum, "potnum/I");  // PoT ID Number
+           fHorn3TrackingTree->Branch("trackID", &fH3TrackID, "H3TrackID/I"); // geant4 track id of the particle passing through (the unique ID number of the simulated proton from the beam).
+           fHorn3TrackingTree->Branch("nP", &fH3NParticles, "H3NParticle/I");	// order in which the particle in question was added to the ntuple
+           fHorn3TrackingTree->Branch("pdgCode", &fH3ParticlePDG, "H3ParticlePDG/I"); // pdg ID of the particle in question
+           fHorn3TrackingTree->Branch("ImpWeight", &fH3NImpWt, "H3NImpWt/D"); // importance weight of event (all distributions must be weighted with this value)
+           fHorn3TrackingTree->Branch("positionX", &fH3ParticleX, "H3ParticlePosX/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn3TrackingTree->Branch("positionY", &fH3ParticleY, "H3ParticlePosY/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn3TrackingTree->Branch("positionZ", &fH3ParticleZ, "H3ParticlePosZ/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHorn3TrackingTree->Branch("momentumdirX", &fH3ParticleDX, "H3ParticleMomDirX/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn3TrackingTree->Branch("momentumdirY", &fH3ParticleDY, "H3ParticleDMomDirY/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn3TrackingTree->Branch("momentumdirZ", &fH3ParticleDZ, "H3ParticleMomDirZ/D"); // direction of particle's momentum when it entered the tracking plane
+           fHorn3TrackingTree->Branch("mass", &fH3ParticleMass, "H3ParticleMass/D");	// mass of particle [MeV]
+           fHorn3TrackingTree->Branch("energy", &fH3ParticleEnergy, "H3ParticleEnergy/D");	// energy of particle [GeV]
+           fHorn3TrackingTree->Branch("momentumX",&fH3ParticlePX,"H3ParticleMomX/D");	// momentum of particle [GeV]
+           fHorn3TrackingTree->Branch("momentumY",&fH3ParticlePY,"H3ParticleMomY/D"); // momentum of particle [GeV]
+           fHorn3TrackingTree->Branch("momentumZ",&fH3ParticlePZ,"H3ParticleMomZ/D"); // momentum of particle [GeV]
+           fHorn3TrackingTree->Branch("PXPZ",&fH3ParticlePXPZ,"H3ParticleMomXbyMomZ/D"); // x momentum / z momentum
+           fHorn3TrackingTree->Branch("PYPZ",&fH3ParticlePYPZ,"H3ParticleMomYbyMomZ/D"); // y momentum / z momentum
+           fHorn3TrackingTree->Branch("PProductionX",&fH3PProductionX,"H3ParentProductionPosX/D"); // parent production location [cm]
+           fHorn3TrackingTree->Branch("PProductionY",&fH3PProductionY,"H3ParentProductionPosY/D"); // parent production location [cm]
+           fHorn3TrackingTree->Branch("PProductionZ",&fH3PProductionZ,"H3ParentProductionPozZ/D"); // parent production location [cm]
+           fHorn3TrackingTree->Branch("PmomentumdirX",&fH3PProductionDX,"H3ParentProductionMomDirX/D"); // parent momentum direction at production [GeV]
+           fHorn3TrackingTree->Branch("PmomentumdirY",&fH3PProductionDY,"H3ParentProductionMomDirY/D"); // parent momentum direction at production [GeV]
+           fHorn3TrackingTree->Branch("PmomentumdirZ",&fH3PProductionDZ,"H3ParentProductionMomDirZ/D"); // parent momentum direction at production [GeV]
+           fHorn3TrackingTree->Branch("CProcessIDNum",&fH3CNProcess,"H3CreationProcessIDNum/I");  // ID number of creation process, defined in ...
 
          }
 
 	 if (pRunManager->GetCreateTrkPlaneDPOutput()) {
 	   // Create Planes for Decay Pipe End Tracking Plane in separate tree - Sudeshna Ganguly July 2021                                                                                                 
-           fDPTrackingTree = new TTree("DecayPipetrackingdata", "Particles Making to the Decay Pipe");
-	   std::cerr << spaces << "Creating DecaypipeOutput Ntuples"<<std::endl;
-           fDPTrackingTree->Branch("DPImpWeight", &fDPNImpWt, "fDPNImpWt/D");
-           fDPTrackingTree->Branch("DPPProductionX",&fDPPProductionX,"fDPPProductionX/D");
-           fDPTrackingTree->Branch("DPPProductionY",&fDPPProductionY,"fDPPProductionY/D");
-           fDPTrackingTree->Branch("DPPProductionZ",&fDPPProductionZ,"fDPPProductionZ/D");
-           fDPTrackingTree->Branch("DPPtrackID", &fDPTrackID, "fDPTrackID/I]");
-           fDPTrackingTree->Branch("DPParentID", &fDPParentID, "fDPParentID/I]");
-           fDPTrackingTree->Branch("DPenergy", &fDPParticleEnergy, "fDPParticleEnergy/D");
-           fDPTrackingTree->Branch("DPpositionX", &fDPParticleX, "fDPParticleX/D");
-           fDPTrackingTree->Branch("DPpositionY", &fDPParticleY, "fDPParticleY/D");
-           fDPTrackingTree->Branch("DPpositionZ", &fDPParticleZ, "fDPParticleZ/D");
-           fDPTrackingTree->Branch("DPmomentumX",&fDPParticlePX,"fDPParticlePX/D");
-           fDPTrackingTree->Branch("DPmomentumY",&fDPParticlePY,"fDPParticlePY/D");
-           fDPTrackingTree->Branch("DPmomentumZ",&fDPParticlePZ,"fDPParticlePZ/D");
-           fDPTrackingTree->Branch("DPpdgCode", &fDPParticlePDG, "fDPParticlePDG/I");
+	   std::cout << spaces << "Creating DecayPipe Tracking Plane dk2nu Ntuple..." << std::endl;
+           fDPTrackingTree = new TTree("DecayPipeTrackingData", "Particles Making it to the Decay Pipe");
+	   fDPNParticles=0;
+	   fDPTrackingTree->Branch("run", &fCurrent_job, "run/I");  // Job/Run ID Number
+	   fDPTrackingTree->Branch("potnum", &fCurrent_potnum, "potnum/I");  // PoT ID Number
+           fDPTrackingTree->Branch("trackID", &fDPTrackID, "DPTrackID/I"); // geant4 track id of the particle passing through (the unique ID number of the simulated proton from the beam).
+           fDPTrackingTree->Branch("nP", &fDPNParticles, "DPNParticle/I");	// order in which the particle in question was added to the ntuple
+           fDPTrackingTree->Branch("pdgCode", &fDPParticlePDG, "DPParticlePDG/I"); // pdg ID of the particle in question
+           fDPTrackingTree->Branch("ImpWeight", &fDPNImpWt, "DPNImpWt/D"); // importance weight of event (all distributions must be weighted with this value)
+           fDPTrackingTree->Branch("positionX", &fDPParticleX, "DPParticlePosX/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fDPTrackingTree->Branch("positionY", &fDPParticleY, "DPParticlePosY/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fDPTrackingTree->Branch("positionZ", &fDPParticleZ, "DPParticlePosZ/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fDPTrackingTree->Branch("momentumdirX", &fDPParticleDX, "DPParticleMomDirX/D"); // direction of particle's momentum when it entered the tracking plane
+           fDPTrackingTree->Branch("momentumdirY", &fDPParticleDY, "DPParticleDMomDirY/D"); // direction of particle's momentum when it entered the tracking plane
+           fDPTrackingTree->Branch("momentumdirZ", &fDPParticleDZ, "DPParticleMomDirZ/D"); // direction of particle's momentum when it entered the tracking plane
+           fDPTrackingTree->Branch("mass", &fDPParticleMass, "DPParticleMass/D");	// mass of particle [MeV]
+           fDPTrackingTree->Branch("energy", &fDPParticleEnergy, "DPParticleEnergy/D");	// energy of particle [GeV]
+           fDPTrackingTree->Branch("momentumX",&fDPParticlePX,"DPParticleMomX/D");	// momentum of particle [GeV]
+           fDPTrackingTree->Branch("momentumY",&fDPParticlePY,"DPParticleMomY/D"); // momentum of particle [GeV]
+           fDPTrackingTree->Branch("momentumZ",&fDPParticlePZ,"DPParticleMomZ/D"); // momentum of particle [GeV]
+           fDPTrackingTree->Branch("PXPZ",&fDPParticlePXPZ,"DPParticleMomXbyMomZ/D"); // x momentum / z momentum
+           fDPTrackingTree->Branch("PYPZ",&fDPParticlePYPZ,"DPParticleMomYbyMomZ/D"); // y momentum / z momentum
+           fDPTrackingTree->Branch("PProductionX",&fDPPProductionX,"DPParentProductionPosX/D"); // parent production location [cm]
+           fDPTrackingTree->Branch("PProductionY",&fDPPProductionY,"DPParentProductionPosY/D"); // parent production location [cm]
+           fDPTrackingTree->Branch("PProductionZ",&fDPPProductionZ,"DPParentProductionPozZ/D"); // parent production location [cm]
+           fDPTrackingTree->Branch("PmomentumdirX",&fDPPProductionDX,"DPParentProductionMomDirX/D"); // parent momentum direction at production [GeV]
+           fDPTrackingTree->Branch("PmomentumdirY",&fDPPProductionDY,"DPParentProductionMomDirY/D"); // parent momentum direction at production [GeV]
+           fDPTrackingTree->Branch("PmomentumdirZ",&fDPPProductionDZ,"DPParentProductionMomDirZ/D"); // parent momentum direction at production [GeV]
+           fDPTrackingTree->Branch("CProcessIDNum",&fDPCNProcess,"DPCreationProcessIDNum/I");  // ID number of creation process, defined in ...
 	 }
 
 
@@ -479,42 +504,44 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
            // Create HaDeS Hadron Monitor Tracking plane data in separate tree 20210703 -Pierce Weatherly
 	   std::cout << spaces << "Creating HaDeS Hadron Monitor Tracking Plane Ntuple..." << std::endl;
            fHaDeSTrackingTree = new TTree("HaDeSTrackingData", "Particles in HaDeS Hadron Monitor Tracking Plane");
-           fHaDeSTrackingTree->Branch("nHaDeSP", &fHaDeSNParticles, "fHaDeSNParticles/I");
-           fHaDeSTrackingTree->Branch("trackID", &fHaDeSTrackID, "fHaDeSTrackID/I]");
-           fHaDeSTrackingTree->Branch("pdgCode", &fHaDeSParticlePDG, "fHaDeSParticlePDG/I");
-           fHaDeSTrackingTree->Branch("HaDeSImpWeight", &fHaDeSNImpWt, "fHaDeSNImpWt/D");
-           fHaDeSTrackingTree->Branch("HaDeSpositionX", &fHaDeSParticleX, "fHaDeSParticleX/D");
-           fHaDeSTrackingTree->Branch("HaDeSpositionY", &fHaDeSParticleY, "fHaDeSParticleY/D");
-           fHaDeSTrackingTree->Branch("HaDeSpositionZ", &fHaDeSParticleZ, "fHaDeSParticleZ/D");
-           fHaDeSTrackingTree->Branch("HaDeSmomentumdirX", &fHaDeSParticleDX, "fHaDeSParticleDX/D");
-           fHaDeSTrackingTree->Branch("HaDeSmomentumdirY", &fHaDeSParticleDY, "fHaDeSParticleDY/D");
-           fHaDeSTrackingTree->Branch("HaDeSmomentumdirZ", &fHaDeSParticleDZ, "fHaDeSParticleDZ/D");
-           fHaDeSTrackingTree->Branch("mass", &fHaDeSParticleMass, "fHaDeSParticleMass/D");
-           fHaDeSTrackingTree->Branch("energy", &fHaDeSParticleEnergy, "fHaDeSParticleEnergy/D");
-           fHaDeSTrackingTree->Branch("HaDeSmomentumX",&fHaDeSParticlePX,"fHaDeSParticlePX/D");
-           fHaDeSTrackingTree->Branch("HaDeSmomentumY",&fHaDeSParticlePY,"fHaDeSParticlePY/D");
-           fHaDeSTrackingTree->Branch("HaDeSmomentumZ",&fHaDeSParticlePZ,"fHaDeSParticlePZ/D");
-           fHaDeSTrackingTree->Branch("HaDeSPXPZ",&fHaDeSParticlePXPZ,"fHaDeSParticlePXPZ/D");
-           fHaDeSTrackingTree->Branch("HaDeSPYPZ",&fHaDeSParticlePYPZ,"fHaDeSParticlePYPZ/D");
-           fHaDeSTrackingTree->Branch("HaDeSPProductionX",&fHaDeSPProductionX,"fHaDeSPProductionX/D");
-           fHaDeSTrackingTree->Branch("HaDeSPProductionY",&fHaDeSPProductionY,"fHaDeSPProductionY/D");
-           fHaDeSTrackingTree->Branch("HaDeSPProductionZ",&fHaDeSPProductionZ,"fHaDeSPProductionZ/D");
-           fHaDeSTrackingTree->Branch("HaDeSPmomentumdirX",&fHaDeSPProductionDX,"fHaDeSPProductionDX/D");
-           fHaDeSTrackingTree->Branch("HaDeSPmomentumdirY",&fHaDeSPProductionDY,"fHaDeSPProductionDY/D");
-           fHaDeSTrackingTree->Branch("HaDeSPmomentumdirZ",&fHaDeSPProductionDZ,"fHaDeSPProductionDZ/D");
-           fHaDeSTrackingTree->Branch("HaDeSCNProcess",&fHaDeSCNProcess,"fHaDeSCNProcess/I");
+	   fHaDeSNParticles=0;
+	   fHaDeSTrackingTree->Branch("run", &fCurrent_job, "run/I");  // Job/Run ID Number
+	   fHaDeSTrackingTree->Branch("potnum", &fCurrent_potnum, "potnum/I");  // PoT ID Number
+           fHaDeSTrackingTree->Branch("trackID", &fHaDeSTrackID, "HaDeSTrackID/I"); // geant4 track id of the particle passing through (the unique ID number of the simulated proton from the beam).
+           fHaDeSTrackingTree->Branch("nP", &fHaDeSNParticles, "HaDeSNParticle/I");	// order in which the particle in question was added to the ntuple
+           fHaDeSTrackingTree->Branch("pdgCode", &fHaDeSParticlePDG, "HaDeSParticlePDG/I"); // pdg ID of the particle in question
+           fHaDeSTrackingTree->Branch("ImpWeight", &fHaDeSNImpWt, "HaDeSNImpWt/D"); // importance weight of event (all distributions must be weighted with this value)
+           fHaDeSTrackingTree->Branch("positionX", &fHaDeSParticleX, "HaDeSParticlePosX/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHaDeSTrackingTree->Branch("positionY", &fHaDeSParticleY, "HaDeSParticlePosY/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHaDeSTrackingTree->Branch("positionZ", &fHaDeSParticleZ, "HaDeSParticlePosZ/D"); // position where particle entered tracking plane [cm]. MCZero is origin and z axis runs along beamline
+           fHaDeSTrackingTree->Branch("momentumdirX", &fHaDeSParticleDX, "HaDeSParticleMomDirX/D"); // direction of particle's momentum when it entered the tracking plane
+           fHaDeSTrackingTree->Branch("momentumdirY", &fHaDeSParticleDY, "HaDeSParticleDMomDirY/D"); // direction of particle's momentum when it entered the tracking plane
+           fHaDeSTrackingTree->Branch("momentumdirZ", &fHaDeSParticleDZ, "HaDeSParticleMomDirZ/D"); // direction of particle's momentum when it entered the tracking plane
+           fHaDeSTrackingTree->Branch("mass", &fHaDeSParticleMass, "HaDeSParticleMass/D");	// mass of particle [MeV]
+           fHaDeSTrackingTree->Branch("energy", &fHaDeSParticleEnergy, "HaDeSParticleEnergy/D");	// energy of particle [GeV]
+           fHaDeSTrackingTree->Branch("momentumX",&fHaDeSParticlePX,"HaDeSParticleMomX/D");	// momentum of particle [GeV]
+           fHaDeSTrackingTree->Branch("momentumY",&fHaDeSParticlePY,"HaDeSParticleMomY/D"); // momentum of particle [GeV]
+           fHaDeSTrackingTree->Branch("momentumZ",&fHaDeSParticlePZ,"HaDeSParticleMomZ/D"); // momentum of particle [GeV]
+           fHaDeSTrackingTree->Branch("PXPZ",&fHaDeSParticlePXPZ,"HaDeSParticleMomXbyMomZ/D"); // x momentum / z momentum
+           fHaDeSTrackingTree->Branch("PYPZ",&fHaDeSParticlePYPZ,"HaDeSParticleMomYbyMomZ/D"); // y momentum / z momentum
+           fHaDeSTrackingTree->Branch("PProductionX",&fHaDeSPProductionX,"HaDeSParentProductionPosX/D"); // parent production location [cm]
+           fHaDeSTrackingTree->Branch("PProductionY",&fHaDeSPProductionY,"HaDeSParentProductionPosY/D"); // parent production location [cm]
+           fHaDeSTrackingTree->Branch("PProductionZ",&fHaDeSPProductionZ,"HaDeSParentProductionPozZ/D"); // parent production location [cm]
+           fHaDeSTrackingTree->Branch("PmomentumdirX",&fHaDeSPProductionDX,"HaDeSParentProductionMomDirX/D"); // parent momentum direction at production [GeV]
+           fHaDeSTrackingTree->Branch("PmomentumdirY",&fHaDeSPProductionDY,"HaDeSParentProductionMomDirY/D"); // parent momentum direction at production [GeV]
+           fHaDeSTrackingTree->Branch("PmomentumdirZ",&fHaDeSPProductionDZ,"HaDeSParentProductionMomDirZ/D"); // parent momentum direction at production [GeV]
+           fHaDeSTrackingTree->Branch("CProcessIDNum",&fHaDeSCNProcess,"HaDeSCreationProcessIDNum/I");  // ID number of creation process, defined in ...
          }
 
          //output muon alcove data in separate tree - T. Rehak Dec 2019
      if (pRunManager->GetCreateAlcoveTrackingOutput()){
            std::cout << spaces << "Creating Absorber Muon Alcove Tracking Plane Ntuple..." << std::endl;
-           fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");
-            
+           fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");            
            fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I");
            fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I");
            fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I");
            fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np][3]/I");
-           fAlcoveTrackingTree->Branch("alcoveBool",&fMuAlcoveBool,"alcoveBool[np][3]/b");
+           fAlcoveTrackingTree->Branch("alcoveBool",&fMuAlcoveBool,"alcoveBool[np][3]/O"); // was type b
            fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np][3]/I");
            fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np][3]/I");
            fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np][3]/D");
@@ -857,49 +884,46 @@ void LBNEAnalysis::CloseDk2NuOutput()
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
   if (pRunManager->GetCreateDk2NuOutput()) {
 	fOutFileDk2Nu->cd();
-	std::cerr << " Writing the Dk2Nu Ntuple ... " << std::endl; 
+	std::cerr << "  Writting the Dk2Nu Ntuple and meta data to file: "<< fOutFileDk2Nu->GetName() <<" ..."<< std::endl; 
+	std::cerr << "        "<< fOutTreeDk2Nu->GetEntries()<<" events written out from dk2nu tree to dk2nu file. "<<std::endl;
 	fOutTreeDk2Nu->Write();
 	fOutTreeDk2NuMeta->Write();
-	std::cerr << " Written the Dk2Nu Ntuple and meta data.. ... " << std::endl; 
-	if (pRunManager->GetCreateAlcoveTrackingOutput())
-        {
-           std::cout << "  Writing out absorber muon tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
-           if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
-
-        }
 	if (pRunManager->GetCreateTrkPlanePreTargetOutput()) {	// Add PreTarget BackScatterBeWire --Pierce Weatherly 20210924
-	    std::cout << "  Writing out PreTarget Backscattering/BeWires tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
-            if (fPreTargetTrackingTree != 0 ) fPreTargetTrackingTree->Write();
-          }
-	if (pRunManager->GetCreateTrkPlaneH1Output())
-	  {
-	    std::cout << "  Writing out horn1 tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+     	    std::cerr << "        "<< fPreTargetTrackingTree->GetEntries()<<" events written out from PreTarget tracking plane to dk2nu file."<<std::endl;
+            if (fPreTargetTrackingTree != 0 )	fPreTargetTrackingTree->Write();
+        }
+
+	if (pRunManager->GetCreateTrkPlaneH1Output()){
+	    std::cerr << "        "<< fHorn1TrackingTree->GetEntries() <<" events written out by Horn1/A tracking plane to dk2nu file. "<<std::endl;
 	    if (fHorn1TrackingTree != 0 ) fHorn1TrackingTree->Write();
-	  }
+        }
 
-	if (pRunManager->GetCreateTrkPlaneH2Output())
-          {
-	    std::cout << "  Writing out horn2 tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+	if (pRunManager->GetCreateTrkPlaneH2Output()){
+	    std::cerr << "        "<< fHorn2TrackingTree->GetEntries() <<" events written out by Horn2/B tracking plane to dk2nu file. "<<std::endl;
             if (fHorn2TrackingTree != 0 ) fHorn2TrackingTree->Write();
-          }
+        }
 
-	if (pRunManager->GetCreateTrkPlaneH3Output())
-          {
-	    std::cout << "  Writing out horn3 tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+	if (pRunManager->GetCreateTrkPlaneH3Output()){
+	    std::cerr << "        "<< fHorn3TrackingTree->GetEntries() <<" events written out by Horn3/C tracking plane to dk2nu file. "<<std::endl;
             if (fHorn3TrackingTree != 0 ) fHorn3TrackingTree->Write();
-          }
+        }
 
-	if (pRunManager->GetCreateTrkPlaneDPOutput())
-          {
-	    std::cout << "  Writing out upstream of decay pipe tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+	if (pRunManager->GetCreateTrkPlaneDPOutput()){
+	    std::cerr << "        "<< fDPTrackingTree->GetEntries() <<" events written out by Decay Pipe upstream tracking plane to dk2nu file. "<<std::endl;
             if (fDPTrackingTree != 0 ) fDPTrackingTree->Write();
-          }
+        }
 
-	if (pRunManager->GetCreateTrkPlaneHaDeSOutput()) {
-	    std::cout << "  Writing out HaDeS hadron monitor tracking plane to "<<fOutFileDk2Nu->GetName()<<std::endl;
+	if (pRunManager->GetCreateTrkPlaneHaDeSOutput()){
+	    std::cerr << "        "<< fHaDeSTrackingTree->GetEntries() <<" events written out by HaDeS hadron monitor tracking plane to dk2nu file. "<<std::endl;
             if (fHaDeSTrackingTree != 0 ) fHaDeSTrackingTree->Write();
-          }
+        }
 
+	if (pRunManager->GetCreateAlcoveTrackingOutput()){
+	   std::cerr << "        "<< fAlcoveTrackingTree->GetEntries() <<" events written out by Muon Absorber Alcove tracking plane(s) to dk2nu file. "<<std::endl;
+           if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
+        }
+
+	std::cerr << "  ... Dk2Nu Ntuple and meta data written to file, as well as any tracking info."<< std::endl; 
 	fOutFileDk2Nu->Close();
 	delete fOutFileDk2Nu;
 	//}
@@ -2398,6 +2422,9 @@ void LBNEAnalysis::FillTrackingPlanePreTargetData(const G4Step& step){	// PreTar
     	fPreTargetTrackID = track->GetTrackID();
     	//      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
     	fPreTargetNParticles++;
+	fCurrent_potnum = G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID(); // leave this way as it's how dk2nu is filled
+	fCurrent_job = pRunManager->GetCurrentRun()->GetRunID();//
+
     	if (fPreTargetTrackingTree != 0) fPreTargetTrackingTree->Fill();
     }// end if fPreTargetCNProcess != 0
 
@@ -2414,16 +2441,46 @@ void LBNEAnalysis::FillTrackingPlaneH1Data(const G4Step& step){
  if (pRunManager->GetCreateTrkPlaneH1Output()){
 
     G4Track *track = step.GetTrack();
-
-    
     LBNETrackInformation *info =
     (LBNETrackInformation*)(track->GetUserInformation());
     if(info != 0){
       fH1NImpWt = info->GetNImpWt();
     }
+
+  if(track->GetCreatorProcess()!=0){  
+    fH1CProcess = track->GetCreatorProcess()->GetProcessName();
+    if(fH1CProcess.contains("alphaInelastic"))fH1CNProcess = 1;
+    else if(fH1CProcess.contains("AntiLambdaInelastic"))fH1CNProcess = 2;
+    else if(fH1CProcess.contains("AntiNeutronInelastic"))fH1CNProcess = 3;
+    else if(fH1CProcess.contains("AntiProtonInelastic"))fH1CNProcess = 4;
+    else if(fH1CProcess.contains("AntiSigmaMinusInelastic"))fH1CNProcess = 5;
+    else if(fH1CProcess.contains("AntiSigmaPlusInelastic"))fH1CNProcess = 6;
+    else if(fH1CProcess.contains("AntiXiMinusInelastic"))fH1CNProcess = 7;
+    else if(fH1CProcess.contains("Decay"))fH1CNProcess = 8;
+    else if(fH1CProcess.contains("hadElastic"))fH1CNProcess = 9;
+    else if(fH1CProcess.contains("KaonMinusInelastic"))fH1CNProcess = 10;
+    else if(fH1CProcess.contains("KaonZeroLInelastic"))fH1CNProcess = 11;
+    else if(fH1CProcess.contains("KaonZeroSInelastic"))fH1CNProcess = 12;
+    else if(fH1CProcess.contains("LambdaInelastic"))fH1CNProcess = 13;
+    else if(fH1CProcess.contains("NeutronInelastic"))fH1CNProcess = 14;
+    else if(fH1CProcess.contains("PionMinusInelastic"))fH1CNProcess = 15;
+    else if(fH1CProcess.contains("PionPlusInelastic"))fH1CNProcess = 16;
+    else if(fH1CProcess.contains("ProtonInelastic"))fH1CNProcess = 17;
+    else if(fH1CProcess.contains("SigmaMinusInelastic"))fH1CNProcess = 18;
+    else if(fH1CProcess.contains("SigmaPlusInelastic"))fH1CNProcess = 19;
+    else if(fH1CProcess.contains("XiMinusInelastic"))fH1CNProcess = 20;
+    else if(fH1CProcess.contains("XiZeroInelastic"))fH1CNProcess = 21;
+    else if(fH1CProcess.contains("tInelastic"))fH1CNProcess = 22;
+    else fH1CNProcess = 25;
+    
+  }
+  else{
+    fH1CProcess = "NA";
+    fH1CNProcess = 0;
+  }
+
     G4ParticleDefinition *def = track->GetDefinition();
     fH1ParticlePDG = def->GetPDGEncoding();
-
     G4StepPoint *point = step.GetPostStepPoint();
     G4ThreeVector pos = point->GetPosition();
     G4ThreeVector mom = point->GetMomentum();
@@ -2451,9 +2508,8 @@ void LBNEAnalysis::FillTrackingPlaneH1Data(const G4Step& step){
     fH1ParticleMass = def->GetPDGMass();
     fH1ParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
     fH1TrackID = track->GetTrackID();
-    
-       
-    
+    fCurrent_potnum =	G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();           
+    fCurrent_job = pRunManager->GetCurrentRun()->GetRunID();//
     fH1NParticles++;
     if (fHorn1TrackingTree != 0) fHorn1TrackingTree->Fill();
  // }
@@ -2469,7 +2525,6 @@ void LBNEAnalysis::FillTrackingPlaneH2Data(const G4Step& step){
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
 
  if (pRunManager->GetCreateTrkPlaneH2Output()){
-
 //  if(fH2NParticles < HkMaxP){
     G4Track *track = step.GetTrack();
     LBNETrackInformation *info =
@@ -2478,10 +2533,9 @@ void LBNEAnalysis::FillTrackingPlaneH2Data(const G4Step& step){
       fH2NImpWt = info->GetNImpWt();
     }
     
-        if(track->GetCreatorProcess()!=0){
-    
+  if(track->GetCreatorProcess()!=0){  
     fH2CProcess = track->GetCreatorProcess()->GetProcessName();
-    if( fH2CProcess.contains("alphaInelastic"))fH2CNProcess = 1;
+    if(fH2CProcess.contains("alphaInelastic"))fH2CNProcess = 1;
     else if(fH2CProcess.contains("AntiLambdaInelastic"))fH2CNProcess = 2;
     else if(fH2CProcess.contains("AntiNeutronInelastic"))fH2CNProcess = 3;
     else if(fH2CProcess.contains("AntiProtonInelastic"))fH2CNProcess = 4;
@@ -2503,18 +2557,17 @@ void LBNEAnalysis::FillTrackingPlaneH2Data(const G4Step& step){
     else if(fH2CProcess.contains("XiMinusInelastic"))fH2CNProcess = 20;
     else if(fH2CProcess.contains("XiZeroInelastic"))fH2CNProcess = 21;
     else if(fH2CProcess.contains("tInelastic"))fH2CNProcess = 22;
-
     else fH2CNProcess = 25;
     
-    }
-    else{
+  }
+  else{
     fH2CProcess = "NA";
     fH2CNProcess = 0;
-    }
+  }
     
     
     const G4ThreeVector ppoint = track->GetVertexPosition();
-     const G4ThreeVector pmom = track->GetVertexMomentumDirection();
+    const G4ThreeVector pmom = track->GetVertexMomentumDirection();
     fH2PProductionDX = pmom.x();
     fH2PProductionDY = pmom.y();
     fH2PProductionDZ = pmom.z();
@@ -2541,7 +2594,8 @@ void LBNEAnalysis::FillTrackingPlaneH2Data(const G4Step& step){
     fH2ParticleMass = def->GetPDGMass();
     fH2ParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
     fH2TrackID = track->GetTrackID();
-    
+    fCurrent_potnum =	G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();           
+    fCurrent_job = pRunManager->GetCurrentRun()->GetRunID();//    
   //      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
 
     
@@ -2633,7 +2687,9 @@ void LBNEAnalysis::FillTrackingPlaneH3Data(const G4Step& step){
     fH3ParticleMass = def->GetPDGMass();
     fH3ParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
     fH3TrackID = track->GetTrackID();
-    
+    fCurrent_job = pRunManager->GetCurrentRun()->GetRunID();//
+    fCurrent_potnum =	G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();           
+   
     //      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;                                                      
 
 
@@ -2662,6 +2718,37 @@ void LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){
     if(info != 0){
       fDPNImpWt = info->GetNImpWt();
     }
+    if(track->GetCreatorProcess()!=0){
+      fDPCProcess = track->GetCreatorProcess()->GetProcessName();
+      if( fDPCProcess.contains("alphaInelastic"))fDPCNProcess = 1;
+      else if(fDPCProcess.contains("AntiLambdaInelastic"))fDPCNProcess = 2;
+      else if(fDPCProcess.contains("AntiNeutronInelastic"))fDPCNProcess = 3;
+      else if(fDPCProcess.contains("AntiProtonInelastic"))fDPCNProcess = 4;
+      else if(fDPCProcess.contains("AntiSigmaMinusInelastic"))fDPCNProcess = 5;
+      else if(fDPCProcess.contains("AntiSigmaPlusInelastic"))fDPCNProcess = 6;
+      else if(fDPCProcess.contains("AntiXiMinusInelastic"))fDPCNProcess = 7;
+      else if(fDPCProcess.contains("Decay"))fDPCNProcess = 8;
+      else if(fDPCProcess.contains("hadElastic"))fDPCNProcess = 9;
+      else if(fDPCProcess.contains("KaonMinusInelastic"))fDPCNProcess = 10;
+      else if(fDPCProcess.contains("KaonZeroLInelastic"))fDPCNProcess = 11;
+      else if(fDPCProcess.contains("KaonZeroSInelastic"))fDPCNProcess = 12;
+      else if(fDPCProcess.contains("LambdaInelastic"))fDPCNProcess = 13;
+      else if(fDPCProcess.contains("NeutronInelastic"))fDPCNProcess = 14;
+      else if(fDPCProcess.contains("PionMinusInelastic"))fDPCNProcess = 15;
+      else if(fDPCProcess.contains("PionPlusInelastic"))fDPCNProcess = 16;
+      else if(fDPCProcess.contains("ProtonInelastic"))fDPCNProcess = 17;
+      else if(fDPCProcess.contains("SigmaMinusInelastic"))fDPCNProcess = 18;
+      else if(fDPCProcess.contains("SigmaPlusInelastic"))fDPCNProcess = 19;
+      else if(fDPCProcess.contains("XiMinusInelastic"))fDPCNProcess = 20;
+      else if(fDPCProcess.contains("XiZeroInelastic"))fDPCNProcess = 21;
+      else if(fDPCProcess.contains("tInelastic"))fDPCNProcess = 22;
+      else fDPCNProcess = 25;
+    }
+    else{
+      fDPCProcess = "NA";
+      fDPCNProcess = 0;
+    }
+
     G4StepPoint *point = step.GetPostStepPoint();
     G4ThreeVector pos = point->GetPosition();
     G4ThreeVector mom = point->GetMomentum();
@@ -2691,6 +2778,8 @@ void LBNEAnalysis::FillTrackingPlaneDPData(const G4Step& step){
     fDPParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
     fDPTrackID = track->GetTrackID();
     fDPParentID = track->GetParentID();
+    fCurrent_job = pRunManager->GetCurrentRun()->GetRunID();//
+    fCurrent_potnum =	G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();           
     fDPNParticles++;
     if (fDPTrackingTree!= 0) fDPTrackingTree->Fill();
 
@@ -2768,6 +2857,8 @@ void LBNEAnalysis::FillTrackingPlaneHaDeSData(const G4Step& step){
     fHaDeSParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
     fHaDeSTrackID = track->GetTrackID();
     //      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
+    fCurrent_job = pRunManager->GetCurrentRun()->GetRunID();//
+    fCurrent_potnum =	G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();           
     fHaDeSNParticles++;
     if (fHaDeSTrackingTree != 0) fHaDeSTrackingTree->Fill();
   }// end if track planes is on
@@ -2876,7 +2967,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();      
       fMuRunNo = pRunManager->GetCurrentRun()->GetRunID();
 
-      fMuAlcoveBool[index][fMuAlcoveNo]=1;
+      fMuAlcoveBool[index][fMuAlcoveNo]=true; // was 1
 
       G4ThreeVector vpos = track->GetVertexPosition();
       if(info != 0){
@@ -3011,7 +3102,7 @@ void LBNEAnalysis::ResetEvent()
     fMuNParticles = 0;
     for (int i=0; i<3; i++){
       for (int j=0; j<kMaxP; j++){
-        fMuAlcoveBool[j][i]=0;
+        fMuAlcoveBool[j][i]=false; // was 0
         fMuTrackID[j][i]=0;
         fMuParentID[j][i]=0;
         fMuPDG[j][i]=0;

@@ -62,6 +62,7 @@ private:
    G4UIcmdWithABool*           GenerateOutputNTuple;
    G4UIcmdWithABool*           DoComputeEDepInGraphite;
    G4UIcmdWithABool*           DoComputeEDepInArgonGasHorns;
+
    G4UIcmdWithABool*           IncludeProtonBeamInPreTargetTracking;		//20210929 -Pierce Weatherly
    G4UIcmdWithABool*           TrackingPlanePreTargetOutput;		//20210927 -Pierce Weatherly
    G4UIcmdWithABool*           TrackingPlaneHorn1Output;
@@ -69,6 +70,7 @@ private:
    G4UIcmdWithABool*           TrackingPlaneHorn3Output;
    G4UIcmdWithABool*           TrackingPlaneDecayPipeOutput;	
    G4UIcmdWithABool*           TrackingPlaneHaDeSOutput;		// 20210803 -Pierce Weatherly 	HaDeS hadron monitor
+
    G4UIcmdWithABool*           ParticlefromTargetOutput;
    G4UIcmdWithABool*           ParticlefromTargetOutputASCII;
    //

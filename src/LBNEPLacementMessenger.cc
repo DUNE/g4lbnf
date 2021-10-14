@@ -200,11 +200,12 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    // End of elliptical decay pipe cross-sections, segmented decay pipe options 20210720 -Pierce Weatherly
    // Added by Sudeshna Ganguly 07/2021
    {
-   fApplyDecayPipeMagneticField = new G4UIcmdWithABool("/LBNE/det/ApplyDecayPipeMagneticField", this);
-   fApplyDecayPipeMagneticField->SetGuidance("Apply magnetic field  Bx=0.1, By=-0.3, Bz=-0.07 gauss - on/off");
-   fApplyDecayPipeMagneticField->SetParameterName("ApplyDecayPipeMagneticField",true);
-   bool value = volP->GetApplyDecayPipeMagneticField(); //defined in LBNEVolumePlacements.hh 
-   fApplyDecayPipeMagneticField->SetDefaultValue(value);
+     fApplyDecayPipeMagneticField = new G4UIcmdWithABool("/LBNE/det/ApplyDecayPipeMagneticField", this);
+     fApplyDecayPipeMagneticField->SetGuidance("Apply magnetic field  Bx=0.1, By=-0.3, Bz=-0.07 gauss - on/off");
+     fApplyDecayPipeMagneticField->SetParameterName("ApplyDecayPipeMagneticField",true);
+     bool value = volP->GetApplyDecayPipeMagneticField(); //defined in LBNEVolumePlacements.hh 
+     fApplyDecayPipeMagneticField->SetDefaultValue(value);
+     fApplyDecayPipeMagneticField->AvailableForStates(G4State_PreInit);
    }
 
    {
@@ -213,8 +214,26 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fDecayPipeMagneticFieldScale->SetGuidance(guidance);
      fDecayPipeMagneticFieldScale->SetParameterName("DecayPipeMagneticFieldScale",true);
      fDecayPipeMagneticFieldScale->SetDefaultValue(1.0);
+     fDecayPipeMagneticFieldScale->AvailableForStates(G4State_PreInit);
    }
 
+   // Tracking Planes
+   {
+     fUsePreTargetTrackingPlane = new G4UIcmdWithABool("/LBNE/det/UsePreTargetTrackingPlane", this);
+     G4String guidance("Create Tracking Plane for PreTarget, i.e. for target backscatter & Be Wires upstream of the target & bafflet (& HornA).\n");
+     fUsePreTargetTrackingPlane->SetGuidance(guidance);
+     fUsePreTargetTrackingPlane->SetParameterName("UsePreTargetTrackingPlane", true);
+     fUsePreTargetTrackingPlane->SetDefaultValue(false);
+     fUsePreTargetTrackingPlane->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fIncludeProtonBeamInPreTargetTracking = new G4UIcmdWithABool("/LBNE/det/IncludeProtonBeamInPreTargetTracking", this);
+     G4String guidance("Include the incident protons from the beam in the PreTarget Tracking Plane TTree output. By default, it they are not tracked.\n");
+     fIncludeProtonBeamInPreTargetTracking->SetGuidance(guidance);
+     fIncludeProtonBeamInPreTargetTracking->SetParameterName("IncludeProtonBeamInPreTargetTracking", true);
+     fIncludeProtonBeamInPreTargetTracking->SetDefaultValue(false);
+     fIncludeProtonBeamInPreTargetTracking->AvailableForStates(G4State_PreInit);
+   }
    {
      fDistanceTrkPlanePreTarget = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlanePreTarget", this);
      //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
@@ -223,9 +242,18 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fDistanceTrkPlanePreTarget->SetParameterName("DistanceTrkPlanePreTarget",true);
      fDistanceTrkPlanePreTarget->SetDefaultUnit ("cm");
      fDistanceTrkPlanePreTarget->SetUnitCandidates ("cm mm");
-     fDistanceTrkPlanePreTarget->SetDefaultValue(2.0);
+     fDistanceTrkPlanePreTarget->SetDefaultValue(0.0);
+     fDistanceTrkPlanePreTarget->AvailableForStates(G4State_PreInit);
    }
 
+   {
+     fUseHorn1TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn1TrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for Horn 1/A is to be used\n");
+     fUseHorn1TrackingPlane->SetGuidance(guidance);
+     fUseHorn1TrackingPlane->SetParameterName("UseHorn1TrackingPlane", true);
+     fUseHorn1TrackingPlane->SetDefaultValue(false);
+     fUseHorn1TrackingPlane->AvailableForStates(G4State_PreInit);
+   }
    {
      fDistanceTrkPlane1 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane1", this);
      //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
@@ -235,8 +263,17 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fDistanceTrkPlane1->SetDefaultUnit ("cm");
      fDistanceTrkPlane1->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane1->SetDefaultValue(2.0);
+     fDistanceTrkPlane1->AvailableForStates(G4State_PreInit);
    }
 
+   {
+     fUseHorn2TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn2TrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for Horn 2/B is to be used\n");
+     fUseHorn2TrackingPlane->SetGuidance(guidance);
+     fUseHorn2TrackingPlane->SetParameterName("UseHorn2TrackingPlane", true);
+     fUseHorn2TrackingPlane->SetDefaultValue(false);
+     fUseHorn2TrackingPlane->AvailableForStates(G4State_PreInit);
+   }
    {
      fDistanceTrkPlane2 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane2", this);
      //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
@@ -246,8 +283,17 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fDistanceTrkPlane2->SetDefaultUnit ("cm");
      fDistanceTrkPlane2->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane2->SetDefaultValue(2.0);
+     fDistanceTrkPlane2->AvailableForStates(G4State_PreInit);
    }
 
+   {
+     fUseHorn3TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn3TrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for Horn 3/C is to be used\n");
+     fUseHorn3TrackingPlane->SetGuidance(guidance);
+     fUseHorn3TrackingPlane->SetParameterName("UseHorn3TrackingPlane", true);
+     fUseHorn3TrackingPlane->SetDefaultValue(false);
+     fUseHorn3TrackingPlane->AvailableForStates(G4State_PreInit);
+   }
    {
      fDistanceTrkPlane3 = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlane3", this);
      //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
@@ -257,8 +303,39 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fDistanceTrkPlane3->SetDefaultUnit ("cm");
      fDistanceTrkPlane3->SetUnitCandidates ("cm mm");
      fDistanceTrkPlane3->SetDefaultValue(2.0);
+     fDistanceTrkPlane3->AvailableForStates(G4State_PreInit);
    }
-   // Finished additions from Sudeshna Ganguly
+
+   {
+     fUseDecayPipeTrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseDecayPipeTrackingPlane", this);
+     G4String guidance("Specify if the upstream tracking plane for the Decay Pipe is to be used.\n");
+     fUseDecayPipeTrackingPlane->SetGuidance(guidance);
+     fUseDecayPipeTrackingPlane->SetParameterName("UseDecayPipeTrackingPlane", true);
+     fUseDecayPipeTrackingPlane->SetDefaultValue(false);
+     fUseDecayPipeTrackingPlane->AvailableForStates(G4State_PreInit);
+   }
+   {
+     fDistanceTrkPlaneDecayPipe = new G4UIcmdWithADoubleAndUnit("/LBNE/det/DistanceTrkPlaneDecayPipe", this);
+     //G4String guidance("A unitless scale parameter to place tracking plane at a certain distance from volume set by default to 2 cm\n  ");
+     G4String guidance("Place tracking plane DecayPipe for HornC at a certain distance downstream from horn volume. Set by default to 2 cm\n  ");
+     fDistanceTrkPlaneDecayPipe->SetGuidance(guidance);
+     fDistanceTrkPlaneDecayPipe->SetParameterName("DistanceTrkPlaneDecayPipe",true);
+     fDistanceTrkPlaneDecayPipe->SetDefaultUnit ("cm");
+     fDistanceTrkPlaneDecayPipe->SetUnitCandidates ("cm mm");
+     fDistanceTrkPlaneDecayPipe->SetDefaultValue(0.0);
+     fDistanceTrkPlaneDecayPipe->AvailableForStates(G4State_PreInit);
+   }
+
+   {
+     fUseHaDeSTrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHaDeSTrackingPlane", this);
+     G4String guidance("Specify if the tracking plane for HaDeS Hadron Monitor is to be used\n");
+     fUseHaDeSTrackingPlane->SetGuidance(guidance);
+     fUseHaDeSTrackingPlane->SetParameterName("UseHaDeSTrackingPlane", true);
+     fUseHaDeSTrackingPlane->SetDefaultValue(false);
+     fUseHaDeSTrackingPlane->AvailableForStates(G4State_PreInit);
+   }
+
+   // Finished additions from Sudeshna Ganguly, -Pierce Weatherly
 
    fWaterLayerThickInHorn  = new G4UIcmdWithADoubleAndUnit("/LBNE/det/waterThickInHorn",this);
    fWaterLayerThickInHorn->SetGuidance("Water Thicknes on the inner conductor of the horn");
@@ -1507,27 +1584,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      fHornCFocalZPos->SetDefaultUnit("mm");
      fHornCFocalZPos->AvailableForStates(G4State_PreInit);
    }
-   {
-     fUseHorn1TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn1TrackingPlane", this);
-     G4String guidance("Specify if the tracking plane for Horn 1/A is to be used\n");
-     fUseHorn1TrackingPlane->SetGuidance(guidance);
-     fUseHorn1TrackingPlane->SetParameterName("UseHorn1TrackingPlane", true);
-     fUseHorn1TrackingPlane->SetDefaultValue(true);
-   }
-   {
-     fUseHorn2TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn2TrackingPlane", this);
-     G4String guidance("Specify if the tracking plane for Horn 2/B is to be used\n");
-     fUseHorn2TrackingPlane->SetGuidance(guidance);
-     fUseHorn2TrackingPlane->SetParameterName("UseHorn2TrackingPlane", true);
-     fUseHorn2TrackingPlane->SetDefaultValue(true);
-   }
-   {
-     fUseHorn3TrackingPlane = new G4UIcmdWithABool("/LBNE/det/UseHorn3TrackingPlane", this);
-     G4String guidance("Specify if the tracking plane for Horn 3/C is to be used\n");
-     fUseHorn3TrackingPlane->SetGuidance(guidance);
-     fUseHorn3TrackingPlane->SetParameterName("UseHorn3TrackingPlane", true);
-     fUseHorn3TrackingPlane->SetDefaultValue(true);
-   }
+
 }
 // Just to avoid code bloat.. 
 
@@ -1548,14 +1605,17 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fDecayPipeLength) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeLength(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDecayPipeLength: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeRadius) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeRadius(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDecayPipeRadius: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeLongPosition) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeLongPosition(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDecayPipeLongPosition: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeUpstreamWindowThickness) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
@@ -1569,91 +1629,152 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
    if (command == fUseEllipticalDecayPipe) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetUseEllipticalDecayPipe( cmdB->GetNewBoolValue(newValue.c_str()) );
+     std::cerr<<"  SetUseEllipticalDecayPipe: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeEllipticalDeviationXA) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeEllipticalDeviationXA(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDecayPipeEllipticalDeviationXA: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeEllipticalDeviationYB) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeEllipticalDeviationYB(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDecayPipeEllipticalDeviationYB: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeEllipseXA) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeEllipseXA(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDecayPipeEllipseXA: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeEllipseYB) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeEllipseYB(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDecayPipeEllipseYB: "<< newValue <<std::endl;
    }
  // Elliptical decay pipe commands inserted to here
  // Segmented Decay Pipe from here
    if (command == fUseSegmentedDecayPipe) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetUseSegmentedDecayPipe( cmdB->GetNewBoolValue(newValue.c_str()) );
+     std::cerr<<"  SetUseSegmentedDecayPipe: "<< newValue <<std::endl;
    }
    if (command == fOffsetSegmentedDecayPipes) {
      G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetOffsetSegmentedDecayPipes( cmdB->GetNewBoolValue(newValue.c_str()) );
+     std::cerr<<"  SetOffsetSegmentedDecayPipes: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeSegment1_XOffset) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeSegment1_XOffset(cmdWD->GetNewDoubleValue(newValue));
      if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+     std::cerr<<"  SetDecayPipeSegment1_XOffset: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeSegment1_YOffset) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeSegment1_YOffset(cmdWD->GetNewDoubleValue(newValue));
      if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+     std::cerr<<"  SetDecayPipeSegment1_YOffset: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeSegment2_XOffset) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeSegment2_XOffset(cmdWD->GetNewDoubleValue(newValue));
      if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+     std::cerr<<"  SetDecayPipeSegment2_XOffset: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeSegment2_YOffset) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeSegment2_YOffset(cmdWD->GetNewDoubleValue(newValue));
      if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+     std::cerr<<"  SetDecayPipeSegment2_YOffset: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeSegment3_XOffset) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeSegment3_XOffset(cmdWD->GetNewDoubleValue(newValue));
      if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+     std::cerr<<"  SetDecayPipeSegment3_XOffset: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeSegment3_YOffset) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetDecayPipeSegment3_YOffset(cmdWD->GetNewDoubleValue(newValue));
      if(!volP->GetOffsetSegmentedDecayPipes()) volP->SetOffsetSegmentedDecayPipes(true);
+     std::cerr<<"  SetDecayPipeSegment3_YOffset: "<< newValue <<std::endl;
    }
    // Added Elliptical and Segmented Decay Pipe options to here -Pierce Weathelry 20210720
    // Sudeshna Ganguly added Decay Pipe Geo. B-field, Horn Tracking Planes from here 07/2020
    if (command == fApplyDecayPipeMagneticField) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      volP->SetApplyDecayPipeMagneticField(cmdWD->GetNewBoolValue(newValue));
+     std::cerr<<"  SetApplyDecayPipeMagneticField: "<< newValue <<std::endl;
    }
    if (command == fDecayPipeMagneticFieldScale) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetDecayPipeMagneticFieldScale(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDecayPipeMagneticFieldScale: "<< newValue <<std::endl;
    }
 
+   // Added by Sudeshna Ganguly & updated by -Pierce Weatherly 20211004
+   if (command == fUsePreTargetTrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUsePreTargetTrackingPlane(cmdWD->GetNewBoolValue(newValue));
+     std::cerr<<" SetUsePreTargetTrackingPlane: "<< newValue<<std::endl;
+   }
+   if (command == fIncludeProtonBeamInPreTargetTracking) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetIncludeProtonBeamInPreTargetTracking(cmdWD->GetNewBoolValue(newValue));
+     std::cerr<<" SetIncludeProtonBeamInPreTargetTracking: "<< newValue<<std::endl;
+   }
+   if (command == fUseHorn1TrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHorn1TrackingPlane(cmdWD->GetNewBoolValue(newValue));
+     std::cerr<<" SetUseHorn1TrackingPlane: "<< newValue<<std::endl;
+   }
+   if (command == fUseHorn2TrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHorn2TrackingPlane(cmdWD->GetNewBoolValue(newValue));
+     std::cerr<<" SetUseHorn2TrackingPlane: "<< newValue<<std::endl;
+   }
+   if (command == fUseHorn3TrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHorn3TrackingPlane(cmdWD->GetNewBoolValue(newValue));
+     std::cerr<<" SetUseHorn3TrackingPlane: "<< newValue<<std::endl;
+   }   
+   if (command == fUseDecayPipeTrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseDecayPipeTrackingPlane(cmdWD->GetNewBoolValue(newValue));
+     std::cerr<<" SetUseDecayPipeTrackingPlane: "<< newValue<<std::endl;
+   }   
+   if (command == fUseHaDeSTrackingPlane) {
+     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
+     volP->SetUseHaDeSTrackingPlane(cmdWD->GetNewBoolValue(newValue));
+     std::cerr<<" SetUseHaDeSTrackingPlane: "<< newValue<<std::endl;
+   }   
+   // Distance commands for tracking planes
    if (command == fDistanceTrkPlanePreTarget) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetDistanceTrkPlanePreTarget(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDistanceTrkPlanePreTarget: "<< newValue <<std::endl;
    }
    if (command == fDistanceTrkPlane1) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetDistanceTrkPlane1(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDistanceTrkPlane1: "<< newValue <<std::endl;
    }
    if (command == fDistanceTrkPlane2) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetDistanceTrkPlane2(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDistanceTrkPlane2: "<< newValue <<std::endl;
    }
    if (command == fDistanceTrkPlane3) {
      G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
      volP->SetDistanceTrkPlane3(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDistanceTrkPlane3: "<< newValue <<std::endl;
    }
-   // Sudeshna Ganguly added to here 07/2020
+   if (command == fDistanceTrkPlaneDecayPipe) {
+     G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*> (command);
+     volP->SetDistanceTrkPlaneDecayPipe(cmdWD->GetNewDoubleValue(newValue));
+     std::cerr<<"  SetDistanceTrkPlaneDecayPipe: "<< newValue <<std::endl;
+   }
+   // Sudeshna Ganguly added to here 07/2020, 20211004 -Pierce Weatherly
    if (command == fHorn1Length) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      G4Exception("LBNEPlacementMessenger::SetNewValue ", " ", FatalErrorInArgument,
@@ -2636,19 +2757,6 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      volP->SetHornsPolyZStartPos(3, zPos);
    }
 
-   if (command == fUseHorn1TrackingPlane) {
-     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
-     volP->SetUseHorn1TrackingPlane(cmdWD->GetNewBoolValue(newValue));
-   }
-   if (command == fUseHorn2TrackingPlane) {
-     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
-     volP->SetUseHorn2TrackingPlane(cmdWD->GetNewBoolValue(newValue));
-   }
-
-   if (command == fUseHorn3TrackingPlane) {
-     G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*>(command);
-     volP->SetUseHorn3TrackingPlane(cmdWD->GetNewBoolValue(newValue));
-   }   
    if (command == fUseCDR2015Optimized ) {
      G4UIcmdWithABool* cmdWD = dynamic_cast<G4UIcmdWithABool*> (command);
      const bool val =   cmdWD->GetNewBoolValue(newValue);

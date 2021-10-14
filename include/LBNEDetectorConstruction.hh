@@ -101,6 +101,9 @@ private:
   std::vector<double> fCurrentMultiplier; // 
   std::vector<std::string> fFileNameFieldMapForCE; // file name from pre-build maps. 
 
+  // Tracking Plane Half-Thickness for global tuning
+  G4double fTrackingPlanesHalfThickness;
+
   // Dimensions of (world-volume) pertinent features
   G4double fRockRadius;
   G4double fRockLength;
@@ -281,6 +284,7 @@ private:
   G4LogicalVolume* SecondTrackingPlaneLogical;
   //for Stopped Muon Detection
   G4LogicalVolume* StoppedMuonDetectorLogical;
+  //for PreTarget
   G4LogicalVolume* TrackingPlanePreTargetLogical;   // PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924	
   // Horn & Decay Pipe Tracking Planes
   G4LogicalVolume* TrackingPlaneH1Logical;

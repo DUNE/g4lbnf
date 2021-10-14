@@ -805,10 +805,15 @@ private:
   G4double fDecayPipeSegment3_YOffset; // offset in y-direction for decay pipe segement 3 (Downstream piece).
 
   // Distance from end of horns for the Horn Tracking Planes
+  // May need to disable tracking planes if we need to move foci of horns B and C
+  G4bool fUsePreTargetTrackingPlane, fIncludeProtonBeamInPreTargetTracking; 
+  G4bool fUseHorn1TrackingPlane, fUseHorn2TrackingPlane, fUseHorn3TrackingPlane; 
+  G4bool fUseDecayPipeTrackingPlane, fUseHaDeSTrackingPlane;
   G4double fDistanceTrkPlanePreTarget;
   G4double fDistanceTrkPlane1;
   G4double fDistanceTrkPlane2;
   G4double fDistanceTrkPlane3;
+  G4double fDistanceTrkPlaneDecayPipe;
   
   G4double fWaterLayerThickInHorns;
   G4double fHorn1Length; 
@@ -1288,8 +1293,6 @@ private:
   double fStandHornBOCLength, fStandHornCOCLength; // Nominal outer conductor lengths
   double fHornBOCLength, fHornCOCLength; // Variable outer conductor lengths
   std::vector<G4ThreeVector> fHornBStriplineCorners, fHornCStriplineCorners;
-  // May need to disable tracking planes if we need to move foci of horns B and C
-  bool fUseHorn1TrackingPlane, fUseHorn2TrackingPlane, fUseHorn3TrackingPlane, fUsePreTargetTrackingPlane;
     
   //
   // This method was found in G4PVPlacement. It is a clone, where we just skip 
@@ -1370,6 +1373,27 @@ public:
   inline void SetDecayPipeMagneticFieldScale(double r) {fDecayPipeMagneticFieldScale = r;}
   inline double GetDecayPipeMagneticFieldScale() const {return fDecayPipeMagneticFieldScale;}
 
+  inline void SetUsePreTargetTrackingPlane(bool t) {fUsePreTargetTrackingPlane = t;}
+  inline bool GetUsePreTargetTrackingPlane() const {return fUsePreTargetTrackingPlane;}
+
+  inline void SetIncludeProtonBeamInPreTargetTracking(bool t) {fIncludeProtonBeamInPreTargetTracking = t;}
+  inline bool GetIncludeProtonBeamInPreTargetTracking() const {return fIncludeProtonBeamInPreTargetTracking;}
+
+  inline void SetUseHorn1TrackingPlane(bool t) {fUseHorn1TrackingPlane = t;}
+  inline bool GetUseHorn1TrackingPlane() const {return fUseHorn1TrackingPlane;}
+
+  inline void SetUseHorn2TrackingPlane(bool t) {fUseHorn2TrackingPlane = t;}
+  inline bool GetUseHorn2TrackingPlane() const {return fUseHorn2TrackingPlane;}
+
+  inline void SetUseHorn3TrackingPlane(bool t) {fUseHorn3TrackingPlane = t;}
+  inline bool GetUseHorn3TrackingPlane() const {return fUseHorn3TrackingPlane;}
+
+  inline void SetUseDecayPipeTrackingPlane(bool t) {fUseDecayPipeTrackingPlane = t;}
+  inline bool GetUseDecayPipeTrackingPlane() const {return fUseDecayPipeTrackingPlane;}
+
+  inline void SetUseHaDeSTrackingPlane(bool t) {fUseHaDeSTrackingPlane = t;}
+  inline bool GetUseHaDeSTrackingPlane() const {return fUseHaDeSTrackingPlane;}
+
   inline void SetDistanceTrkPlanePreTarget(double r) {fDistanceTrkPlanePreTarget = r;}
   inline double GetDistanceTrkPlanePreTarget() const {return fDistanceTrkPlanePreTarget;}
 
@@ -1381,6 +1405,9 @@ public:
 
   inline void SetDistanceTrkPlane3(double r) {fDistanceTrkPlane3 = r;}
   inline double GetDistanceTrkPlane3() const {return fDistanceTrkPlane3;}
+
+  inline void SetDistanceTrkPlaneDecayPipe(double r) {fDistanceTrkPlaneDecayPipe = r;}
+  inline double GetDistanceTrkPlaneDecayPipe() const {return fDistanceTrkPlaneDecayPipe;}
 
   inline double GetRadiusMilindWire() const {return fRadiusMilindWire;}
   inline void SetRadiusMilindWire(double r) { fRadiusMilindWire = r;}
@@ -1622,18 +1649,6 @@ public:
 
   inline void SetHornCOCLength(double L) {fHornCOCLength = L;}
   inline double GetHornCOCLength() const {return fHornCOCLength;}
-
-  inline void SetUsePreTargetTrackingPlane(bool t) {fUsePreTargetTrackingPlane = t;}
-  inline bool GetUsePreTargetTrackingPlane() const {return fUsePreTargetTrackingPlane;}
-
-  inline void SetUseHorn1TrackingPlane(bool t) {fUseHorn1TrackingPlane = t;}
-  inline bool GetUseHorn1TrackingPlane() const {return fUseHorn1TrackingPlane;}
-
-  inline void SetUseHorn2TrackingPlane(bool t) {fUseHorn2TrackingPlane = t;}
-  inline bool GetUseHorn2TrackingPlane() const {return fUseHorn2TrackingPlane;}
-
-  inline void SetUseHorn3TrackingPlane(bool t) {fUseHorn3TrackingPlane = t;}
-  inline bool GetUseHorn3TrackingPlane() const {return fUseHorn3TrackingPlane;}
 
   void PlaceLBNFStandardEngHornB();
   void PlaceLBNFStandardEngHornC();
