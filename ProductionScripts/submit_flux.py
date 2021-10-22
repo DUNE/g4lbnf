@@ -20,9 +20,7 @@
 ##
 ## 20201130: P Weatherly) Update to make xrootd work on grid.
 ##				Search: 'Make enviornment script for grid so xrootd voms doesn't break on grid running'
-## 20210901: P Weatherly) Update version to v3r5p8 which included downstream tracking planes for horns & HaDeS Hadron Monitor
-## 20210929: P Weatherly) Update version to v3r5p9 which included PreTarget tracking plane (upstream of HornA/1), 
-##				change default MuAlcove output to false, make sure default is to write to /pnfs/dune/scratch/
+##
 ###################################################
 
 from optparse import OptionParser
@@ -95,6 +93,10 @@ parser.add_option("-P","--ppfx_options",dest="ppfx_options",action="store_true",
 		  help="Create ppfx ntuples parallely with g4lbnf",default=False)
 parser.add_option("-M","--MODE",dest="MODE",help="specify the setup mode for ppfx (REF or OPT)",default="NA")
 parser.add_option("-c","--alcoves",dest="alcoves",action="store_true",help="Option for generating nu flux histos restricted to muon alcoves.",default=False)
+parser.add_option("-C","--agregate_alcoves",dest="agregate_alcoves",action="store_true",
+		  help="Aggregate the 6 histo files for alcoves into a single file.", default=True);
+parser.add_option("-A","--agregate_histos",dest="agregate_histos",action="store_true", # Not enabled yet
+		  help="Aggregate the 4 histo files for ND,FD normal,fastmc into a single file.", default=False);
 parser.add_option("--no_absorber_gdml",dest="no_inc_absorber_gdml",action="store_true",
                   help="Don't include muon alcove gdml file. Set to false. Program will include MuAlcove GDML arguments in output macro unless --no_muon_alcove_gdml True is explicitly used",
                   default=False)
@@ -110,8 +112,6 @@ if options.output_dir.find("$USER")>=0:
 ###################################################
 #
 # Determine G4LBNE Version
-# v3r5p8 tagged Sept 1, 2021
-# v3r5p9 tagged ??
 #
 ###################################################
 version="v3r5p9"
@@ -194,6 +194,9 @@ if options.notuples:
     print "Will only write histogram output -- no ntuples"
 if options.alcoves:
     print "Will also generate flux histos restricted to muon alcoves"
+    if options.agregate_alcoves:
+      print " Muon Alcove histogram files will be agregated into a single file per job as well (_DUNE_MuAlcoves.root)."
+
 
 ###################################################
 #
@@ -452,10 +455,7 @@ if 1>0:	# With ifdh, this just hangs up badly bc if one times out, the program c
             elif s.find("/LBNE/output/CreateAlcoveTrackingOutput False"):
                 alcoves_trackgin_set = True
                 output_dk2nu_set = -1
-                if not options.alcoves:
-                  newmac.write(s);
-                else:
-                  newmac.write("/LBNE/output/CreateAlcoveTrackingOutput True");
+                newmac.write(s);
             elif s.find("/run/beamOn")>=0:
                 if output_dk2nu_set == 2 and options.alcoves and not alcoves_trackgin_set:
                     newmac.write("# muon alcove output controls\n#generates alcovetracks tree in dk2nu.root file\n/LBNE/output/CreateAlcoveTrackingOutput True\n")
@@ -484,7 +484,6 @@ if 1>0:
 
     if ifdh_s.ls(script_filename,0):    #    if os.path.exists(script_filename):
             ifdh_s.rm(script_filename)  #           os.remove(script_filename)
-            
 
     wrapper = open(script_filename, 'w')
     wrapper.write("date\n") #Added -Pierce Weatherly
@@ -493,7 +492,6 @@ if 1>0:
     if(options.interactive):
         on_grid = "false";
 	wrapper.write("source "+g4lbne_setup+" \n\n")
-                
     else:
 	    local_g4lbne_setup = "setups/"+os.path.basename(g4lbne_setup_on_grid)		# was:   local_g4lbne_setup = "setups/"+os.path.basename(g4lbne_setup)  #Changed because xrootd enviornment breaks on grid if included in setup script.
 
@@ -531,7 +529,7 @@ if 1>0:
 
     local_histomaker_macro = "ProductionScripts/makeFluxHistogramsL";
     local_histomaker_alcove_macro = "ProductionScripts/makeFluxHistogramsAlcoveL";
-
+    local_histoagregator_alcove = "ProductionScripts/agregateAlcoveFilesL";
 
     if options.interactive:
 	    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
@@ -540,7 +538,7 @@ if 1>0:
 #                    ppfx_ndhisto_output = "histos_"+file_prefix+"_LBNFND_ppfx_${padded_run_number5}.root";
                     ppfx_ndhisto_output = "histos_"+file_prefix+"_"+detector_histo+"ND_ppfx_${padded_run_number5}.root";
                     wrapper.write("source "+ppfx_setup+"\n\n")
-                    wrapper.write("echo $PWD") #need to figure out where i am usually
+#                    wrapper.write("echo $PWD\n") #need to figure out where i am usually
                     wrapper.write(ppfx_executable+" "+flux_dir+dk2nu_output+" "+ppfx_hadron_dir+ppfx_ndhisto_output+" "+ppfx_xml+"\n\n")
     else:
 	    wrapper.write("ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n\n")
@@ -576,6 +574,7 @@ if 1>0:
     fdhisto_output2 = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD_alcove2.root";
     ndhisto_output3 = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"ND_alcove3.root";
     fdhisto_output3 = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD_alcove3.root";
+    agregate_alc_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"_MuAlcoves.root";
 
     ndglobeshisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"ND_globes_flux.txt";
     fdglobeshisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD_globes_flux.txt";
@@ -612,19 +611,25 @@ if 1>0:
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'FD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=2'+'\n')
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'ND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=3'+'\n')
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'FD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=3'+'\n')
+        if options.agregate_alcoves: # agregate_alc_output
+          wrapper.write("# Agregate Histograms \n")
+          wrapper.write(local_histoagregator_alcove+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' \n')
 
     if options.ppfx_options:
-            wrapper.write("source "+local_ppfx_setup)
-            wrapper.write("  "+local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_ndhisto_output+" "+local_ppfx_xml+"\n")
-            wrapper.write("  "+local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_fdhisto_output+" "+local_ppfx_xml+"\n")
-            
-                          
+            wrapper.write("source "+local_ppfx_setup+"\n")
+            wrapper.write(local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_ndhisto_output+" "+local_ppfx_xml+"\n")	# Updated 20210812  -Pierce Weatherly
+            wrapper.write(local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_fdhisto_output+" "+local_ppfx_xml+"\n")	#Origionally had (" "+local...) for some reason, deleted bc Ian Kotler had problems w/ running ppfx...
 
     wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
 
-    outfiles = temp_dir+ndhisto_output+" "+temp_dir+fdhisto_output+" "+temp_dir+ndfmchisto_output+" "+temp_dir+fdfmchisto_output+" "+temp_dir+ndglobeshisto_output+" "+temp_dir+fdglobeshisto_output+" "
 
     if options.alcoves:
+      if options.agregate_alcoves:
+        wrapper.write("if [ -f "+temp_dir+agregate_alc_output+" ];\n")
+        wrapper.write("then\n")
+        wrapper.write("   ifdh cp -D "+ temp_dir+agregate_alc_output+" "+flux_dir+"/histos/"+"\n")
+        wrapper.write("fi \n")
+      else:
         wrapper.write("if [ -f "+temp_dir+ndhisto_output1+" ];\n")
         wrapper.write("then\n")
         wrapper.write("   ifdh cp -D "+ temp_dir+ndhisto_output1+" "+flux_dir+"/histos/"+"\n")
@@ -686,7 +691,7 @@ if 1>0:
     wrapper.write("then\n")
     wrapper.write("   ifdh cp -D "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+"\n")
     wrapper.write("fi \n")
-    if options.ppfx_options:          
+    if options.ppfx_options:
             wrapper.write("if [ -f "+temp_dir+ppfx_ndhisto_output+" ];\n")
             wrapper.write("then\n")
             wrapper.write("  ifdh cp -D "+ temp_dir+ppfx_ndhisto_output+" "+ppfx_hadron_dir+"\n")
@@ -696,7 +701,6 @@ if 1>0:
             wrapper.write("  ifdh cp -D "+temp_dir+ppfx_fdhisto_output+" "+ppfx_hadron_dir+"\n")
             wrapper.write("fi\n")
 
-    #wrapper.write("ifdh cp -D "+outfiles+" "+flux_dir+"/histos/"+"\n")
 
     wrapper.write("date\n") #Added -Pierce Weatherly
     wrapper.write("echo 'ALL DONE'\n")
@@ -757,14 +761,19 @@ if 1>0:
 #	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:
 #	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 4h --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
-#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --memory 512MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
-	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 7h --memory 1000MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+# 100k potpf probably ok
+	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --memory 512MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+# 100k potpf Good
+#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 7h --memory 1000MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+# 250k potpf Good
+#           jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 10h --memory 1200MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+# 500k pofpf OK
+#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 12h --memory 1200MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+# 1M   pofpf Ok.
+#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 60h --memory 1500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+
 	    if options.xtest:
 		    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 1h --memory 500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 	    print jobsub_command
 	    os.system(jobsub_command)
-
-
     print "DONE"
-    
-  

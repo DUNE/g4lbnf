@@ -56,19 +56,19 @@ bool fexist(const char* file1){
 }  // 1 is exists, otherwise doesn't exist
 
 int fsize(const char* file1){
- int size=0, exist;
- exist = fexist(file1);
- if(exist!=1) {
-  printf("\n File %s doesn't exist\n",file1);
-  return -1;
- }
- streampos begin, end;
- ifstream myfile(file1, ios::binary);
- begin = myfile.tellg();
- myfile.seekg (0, ios::end);
- end = myfile.tellg();
- myfile.close();
- size = end - begin;
+  int size=0, exist;
+  exist = fexist(file1);
+  if(exist!=1) {
+    printf("\n File %s doesn't exist\n",file1);
+   return -1;
+  }
+  streampos begin, end;
+  ifstream myfile(file1, ios::binary);
+  begin = myfile.tellg();
+  myfile.seekg (0, ios::end);
+  end = myfile.tellg();
+  myfile.close();
+  size = end - begin;
   return size;
 }
 
@@ -89,7 +89,7 @@ void dump_readin_blurb(){
 
 //#define PRINT_GOOD_CHECK_INFO
 bool check_if_good_file(const string& opt){
-    string strtmp;
+    std::string strtmp, s_nmf="numu_flux";
     TFile *tmp = TFile::Open( opt.c_str() );  
     if( tmp->IsZombie() ){
 	tmp->Close();
@@ -105,7 +105,8 @@ bool check_if_good_file(const string& opt){
 	TH1 *h1 = (TH1*)key->ReadObj();
         strtmp.assign( h1->GetName() );
 //        printf("\n \t %s ( =?= %s)",strtmp.c_str(), (strtmp.compare("numu_flux_forplots")==0) ? "true":"false" );
-        if( strtmp.compare("numu_flux")!=0 && strtmp.compare("numu_flux_forplots")!=0) continue;
+	if( strtmp.find(s_nmf) == std::string::npos ) continue; // if the string does not contains s_nmf, continue
+        //  if( strtmp.compare("numu_flux")!=0 && strtmp.compare("numu_flux_forplots")!=0) continue; // original code
         else if( h1->Integral() > 0. ){
 	  tmp->Close();
 #ifdef PRINT_GOOD_CHECK_INFO
@@ -131,8 +132,8 @@ int main(int argc, char *argv[]){
   int requirements=0;
   int nfiles=-1, nfilesmax=-1; // nfiles = number of files in file-list, nfilesmax = max number of files to loop over.
   int ifiles=-1; // ifiles = loop number while reading in file. Used as a crosscheck against nfiles
-  double potperfile=250000;
-  double fTotalPOT = potperfile;
+  int potperfile=250000;
+  long fTotalPOT = potperfile;
   double integral_check=0.;
   bool is_good_file = false;
   int ihist=0, ihistmax=0;
@@ -184,8 +185,8 @@ int main(int argc, char *argv[]){
         }
 
         if(opt.compare("--potperfile")==0 || opt.compare("-p")==0 ){
-                potperfile = atof(argv[k+1]);
-                printf("\t Using POT per file: %8.0f\n",potperfile);
+                potperfile = atoi(argv[k+1]);
+                printf("\t Using POT per file: %ld\n",potperfile);
                 requirements++;
         }
         if(opt.compare("--nfiles")==0 || opt.compare("-n")==0 ){
@@ -203,9 +204,9 @@ int main(int argc, char *argv[]){
   printf("\n Creating Output: %s\n\n",outfile); 
   tfout = new TFile(outfile,"recreate");
   TTree *ttout = new TTree("MC_Parameters","Detector Location and POT/file used for generating the MC for these histograms");
-  ttout->Branch("potperfile",&potperfile,"potperfile/D");
+  ttout->Branch("potperfile",&potperfile,"potperfile/I");
   ttout->Branch("nfiles",&nfiles,"nfiles/I");
-  ttout->Branch("total_pot",&fTotalPOT,"total_pot/D");
+  ttout->Branch("total_pot",&fTotalPOT,"total_pot/L");
   /*
   ttout->Branch("det_x",&det_x,"det_x/D");
   ttout->Branch("det_y",&det_y,"det_y/D");
@@ -237,9 +238,9 @@ int main(int argc, char *argv[]){
   while(!is_good_file){
     getline(ilfile,opt_fsize);
     nfiles++;
-    is_good_file = false;
+    is_good_file = false;    
     sscanf(opt_fsize.c_str(), "%s %ld",opt.c_str(),&filesize);
-
+    if(filesize==-1) filesize = fsize(opt.c_str());	// added to let users have more flexibility in making the file-list (don't need file size) for interactive use.
 #ifdef PRINT_FILE_INFO
     printf("\n LINE: %s ",opt_fsize.c_str() );
     printf("\n %ld bytes for file %s \n",filesize ,opt.c_str());
@@ -251,8 +252,12 @@ int main(int argc, char *argv[]){
     }else
         is_good_file = check_if_good_file(opt);
 
+    if(nemptyfiles==nfilesmax){
+        printf("\n Error in search for good files\n\n");
+        return -1;
+    }
 #ifdef PRINT_FILE_INFO
-    printf("  %d files looked at for first good files (%s)\n",nfiles, is_good_file ? "true":"false");
+    printf("  %d files looked at for first good files (%s)\n",nfiles+1, is_good_file ? "true":"false");
 #endif    
   }// done getting first good file
   printf("\n %d Bad Files Skipped. First Good File: %s\n Getting Histos\n\n",nfiles, opt.c_str() );  
@@ -312,7 +317,9 @@ int main(int argc, char *argv[]){
       printf("\n %d ",nfiles);
 #endif
       is_good_file=false;
+      filesize = -1;
       sscanf(opt_fsize.c_str(), "%s %ld",opt.c_str(),&filesize);
+      if(filesize==-1) filesize = fsize(opt.c_str());   // added to let users have more flexibility in making the file-list (don't need file size) for interactive use.
       if(filesize<1){
 	printf("\n\t Empty File size (%ld b) %s\n",filesize,opt.c_str());
 	is_good_file = false;
