@@ -1360,6 +1360,15 @@ std::vector<G4VTrajectory*>& history)
        //equilavent to the particle momentum before the particle decays into 
        //whatever it has to.
        G4ThreeVector momatProd = t->GetParentMomentumAtThisProduction();
+       if(momatProd[2]==0){
+        if(t->GetMomentum(np-2)[2]>1e-100){
+         momatProd = t->GetMomentum(np-2);
+	 }
+	 else{
+	 momatProd = pLast;
+	 }
+	 
+	 }       
        a.pprodpx = momatProd[0]/CLHEP::GeV;
        a.pprodpy = momatProd[1]/CLHEP::GeV;
        a.pprodpz = momatProd[2]/CLHEP::GeV;
