@@ -1859,8 +1859,6 @@ std::vector<G4VTrajectory*>& history)
 	//20191120 -Pierce Weatherly: if user only wants the Nu2Mu related info, most of it has overlap with flux-related info in the decay struct. So, Don't clear it.	// if(!pRunManager->GetMinimizeDk2NuOutputKeepingFlux() && 
 	//					pRunManager->GetMinimizeDk2NuOutputKeepingNu2Mu() ){}
 	//20191120 -Pierce Weatherly: if user only wants the flux-related info, it is in decay. The Nu2Mu-related info is in  tgtexit, ppvx, ppvy, ppvz, nuray
-#define ppfx_data_reduction
-#ifdef ppfx_data_reduction
 	if(pRunManager->GetMinimizeDk2NuOutputKeepingPPFX()){
 		//if(pRunManager->GetRemoveFromDk2NuOutputDecay()) 	pRunManager->SetRemoveFromDk2NuOutputDecay(false);
 		//if(pRunManager->GetRemoveFromDk2NuOutputNuRay()) 	pRunManager->SetRemoveFromDk2NuOutputNuRay(false);
@@ -1887,7 +1885,6 @@ std::vector<G4VTrajectory*>& history)
 		    fDk2Nu->ancestor[kk].imat = "0";
 		}
 	}
-#endif
         if(pRunManager->GetRemoveFromDk2NuOutputDecay()){ // User removes Decay Struct Dk2Nu OUTPUT USER OVERRIDE: Decay Struct Removed from Output by User. Set to dummy values.
 		// Dont clear, just set values to blah
      		fDk2Nu->decay.norig = -9999;
