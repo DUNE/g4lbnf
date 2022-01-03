@@ -1360,15 +1360,12 @@ std::vector<G4VTrajectory*>& history)
        //equilavent to the particle momentum before the particle decays into 
        //whatever it has to.
        G4ThreeVector momatProd = t->GetParentMomentumAtThisProduction();
+       // fix the pprodp issue in the ancestory -Amit Bashyal 20211117
        if(momatProd[2]==0){
-        if(t->GetMomentum(np-2)[2]>1e-100){
-         momatProd = t->GetMomentum(np-2);
-	 }
-	 else{
-	 momatProd = pLast;
-	 }
-	 
-	 }       
+         if(t->GetMomentum(np-2)[2]>1e-100) momatProd = t->GetMomentum(np-2);
+	 else momatProd = pLast;
+       }// end fix    
+
        a.pprodpx = momatProd[0]/CLHEP::GeV;
        a.pprodpy = momatProd[1]/CLHEP::GeV;
        a.pprodpz = momatProd[2]/CLHEP::GeV;
@@ -1859,8 +1856,38 @@ std::vector<G4VTrajectory*>& history)
   if (pRunManager->GetCreateOutput()) fOutTree->Fill();  
   if (pRunManager->GetCreateDk2NuOutput()) {
 	//20191122 -Pierce Weatherly: Retain or Remove Info Options Requested by the User  -----------------------------------------------------------------------------------------------------------------------------------
-	//20191120 -Pierce Weatherly: if user only wants the Nu2Mu related info, most of it has overlap with flux-related info in the decay struct. So, Don't clear it.	// if(!pRunManager->GetMinimizeDk2NuOutputKeepingFlux() && pRunManager->GetMinimizeDk2NuOutputKeepingNu2Mu() ){}
+	//20191120 -Pierce Weatherly: if user only wants the Nu2Mu related info, most of it has overlap with flux-related info in the decay struct. So, Don't clear it.	// if(!pRunManager->GetMinimizeDk2NuOutputKeepingFlux() && 
+	//					pRunManager->GetMinimizeDk2NuOutputKeepingNu2Mu() ){}
 	//20191120 -Pierce Weatherly: if user only wants the flux-related info, it is in decay. The Nu2Mu-related info is in  tgtexit, ppvx, ppvy, ppvz, nuray
+#define ppfx_data_reduction
+#ifdef ppfx_data_reduction
+	if(pRunManager->GetMinimizeDk2NuOutputKeepingPPFX()){
+		//if(pRunManager->GetRemoveFromDk2NuOutputDecay()) 	pRunManager->SetRemoveFromDk2NuOutputDecay(false);
+		//if(pRunManager->GetRemoveFromDk2NuOutputNuRay()) 	pRunManager->SetRemoveFromDk2NuOutputNuRay(false);
+ 		//if(pRunManager->GetRemoveFromDk2NuOutputTgtExit()) 	pRunManager->SetRemoveFromDk2NuOutputTgtExit(false);
+		//if(pRunManager->SetRemoveFromDk2NuOutputAncestor()) 	pRunManager->SetRemoveFromDk2NuOutputAncestor(false);
+		// Retain Decay Info: nimpwt, ntype, vz. Just keep all the decay info for the flux calcs anyway		
+		// Retain NuRay information wgt and E. Don't need px, py, pz
+		if(!pRunManager->GetMinimizeDk2NuOutputKeepingNu2Mu()){ 	// if keep Nu2Mu is false, remove the extra nuray info
+			for(int kk=0; kk < (int) fDk2Nu->nuray.size(); kk++){ 
+				fDk2Nu->nuray[kk].px = -9999.99;
+				fDk2Nu->nuray[kk].py = -9999.99;
+				fDk2Nu->nuray[kk].pz = -9999.99;
+			}
+			// tgtexit info to keep: tpx/y/z, tvx/y/z, and tptype. Only tgen is reset
+			fDk2Nu->tgtexit.tgen = -9999;
+		}
+		// ancestor
+		for(int kk=0; kk < (int) fDk2Nu->ancestor.size(); kk++){
+		    fDk2Nu->ancestor[kk].nucleus = -9999;
+		    fDk2Nu->ancestor[kk].startt = -9999.99;
+		    fDk2Nu->ancestor[kk].polx = -9999.99; 
+		    fDk2Nu->ancestor[kk].poly = -9999.99;
+		    fDk2Nu->ancestor[kk].polz = -9999.99;
+		    fDk2Nu->ancestor[kk].imat = "0";
+		}
+	}
+#endif
         if(pRunManager->GetRemoveFromDk2NuOutputDecay()){ // User removes Decay Struct Dk2Nu OUTPUT USER OVERRIDE: Decay Struct Removed from Output by User. Set to dummy values.
 		// Dont clear, just set values to blah
      		fDk2Nu->decay.norig = -9999;

@@ -54,6 +54,7 @@ protected:
    bool fCreateDk2NuOutput;
    bool fMinimizeDk2NuOutputKeepingFlux; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
    bool fMinimizeDk2NuOutputKeepingNu2Mu; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+   bool fMinimizeDk2NuOutputKeepingPPFX; // 20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux and the PPFX uncertainty calculations
    bool fRemoveFromDk2NuOutputDecay;
    bool fRemoveFromDk2NuOutputNuRay;
    bool fRemoveFromDk2NuOutputAncestor;
@@ -120,6 +121,10 @@ public:
    inline void SetMinimizeDk2NuOutputKeepingFlux(bool t) { fMinimizeDk2NuOutputKeepingFlux = t;}	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
    inline bool GetMinimizeDk2NuOutputKeepingNu2Mu() const { return fMinimizeDk2NuOutputKeepingNu2Mu; } 	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
    inline void SetMinimizeDk2NuOutputKeepingNu2Mu(bool t) { fMinimizeDk2NuOutputKeepingNu2Mu = t;}	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+
+   inline bool GetMinimizeDk2NuOutputKeepingPPFX() const { return fMinimizeDk2NuOutputKeepingPPFX; } 	//20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux & PPFX calculations.
+   inline void SetMinimizeDk2NuOutputKeepingPPFX(bool t) { fMinimizeDk2NuOutputKeepingPPFX = t;}	//20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux & PPFX calculations.
+
 
    inline bool GetRemoveFromDk2NuOutputDecay() const { return fRemoveFromDk2NuOutputDecay; }    //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu
    inline void SetRemoveFromDk2NuOutputDecay(bool t) { fRemoveFromDk2NuOutputDecay = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputKeepingFlux/Nu2Mu

@@ -269,6 +269,18 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   MinimizeDk2NuOutputKeepingNu2Mu->SetDefaultValue(false);
   MinimizeDk2NuOutputKeepingNu2Mu->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+  //20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the PPFX (& flux) calculations.
+  MinimizeDk2NuOutputKeepingPPFX = new G4UIcmdWithABool("/LBNE/output/MinimizeDk2NuOutputKeepingPPFX",this);
+  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("True: Only produce Dk2Nu files with information used to perform PPFX (& flux) calculations.\n");
+  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("False: This command is ignored.\n");
+  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("Can be used simultaneously with /LBNE/output/MinimizeDk2NuOutputKeepingNu2Mu which includes info necessary for Nu2Mu calculations, which also needs information necessary for the PPFX (& flux) calculations.\n");
+  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("Keeps: All Decay, NuRay (wgt & E), and most of TgtExit, & Ancestor info.\n");
+  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("Removes: Traj, vint, vdbl, flagbits by setting values to (-9999)\n");
+  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("Also Removes ppvx, ppvy, ppvz by setting values to (-9999) if /LBNE/output/MinimizeDk2NuOutputKeepingNu2Mu is not set to True\n");
+  MinimizeDk2NuOutputKeepingPPFX->SetParameterName("MinimizeDk2NuOutputKeepingPPFX",true);
+  MinimizeDk2NuOutputKeepingPPFX->SetDefaultValue(false);
+  MinimizeDk2NuOutputKeepingPPFX->AvailableForStates(G4State_PreInit,G4State_Idle);
+
 
   //20191122 -Pierce Weatherly: Add in additional options to selects which structs/objects in Dk2Nu to "turn off" for the output. Only dummy values will be stored in the output, so that additional code doesn't break.
   	// Will Modify MinimizeDk2NuOutputKeepingFlux && MinimizeDk2NuOutputKeepingNu2Mu to use the following options in LBNEAnalysis.cc
@@ -494,6 +506,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         setDk2NuNtupleFile;
    delete 	  MinimizeDk2NuOutputKeepingFlux;  	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
    delete 	  MinimizeDk2NuOutputKeepingNu2Mu;	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+   delete 	  MinimizeDk2NuOutputKeepingPPFX;  	//20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the PPFX & flux calculations.
    delete 	  RemoveFromDk2NuOutputDecay;
    delete 	  RemoveFromDk2NuOutputNuRay;
    delete  	  RemoveFromDk2NuOutputAncestor;
@@ -728,7 +741,7 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    if (command == MinimizeDk2NuOutputKeepingFlux)	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
    {
 	runManager->SetMinimizeDk2NuOutputKeepingFlux(MinimizeDk2NuOutputKeepingFlux->GetNewBoolValue(newValues));
-	if(!runManager->GetMinimizeDk2NuOutputKeepingNu2Mu()){ // if KeepNu2Mu is not true
+	if(!runManager->GetMinimizeDk2NuOutputKeepingNu2Mu() && !runManager->GetMinimizeDk2NuOutputKeepingPPFX() ){ // if KeepNu2Mu is not true AND keep PPFX not true
 		// Set RemoveFromDk2NuOutput***** to false except for Decay
 		if(!runManager->GetRemoveFromDk2NuOutputIsSetForDecay()) runManager->SetRemoveFromDk2NuOutputDecay(false);
 		if(!runManager->GetRemoveFromDk2NuOutputIsSetForNuRay()) runManager->SetRemoveFromDk2NuOutputNuRay(true);
@@ -747,7 +760,10 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
         // Set RemoveFromDk2NuOutput***** to false except for Decay, NuRay, PPVxyz, TgtExit
                 if(!runManager->GetRemoveFromDk2NuOutputIsSetForDecay()) runManager->SetRemoveFromDk2NuOutputDecay(false);
                 if(!runManager->GetRemoveFromDk2NuOutputIsSetForNuRay()) runManager->SetRemoveFromDk2NuOutputNuRay(false);
-                if(!runManager->GetRemoveFromDk2NuOutputIsSetForAncestor()) runManager->SetRemoveFromDk2NuOutputAncestor(true);
+                if(!runManager->GetRemoveFromDk2NuOutputIsSetForAncestor()){  // if ppfx is set (prior to Nu2Mu, keep ancestor)
+		    if(runManager->GetMinimizeDk2NuOutputKeepingPPFX()) runManager->SetRemoveFromDk2NuOutputAncestor(false);
+		    else runManager->SetRemoveFromDk2NuOutputAncestor(true);
+		}
                 if(!runManager->GetRemoveFromDk2NuOutputIsSetForPPVxyz()) runManager->SetRemoveFromDk2NuOutputPPVxyz(false);
                 if(!runManager->GetRemoveFromDk2NuOutputIsSetForTgtExit()) runManager->SetRemoveFromDk2NuOutputTgtExit(false);
                 if(!runManager->GetRemoveFromDk2NuOutputIsSetForTraj()) runManager->SetRemoveFromDk2NuOutputTraj(true);
@@ -756,6 +772,24 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
                 if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint()) runManager->SetRemoveFromDk2NuOutputVdbl(true);
 
    }
+   if (command == MinimizeDk2NuOutputKeepingPPFX)	//20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the PPFX & flux calculations.
+   {
+	runManager->SetMinimizeDk2NuOutputKeepingPPFX(MinimizeDk2NuOutputKeepingPPFX->GetNewBoolValue(newValues));
+		// Set RemoveFromDk2NuOutput***** to false except for nuray, decay, ancestor, and tgtexit
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForDecay()) 	runManager->SetRemoveFromDk2NuOutputDecay(false);
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForNuRay()) 	runManager->SetRemoveFromDk2NuOutputNuRay(false);
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForAncestor()) 	runManager->SetRemoveFromDk2NuOutputAncestor(false);
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForPPVxyz()){ 	// be sure to keep PPVxyz if Nu2Mu is used
+			if(runManager->GetMinimizeDk2NuOutputKeepingNu2Mu()) runManager->SetRemoveFromDk2NuOutputPPVxyz(true);
+			else runManager->SetRemoveFromDk2NuOutputPPVxyz(false);
+		}
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForTgtExit()) 	runManager->SetRemoveFromDk2NuOutputTgtExit(false);
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForTraj()) 	runManager->SetRemoveFromDk2NuOutputTraj(true);
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForFlagbits()) 	runManager->SetRemoveFromDk2NuOutputFlagbits(true);
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint()) 	runManager->SetRemoveFromDk2NuOutputVint(true);
+		if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint()) 	runManager->SetRemoveFromDk2NuOutputVdbl(true);
+   }
+
    if (command == RemoveFromDk2NuOutputDecay)      //20191122 -Pierce Weatherly: Decay Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
    {
         runManager->SetRemoveFromDk2NuOutputDecay(RemoveFromDk2NuOutputDecay->GetNewBoolValue(newValues));

@@ -48,6 +48,7 @@ fCreateOutput(true),
 fCreateDk2NuOutput(false),
 fMinimizeDk2NuOutputKeepingFlux(false),	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
 fMinimizeDk2NuOutputKeepingNu2Mu(false), //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
+fMinimizeDk2NuOutputKeepingPPFX(false),  //20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux & PPFX calculations.
 fRemoveFromDk2NuOutputDecay(false),
 fRemoveFromDk2NuOutputNuRay(false),
 fRemoveFromDk2NuOutputAncestor(false),

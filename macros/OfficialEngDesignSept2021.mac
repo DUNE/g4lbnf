@@ -42,6 +42,18 @@
 # Horn current should be 300 kA for standard operations, not 293 kA
 /LBNE/det/seHornCurrent 300 kA
 
+
+### Tracking plane output controls. See  README_trackingplane.txt
+### The commands below enable the creation of the tracking plane and corresponding output TTree in the dk2nu file. By default they are all set to false
+# Generates Tracking Plane (& ttree in dk2nu file)  upstream of Target &  HornA/1:      				/LBNE/det/UsePreTargetTrackingPlane true
+# False: keep only backscattered particles, true: incident beam protons & backscattered protons (default false):	/LBNE/det/IncludeProtonBeamInPreTargetTracking false  
+# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornA (horn1):        				/LBNE/det/UseHorn1TrackingPlane true
+# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornB (horn2):        				/LBNE/det/UseHorn2TrackingPlane true
+# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornC (horn3):        				/LBNE/det/UseHorn3TrackingPlane true
+# Generates Tracking Plane (& ttree in dk2nu file)  at the upstream end of the decay pipe:        			/LBNE/det/UseDecayPipeTrackingPlane true
+# Generates Tracking Plane (& ttree in dk2nu file)  at the Hadron Monitor						/LBNE/det/UseHaDeSTrackingPlane true
+
+
 # Construct geometry
 /LBNE/det/construct
 
@@ -81,16 +93,12 @@
 # Do not write out old Ntuple file
 /LBNE/output/CreateOutput False
 
+# Generates AlcoveTracks tree in dk2nu.root file:	/LBNE/output/CreateAlcoveTrackingOutput true
+
 # Control output in dk2nu tree (see g4lbnf/README_Dk2Nu_output_mac_options.txt)
 # Only write out the necessairy information for making flux predictions: /LBNE/output/MinimizeDk2NuOutputKeepingFlux True
 # Do not write out a bunch of extra ancestor information, only the information needed for Nu2Mu (also includes Flux info): /LBNE/output/MinimizeDk2NuOutputKeepingNu2Mu True
-
-### muon alcove, other tracking plane output controls
-# Generates AlcoveTracks tree in dk2nu.root file:	/LBNE/output/CreateAlcoveTrackingOutput true
-# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornA (horn1):	/LBNE/output/CreateTrkPlaneH1Output true
-# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornB (horn2):	/LBNE/output/CreateTrkPlaneH2Output true
-# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornC (horn3):	/LBNE/output/CreateTrkPlaneH3Output true
-# Generates Tracking Plane (& ttree in dk2nu file)  at HaDeS (hadron monitor) location:	/LBNE/output/CreateTrkPlaneHaDeSOutput true
+# Keep all information needed for PPFX & Flux calculations: 		/LBNE/output/MinimizeDk2NuOutputKeepingPPFX True
 
 
 # This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
