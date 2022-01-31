@@ -583,7 +583,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 		printf("\n Minimizing Dk2nu Output. Ancestor, Traj, vint, vdbl, and flagbits are all cleared/zeroed.");
 
 		if(pRunManager->GetMinimizeDk2NuOutputKeepingFlux() && !pRunManager->GetMinimizeDk2NuOutputKeepingNu2Mu()){
-		  printf("\n\t Flux-Related Information (Decay) is saved, but Nu2Mu-related Info in \n\t NuRay and TgtExit are cleared && ppvx = ppvy = ppvz = -9999.99");
+		  printf("\n\t Flux-Related Information (Decay) is saved, but Nu2Mu-related Info in \n\t NuRay and TgtExit are cleared && ppvx = ppvy = ppvz = dummy_dbl");
 		  if(pRunManager->GetRemoveFromDk2NuOutputDecay()) // User removes Decay Struct  
 			printf("\n\t\t Dk2Nu OUTPUT USER OVERRIDE: Decay Struct Removed from Output by User. Set to dummy values... \n\t\t ^^^^User may not want to do this. May cause ID10T ERROR resulting in an empty file, and you need the Decay Struct for Flux Calcs...");
 		  if(!pRunManager->GetRemoveFromDk2NuOutputNuRay()) // User Retains NuRay Struct
@@ -1855,96 +1855,97 @@ std::vector<G4VTrajectory*>& history)
 	  //##################################################################################################
   if (pRunManager->GetCreateOutput()) fOutTree->Fill();  
   if (pRunManager->GetCreateDk2NuOutput()) {
+	int dummy_int = -999999;
+   	double dummy_dbl = -999999.;
+	std::string dummy_str = "0";
 	//20191122 -Pierce Weatherly: Retain or Remove Info Options Requested by the User  -----------------------------------------------------------------------------------------------------------------------------------
 	//20191120 -Pierce Weatherly: if user only wants the Nu2Mu related info, most of it has overlap with flux-related info in the decay struct. So, Don't clear it.	// if(!pRunManager->GetMinimizeDk2NuOutputKeepingFlux() && 
 	//					pRunManager->GetMinimizeDk2NuOutputKeepingNu2Mu() ){}
 	//20191120 -Pierce Weatherly: if user only wants the flux-related info, it is in decay. The Nu2Mu-related info is in  tgtexit, ppvx, ppvy, ppvz, nuray
-	if(pRunManager->GetMinimizeDk2NuOutputKeepingPPFX()){
-		//if(pRunManager->GetRemoveFromDk2NuOutputDecay()) 	pRunManager->SetRemoveFromDk2NuOutputDecay(false);
-		//if(pRunManager->GetRemoveFromDk2NuOutputNuRay()) 	pRunManager->SetRemoveFromDk2NuOutputNuRay(false);
- 		//if(pRunManager->GetRemoveFromDk2NuOutputTgtExit()) 	pRunManager->SetRemoveFromDk2NuOutputTgtExit(false);
-		//if(pRunManager->SetRemoveFromDk2NuOutputAncestor()) 	pRunManager->SetRemoveFromDk2NuOutputAncestor(false);
+	if(pRunManager->GetMinimizeDk2NuOutputKeepingPPFX()){	// reduce_ppfx
 		// Retain Decay Info: nimpwt, ntype, vz. Just keep all the decay info for the flux calcs anyway		
 		// Retain NuRay information wgt and E. Don't need px, py, pz
+		// Must retain vdbl and vint since A. Bashal saves ppfx stuff in those vector objects
 		if(!pRunManager->GetMinimizeDk2NuOutputKeepingNu2Mu()){ 	// if keep Nu2Mu is false, remove the extra nuray info
-			for(int kk=0; kk < (int) fDk2Nu->nuray.size(); kk++){ 
-				fDk2Nu->nuray[kk].px = -9999.99;
-				fDk2Nu->nuray[kk].py = -9999.99;
-				fDk2Nu->nuray[kk].pz = -9999.99;
-			}
+				//  Need all Nuray?
+		    for(int kk=0; kk < (int) fDk2Nu->nuray.size(); kk++){ 
+			fDk2Nu->nuray[kk].px = dummy_dbl;  
+			fDk2Nu->nuray[kk].py = dummy_dbl;  
+			fDk2Nu->nuray[kk].pz = dummy_dbl;  
+		    }
 			// tgtexit info to keep: tpx/y/z, tvx/y/z, and tptype. Only tgen is reset
-			fDk2Nu->tgtexit.tgen = -9999;
+		    fDk2Nu->tgtexit.tgen = dummy_int;
 		}
 		// ancestor
 		for(int kk=0; kk < (int) fDk2Nu->ancestor.size(); kk++){
-		    fDk2Nu->ancestor[kk].nucleus = -9999;
-		    fDk2Nu->ancestor[kk].startt = -9999.99;
-		    fDk2Nu->ancestor[kk].polx = -9999.99; 
-		    fDk2Nu->ancestor[kk].poly = -9999.99;
-		    fDk2Nu->ancestor[kk].polz = -9999.99;
-		    fDk2Nu->ancestor[kk].imat = "0";
+		    // fDk2Nu->ancestor[kk].nucleus = dummy_int;  	// Do we actually need this one? Yes, Antoni Aduszkiewicz needs it
+		    fDk2Nu->ancestor[kk].startt = -dummy_dbl;
+		    fDk2Nu->ancestor[kk].polx = dummy_dbl; 
+		    fDk2Nu->ancestor[kk].poly = dummy_dbl;
+		    fDk2Nu->ancestor[kk].polz = dummy_dbl;
+		    // fDk2Nu->ancestor[kk].imat = dummy_str;		// Do we actually need this one?
 		}
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputDecay()){ // User removes Decay Struct Dk2Nu OUTPUT USER OVERRIDE: Decay Struct Removed from Output by User. Set to dummy values.
 		// Dont clear, just set values to blah
-     		fDk2Nu->decay.norig = -9999;
-     		fDk2Nu->decay.ndecay = -9999;
-     		fDk2Nu->decay.ntype= -9999;
-     		fDk2Nu->decay.vx = -9999.99;
-     		fDk2Nu->decay.vy = -9999.99;
-     		fDk2Nu->decay.vz = -9999.99;
-     		fDk2Nu->decay.pdpx = -9999.99;
-     		fDk2Nu->decay.pdpy = -9999.99;
-     		fDk2Nu->decay.pdpz = -9999.99;
-     		fDk2Nu->decay.ppdxdz = -9999.99;
-		fDk2Nu->decay.ppdydz = -9999.99;
-     		fDk2Nu->decay.pppz   = -9999.99;
-     		fDk2Nu->decay.ppenergy = -9999.99;
-     		fDk2Nu->decay.ppmedium = -9999;
-     		fDk2Nu->decay.ptype = -9999;
-		fDk2Nu->decay.muparpx = -9999.99;
-		fDk2Nu->decay.muparpy = -9999.99;
-		fDk2Nu->decay.muparpz = -9999.99;
-		fDk2Nu->decay.mupare = -9999.99;
-		fDk2Nu->decay.necm = -9999.99;
-		fDk2Nu->decay.nimpwt = -9999.99;
+     		fDk2Nu->decay.norig = dummy_int;
+     		fDk2Nu->decay.ndecay = dummy_int;
+     		fDk2Nu->decay.ntype= dummy_int;
+     		fDk2Nu->decay.vx = dummy_dbl;
+     		fDk2Nu->decay.vy = dummy_dbl;
+     		fDk2Nu->decay.vz = dummy_dbl;
+     		fDk2Nu->decay.pdpx = dummy_dbl;
+     		fDk2Nu->decay.pdpy = dummy_dbl;
+     		fDk2Nu->decay.pdpz = dummy_dbl;
+     		fDk2Nu->decay.ppdxdz = dummy_dbl;
+		fDk2Nu->decay.ppdydz = dummy_dbl;
+     		fDk2Nu->decay.pppz   = dummy_dbl;
+     		fDk2Nu->decay.ppenergy = dummy_dbl;
+     		fDk2Nu->decay.ppmedium = dummy_int;
+     		fDk2Nu->decay.ptype = dummy_int;
+		fDk2Nu->decay.muparpx = dummy_dbl;
+		fDk2Nu->decay.muparpy = dummy_dbl;
+		fDk2Nu->decay.muparpz = dummy_dbl;
+		fDk2Nu->decay.mupare = dummy_dbl;
+		fDk2Nu->decay.necm = dummy_dbl;
+		fDk2Nu->decay.nimpwt = dummy_dbl;
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputNuRay()){ // User removes NuRay Struct Dk2Nu OUTPUT USER OVERRIDE: NuRay Struct Removed from Output by User. Set to dummy values.
 		fDk2Nu->nuray.clear();
 		//Probably need to put some dummy info here so that it doesn't break during future read in. By just clearing, the actual structs are not written to the Dk2Nu tree.
-		bsim::NuRay nuray0(-9999.99,-9999.99,-9999.99,-9999.99,-9999.99);		// nuray.px, py, pz, E, wgt		
+		bsim::NuRay nuray0(dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl);		// nuray.px, py, pz, E, wgt		
 		fDk2Nu->nuray.push_back(nuray0);
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputPPVxyz()){ // User removes PPVxyz Vars Dk2Nu OUTPUT USER OVERRIDE: PPVxyz Vars (ppvx, ppvy, ppvz) Removed from Output by User. Set to dummy values.
-		fDk2Nu->ppvx = -9999.99;
-		fDk2Nu->ppvy = -9999.99;
-		fDk2Nu->ppvz = -9999.99;
+		fDk2Nu->ppvx = dummy_dbl;
+		fDk2Nu->ppvy = dummy_dbl;
+		fDk2Nu->ppvz = dummy_dbl;
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputTgtExit()){ // User removes TgtExit Struct Dk2Nu OUTPUT USER OVERRIDE: TgtExit Struct Removed from Output by User. Set to dummy values.
-		bsim::TgtExit tgt0; 	// Doesn't work: = {-9999.99,-9999.99,-9999.99,-9999.99,-9999.99,-9999.99,-9999,-9999}; // tgtexit.tvx, vy, vz, px, py, pz, ptype(int) tgen(int)
-			tgt0.tvx = tgt0.tvy = tgt0.tvz = tgt0.tpx = tgt0.tpy = tgt0.tpz = -9999.99;
-			tgt0.tptype = tgt0.tgen = -9999; 
+		bsim::TgtExit tgt0; 	// Doesn't work: = {dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl,dummy_int,dummy_int}; // tgtexit.tvx, vy, vz, px, py, pz, ptype(int) tgen(int)
+			tgt0.tvx = tgt0.tvy = tgt0.tvz = tgt0.tpx = tgt0.tpy = tgt0.tpz = dummy_dbl;
+			tgt0.tptype = tgt0.tgen = dummy_int; 
 		fDk2Nu->tgtexit = tgt0;
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputAncestor()){ // User Retains Ancestor Struct Dk2Nu OUTPUT USER OVERRIDE: Ancestor Struct Removed from Output by User. Set to dummy values.
 		fDk2Nu->ancestor.clear();
 		// Probably need to put some dummy info here so that it doesn't break during future read in. By just clearing, the actual structs are not written to the Dk2Nu tree.
 		bsim::Ancestor anc0;
-		     	anc0.pdg = anc0.nucleus = -9999; // t->GetPDGNucleus();
-       			anc0.startx = anc0.starty = anc0.startz = anc0.startt = -9999.99; // x1rst[2]/CLHEP::cm;    // t->GetTimeStart(); // ? Units?
-       			anc0.startpx = anc0.startpy = anc0.startpz = -9999.99; 	// p1rst[0]/CLHEP::GeV;
-       			anc0.stoppx = anc0.stoppy = anc0.stoppz = -9999.99;		// pLast[0]/CLHEP::GeV;
-       			anc0.polx = anc0.poly = anc0.polz = -9999.99;		// pol[0];
-	       		anc0.pprodpx = anc0.pprodpy = anc0.pprodpz = -9999.99;		// momatProd[0]/CLHEP::GeV;
-	       		anc0.proc = "0";			// t->GetProcessName();
-	       		anc0.ivol = "0";			// volname; //string
-	       		anc0.imat = "0";			// t->GetMaterialName1rst();
+		     	anc0.pdg = anc0.nucleus = dummy_int; // t->GetPDGNucleus();
+       			anc0.startx = anc0.starty = anc0.startz = anc0.startt = dummy_dbl; // x1rst[2]/CLHEP::cm;    // t->GetTimeStart(); // ? Units?
+       			anc0.startpx = anc0.startpy = anc0.startpz = dummy_dbl; 	// p1rst[0]/CLHEP::GeV;
+       			anc0.stoppx = anc0.stoppy = anc0.stoppz = dummy_dbl;		// pLast[0]/CLHEP::GeV;
+       			anc0.polx = anc0.poly = anc0.polz = dummy_dbl;		// pol[0];
+	       		anc0.pprodpx = anc0.pprodpy = anc0.pprodpz = dummy_dbl;		// momatProd[0]/CLHEP::GeV;
+	       		anc0.proc = dummy_str;			// t->GetProcessName();
+	       		anc0.ivol = dummy_str;			// volname; //string
+	       		anc0.imat = dummy_str;			// t->GetMaterialName1rst();
 	        fDk2Nu->ancestor.push_back(anc0);
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputTraj()){ // User Retains Traj Struct Dk2Nu OUTPUT USER OVERRIDE: Traj Struct Removed from Output by User. Set to dummy values.
         	fDk2Nu->traj.clear();
-		bsim::Traj traj0;	//Doesn't like  = {-9999.99,-9999.99,-9999.99,-9999.99,-9999.99,-9999.99}; // traj.trkx, y, z, trkpx, py, pz
-			traj0.trkx = traj0.trky = traj0.trkz = traj0.trkpx = traj0.trkpy = traj0.trkpz = -9999.99;
+		bsim::Traj traj0;	//Doesn't like  = {dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl}; // traj.trkx, y, z, trkpx, py, pz
+			traj0.trkx = traj0.trky = traj0.trkz = traj0.trkpx = traj0.trkpy = traj0.trkpz = dummy_dbl;
 		fDk2Nu->traj.push_back(traj0);
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputFlagbits()){ // User Retains Bool Flagbits Dk2Nu OUTPUT USER OVERRIDE: Bool Flagbits Removed from Output by User. Set to dummy values.
@@ -1952,11 +1953,11 @@ std::vector<G4VTrajectory*>& history)
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputVint()){ // User Retains Vint Vector Dk2Nu OUTPUT USER OVERRIDE: Vint Vector Removed from Output by User. Set to dummy values.
 		fDk2Nu->vint.clear();
-		fDk2Nu->vint.push_back(-9999);
+		fDk2Nu->vint.push_back(dummy_int);
 	}
         if(pRunManager->GetRemoveFromDk2NuOutputVdbl()){ // User Retains Vdbl Vector Dk2Nu OUTPUT USER OVERRIDE: Vdbl Vector Removed from Output by User. Set to dummy values.
 		fDk2Nu->vdbl.clear();
-		fDk2Nu->vdbl.push_back(-9999.99);
+		fDk2Nu->vdbl.push_back(dummy_dbl);
 	}
 	//end of what was added by -Pierce Weatherly
       fOutTreeDk2Nu->Fill(); 

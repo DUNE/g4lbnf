@@ -37,6 +37,27 @@ def remove_file(myfile):
 #    if myfile.startswith("/pnfs/"):
         os.system("ifdh rm "+myfile)
 
+def ifdh_exists(object):
+        # after the 20220119 dCache update, "if not ifdh_s.ls(mydir,0)" no longer works; it used to returns true if the file exits and false if not.
+        # Now it returns a tuple... given the dCache path is /pnfs/dune/scratch/users/...,
+        #       if the object does not exist, it returns ('/pnfs/dune/scratch/users/...',)
+        #       if the object exists,         it returns ('/dune/scratch/users/...',)
+        # So, check if the returned string contains the '/pnfs' substring
+        tmp_str = str(ifdh_s.ls(object,0))
+        if '/pnfs/' in tmp_str:
+          # print "ifdh_ls has /pnfs/ it does not exist: "+tmp_str
+          return False
+        else:
+          # print "ifdh_ls doesn't have /pnfs/ , it exists: "+tmp_str
+          return True
+
+def make_dir(mydir):
+        tmp_str = "mkdir -p -m 777 "+mydir
+        print "    Creating Directory: "+tmp_str
+        if not ifdh_exists(mydir):
+          os.system(tmp_str)        #os.system("mkdir -p -m 0777 "+mydir)
+        if not ifdh_exists(mydir):      #  ifdh_s.ls(mydir,0):
+          print "    ^^^^ Issue creating directory!!!"
 
 
 ###################################################
@@ -202,8 +223,30 @@ if options.alcoves:
 #
 # Create Directories
 #       Updated 20201710 to use ifdh commands
+#	Updated 20220120	This SHOULD BE "IF NOT ifdh_s.ls(dir,0):" and if it does not exist, it reurns false. 
+#				For some reason, the returned value is alwasy true regardless, 
+#				      so it doesn't work like it used to!!! 20220120 -Pierce
 #
 ###################################################
+
+#First check if top level directories exist:
+is_on_persistent=False
+if "/pnfs/dune/persistent/" in options.output_dir:
+    is_on_persistent=True
+
+
+output_dir_scratch = "/pnfs/dune/scratch/users/"+os.getenv("USER")+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/"
+
+print "  Making top directories: "+output_dir_scratch
+make_dir(output_dir_scratch)
+if is_on_persistent:
+  make_dir(output_dir_scratch.replace("scratch","persistent",1) )
+
+if not ifdh_exists(output_dir_scratch):
+      print "  Top Directory not created?! "+output_dir_scratch
+      sys.exit()
+
+
 
 output_macro_dir = "/pnfs/dune/scratch/users/"+os.getenv("USER")+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/macros/"
 # Change directory where macro is written to in my app_dir. Grid submissison hangs up too easily when writting to PNFS 
@@ -218,7 +261,26 @@ ppfx_hadron_dir = ppfx_flux_dir+"hadron/flux/"
 ppfx_hadron_log = ppfx_flux_dir+"hadron/logfiles/"
 ppfx_imap_dir = ppfx_flux_dir+"imap/flux/"
 ppfx_imap_log = ppfx_flux_dir+"imap/logfiles/"
-print "Creating",output_macro_dir
+
+# the make directory command should be ifdh as well, but I cannot get it to work correctly. -Pierce 2020
+# Make the directories via a function. If they exist, code won't do anything else. Trying to check with ifdh_s.ls isn't working right now like it used to. 20220120 -Pierce Weatherly
+make_dir(output_macro_dir)
+make_dir(output_wrapper_dir)
+make_dir(log_dir)
+make_dir(output_executable_dir)
+#make_dir(flux_dir) #make this in flux_dir+"histos/"
+make_dir(flux_dir+"histos/")
+
+if options.ppfx_options:
+    make_dir(ppfx_hadron_dir)
+    make_dir(ppfx_hadron_log)
+############################################
+#Uncomment the following lines if you want interaction map from ppfx
+############################################
+    #make_dir(ppfx_imap_dir)
+    #make_dir(ppfx_imap_log)
+
+"""print "Creating",output_macro_dir
 if not ifdh_s.ls(output_macro_dir,0):
     os.makedirs(output_macro_dir)
 print "Creating",output_wrapper_dir
@@ -242,6 +304,8 @@ if options.ppfx_options:
   	print "Creating",ppfx_hadron_log
 	if not ifdh_s.ls(ppfx_hadron_log,0):
     	    os.makedirs(ppfx_hadron_log)
+"""
+
 
 """print "Creating",output_macro_dir
 if not os.path.exists(output_macro_dir):
@@ -267,67 +331,79 @@ if options.ppfx_options:
   	print "Creating",ppfx_hadron_log
 	if not os.path.exists(ppfx_hadron_log):
     	    os.makedirs(ppfx_hadron_log)
-"""
 
 ###########################################
 #
 #Uncomment the following lines if you want interaction map from ppfx
 #
 ############################################
-"""     print "Creating",ppfx_imap_dir
-        if not ifdh_s.ls(ppfx_imap_dir,0):      #               if not os.path.exists(ppfx_imap_dir):
-            os.makedirs(ppfx_imap_dir)         #           os.makedirs(ppfx_imap_dir)
-        print "Creating",ppfx_imap_log
-        if not ifdh_s.ls(ppfx_imap_log,0):      #       if not os.path.exists(ppfx_imap_log):
-            os.makedirs(ppfx_imap_log)         #           os.makedirs(ppfx_imap_log)
+        #print "Creating",ppfx_imap_dir
+        #if not ifdh_s.ls(ppfx_imap_dir,0):      #               if not os.path.exists(ppfx_imap_dir):
+        #    os.makedirs(ppfx_imap_dir)         #           os.makedirs(ppfx_imap_dir)
+        #print "Creating",ppfx_imap_log
+        #if not ifdh_s.ls(ppfx_imap_log,0):      #       if not os.path.exists(ppfx_imap_log):
+        #    os.makedirs(ppfx_imap_log)         #           os.makedirs(ppfx_imap_log)
 """
 
-if not ifdh_s.ls(output_macro_dir,0):
+
+
+failed_to_create_directories = False
+if not ifdh_exists(output_macro_dir):
     print "ERROR: could not create macro directory: "+output_macro_dir
-    sys.exit()
+    failed_to_create_directories = True #sys.exit()
 
-if not ifdh_s.ls(output_wrapper_dir,0):
-    print "ERROR: could not create macro directory: "+output_wrapper_dir
-    sys.exit()
+if not ifdh_exists(output_wrapper_dir):
+    print "ERROR: could not create wrapper directory: "+output_wrapper_dir
+    failed_to_create_directories = True #sys.exit()
 
-if not ifdh_s.ls(output_executable_dir,0):
+if not ifdh_exists(output_executable_dir):
     print "ERROR: could not create executable directory: "+output_executable_dir
-    sys.exit()
+    failed_to_create_directories = True #sys.exit()
 
-if not ifdh_s.ls(flux_dir,0):
-    print "ERROR: could not create flux directory: "+flux_dir
-    sys.exit()
-
-if not ifdh_s.ls(log_dir,0):
+if not ifdh_exists(log_dir):
     print "ERROR: could not create log directory: "+log_dir
-    sys.exit()
+    failed_to_create_directories = True #sys.exit()
+
+if not ifdh_exists(flux_dir):
+    print "ERROR: could not create flux directory: "+flux_dir
+    failed_to_create_directories = True #sys.exit()
+
 if options.ppfx_options:
-    if not ifdh_s.ls(ppfx_hadron_dir,0):
-        print "ERROR: could not create macro directory: "+ppfx_hadron_dir
-        sys.exit()
-    if not ifdh_s.ls(ppfx_hadron_log,0):
-        print "ERROR: could not create macro directory: "+ppfx_hadron_log
-        sys.exit()
+    if not ifdh_exists(ppfx_hadron_dir):
+        print "ERROR: could not create ppfx file directory: "+ppfx_hadron_dir
+        failed_to_create_directories = True #sys.exit()
+    if not ifdh_exists(ppfx_hadron_log):
+        print "ERROR: could not create ppfx log directory: "+ppfx_hadron_log
+        failed_to_create_directories = True #sys.exit()
 
 ###########################################
 #
 #Uncomment the following lines if you want interaction map from ppfx
 #
-############################################        
-"""     if not ifdh_s.ls(ppfx_imap_flux,0):             #       if not os.path.exists(ppfx_imap_flux):
+############################################
+"""     if not ifdh_exists(ppfx_imap_flux):             #       if not os.path.exists(ppfx_imap_flux):
                 print "ERROR: could not create flux directory: "+ppfx_imap_flux
         sys.exit()
 
-        if not ifdh_s.ls(ppfx_imap_log,0):              #       if not os.path.exists(ppfx_imap_log):
+        if not ifdh_exists(ppfx_imap_log):              #       if not os.path.exists(ppfx_imap_log):
             print "ERROR: could not create log directory: "+ppfx_imap_log
                 sys.exit()"""
 
+if failed_to_create_directories:
+    sys.exit()
+
+"""#using make_dir(dir) already sets the mode to 777
 os.chmod(output_macro_dir,0777)             #os.chmod(output_macro_dir,0777)
 os.chmod(output_executable_dir,0777)        #os.chmod(output_executable_dir,0777)
 os.chmod(output_wrapper_dir,0777)   #os.chmod(output_wrapper_dir,0777)
 os.chmod(flux_dir,0777)                     #os.chmod(flux_dir,0777)
 os.chmod(flux_dir+"/histos/",0777)  #os.chmod(flux_dir+"/histos/",0777)
 os.chmod(log_dir,0777)                      #os.chmod(log_dir,0777)
+if options.ppfx_options:
+    os.chmod(ppfx_hadron_dir,0777)
+    os.chmod(ppfx_hadron_log,0777)
+
+"""
 
 temp_dir = " "
 if not options.interactive:
@@ -368,7 +444,8 @@ else:
         os.system("tar -czf local_install.tar.gz ProductionScripts CMakeFiles shared_libraries g4lbnf build setups g4lbnfCint_rdict.pcm include locations ppfx" )
 
 executable_file = output_executable_dir+"g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.mode)+".tar.gz"
-if ifdh_s.ls(executable_file,0):                        #if os.path.exists(executable_file):
+
+if ifdh_exists(executable_file):	#if ifdh_s.ls(executable_file,0):                        #if os.path.exists(executable_file):
         ifdh_s.rm(executable_file)                      #       os.remove(executable_file)
 os.system("ifdh cp local_install.tar.gz "+executable_file)      #os.system("cp local_install.tar.gz "+executable_file)
 os.remove("local_install.tar.gz")                       # local, non-pnfs file, fine to use os.remove
@@ -470,7 +547,7 @@ if 1>0:	# With ifdh, this just hangs up badly bc if one times out, the program c
 	print output_str,
 	newmac.close()
 
-      if ifdh_s.ls(copy_macro_filename,0):                        #if os.path.exists(copy_macro_filename):
+      if ifdh_exists(copy_macro_filename):	#	if ifdh_s.ls(copy_macro_filename,0):                        #if os.path.exists(copy_macro_filename):
         ifdh_s.rm(copy_macro_filename)
       os.system("ifdh cp "+new_macro_filename+" "+copy_macro_filename)
       os.remove(new_macro_filename)
@@ -482,7 +559,7 @@ if 1>0:
 
     script_filename = output_wrapper_dir+os.path.basename(macro_template).replace(".mac",".sh")
 
-    if ifdh_s.ls(script_filename,0):    #    if os.path.exists(script_filename):
+    if ifdh_exists(script_filename):	#if ifdh_s.ls(script_filename,0):    #    if os.path.exists(script_filename):
             ifdh_s.rm(script_filename)  #           os.remove(script_filename)
 
     wrapper = open(script_filename, 'w')

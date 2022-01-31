@@ -108,11 +108,31 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
      fParentMomentumAtThisProduction = G4ThreeVector(0.,0.,0.);     
    }
    // Now the tricky bit: Dk2Nu package wants the process name and the nucleus 
-   if (aTrack->GetCreatorProcess() != 0)
-     fProcessName = aTrack->GetCreatorProcess()->GetProcessName();
-   else fProcessName = std::string ("BeamParticle");
+  // if (aTrack->GetCreatorProcess() != 0)     fProcessName = aTrack->GetCreatorProcess()->GetProcessName(); // Original 2014 code
+   if (aTrack->GetCreatorProcess() != 0){ // attempt to get based on: https://geant4-forum.web.cern.ch/t/access-information-about-interaction-nucleus-of-material-in-step/5743
+      fProcessName = aTrack->GetCreatorProcess()->GetProcessName();
+      // added 20220118 -Pierce Weatherly
+      if(fProcessName != "Decay"){
+	auto hadronicProcess = dynamic_cast<const G4HadronicProcess*>( aTrack->GetCreatorProcess() );
+	G4Nucleus nucleus = *(hadronicProcess->GetTargetNucleus());
+	//int isoZ = nucleus.GetZ_asInt();	// 	nucleus.GetIsotope()->GetZ();	// Maybe just use ->GetZ_asint(), ->GetA_asint() from https://apc.u-paris.fr/~franco/g4doxy/html/classG4Nucleus.html
+	//int isoA = nucleus.GetA_asInt();	//	isoZ + nucleus.GetIsotope()->GetN();	// N = A - Z
+	char isoPDG[10]; 	// PDG Nuclear codes are given as 10-digit numbers +- 10LZZZAAAI , where L = # Lambda's in nucleon, I is isomer (excited state) level. 
+				// L, I are probably zero for both of these. See pg 5 of https://pdg.lbl.gov/2019/reviews/rpp2019-rev-monte-carlo-numbering.pdf
+	sprintf(isoPDG,"100%03d%03d0", nucleus.GetZ_asInt(), nucleus.GetA_asInt());	//nucleus.GetIsotope()->GetZ(), nucleus.GetIsotope()->GetZ() + nucleus.GetIsotope()->GetN() );	// isoZ, isoA);
+	fPDGNucleus = atoi(isoPDG);	// fPDGNucleus is a G4int; This works, and the print statement below looks right. Add braces for the BeamParticle part.
+	//std::cerr<<"  Traj Interaction: "<< fProcessName <<" on isotope Z = "<<nucleus.GetZ_asInt() <<" A = "<< nucleus.GetA_asInt() <<" =?= "<<isoPDG <<" ->(atol)-> " << fPDGNucleus << std::endl;
+	//std::cerr<<"                     The GetIsotope values (Z = "<< nucleus.GetIsotope()->GetZ() <<", A = "<< nucleus.GetIsotope()->GetZ() + nucleus.GetIsotope()->GetN()  <<
+	//					"), seem to be non-sensical because we define elements by hand in src/LBNEDetectorConstruction.cc"<<std::endl;
+      }// done trying again to grab isotopic data. This works to grab the correct nucleus from the interactions in compound materials, but there isn't any isotopic data used in src/LBNEDetectorConstruction.cc.
+      else fPDGNucleus = 0;
+   }
+   else{ 
+	fProcessName = std::string ("BeamParticle");
    // Well, that one was indeed easy. The PDG of the target nucleus now..
-   fPDGNucleus = 0;
+   	fPDGNucleus = 0;
+   } // added bracket, otherwise always zero.
+
 //   if ((aTrack->GetCreatorProcess() != 0) && (aTrack->GetCreatorProcess()->GetProcessType() ==  fHadronic)) {
 //      std::cerr << " Hadronic interaction, what do I do to get the nucleus that got hit?!!!" << std::endl;
 //     exit(2);
