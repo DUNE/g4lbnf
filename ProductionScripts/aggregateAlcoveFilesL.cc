@@ -159,6 +159,34 @@ bool check_if_good_file(const string& opt){
 }// end check_if_good_file
 
 
+//---------------------------------------------------
+//---------------------------------------------------
+//
+//	returns string with "proper" xrootd enabled path if reading from PNFS (dCache)
+//
+//---------------------------------------------------
+//---------------------------------------------------
+std::string change_to_xrootd_path(std::string temp){
+//  pnfs access via root streaming is now not OK. Must switch to xrootd. Dec 2021 -Pierce Weatherly
+//  std::string input_flux_dir_fe =  "/pnfs/dune/"+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+//  std::string rootxdstr = "root://fndca1.fnal.gov:1094/pnfs/fnal.gov/usr/dune/";
+//  std::string input_flux_dir =  rootxdstr+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+
+  // pnfs - dCache access via XROOTD logic
+  bool enable_xrootd = true;
+  std::string temp_inputFile = temp;
+  std::string rootxdstr = "root://fndca1.fnal.gov:1094/pnfs/fnal.gov/usr/";
+  std::size_t index = temp_inputFile.find("/pnfs/");
+  if( index == std::string::npos || index != 0) enable_xrootd = false; // cannot find /pnfs/
+  else if(index == 0) enable_xrootd = true; // if the path starts with /pnfs/ , then go ahead and use xrootd.
+  if(enable_xrootd){
+        temp_inputFile.replace(0,6,rootxdstr);
+        printf("\n Replacing string for inputFIle %s\n\t with XROOTD path: %s\n", temp.c_str(), temp_inputFile.c_str() );
+  }else printf("\n Input File not on /pnfs/ (dCache) or is already an appropriate XROOTD URL; File path: %s\n", temp_inputFile.c_str() );
+  return temp_inputFile;
+}
+
+
 
 //--------------------------
 //
@@ -322,12 +350,12 @@ int main(int argc, char* argv[]) {
   printf("\t aggregating Histograms \n");
   //start_convert << start_index;  start_index_string = start_convert.str();  end_convert << start_index + n_files;  end_index_string = end_convert.str();
   
-//  pnfs access via root streaming is now not OK. Must switch to xrootd. June 2020 -Pierce
+//  pnfs access via normal root streaming is now not OK. Must switch to xrootd. June 2020 -Pierce
 //  std::string input_flux_dir =  "/pnfs/dune/"+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
   std::string rootxdstr = "root://fndca1.fnal.gov:1094/pnfs/fnal.gov/usr/dune/";
   std::string input_flux_dir =  rootxdstr+disk+"/users/"+user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/histos/";
   if(force_user_input_filepath){ 
-	input_flux_dir = user_input_filepath;
+	input_flux_dir = change_to_xrootd_path(user_input_filepath);
 	printf("\n Forcing input filename template: %s \n", input_flux_dir.c_str());
   }
   if(on_grid) {
