@@ -40,16 +40,23 @@ def remove_file(myfile):
 def ifdh_exists(object):
         # after the 20220119 dCache update, "if not ifdh_s.ls(mydir,0)" no longer works; it used to returns true if the file exits and false if not.
         # Now it returns a tuple... given the dCache path is /pnfs/dune/scratch/users/...,
-        #       if the object does not exist, it returns ('/pnfs/dune/scratch/users/...',)
+        #       if the object does not exist, it returns ('/pnfs/dune/scratch/users/...',)  if '/pnfs/' in tmp_str: return false
         #       if the object exists,         it returns ('/dune/scratch/users/...',)
         # So, check if the returned string contains the '/pnfs' substring
+        # As of 20220207, this has changed yet again. If it cannot find it, it returns () instead, and if it does, it doesn't delete the pnfs part
         tmp_str = str(ifdh_s.ls(object,0))
-        if '/pnfs/' in tmp_str:
-          # print "ifdh_ls has /pnfs/ it does not exist: "+tmp_str
+
+#       If they change what the stupid 'ifdh ls' returns again, uncomment the print statements, and see if you can determine how to fix the logic in this function.
+#        print  " object: "+object
+#        print  " ifdhls: "+tmp_str
+        if tmp_str == "()":
+#          print " False, ifdh_ls has (), so it does not exist: "
           return False
         else:
-          # print "ifdh_ls doesn't have /pnfs/ , it exists: "+tmp_str
+#          print "  True, ifdh_ls shows object exists: "
           return True
+
+#       if '/pnfs/' in tmp_str:  print " False, ifdh_ls has /pnfs/, so it does not exist: "; return False
 
 def make_dir(mydir):
         tmp_str = "mkdir -p -m 777 "+mydir
@@ -114,9 +121,9 @@ parser.add_option("-P","--ppfx_options",dest="ppfx_options",action="store_true",
 		  help="Create ppfx ntuples parallely with g4lbnf",default=False)
 parser.add_option("-M","--MODE",dest="MODE",help="specify the setup mode for ppfx (REF or OPT)",default="NA")
 parser.add_option("-c","--alcoves",dest="alcoves",action="store_true",help="Option for generating nu flux histos restricted to muon alcoves.",default=False)
-parser.add_option("-C","--agregate_alcoves",dest="agregate_alcoves",action="store_true",
+parser.add_option("-C","--aggregate_alcoves",dest="aggregate_alcoves",action="store_true",
 		  help="Aggregate the 6 histo files for alcoves into a single file.", default=True);
-parser.add_option("-A","--agregate_histos",dest="agregate_histos",action="store_true", # Not enabled yet
+parser.add_option("-A","--aggregate_histos",dest="aggregate_histos",action="store_true", # Not enabled yet
 		  help="Aggregate the 4 histo files for ND,FD normal,fastmc into a single file.", default=False);
 parser.add_option("--no_absorber_gdml",dest="no_inc_absorber_gdml",action="store_true",
                   help="Don't include muon alcove gdml file. Set to false. Program will include MuAlcove GDML arguments in output macro unless --no_muon_alcove_gdml True is explicitly used",
@@ -215,8 +222,8 @@ if options.notuples:
     print "Will only write histogram output -- no ntuples"
 if options.alcoves:
     print "Will also generate flux histos restricted to muon alcoves"
-    if options.agregate_alcoves:
-      print " Muon Alcove histogram files will be agregated into a single file per job as well (_DUNE_MuAlcoves.root)."
+    if options.aggregate_alcoves:
+      print " Muon Alcove histogram files will be aggregated into a single file per job as well (_DUNE_MuAlcoves.root)."
 
 
 ###################################################
@@ -606,7 +613,7 @@ if 1>0:
 
     local_histomaker_macro = "ProductionScripts/makeFluxHistogramsL";
     local_histomaker_alcove_macro = "ProductionScripts/makeFluxHistogramsAlcoveL";
-    local_histoagregator_alcove = "ProductionScripts/agregateAlcoveFilesL";
+    local_histoaggregator_alcove = "ProductionScripts/aggregateAlcoveFilesL";
 
     if options.interactive:
 	    wrapper.write(g4lbne_executable+" --physicslist "+physics_list+" "+new_macro_filename+'\n\n')
@@ -651,7 +658,7 @@ if 1>0:
     fdhisto_output2 = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD_alcove2.root";
     ndhisto_output3 = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"ND_alcove3.root";
     fdhisto_output3 = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD_alcove3.root";
-    agregate_alc_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"_MuAlcoves.root";
+    aggregate_alc_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"_MuAlcoves.root";
 
     ndglobeshisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"ND_globes_flux.txt";
     fdglobeshisto_output = "histos_"+file_prefix+"_${run_number}_"+detector_histo+"FD_globes_flux.txt";
@@ -688,9 +695,9 @@ if 1>0:
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'FD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=2'+'\n')
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'ND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=3'+'\n')
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'FD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=3'+'\n')
-        if options.agregate_alcoves: # agregate_alc_output
-          wrapper.write("# Agregate Histograms \n")
-          wrapper.write(local_histoagregator_alcove+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' \n')
+        if options.aggregate_alcoves: # aggregate_alc_output
+          wrapper.write("# Aggregate Histograms \n")
+          wrapper.write(local_histoaggregator_alcove+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' \n')
 
     if options.ppfx_options:
             wrapper.write("source "+local_ppfx_setup+"\n")
@@ -701,10 +708,10 @@ if 1>0:
 
 
     if options.alcoves:
-      if options.agregate_alcoves:
-        wrapper.write("if [ -f "+temp_dir+agregate_alc_output+" ];\n")
+      if options.aggregate_alcoves:
+        wrapper.write("if [ -f "+temp_dir+aggregate_alc_output+" ];\n")
         wrapper.write("then\n")
-        wrapper.write("   ifdh cp -D "+ temp_dir+agregate_alc_output+" "+flux_dir+"/histos/"+"\n")
+        wrapper.write("   ifdh cp -D "+ temp_dir+aggregate_alc_output+" "+flux_dir+"/histos/"+"\n")
         wrapper.write("fi \n")
       else:
         wrapper.write("if [ -f "+temp_dir+ndhisto_output1+" ];\n")
