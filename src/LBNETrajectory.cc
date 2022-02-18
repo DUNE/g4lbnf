@@ -21,6 +21,11 @@
 #include "G4VProcess.hh"
 #include "G4ProcessType.hh"
 #include "G4HadronicProcess.hh"
+// for "EM" nuclear interactions, as "muonNuclear" Process occurs.
+#include "G4MuonNuclearProcess.hh" 
+#include "G4ElectronNuclearProcess.hh"
+#include "G4PositronNuclearProcess.hh"
+
 
 #include "LBNETrackInformation.hh"
 
@@ -110,28 +115,96 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
    // Now the tricky bit: Dk2Nu package wants the process name and the nucleus 
   // if (aTrack->GetCreatorProcess() != 0)     fProcessName = aTrack->GetCreatorProcess()->GetProcessName(); // Original 2014 code
    if (aTrack->GetCreatorProcess() != 0){ // attempt to get based on: https://geant4-forum.web.cern.ch/t/access-information-about-interaction-nucleus-of-material-in-step/5743
+      char isoPDG[10]; 	// PDG Nuclear codes are given as 10-digit numbers +- 10LZZZAAAI , where L = # Lambda's in nucleon, I is isomer (excited state) level. 
       fProcessName = aTrack->GetCreatorProcess()->GetProcessName();
       // added 20220118 -Pierce Weatherly
       if(fProcessName != "Decay"){
-	auto hadronicProcess = dynamic_cast<const G4HadronicProcess*>( aTrack->GetCreatorProcess() );
-	G4Nucleus nucleus = *(hadronicProcess->GetTargetNucleus());
-	//int isoZ = nucleus.GetZ_asInt();	// 	nucleus.GetIsotope()->GetZ();	// Maybe just use ->GetZ_asint(), ->GetA_asint() from https://apc.u-paris.fr/~franco/g4doxy/html/classG4Nucleus.html
-	//int isoA = nucleus.GetA_asInt();	//	isoZ + nucleus.GetIsotope()->GetN();	// N = A - Z
-	char isoPDG[10]; 	// PDG Nuclear codes are given as 10-digit numbers +- 10LZZZAAAI , where L = # Lambda's in nucleon, I is isomer (excited state) level. 
-				// L, I are probably zero for both of these. See pg 5 of https://pdg.lbl.gov/2019/reviews/rpp2019-rev-monte-carlo-numbering.pdf
-	sprintf(isoPDG,"100%03d%03d0", nucleus.GetZ_asInt(), nucleus.GetA_asInt());	//nucleus.GetIsotope()->GetZ(), nucleus.GetIsotope()->GetZ() + nucleus.GetIsotope()->GetN() );	// isoZ, isoA);
-	fPDGNucleus = atoi(isoPDG);	// fPDGNucleus is a G4int; This works, and the print statement below looks right. Add braces for the BeamParticle part.
+	// 	Does g4lbnf use the CHIPS model at all? Not sure.
+	//	Physics List of Processes is dumped in log file.  Do:	grep "HADRONIC PROCESSES SUMMARY" blah.log
+	//  /cvmfs/larsoft.opensciencegrid.org/products/geant4/v4_10_6_p01c/source/geant4.10.06.p01/examples/extended/hadronic/NeutronSource/include/PhysicsList.hh
+	//	fHadronElastic		G4VPhysicsConstructor*		
+	//	fHadronInelastic	both elastic & inelastic are hadronic processes
+	//	fIonElastic		Ion-(in)elastic still hadronic process type?	duteron is dInelastic/dElastic. 
+	//	fIonInelastic		^^^
+	//	fGammaNuclear		Gamma Nuclear "gamma" 
+	//	fElectromagnetic
+	//	fDecay			Decay doesn't have nucleaon interaction
+	//	fRadioactiveDecay	Decay doesn't have nucleaon interaction
+	//
+	//   EM Lepton-Nuclear Interactions 	Search muonNuclear https://geant4.web.cern.ch/node/146 
+	//    High energy processes with low cross sections are needed for FCC design studies. These processes may be now enabled/disabled on top of any reference Physics List using UI commands:
+	//	/physics_lists/em/SyncRadiation true/false	
+	//	/physics_lists/em/SyncRadiationAll true/false
+	//	/physics_lists/em/GammaNuclear true/false	GammaNuclearPhysics(const G4String& name="gamma"); in GammaNuclearPhysics.hh, 	G4PhotoNuclearProcess(const G4String& processName = "photonNuclear")   in G4PhotoNuclearProcess.hh
+	//								G4PhotoNuclearProcess.hh includes; G4HadronInelasticProcess.hh (G4HadronicProcess)  &  G4PhotoNuclearCrossSection.hh   ("PhotoNuclearXS" & gamma?)
+	//	/physics_lists/em/MuonNuclear true/false	G4MuonNuclearProcess(const G4String& processName ="muonNuclear");	in G4MuonNuclearProcess.hh, "muNuc" in MuNuclearBuilder.hh
+	//	/physics_lists/em/GammaToMuons true/false
+	//	/physics_lists/em/PositronToMuons true/false
+	//	/physics_lists/em/PositronToHadrons true/false
+        if(fProcessName.find("lastic") != std::string::npos || fProcessName == "photonNuclear" || fProcessName == "hFritiofCaptureAtRest" || fProcessName == "muMinusCaptureAtRest" || fProcessName == "hBertiniCaptureAtRest"){ 
+		//  may be incidentElastic or incidentInelastic 
+		//  G4PhotoNuclearProcess.hh: G4PhotoNuclearProcess(const G4String& processName = "photonNuclear")   -> G4HadronInelasticProcess.hh  (G4HadronicProcess)
+		//  G4HadronicAbsorptionFritiof.cc:  G4HadronStoppingProcess("hFritiofCaptureAtRest");  -> G4HadronStoppingProcess.hh -> G4HadronicProcess class. Incidents: anti_He3, anti_alpha, anti_deuteron, anti_proton, anti_triton
+		//  G4MuonMinusCapture.cc:  : G4HadronStoppingProcess ("muMinusCaptureAtRest")  -> G4MuonMinusCapture.hh -> G4HadronStoppingProcess class (which inherits from G4HadronicProcess)
+		//  G4HadronicAbsorptionBertini.cc: 	"hBertiniCaptureAtRest"	-> G4HadronicAbsorptionBertini is G4HadronStoppingProcess class, etc.  Incidents: kaon- pi- (and Sigma-)
+  	    auto hadronicProcess = dynamic_cast<const G4HadronicProcess*>( aTrack->GetCreatorProcess() );
+	    G4Nucleus nucleus = *(hadronicProcess->GetTargetNucleus());
+	    //int isoZ = nucleus.GetZ_asInt();	// 	nucleus.GetIsotope()->GetZ();	// Maybe just use ->GetZ_asint(), ->GetA_asint() from https://apc.u-paris.fr/~franco/g4doxy/html/classG4Nucleus.html
+	    //int isoA = nucleus.GetA_asInt();	//	isoZ + nucleus.GetIsotope()->GetN();	// N = A - Z
+	  	//  L, I are probably zero for both of these. See pg 5 of https://pdg.lbl.gov/2019/reviews/rpp2019-rev-monte-carlo-numbering.pdf
+	    sprintf(isoPDG,"100%03d%03d0", nucleus.GetZ_asInt(), nucleus.GetA_asInt());	//nucleus.GetIsotope()->GetZ(), nucleus.GetIsotope()->GetZ() + nucleus.GetIsotope()->GetN() );	// isoZ, isoA);
+	    fPDGNucleus = atoi(isoPDG);	// fPDGNucleus is a G4int; This works, and the print statement below looks right. Add braces for the BeamParticle part.
+	    	//  I could change the sign for "photonNuclear" to track it, but maybe not worthwhile.
+            if(fProcessName == "photonNuclear") fPDGNucleus = -fPDGNucleus;  // I'm storing them as a negative value to flag the end user that it's an EM process, not a hadronic-ish process
+        }
+        else if(fProcessName == "muonNuclear" ){  // "muonNuclear" breaks, bc it's not a G4HadronicProcess
+			//	both mu+ & mu- are muonNuclear.  G4MuonNuclearProcess.hh	https://apc.u-paris.fr/~franco/g4doxy4.10/html/_g4_muon_nuclear_process_8hh_source.html	
+			//		https://indico.cern.ch/event/11643/contributions/68652/attachments/53474/76897/Muon-nuclear.pdf
+          auto muonNuclearProcess = dynamic_cast<const G4MuonNuclearProcess*>( aTrack->GetCreatorProcess() ); // G4MuonNuclearProcess.hh includes G4HadronicProcess.hh, which has the G4Nucleus.hh include.
+          G4Nucleus nucleus = *(muonNuclearProcess->GetTargetNucleus());
+          sprintf(isoPDG,"100%03d%03d0", nucleus.GetZ_asInt(), nucleus.GetA_asInt());
+          fPDGNucleus = -atoi(isoPDG); // I'm storing them as a negative value to flag the end user that it's an EM process, not a hadronic process
+        }
+        else if(fProcessName == "electronNuclear"){  // G4ElectronNuclearProcess.hh
+          auto electronNuclearProcess = dynamic_cast<const G4ElectronNuclearProcess*>( aTrack->GetCreatorProcess() ); // G4ElectronNuclearProcess.hh -> G4HadronInelasticProcess.hh -> G4HadronicProcess.hh -> G4Nucleus.hh
+          G4Nucleus nucleus = *(electronNuclearProcess->GetTargetNucleus());
+          sprintf(isoPDG,"100%03d%03d0", nucleus.GetZ_asInt(), nucleus.GetA_asInt());
+          fPDGNucleus = -atoi(isoPDG); // I'm storing them as a negative value to flag the end user that it's an EM process, not a hadronic process
+        }
+        else if(fProcessName == "positronNuclear"){  // G4PositronNuclearProcess.hh
+          auto positronNuclearProcess = dynamic_cast<const G4PositronNuclearProcess*>( aTrack->GetCreatorProcess() ); // G4PositronNuclearProcess.hh -> G4HadronInelasticProcess.hh -> G4HadronicProcess.hh -> G4Nucleus.hh
+          G4Nucleus nucleus = *(positronNuclearProcess->GetTargetNucleus());
+          sprintf(isoPDG,"100%03d%03d0", nucleus.GetZ_asInt(), nucleus.GetA_asInt());
+          fPDGNucleus = -atoi(isoPDG); // I'm storing them as a negative value to flag the end user that it's an EM process, not a hadronic process
+        }
+	// catch-alls
+        else if(fProcessName == "gamma" || fProcessName == "PhotoNuclearXS"){ //	|| fProcessName == "photonNuclear" removed since it can be taken care of above
+		// would this even produce downstream neutrinos?  Doesn't seem to happen 
+		fPDGNucleus=-1000220220; // gamma pdg value is 22, so this will show up on the Element vs Isotopa plot if I use: fabs(ancestor[ii].nucleon)
+		// If anyone else wishes to figure out how to pull a G4Nucleus out of a G4VCrossSectionDataSet class, feel free.
+		// /cvmfs/larsoft.opensciencegrid.org/products/geant4/v4_10_6_p01c/source/geant4.10.06.p01/source/processes/hadronic/cross_sections/src/G4PhotoNuclearCrossSection.cc
+		// /cvmfs/larsoft.opensciencegrid.org/products/geant4/v4_10_6_p01c/source/geant4.10.06.p01/source/processes/hadronic/cross_sections/include/G4PhotoNuclearCrossSection.hh
+        }
+        else if(fProcessName == "nCapture" || fProcessName == "nKiller"){ //	n capture (or kill) won't make neutrino, but use as a catch against segfaults.
+		fPDGNucleus=1000210120; // a pdg value is 2112, so this will show up on the Element vs Isotopa plot as unphysical 21, 12
+		if(fProcessName == "nKiller") fPDGNucleus = -fPDGNucleus; // not technically hadronic?
+	}	
+        // otherwise, if we don't know, just store as some dummy value and figure out later
+        else 	  fPDGNucleus= -1000000010; // if not hadronic, leptonic, & not decay
+        
 	//std::cerr<<"  Traj Interaction: "<< fProcessName <<" on isotope Z = "<<nucleus.GetZ_asInt() <<" A = "<< nucleus.GetA_asInt() <<" =?= "<<isoPDG <<" ->(atol)-> " << fPDGNucleus << std::endl;
 	//std::cerr<<"                     The GetIsotope values (Z = "<< nucleus.GetIsotope()->GetZ() <<", A = "<< nucleus.GetIsotope()->GetZ() + nucleus.GetIsotope()->GetN()  <<
 	//					"), seem to be non-sensical because we define elements by hand in src/LBNEDetectorConstruction.cc"<<std::endl;
       }// done trying again to grab isotopic data. This works to grab the correct nucleus from the interactions in compound materials, but there isn't any isotopic data used in src/LBNEDetectorConstruction.cc.
-      else fPDGNucleus = 0;
+      else fPDGNucleus = 1000000000; // decay
    }
    else{ 
 	fProcessName = std::string ("BeamParticle");
    // Well, that one was indeed easy. The PDG of the target nucleus now..
    	fPDGNucleus = 0;
    } // added bracket, otherwise always zero.
+
+
 
 //   if ((aTrack->GetCreatorProcess() != 0) && (aTrack->GetCreatorProcess()->GetProcessType() ==  fHadronic)) {
 //      std::cerr << " Hadronic interaction, what do I do to get the nucleus that got hit?!!!" << std::endl;
