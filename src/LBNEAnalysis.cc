@@ -51,6 +51,8 @@
 
 using namespace std;
 
+// #define HORN3C_INCLUDED_FOR_PPFX // to include horn3/C into ppfx
+
 LBNEAnalysis* LBNEAnalysis::instance = 0;
 
 //------------------------------------------------------------------------------------
@@ -734,9 +736,13 @@ void LBNEAnalysis::fillDkMeta() {
   for(G4int ii=0;ii<nVolAbs;ii++){
     VolAbsName.push_back(name_vol[ii]);
   }
+# ifdef HORN3C_INCLUDED_FOR_PPFX
+  VolAbsName.push_back(std::string("PHorn3IC"));   //Add PHorn3IC to end of vector; also make loops below dynamic. 20220210 -Pierce Weatherly.
+# endif
+
 //  char namevar[50];
-  for(int ii=0; ii<nVolAbs; ii++){
-    for(int jj=0; jj<nGenAbs; jj++){
+  for(int ii=0; ii< (int) VolAbsName.size(); ii++){  // Old   for(int ii=0; ii<nVolAbs; ii++){
+    for(int jj=0; jj < (int) GenAbsName.size(); jj++){  // old    for(int jj=0; jj<nGenAbs; jj++){
 //      sprintf(namevar,"Material_%s_%s",VolAbsName[ii].c_str(),GenAbsName[jj].c_str());
 //      VolVdblName.push_back(G4String(namevar));
 //       recoding this in C++, potential overwrite with fix C-style arrays. 
@@ -745,6 +751,7 @@ void LBNEAnalysis::fillDkMeta() {
 	 VolVdblName.push_back(nameVarStr); 
     }
   }
+
   nVdblTot = int(VolVdblName.size());
   
   //For vint branch
@@ -1299,8 +1306,9 @@ std::vector<G4VTrajectory*>& history)
     
      std::vector<G4String> Horn1ICList = aPlacementHandler->GetHorn1ICList();
      std::vector<G4String>Horn2ICList = aPlacementHandler->GetHorn2ICList();     
-     //std::vector<G4String>Horn3ICList = aPlacementHandler->GetHorn3ICList();
-
+# ifdef HORN3C_INCLUDED_FOR_PPFX
+     std::vector<G4String>Horn3ICList = aPlacementHandler->GetHorn3ICList();
+# endif
      while (trackIDTmp > 0) {
        numAncestors++;
        trackIDTmp = tmpTraj->GetParentID();
@@ -1380,12 +1388,13 @@ std::vector<G4VTrajectory*>& history)
         if(volname==Horn1ICList.at(j))volname="Horn1IC";
        }
        for(size_t j = 0;j!=Horn2ICList.size();j++){
-       if(volname==Horn2ICList.at(j))volname="Horn2IC";
+        if(volname==Horn2ICList.at(j))volname="Horn2IC";
        }
-       //for(size_t j = 0;j!=Horn3ICList.size();j++){
-       //if(volname==Horn3ICList.at(j))volname="Horn3IC";
-       //}
-       
+# ifdef HORN3C_INCLUDED_FOR_PPFX
+       for(size_t j = 0;j!=Horn3ICList.size();j++){
+       	if(volname==Horn3ICList.at(j))volname="Horn3IC";
+       }
+# endif       
        //if(volname=="TargetNoSplitSegmentLeft"||volname=="TargetNoSplitSegmentRight")volname="TargetNoSplitSegment"; 
        //below changes are made because of the naming convention in the ppfx-ral
         if(volname=="TargetUpstrDownstrSegmentRight"||volname=="TargetUpstrDownstrSegmentLeft"||volname=="RAL-Target"){
@@ -1418,7 +1427,7 @@ std::vector<G4VTrajectory*>& history)
         for(int ii = 0;ii<Nanc;ii++){
           dist_IC1[ii] = -1*fact_Al;
           dist_IC2[ii] = -1*fact_Al;
-	  //dist_IC3[ii] = -1*fact_Al;
+	  dist_IC3[ii] = -1*fact_Al;  // turn back on 20220210 -Pierce Weatherly
 	  
           dist_DPIP[ii] = -1*fact_steel316;
           dist_DVOL[ii] = -1*fact_helium;
@@ -1429,7 +1438,7 @@ std::vector<G4VTrajectory*>& history)
 	  for(int ii = 0;ii<Nanc;ii++){
           dist_IC1[ii] = 0;
           dist_IC2[ii] = 0;
-	  //dist_IC3[ii] = 0;
+	  dist_IC3[ii] = 0;  // turn back on 20220210 -Pierce Weatherly
 
           dist_DPIP[ii] =0;
           dist_DVOL[ii] = 0;
@@ -1439,40 +1448,42 @@ std::vector<G4VTrajectory*>& history)
 
        LBNETrajectory* temp_traj;
        //we need two different kinds of initializations of these things
-	//for (size_t ii = 0;ii<std::min(size_t(3),trajs.size());++ii){ //This basically gives parent at 0, greatgranparent at 1 and so on.
-	for(int ii = 1; ii<4;ii++){
-	if(history.size()-ii<1)continue;
-	temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(ii)); //parsing in the distance travelled info
+        //for (size_t ii = 0;ii<std::min(size_t(3),trajs.size());++ii){ //This basically gives parent at 0, greatgranparent at 1 and so on.
+       for(int ii = 1; ii<4;ii++){
+         if(history.size()-ii<1)continue;
+         temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(ii)); //parsing in the distance travelled info
 
-	double horn1IC = 0;
-	double horn2IC = 0;
-	//double horn3IC = 0;
-	//implementation...yeah!!
-	for(size_t i = 0;i != Horn1ICList.size();i++)horn1IC += GetDistanceInVolume(temp_traj,Horn1ICList.at(i));
-	for(size_t i = 0;i != Horn2ICList.size();i++)horn2IC += GetDistanceInVolume(temp_traj,Horn2ICList.at(i));
-	//for(size_t i = 0;i != Horn3ICList.size();i++)horn3IC += GetDistanceInVolume(temp_traj,Horn3ICList.at(i));
+         double horn1IC = 0;
+         double horn2IC = 0;
+        //implementation...yeah!!
+         for(size_t i = 0;i != Horn1ICList.size();i++)horn1IC += GetDistanceInVolume(temp_traj,Horn1ICList.at(i));
+         for(size_t i = 0;i != Horn2ICList.size();i++)horn2IC += GetDistanceInVolume(temp_traj,Horn2ICList.at(i));
+        //std::cout<<"Total IC1 and IC2 distance "<<horn1IC/fact_Al<<"   "<<horn2IC/fact_Al<<std::endl;
 
-	//std::cout<<"Total IC1 and IC2 distance "<<horn1IC/fact_Al<<"   "<<horn2IC/fact_Al<<std::endl;
-	
-	if(horn1IC != 0.)dist_IC1[ii]=horn1IC/fact_Al;
-	
-	if(horn2IC != 0.)dist_IC2[ii]=horn2IC/fact_Al;
+         if(horn1IC != 0.)dist_IC1[ii]=horn1IC/fact_Al;
+         if(horn2IC != 0.)dist_IC2[ii]=horn2IC/fact_Al;
 
-	//if(horn3IC != 0.)dist_IC3[ii]=horn3IC/fact_Al;
+         dist_DPIP[ii] = GetDistanceInVolume(temp_traj,"DecayPipeWall")/fact_steel316;
+         dist_DVOL[ii] = GetDistanceInVolume(temp_traj,"DecayPipeVolume")/fact_helium;
+# ifdef HORN3C_INCLUDED_FOR_PPFX
+         double horn3IC = 0;
+         for(size_t i = 0;i != Horn3ICList.size();i++)horn3IC += GetDistanceInVolume(temp_traj,Horn3ICList.at(i)); // turn back on 20220210 -Pierce Weatherly
+         if(horn3IC != 0.)dist_IC3[ii]=horn3IC/fact_Al;  // turn back on 20220210 -Pierce Weatherly
+# endif
 
-   	 dist_DPIP[ii] = GetDistanceInVolume(temp_traj,"DecayPipeWall")/fact_steel316;
-    	 dist_DVOL[ii] = GetDistanceInVolume(temp_traj,"DecayPipeVolume")/fact_helium;
-	 
-    }
-	
-	for(int ii=0;ii<3;ii++){
-		fDk2Nu->vdbl.push_back(dist_IC1[ii]); 					
-		fDk2Nu->vdbl.push_back(dist_IC2[ii]); 
-		//fDk2Nu->vdbl.push_back(dist_IC3[ii]);
-		
-		fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
-		fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
-	}	 	 
+       }// end for loop
+
+        for(int ii=0;ii<3;ii++){
+                fDk2Nu->vdbl.push_back(dist_IC1[ii]);
+                fDk2Nu->vdbl.push_back(dist_IC2[ii]);
+                //fDk2Nu->vdbl.push_back(dist_IC3[ii]); // tack on to the end below
+                fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
+                fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
+        }
+
+# ifdef HORN3C_INCLUDED_FOR_PPFX
+        for(int ii=0;ii<3;ii++)  fDk2Nu->vdbl.push_back(dist_IC3[ii]);
+#endif
 
 	
 	//if(dist_DVOL[ii] != 0)std::cout<<dist_DVOL[ii]<<" and level is "<<ii<<std::endl;
