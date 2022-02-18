@@ -117,13 +117,14 @@ parser.add_option("-v", "--interactive", dest="interactive",action="store_true",
 parser.add_option("-s","--osg",dest="osg",action="store_true",help="Option to run on OSG.  Does not work yet", default=False)
 parser.add_option("-t", "--notuples", dest="notuples",action="store_true",help="Don't write ntuple output",default=False)
 parser.add_option("-e","--test",dest="xtest",action="store_true",help="Option for running a test job.  Runs a little quicker",default=False)
+parser.add_option("-E","--test_script",dest="test_script",action="store_true",help="Option for testing python script w/out sending to jobs grid.",default=False)
 parser.add_option("-P","--ppfx_options",dest="ppfx_options",action="store_true",
 		  help="Create ppfx ntuples parallely with g4lbnf",default=False)
 parser.add_option("-M","--MODE",dest="MODE",help="specify the setup mode for ppfx (REF or OPT)",default="NA")
 parser.add_option("-c","--alcoves",dest="alcoves",action="store_true",help="Option for generating nu flux histos restricted to muon alcoves.",default=False)
 parser.add_option("-C","--aggregate_alcoves",dest="aggregate_alcoves",action="store_true",
 		  help="Aggregate the 6 histo files for alcoves into a single file.", default=True);
-parser.add_option("-A","--aggregate_histos",dest="aggregate_histos",action="store_true", # Not enabled yet
+parser.add_option("-A","--aggregate_histos",dest="aggregate_histos",action="store_true", 
 		  help="Aggregate the 4 histo files for ND,FD normal,fastmc into a single file.", default=False);
 parser.add_option("--no_absorber_gdml",dest="no_inc_absorber_gdml",action="store_true",
                   help="Don't include muon alcove gdml file. Set to false. Program will include MuAlcove GDML arguments in output macro unless --no_muon_alcove_gdml True is explicitly used",
@@ -218,6 +219,8 @@ print "Using the g4lbne installed at",options.g4lbne_dir
 print "Each job will have",options.n_events,"protons on target."
 print "Using macro template:",macro_template
 print "Output will be written to:",options.output_dir
+if options.test_script:
+  print "<<<Testing python script w/out sending to jobs grid.>>>"
 if options.notuples:
     print "Will only write histogram output -- no ntuples"
 if options.alcoves:
@@ -352,7 +355,7 @@ if options.ppfx_options:
         #    os.makedirs(ppfx_imap_log)         #           os.makedirs(ppfx_imap_log)
 """
 
-
+print "Confirming existance of output directories on dCache. Please wait..."
 
 failed_to_create_directories = False
 if not ifdh_exists(output_macro_dir):
@@ -411,10 +414,11 @@ if options.ppfx_options:
     os.chmod(ppfx_hadron_log,0777)
 
 """
+print "Existance of output directories on dCache confirmed."
 
 temp_dir = " "
 if not options.interactive:
-    temp_dir = "$_CONDOR_SCRATCH_DIR/"
+    temp_dir = "$_CONDOR_SCRATCH_DIR/" # this is mass-storage on grid. Not the same as the local directory on-grid where the code executes
 
 
 ###################################################
@@ -451,12 +455,16 @@ else:
         os.system("tar -czf local_install.tar.gz ProductionScripts CMakeFiles shared_libraries g4lbnf build setups g4lbnfCint_rdict.pcm include locations ppfx" )
 
 executable_file = output_executable_dir+"g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.mode)+".tar.gz"
-
+print "\nCreating Executable Tarball "+executable_file
 if ifdh_exists(executable_file):	#if ifdh_s.ls(executable_file,0):                        #if os.path.exists(executable_file):
         ifdh_s.rm(executable_file)                      #       os.remove(executable_file)
 os.system("ifdh cp local_install.tar.gz "+executable_file)      #os.system("cp local_install.tar.gz "+executable_file)
 os.remove("local_install.tar.gz")                       # local, non-pnfs file, fine to use os.remove
 os.remove(g4lbne_setup_on_grid)	# Can I remove the file? -Pi
+if ifdh_exists(executable_file):
+  print "  Confirmed tarball executable is on dCache."
+else:
+  print "  WARNING!!! Failure to copy tarball executable to dCache."
 
 
 ###################################################
@@ -466,7 +474,7 @@ os.remove(g4lbne_setup_on_grid)	# Can I remove the file? -Pi
 ###################################################
 file_prefix = "g4lbne_"+version+"_"+physics_list+"_"+options.macro+"_"+str(options.mode)
 detector_histo = "DUNE" # "LBNE"  # For the histos
-print ' Making macro template file: ',
+print "\nMaking macro template file: "
 if 1>0:	# With ifdh, this just hangs up badly bc if one times out, the program crashes/exits
 #for i in range(int(options.first_job),int(options.last_job)+1):
 #    if 1>0:	# With ifdh, this just hangs up badly bc if one times out, the program crashes/exits
@@ -483,7 +491,7 @@ if 1>0:	# With ifdh, this just hangs up badly bc if one times out, the program c
       copy_macro_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac","_template.mac")
         #if file exists, zero (success) is returned, otherwise, one (failure) is returned:
       #if os.system("(ifdh ls "+new_macro_filename+" 0)>/dev/null 2>&1"):  #Dont use the python ifdh for this, bc too much output: if ifdh_s.ls(new_macro_filename,0):
-      print '   Create '+new_macro_filename
+      print '  Create '+new_macro_filename
       if os.path.exists(new_macro_filename):
         os.remove(new_macro_filename)
       if not os.path.exists(new_macro_filename):
@@ -550,24 +558,41 @@ if 1>0:	# With ifdh, this just hangs up badly bc if one times out, the program c
         if not horn_current_set:
             print "ERROR: The macro "+macro_template+" does set the horn current; please add a line such as /LBNE/det/seHornCurrent 300 kA to your macro template" #200 -> 300 kA 20200227 -Pierce Weatherly
             sys.exit()
-        output_str = ' '+str(i)
-	print output_str,
+        #output_str = ' '+str(i)
+	#print output_str
 	newmac.close()
 
       if ifdh_exists(copy_macro_filename):	#	if ifdh_s.ls(copy_macro_filename,0):                        #if os.path.exists(copy_macro_filename):
         ifdh_s.rm(copy_macro_filename)
       os.system("ifdh cp "+new_macro_filename+" "+copy_macro_filename)
       os.remove(new_macro_filename)
+      if ifdh_exists(copy_macro_filename):
+        print "  Confirmed macro is on dCache."
+      else:
+        print "  WARNING!!! Failure to copy macro to dCache."
+
 # Done making macro files
 print 'Done with macro files'
 
-# Write the script that will run on the grid
+# ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+# 		Write the script that will run on the grid
+# ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+
 if 1>0:
+    # switch to making local script, then copy to dcache with ifdh
+    dcache_script_filename = output_wrapper_dir+os.path.basename(macro_template).replace(".mac",".sh")
+    script_filename = os.path.basename(macro_template).replace(".mac",".sh") # output_wrapper_dir+os.path.basename(macro_template).replace(".mac",".sh")
 
-    script_filename = output_wrapper_dir+os.path.basename(macro_template).replace(".mac",".sh")
-
-    if ifdh_exists(script_filename):	#if ifdh_s.ls(script_filename,0):    #    if os.path.exists(script_filename):
+    """if ifdh_exists(script_filename):	#if ifdh_s.ls(script_filename,0):    #    if os.path.exists(script_filename):
             ifdh_s.rm(script_filename)  #           os.remove(script_filename)
+    """
+    print "\nCreating Script: "+script_filename+"\n"
+    # Remove script on dcache if it exits
+    if ifdh_exists(dcache_script_filename):	#if ifdh_s.ls(script_filename,0):    #    if os.path.exists(script_filename):
+            ifdh_s.rm(dcache_script_filename)  #           os.remove(script_filename)
+    # Remove local version of script if it exists
+    if os.path.exists(script_filename):
+            os.remove(script_filename)
 
     wrapper = open(script_filename, 'w')
     wrapper.write("date\n") #Added -Pierce Weatherly
@@ -581,17 +606,47 @@ if 1>0:
 
             local_ppfx_setup = "ppfx/"+os.path.basename(ppfx_setup)
 	    local_tar_path = "$_CONDOR_SCRATCH_DIR/"+os.path.basename(executable_file)
+	    wrapper.write("echo Source Setups:\n")
 	    wrapper.write("source /cvmfs/fermilab.opensciencegrid.org/products/common/etc/setups \n\n")
+	    wrapper.write("echo ^^^Setup Complete\n")
 
+	    wrapper.write("echo Setup ifdh:\n")
 	    wrapper.write("setup ifdhc \n\n")
-	    wrapper.write("ifdh cp "+ executable_file+" "+local_tar_path+" \n\n")
-	    wrapper.write("tar -xvzf "+ local_tar_path+" \n\n")
+	    wrapper.write("echo ^^^ifdh setup Complete\n")
+            # move test to here
+	    if options.xtest:
+		    #wrapper.write('os.environ["IFDH_GRIDFTP_EXTRA"]="-st 10" \n\n')   # waits only 10 seconds 
+		    #wrapper.write('os.environ["IFDH_CP_MAXRETRIES"]="2" \n\n')
+		    wrapper.write('os.environ["IFDH_GRIDFTP_EXTRA"]="-st 10" \n\n')   # waits only 10 seconds 
+		    wrapper.write('os.environ["IFDH_CP_MAXRETRIES"]="1" \n\n')
+
+	    wrapper.write("echo Look for Executable Tarball and Copy \n")
+            wrapper.write("date\n") #Added -Pierce Weatherly
+            wrapper.write("if ifdh ls "+executable_file+"; then\n")
+	    wrapper.write("  ifdh cp "+ executable_file+" "+local_tar_path+" \n")
+	    wrapper.write("  echo Executable Tarball Copy Complete \n")
+	    wrapper.write("else\n")
+	    wrapper.write("  echo Executable Tarball not found on dCache\n")
+	    wrapper.write("  exit 3\n")
+	    wrapper.write("fi\n")
+
+	#vDebuging
+            wrapper.write("echo Condor Dir Contents:\nls -lrt $_CONDOR_SCRATCH_DIR\necho Local Dir Contents:\nls -ltr\n")
+#            wrapper.write("exit 1\n") # return or exit?
+	#^Debuging
+
+            wrapper.write("date\n") #Added -Pierce Weatherly
+            wrapper.write("if [ -f "+ local_tar_path +" ];\n")
+            wrapper.write("then\n")
+	    wrapper.write("  tar -xvzf "+ local_tar_path+" \n")
+            wrapper.write("else \n")
+            wrapper.write("  echo Executable Tarball did not copy \n")
+            wrapper.write("  exit 2 \n")
+            wrapper.write("fi \n\n")
+            wrapper.write("date\n") #Added -Pierce Weatherly
 
 	    wrapper.write("source "+local_g4lbne_setup+" \n\n")
 
-	    if options.xtest:
-		    wrapper.write('os.environ["IFDH_GRIDFTP_EXTRA"]="-st 10" \n\n')   # waits only 10 seconds 
-		    wrapper.write('os.environ["IFDH_CP_MAXRETRIES"]="2" \n\n')
 
 
     offset = options.first_job
@@ -603,9 +658,11 @@ if 1>0:
     # MACROS Stuff
     new_macro_online_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac","_${padded_run_number}.mac")
     new_macro_filename = output_macro_dir+os.path.basename(macro_template).replace(".mac","_template.mac")
-    print output_macro_dir
+    print "  Output Macro Dir: "+ output_macro_dir
     #sys.exit()
     local_macro_path  = os.path.basename(new_macro_online_filename)	#    local_macro_path2 = os.path.basename(new_macro_filename)
+    print "  Local Macro Path: "+local_macro_path
+    print "  Macro Online Filename: "+new_macro_online_filename
 
     local_g4lbne_executable = "g4lbnf"
     local_ppfx_executable = "ppfx/bin/doReweight_dk2nu_dune"
@@ -625,22 +682,39 @@ if 1>0:
 #                    wrapper.write("echo $PWD\n") #need to figure out where i am usually
                     wrapper.write(ppfx_executable+" "+flux_dir+dk2nu_output+" "+ppfx_hadron_dir+ppfx_ndhisto_output+" "+ppfx_xml+"\n\n")
     else:
-	    wrapper.write("ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n\n")
+	    wrapper.write("\n\necho ====================================================================\n\n")
+	    wrapper.write("echo src macro: "+new_macro_filename+"\n")
+	    wrapper.write("echo local macro path: "+local_macro_path+"\n")
+            wrapper.write("date\n") #Added -Pierce Weatherly
+	    wrapper.write("ifdh ls "+new_macro_filename+"\n")
+	    wrapper.write("if ifdh ls "+new_macro_filename+"; then\n")
+ 	    wrapper.write("  ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n\n")
+ 	    wrapper.write("else\n")
+ 	    wrapper.write("  echo Cannot Get "+new_macro_filename+"\n")
+	    wrapper.write("  exit 2 \n")
+ 	    wrapper.write("fi\n")
+            wrapper.write("echo Condor Dir Contents:\nls -lrt $_CONDOR_SCRATCH_DIR\necho Local Dir Contents:\nls -ltr\n")
+
+
+	    #wrapper.write("ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n\n")
 	    wrapper.write("if [ -f "+local_macro_path+" ];\n")
 	    wrapper.write("then\n")
 	    # Now update the macro to use the current run number
 	    wrapper.write("#  Now update the macro to use the current run number\n")
 	    wrapper.write("   sed -i \'s/setRunID -1/setRunID \'$run_number\'/\' "+local_macro_path+"\n")
 	    wrapper.write("   sed -i \'s/setRndmSeed -1/setRndmSeed \'$run_number\'/\' "+local_macro_path+"\n")
+	    wrapper.write("   echo ===== \n")
+	    wrapper.write("   echo ===== \n")
 	    wrapper.write("   cat "+local_macro_path+"\n\n")
-	    wrapper.write(" echo ===== \n")
-	    wrapper.write(" echo ===== \n")
+	    wrapper.write("   echo ===== \n")
+	    wrapper.write("   echo ===== \n")
+            wrapper.write("   date\n") #Added -Pierce Weatherly
 	    wrapper.write("   "+local_g4lbne_executable+" --physicslist "+physics_list+" "+local_macro_path+'\n')
 	    wrapper.write("else\n")
 	    wrapper.write('   echo "'+local_macro_path+' does not exit.  Exiting."\n')
-	    wrapper.write("   exit 1 \n")
+	    wrapper.write("   exit 2 \n") #was exit 1
 	    wrapper.write("fi \n\n")
-
+            wrapper.write("date\n") #Added -Pierce Weatherly
 
 
     # copy the output
@@ -667,6 +741,8 @@ if 1>0:
     ppfx_fdhisto_output = "histos_"+file_prefix+"_"+detector_histo+"FD_ppfx_${padded_run_number5}.root";
 
 
+    wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
+    wrapper.write("date\n") #Added -Pierce Weatherly
     if not options.notuples:
 	    wrapper.write("if [ -f "+temp_dir+ntuple_output+" ];\n")
 	    wrapper.write("then\n")
@@ -677,9 +753,7 @@ if 1>0:
 	    wrapper.write("then\n")
 	    wrapper.write("   ifdh cp "+ temp_dir+dk2nu_output+" "+flux_dir+dk2nu_output+"\n")
 	    wrapper.write("fi \n")
-
-
-
+            wrapper.write("date\n") #Added -Pierce Weatherly
     # make histograms
 #OLD    wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
 #OLD    wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location=LBNEFD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
@@ -688,7 +762,9 @@ if 1>0:
 #NEWGOOD
     wrapper.write(local_histomaker_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'FD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+'\n')
 
+    wrapper.write("date\n") #Added -Pierce Weatherly
     if options.alcoves:
+        wrapper.write("\n# MuMonitor Alcove Histo Maker\n")
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'ND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=1'+'\n')
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'FD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=1'+'\n')
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'ND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=2'+'\n')
@@ -696,49 +772,109 @@ if 1>0:
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'ND --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=3'+'\n')
         wrapper.write(local_histomaker_alcove_macro+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --location='+detector_histo+'FD --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' --alcove=3'+'\n')
         if options.aggregate_alcoves: # aggregate_alc_output
-          wrapper.write("# Aggregate Histograms \n")
+          wrapper.write("\ndate\n# Aggregate MuMonitor Alcove Histograms \n")
           wrapper.write(local_histoaggregator_alcove+' --user='+os.getenv("USER")+' --version='+version+' --macro='+options.macro+' --current='+str(options.mode)+' --physics_list='+physics_list+' --n_files=1 --start_index=${run_number} --pot_per_file='+str(options.n_events)+' --on_grid='+on_grid+' \n')
 
     if options.ppfx_options:
+            wrapper.write("\ndate\n#PPFX\n")
             wrapper.write("source "+local_ppfx_setup+"\n")
             wrapper.write(local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_ndhisto_output+" "+local_ppfx_xml+"\n")	# Updated 20210812  -Pierce Weatherly
             wrapper.write(local_ppfx_executable+" "+temp_dir+dk2nu_output+" "+temp_dir+ppfx_fdhisto_output+" "+local_ppfx_xml+"\n")	#Origionally had (" "+local...) for some reason, deleted bc Ian Kotler had problems w/ running ppfx...
 
-    wrapper.write("ls -lrt $_CONDOR_SCRATCH_DIR\n")
+    wrapper.write("\ndate\n")
+    wrapper.write("echo Condor Dir Contents:\nls -lrt $_CONDOR_SCRATCH_DIR\necho Local Dir Contents:\nls -ltr\n")
+    wrapper.write("echo Condor Dir Contents (human readable):\nls -lrth $_CONDOR_SCRATCH_DIR\n")
+    wrapper.write("\ndate\n")
 
+    wrapper.write("\n# Copy Histogram Files: \n")
+
+    wrapper.write("\ndate\n")
+    wrapper.write("if [ -f "+temp_dir+ndhisto_output+" ];\n")
+    wrapper.write("then\n")
+    wrapper.write("   ifdh cp -D "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+"\n")
+    wrapper.write("fi \n")
+
+    wrapper.write("\ndate\n")
+    wrapper.write("if [ -f "+temp_dir+fdhisto_output+" ];\n")
+    wrapper.write("then\n")
+    wrapper.write("   ifdh cp -D "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+"\n")
+    wrapper.write("fi \n")
+
+    wrapper.write("\ndate\n")
+    wrapper.write("if [ -f "+temp_dir+ndfmchisto_output+" ];\n")
+    wrapper.write("then\n")
+    wrapper.write("   ifdh cp -D "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+"\n")
+    wrapper.write("fi \n")
+
+    wrapper.write("\ndate\n")
+    wrapper.write("if [ -f "+temp_dir+fdfmchisto_output+" ];\n")
+    wrapper.write("then\n")
+    wrapper.write("   ifdh cp -D "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+"\n")
+    wrapper.write("fi \n")
+
+    wrapper.write("\ndate\n")
+    wrapper.write("if [ -f "+temp_dir+ndglobeshisto_output+" ];\n")
+    wrapper.write("then\n")
+    wrapper.write("   ifdh cp -D "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+"\n")
+    wrapper.write("fi \n")
+
+    wrapper.write("\ndate\n")
+    wrapper.write("if [ -f "+temp_dir+fdglobeshisto_output+" ];\n")
+    wrapper.write("then\n")
+    wrapper.write("   ifdh cp -D "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+"\n")
+    wrapper.write("fi \n")
+
+    if options.ppfx_options:
+            wrapper.write("\ndate\n")
+            wrapper.write("if [ -f "+temp_dir+ppfx_ndhisto_output+" ];\n")
+            wrapper.write("then\n")
+            wrapper.write("  ifdh cp -D "+ temp_dir+ppfx_ndhisto_output+" "+ppfx_hadron_dir+"\n")
+            wrapper.write("fi \n")
+            wrapper.write("\ndate\n")
+            wrapper.write("if [ -f "+temp_dir+ppfx_fdhisto_output+" ];\n")
+            wrapper.write("then\n")
+            wrapper.write("  ifdh cp -D "+temp_dir+ppfx_fdhisto_output+" "+ppfx_hadron_dir+"\n")
+            wrapper.write("fi\n")
 
     if options.alcoves:
       if options.aggregate_alcoves:
+        wrapper.write("\ndate\n")
         wrapper.write("if [ -f "+temp_dir+aggregate_alc_output+" ];\n")
         wrapper.write("then\n")
         wrapper.write("   ifdh cp -D "+ temp_dir+aggregate_alc_output+" "+flux_dir+"/histos/"+"\n")
         wrapper.write("fi \n")
       else:
+        wrapper.write("\ndate\n")
         wrapper.write("if [ -f "+temp_dir+ndhisto_output1+" ];\n")
         wrapper.write("then\n")
         wrapper.write("   ifdh cp -D "+ temp_dir+ndhisto_output1+" "+flux_dir+"/histos/"+"\n")
         wrapper.write("fi \n")
 
+        wrapper.write("\ndate\n")
         wrapper.write("if [ -f "+temp_dir+fdhisto_output1+" ];\n")
         wrapper.write("then\n")
         wrapper.write("   ifdh cp -D "+ temp_dir+fdhisto_output1+" "+flux_dir+"/histos/"+"\n")
         wrapper.write("fi \n")
 
+        wrapper.write("\ndate\n")
         wrapper.write("if [ -f "+temp_dir+ndhisto_output2+" ];\n")
         wrapper.write("then\n")
         wrapper.write("   ifdh cp -D "+ temp_dir+ndhisto_output2+" "+flux_dir+"/histos/"+"\n")
         wrapper.write("fi \n")
 
+        wrapper.write("\ndate\n")
         wrapper.write("if [ -f "+temp_dir+fdhisto_output2+" ];\n")
         wrapper.write("then\n")
         wrapper.write("   ifdh cp -D "+ temp_dir+fdhisto_output2+" "+flux_dir+"/histos/"+"\n")
         wrapper.write("fi \n")
 
+        wrapper.write("\ndate\n")
         wrapper.write("if [ -f "+temp_dir+ndhisto_output3+" ];\n")
         wrapper.write("then\n")
         wrapper.write("   ifdh cp -D "+ temp_dir+ndhisto_output3+" "+flux_dir+"/histos/"+"\n")
         wrapper.write("fi \n")
 
+        wrapper.write("\ndate\n")
         wrapper.write("if [ -f "+temp_dir+fdhisto_output3+" ];\n")
         wrapper.write("then\n")
         wrapper.write("   ifdh cp -D "+ temp_dir+fdhisto_output3+" "+flux_dir+"/histos/"+"\n")
@@ -746,52 +882,22 @@ if 1>0:
 
 
 
-    wrapper.write("if [ -f "+temp_dir+ndhisto_output+" ];\n")
-    wrapper.write("then\n")
-    wrapper.write("   ifdh cp -D "+ temp_dir+ndhisto_output+" "+flux_dir+"/histos/"+"\n")
-    wrapper.write("fi \n")
-
-    wrapper.write("if [ -f "+temp_dir+fdhisto_output+" ];\n")
-    wrapper.write("then\n")
-    wrapper.write("   ifdh cp -D "+ temp_dir+fdhisto_output+" "+flux_dir+"/histos/"+"\n")
-    wrapper.write("fi \n")
-
-    wrapper.write("if [ -f "+temp_dir+ndfmchisto_output+" ];\n")
-    wrapper.write("then\n")
-    wrapper.write("   ifdh cp -D "+ temp_dir+ndfmchisto_output+" "+flux_dir+"/histos/"+"\n")
-    wrapper.write("fi \n")
-
-    wrapper.write("if [ -f "+temp_dir+fdfmchisto_output+" ];\n")
-    wrapper.write("then\n")
-    wrapper.write("   ifdh cp -D "+ temp_dir+fdfmchisto_output+" "+flux_dir+"/histos/"+"\n")
-    wrapper.write("fi \n")
-
-    wrapper.write("if [ -f "+temp_dir+ndglobeshisto_output+" ];\n")
-    wrapper.write("then\n")
-    wrapper.write("   ifdh cp -D "+ temp_dir+ndglobeshisto_output+" "+flux_dir+"/histos/"+"\n")
-    wrapper.write("fi \n")
-
-    wrapper.write("if [ -f "+temp_dir+fdglobeshisto_output+" ];\n")
-    wrapper.write("then\n")
-    wrapper.write("   ifdh cp -D "+ temp_dir+fdglobeshisto_output+" "+flux_dir+"/histos/"+"\n")
-    wrapper.write("fi \n")
-    if options.ppfx_options:
-            wrapper.write("if [ -f "+temp_dir+ppfx_ndhisto_output+" ];\n")
-            wrapper.write("then\n")
-            wrapper.write("  ifdh cp -D "+ temp_dir+ppfx_ndhisto_output+" "+ppfx_hadron_dir+"\n")
-            wrapper.write("fi \n")
-            wrapper.write("if [ -f "+temp_dir+ppfx_fdhisto_output+" ];\n")
-            wrapper.write("then\n")
-            wrapper.write("  ifdh cp -D "+temp_dir+ppfx_fdhisto_output+" "+ppfx_hadron_dir+"\n")
-            wrapper.write("fi\n")
-
-
     wrapper.write("date\n") #Added -Pierce Weatherly
     wrapper.write("echo 'ALL DONE'\n")
     wrapper.close();
 
     os.chmod(script_filename,0777); #    os.chmod(script_filename,0777);
+    os.system("ifdh cp "+script_filename+" "+dcache_script_filename)
+    os.chmod(dcache_script_filename,0777); #    os.chmod(script_filename,0777);
+    if ifdh_exists(dcache_script_filename):
+      print "  Confirmed script is on dCache."
+    else:
+      print "  WARNING!!! Failure to copy script to dCache."
 
+    if os.path.exists(script_filename):
+            os.remove(script_filename)
+    script_filename = dcache_script_filename
+    print "\nScript Complete\n"
     # remove old files to prevent permissions conflicts
     logfile = log_dir + ntuple_output.split("/")[-1].replace(".root",".log").replace("_${padded_run_number}","_\$PROCESS");
 #    logfile = log_dir + ntuple_output.split("/")[-1].replace(".root",".log").replace("_${padded_run_number}","_\${padded_run_number}");  #doesn't work....
@@ -831,7 +937,7 @@ if 1>0:
         ifdh_s.rm(fdglobeshisto_output);        #        os.remove(fdglobeshisto_output);
     """
 
-    print "logfile",logfile
+    print "Logfile: ",logfile
     # check if it is SL6 or SL7
     osver="SL%i"%int(float(platform.linux_distribution()[1]))
     print "OS",os
@@ -858,6 +964,9 @@ if 1>0:
 
 	    if options.xtest:
 		    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 1h --memory 500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
-	    print jobsub_command
-	    os.system(jobsub_command)
+
+            print "\n\n"+jobsub_command+"\n\n"
+
+            if not options.test_script:
+              os.system(jobsub_command)
     print "DONE"
