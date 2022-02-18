@@ -402,6 +402,7 @@ private:
    int nVdblTot;
    G4double dist_IC1[3];
    G4double dist_IC2[3];
+   G4double dist_IC3[3];
    G4double dist_DPIP[3];
    G4double dist_DVOL[3];
    vstring_t VolVdblName;

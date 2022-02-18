@@ -396,6 +396,7 @@ public:
   //Additional Functions to ppfx..... Amit Bashyal 05/27/2016
   inline std::vector<G4String> GetHorn1ICList() const {return fHorn1IC;}
   inline std::vector<G4String> GetHorn2ICList() const {return fHorn2IC;}
+  inline std::vector<G4String> GetHorn3ICList() const {return fHorn3IC;}
   
 
   void RescaleHorn1Lengthwise();
@@ -1266,6 +1267,7 @@ private:
     //To calculate the absorption outside target more effecient.....Amit Bashyal
   std::vector<G4String> fHorn1IC;
   std::vector<G4String> fHorn2IC;
+  std::vector<G4String> fHorn3IC;
   
 //
 // LBNF era:    
