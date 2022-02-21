@@ -132,6 +132,8 @@ parser.add_option("--no_absorber_gdml",dest="no_inc_absorber_gdml",action="store
 
 (options, args) = parser.parse_args()
 
+this_user = os.getenv("USER")
+
 # Expand environment variables if necessary
 if options.g4lbne_dir.find("$USER")>=0:
     options.g4lbne_dir = options.g4lbne_dir.replace("$USER",os.getenv("USER"));
@@ -595,7 +597,8 @@ if 1>0:
             os.remove(script_filename)
 
     wrapper = open(script_filename, 'w')
-    wrapper.write("date\n") #Added -Pierce Weatherly
+    wrapper.write("date\n"); #Added -Pierce Weatherly
+    wrapper.write("echo User "+this_user+"\n");
     wrapper.write("\n\necho =============  process $PROCESS,  offset: "+options.first_job +" padded run number will be "+options.first_job+"+ $PROCESS \n\n");
     on_grid = "true";
     if(options.interactive):
@@ -627,7 +630,7 @@ if 1>0:
 	    wrapper.write("  echo Executable Tarball Copy Complete \n")
 	    wrapper.write("else\n")
 	    wrapper.write("  echo Executable Tarball not found on dCache\n")
-	    wrapper.write("  exit 3\n")
+	    wrapper.write("  exit 2\n")
 	    wrapper.write("fi\n")
 
 	#vDebuging
@@ -641,7 +644,7 @@ if 1>0:
 	    wrapper.write("  tar -xvzf "+ local_tar_path+" \n")
             wrapper.write("else \n")
             wrapper.write("  echo Executable Tarball did not copy \n")
-            wrapper.write("  exit 2 \n")
+            wrapper.write("  exit 3 \n")
             wrapper.write("fi \n\n")
             wrapper.write("date\n") #Added -Pierce Weatherly
 
@@ -691,7 +694,7 @@ if 1>0:
  	    wrapper.write("  ifdh cp "+ new_macro_filename+" "+local_macro_path+" \n\n")
  	    wrapper.write("else\n")
  	    wrapper.write("  echo Cannot Get "+new_macro_filename+"\n")
-	    wrapper.write("  exit 2 \n")
+	    wrapper.write("  exit 4 \n")
  	    wrapper.write("fi\n")
             wrapper.write("echo Condor Dir Contents:\nls -lrt $_CONDOR_SCRATCH_DIR\necho Local Dir Contents:\nls -ltr\n")
 
@@ -712,7 +715,7 @@ if 1>0:
 	    wrapper.write("   "+local_g4lbne_executable+" --physicslist "+physics_list+" "+local_macro_path+'\n')
 	    wrapper.write("else\n")
 	    wrapper.write('   echo "'+local_macro_path+' does not exit.  Exiting."\n')
-	    wrapper.write("   exit 2 \n") #was exit 1
+	    wrapper.write("   exit 5 \n") #was exit 1
 	    wrapper.write("fi \n\n")
             wrapper.write("date\n") #Added -Pierce Weatherly
 
