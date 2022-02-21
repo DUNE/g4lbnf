@@ -259,7 +259,7 @@ if not ifdh_exists(output_dir_scratch):
 
 
 output_macro_dir = "/pnfs/dune/scratch/users/"+os.getenv("USER")+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/macros/"
-# Change directory where macro is written to in my app_dir. Grid submissison hangs up too easily when writting to PNFS 
+# Change directory where macro is written to in my app_dir. Grid submissison hangs up too easily when writting to PNFS
 #output_macro_dir_local = "/dune/app/users/"+os.getenv("USER")+"/macro_dump/"+options.macro+"/"+str(options.mode)+"/macros/"
 
 output_wrapper_dir = "/pnfs/dune/scratch/users/"+os.getenv("USER")+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+options.macro+"/"+str(options.mode)+"/wrappers/"
@@ -783,7 +783,7 @@ if 1>0:
 
     wrapper.write("\ndate\n")
     wrapper.write("echo Condor Dir Contents:\nls -lrt $_CONDOR_SCRATCH_DIR\necho Local Dir Contents:\nls -ltr\n")
-    wrapper.write("echo Condor Dir Contents (human readable):\nls -lrth $_CONDOR_SCRATCH_DIR\n")
+    wrapper.write("echo Condor Dir Contents human readable:\nls -lrth $_CONDOR_SCRATCH_DIR\n")
     wrapper.write("\ndate\n")
 
     wrapper.write("\n# Copy Histogram Files: \n")
