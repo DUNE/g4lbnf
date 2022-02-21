@@ -886,7 +886,8 @@ if 1>0:
 
 
     wrapper.write("date\n") #Added -Pierce Weatherly
-    wrapper.write("echo 'ALL DONE'\n")
+#    wrapper.write("echo 'ALL DONE'\n")
+    wrapper.write("echo 'ALL DONE'\n\nreturn 0\n") # for some reason, scripts are hanging now... exit? return?
     wrapper.close();
 
     os.chmod(script_filename,0777); #    os.chmod(script_filename,0777);
