@@ -887,9 +887,8 @@ if 1>0:
 
     wrapper.write("date\n") #Added -Pierce Weatherly
 #    wrapper.write("echo 'ALL DONE'\n")
-    wrapper.write("echo 'ALL DONE'\n\nreturn 0\n") # for some reason, scripts are hanging now... exit? return?
+    wrapper.write("echo 'ALL DONE'\n") # for some reason, scripts are hanging now... exit? return?
     wrapper.close();
-
     os.chmod(script_filename,0777); #    os.chmod(script_filename,0777);
     os.system("ifdh cp "+script_filename+" "+dcache_script_filename)
     os.chmod(dcache_script_filename,0777); #    os.chmod(script_filename,0777);
@@ -902,6 +901,10 @@ if 1>0:
             os.remove(script_filename)
     script_filename = dcache_script_filename
     print "\nScript Complete\n"
+    #####################################################################################################################################
+    #####################################################################################################################################
+    #####################################################################################################################################
+
     # remove old files to prevent permissions conflicts
     logfile = log_dir + ntuple_output.split("/")[-1].replace(".root",".log").replace("_${padded_run_number}","_\$PROCESS");
 #    logfile = log_dir + ntuple_output.split("/")[-1].replace(".root",".log").replace("_${padded_run_number}","_\${padded_run_number}");  #doesn't work....
