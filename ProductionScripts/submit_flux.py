@@ -438,6 +438,8 @@ if not options.interactive:
 		  new_envf.write("# "+s);
 		elif s.find("voms-proxy-init -rfc")>=0:			#if s.find("voms-proxy-init -rfc -valid 196:00 -noregen -voms dune:/dune/Role=Analysis")
 		  new_envf.write("# "+s);
+		elif s.find("setup_fnal_security")>=0:			# make sure not to do voms-proxy-init this way either
+		  new_envf.write("# "+s);
 		else:
 		  new_envf.write(s);
 	new_envf.close();
