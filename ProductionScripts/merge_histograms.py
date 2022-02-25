@@ -9,6 +9,7 @@
 ##
 ##
 ## Pierce Weatherly 20200710) Update to use xrootd and ifdh
+##		    20220218) ifdh ls update
 ##
 ###################################################
 
@@ -36,27 +37,81 @@ def is_good_histo_file(myfile):
     return False
 
 def dump_list(filevec,list_outfile):
+    buff=sys.stdout
+    print_statements = False
+    if print_statements:
+        print "  "+list_outfile
+        print filevec
+	print "   "
+
     ifdh_b = ifdh.ifdh()
     if len(filevec)==0:
         print "merge_hitsograms.py, dump_list(): No files to dump."
         return;
     if os.path.isfile(list_outfile):	#Get Rid of file if it exists currently
       os.remove(list_outfile)
-    with open(list_outfile,"w") as ff:
+
+    use_system = True
+    if use_system:
+	os.system("touch "+list_outfile);
+	for fname in filevec:
+          input_xrootd_file = fname
+          if print_statements:
+            #print fname
+            os.system("ifdh lss "+fname);
+            print "   "
+	  os.system("ifdh lss "+fname+" >> "+list_outfile); # use intermediate file, then use sed
+        #done with for loop over files
+        if options.use_xrootd:        # now temp file list is made, use sed:
+            xrootd_substr = "root://fndca1.fnal.gov:1096/pnfs/fnal.gov/usr/"
+            in_substr_pnfs = "/pnfs/"
+            if input_flux_dir.startswith(in_substr_pnfs):
+	      input_xrootd_file = fname.replace(in_substr_pnfs,xrootd_substr);
+	      os.system("sed -i 's+"+in_substr_scratch+"+"+xrootd_substr+"+' "+list_outfile) # sed doesn't care what symbol you use after s: 's/a/b' is the same as 's+a+b'
+
+    else:      # Old way, but I cannot get it to work --Pierce Weatherly 20220225
+	    #    ifdh.lss(fname,0) no longer returns the file-size as the second argument. That currently isn't happening.
+      filesize = -1 # Not used any more
+      """with open(list_outfile,"w") as ff:
       for fname in filevec:
         input_xrootd_file = fname
         if options.use_xrootd:
             xrootd_substr = "root://fndca1.fnal.gov:1096/pnfs/fnal.gov/usr/"
             in_substr_scratch = "/pnfs/"
-
-	    ifdhlss = ifdh_b.lss(fname,0);
-	    for junk in ifdhlss:
-		filesize = junk[1]
+    	    # 20220218 -Pierce Weatherly
+    	    # The below functionality apparently is not working in python, so it needs to be fixed.
+            ifdhlss = ifdh_b.lss(fname,0);
+            for junk in ifdhlss:
+                filesize = junk[1]
             input_xrootd_file = fname.replace(in_substr_scratch,xrootd_substr);
-	#print "          fsize: <", filesize,">"
-        ff.write('%s %ld\n'% (input_xrootd_file,filesize) )
+        #print "          fsize: <", filesize,">"
+        ff.write('%s %ld\n'% (input_xrootd_file,filesize) )"""
+    # done with else not use_system
+   
     print "Check ", list_outfile
     return;
+
+def ifdh_exists(object):
+        # after the 20220119 dCache update, "if not ifdh_s.ls(mydir,0)" no longer works; it used to returns true if the file exits and false if not.
+        # Now it returns a tuple... given the dCache path is /pnfs/dune/scratch/users/...,
+        #       if the object does not exist, it returns ('/pnfs/dune/scratch/users/...',)  if '/pnfs/' in tmp_str: return false
+        #       if the object exists,         it returns ('/dune/scratch/users/...',)
+        # So, check if the returned string contains the '/pnfs' substring
+        # As of 20220207, this has changed yet again. If it cannot find it, it returns () instead, and if it does, it doesn't delete the pnfs part
+        tmp_str = str(ifdh_s.ls(object,0))
+
+#       If they change what the stupid 'ifdh ls' returns again, uncomment the print statements, and see if you can determine how to fix the logic in this function.
+#        print  " object: "+object
+#        print  " ifdhls: "+tmp_str
+        if tmp_str == "()":
+#          print " False, ifdh_ls has (), so it does not exist: "
+          return False
+        else:
+#          print "  True, ifdh_ls shows object exists: "
+          return True
+
+#       if '/pnfs/' in tmp_str:  print " False, ifdh_ls has /pnfs/, so it does not exist: "; return False
+
 
 
 def merge_histosL_xrootd(listfile,outfile,nevents):
@@ -245,7 +300,7 @@ parser.add_option("-n", "--n_events", dest="n_events",
                   help="Number of events per job", default=100000)
 # Have to go to using xrrotd
 parser.add_option("-i", "--input_dir", dest="input_dir",
-                  help="Input directory", default="/pnfs/dune/persistent/users/$USER/fluxfiles/g4lbne")
+                  help="Input directory (ex. /pnfs/dune/scratch/users/$USER/fluxfiles/g4lbne", default="/pnfs/dune/scratch/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-x", "--use_xrootd", dest="use_xrootd",
 		  help="Use XRootD for filestreaming", default=True)
 #                  help="Input directory", default="root://fndca1.fnal.gov:1096/pnfs/fnal.gov/usr/dune/persistent/users/$USER/fluxfiles/g4lbne")
@@ -254,14 +309,14 @@ parser.add_option("-o", "--output_dir", dest="output_dir",
                   help="Output directory", default="/dune/data/users/$USER/fluxfiles/g4lbne")
 #parser.add_option("-l","--location",dest="location",help="detector location",default="LBNEFD")
 parser.add_option("-l","--location",dest="location",help="detector location",default="DUNEFD")
-parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r5p8")
+parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r5p9")
 # Added options to test input, force I/O directories directly. 
 parser.add_option("-t","--test",dest="test",help="test script input only (True)",default=False)
 
 parser.add_option("-q","--force_input_flux_dir",dest="force_input_flux_dir",
-                  help="Force the input flux directory directly.",default="dummy")
+                  help="Force the input flux directory directly, ignoring version, physlist, user, macro, etc.",default="dummy")
 parser.add_option("-w","--force_output_histo_dir",dest="force_output_flux_dir",
-                  help="Force the output flux directory directly.",default="dummy")
+                  help="Force the output flux directory directly, ignoring version, physlist, user, macro, etc.",default="dummy")
 parser.add_option("-c","--count_good_files",dest="count_good_files",
                   help="Count the nubmer of good files without mergering.",default=False)
 
@@ -329,8 +384,10 @@ input_xrootd_dir = input_flux_dir
 if options.use_xrootd:
     xrootd_substr = "root://fndca1.fnal.gov:1096/pnfs/fnal.gov/usr/"
     in_substr_scratch = "/pnfs/"
-#    if not options.input_dir.find("fnal.gov")>=0:
-    input_xrootd_dir = input_flux_dir.replace(in_substr_scratch,xrootd_substr);
+    if input_flux_dir.startswith(in_substr_scratch):
+      input_xrootd_dir = input_flux_dir.replace(in_substr_scratch,xrootd_substr);
+    else:
+      options.use_xrootd = False
     print "Input XROOTD Directory: ",input_xrootd_dir
     print "Re-Check input_flux_dir: ",input_flux_dir
 
@@ -401,7 +458,6 @@ if options.count_good_files:
 
 
 # plot_files is vector, output is output...
-#if 1>0:
 if do_merge_histos:
   print "Begining Histogram Merger"
   tmp_dump_list = output_flux_dir+file_prefix+"_"+options.location+".filelist.txt"
@@ -424,6 +480,3 @@ if do_merge_globes:
 
 #merge_histos(plot_files,output_flux_dir+file_prefix+"_"+options.location+".root");
 #merge_histos(fastmc_files,output_flux_dir+file_prefix+"_"+options.location+"_fastmc.root");
-
-
-
