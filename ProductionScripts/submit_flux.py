@@ -145,7 +145,7 @@ if options.output_dir.find("$USER")>=0:
 # Determine G4LBNE Version
 #
 ###################################################
-version="v3r5p9"
+version="v3r5p10"
 
 ###################################################
 #
