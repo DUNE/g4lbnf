@@ -1208,6 +1208,9 @@ private:
    G4bool fUseCantileverFins;
    G4int fNumCantileverFins;
    G4double fCantileverFinHoleFrac;
+   G4double fTargetContainerUSThick;
+   G4double fTargetContainerMidThick;
+   G4double fTargetContainerDSThick;
    // degsign, Feb. 2014 
 //
 // Improve accuracy of volumes in target, rounded fins, March 2014
@@ -1667,11 +1670,18 @@ public:
   inline void SetUseCantileverTarget(bool t) { fUseCantileverTarget = t; }
   inline bool GetUseCantileverFins() const { return fUseCantileverFins; }
   inline void SetUseCantileverFins(bool t) { fUseCantileverFins = t; }
-  inline bool GetNumberCantileverFins() const { return fNumCantileverFins; }
+  inline int GetNumberCantileverFins() const { return fNumCantileverFins; }
   inline void SetNumberCantileverFins(int N) { fNumCantileverFins = N; }
-  inline bool GetCantileverFinHoleFrac() const { return fCantileverFinHoleFrac; }
+  inline double GetCantileverFinHoleFrac() const { return fCantileverFinHoleFrac; }
   inline void SetCantileverFinHoleFrac(double frac) { fCantileverFinHoleFrac = frac; }
-    
+
+  inline double GetTargetContainerUSThick() const { return fTargetContainerUSThick; }
+  inline void SetTargetContainerUSThick(double dx) { fTargetContainerUSThick = dx; }
+  inline double GetTargeContainerMidThick() const { return fTargetContainerMidThick; }
+  inline void SetTargetContainerMidThick(double dx) { fTargetContainerMidThick = dx; }
+  inline double GetTargetContainerDSThick() const { return fTargetContainerDSThick; }
+  inline void SetTargetContainerDSThick(double dx) { fTargetContainerDSThick = dx; }
+
 };
 
 #endif

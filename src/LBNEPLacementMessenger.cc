@@ -916,7 +916,31 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
        fCantileverFinHoleFrac->SetParameterName("CantileverFinHoleFrac", true);
        fCantileverFinHoleFrac->SetDefaultValue(0.0);
    }
-     
+
+   {
+       fTargetContainerUSThick = new G4UIcmdWithADouble("/LBNE/det/TargetContainerUSThick", this);
+       G4String guidance("Upstream thickness of the cantilevered target container (mm)\n");
+       fTargetContainerUSThick->SetGuidance(guidance);
+       fTargetContainerUSThick->SetParameterName("TargetContainerUSThick", true);
+       fTargetContainerUSThick->SetDefaultValue(3.0*CLHEP::mm);
+   }
+
+   {
+       fTargetContainerMidThick = new G4UIcmdWithADouble("/LBNE/det/TargetContainerMidThick", this);
+       G4String guidance("Middle thickness of the cantilevered target container (mm)\n");
+       fTargetContainerMidThick->SetGuidance(guidance);
+       fTargetContainerMidThick->SetParameterName("TargetContainerMidThick", true);
+       fTargetContainerMidThick->SetDefaultValue(1.0*CLHEP::mm);
+   }
+
+   {
+       fTargetContainerDSThick = new G4UIcmdWithADouble("/LBNE/det/TargetContainerDSThick", this);
+       G4String guidance("Downstream thickness of the cantilevered target container (mm)\n");
+       fTargetContainerDSThick->SetGuidance(guidance);
+       fTargetContainerDSThick->SetParameterName("TargetContainerDSThick", true);
+       fTargetContainerDSThick->SetDefaultValue(0.7*CLHEP::mm);
+   }
+
    { 
      fUseRoundedTargetFins = new G4UIcmdWithABool("/LBNE/det/UseRoundedTargetFins", this);
      G4String guidance("If true, the vertical fins will rounded. Only implemented for 1.2 MW option. Default is true.    \n  ");
@@ -2116,6 +2140,11 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 	   // Use spacers not fins to support the flow divider to the outer container
 	   volP->SetUseCantileverFins(false);
 
+	   // Target outer container thickness
+	   volP->SetTargetContainerUSThick(3.0*CLHEP::mm);
+	   volP->SetTargetContainerMidThick(1.0*CLHEP::mm);
+	   volP->SetTargetContainerDSThick(0.7*CLHEP::mm);
+
 	   // Make sure the downstream support is disabled
 	   volP->SetInstallDownstTargetSupport(false);
 
@@ -2155,6 +2184,27 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 	   frac = 0.0;
        }       
        volP->SetCantileverFinHoleFrac(frac);
+   }
+
+   if (command == fTargetContainerUSThick) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*>(command);
+       double thickness = cmdWD->GetNewDoubleValue(newValue);
+       std::cout << "Target container upstream thickness set to " << thickness << " mm" << std::endl;
+       volP->SetTargetContainerUSThick(thickness);
+   }
+
+   if (command == fTargetContainerMidThick) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*>(command);
+       double thickness = cmdWD->GetNewDoubleValue(newValue);
+       std::cout << "Target container middle thickness set to " << thickness << " mm" << std::endl;
+       volP->SetTargetContainerMidThick(thickness);
+   }
+
+   if (command == fTargetContainerDSThick) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*>(command);
+       double thickness = cmdWD->GetNewDoubleValue(newValue);
+       std::cout << "Target container downstream thickness set to " << thickness << " mm" << std::endl;
+       volP->SetTargetContainerDSThick(thickness);
    }
    
    if (command == fUse1p2MWSmallTgt) {
@@ -2668,6 +2718,11 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        // Target length = 1.8 m, radius = 8 mm, starting at MCZero
        volP->SetRALSimpleTargetLength(1800.0*CLHEP::mm);
        volP->SetRALTargetRadius(8.0*CLHEP::mm);
+
+       // Target outer container thickness
+       volP->SetTargetContainerUSThick(3.0*CLHEP::mm);
+       volP->SetTargetContainerMidThick(1.0*CLHEP::mm);
+       volP->SetTargetContainerDSThick(0.7*CLHEP::mm);
 
        // Make sure the downstream support is disabled
        volP->SetInstallDownstTargetSupport(false);

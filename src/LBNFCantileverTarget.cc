@@ -53,9 +53,10 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     // Outer Ti container, main conic section, ~5 mm gap with horn A inner conductor (IC)
     const double tCone2MaxR1(12.96*CLHEP::cm);
     const double tCone2MaxR2(3.8*CLHEP::cm);
-    const double thickTiCont(1.0*CLHEP::mm); // thickness
-    const double tCone2MinR1 = tCone2MaxR1 - thickTiCont;
-    const double tCone2MinR2 = tCone2MaxR2 - thickTiCont;
+    const double thickTiCont1(fTargetContainerUSThick); // thickness, default = 1 mm
+    const double thickTiCont2(fTargetContainerMidThick); // thickness, default = 1 mm
+    const double tCone2MinR1 = tCone2MaxR1 - thickTiCont1;
+    const double tCone2MinR2 = tCone2MaxR2 - thickTiCont2;
     const double tCone2Length(46.52*CLHEP::cm);
     const double tCone2HalfL(0.5*tCone2Length);
     const double tCone2MinZ0(-6.52*CLHEP::cm); // actual location in global coordinates
@@ -73,8 +74,8 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     // Outer Ti container, downstream (DS) cone, up to DS beam window
     const double tOut1MaxR1(tCone2MaxR2);
     const double tOut1MaxR2(2.77*CLHEP::cm);
-    const double tOut1MinR1 = tOut1MaxR1 - thickTiCont;
-    const double thickTiDS(0.7*CLHEP::mm); // smaller DS thickness
+    const double tOut1MinR1 = tOut1MaxR1 - thickTiCont2;
+    const double thickTiDS(fTargetContainerDSThick); // smaller DS thickness, default = 0.7 mm
     const double tOut1MinR2 = tOut1MaxR2 - thickTiDS;
     // tOut1Length = 109.4 cm for target L = 150 cm
     const double tOut1Length = fRALSimpleTargetLength - 40.6*CLHEP::cm;
