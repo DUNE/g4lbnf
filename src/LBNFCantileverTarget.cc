@@ -53,7 +53,7 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     // Outer Ti container, main conic section, ~5 mm gap with horn A inner conductor (IC)
     const double tCone2MaxR1(12.96*CLHEP::cm);
     const double tCone2MaxR2(3.8*CLHEP::cm);
-    const double thickTiCont1(fTargetContainerUSThick); // thickness, default = 1 mm
+    const double thickTiCont1(fTargetContainerUSThick); // thickness, default = 3 mm
     const double thickTiCont2(fTargetContainerMidThick); // thickness, default = 1 mm
     const double tCone2MinR1 = tCone2MaxR1 - thickTiCont1;
     const double tCone2MinR2 = tCone2MaxR2 - thickTiCont2;
