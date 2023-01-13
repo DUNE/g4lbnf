@@ -159,7 +159,7 @@ if not os.path.exists(g4lbne_executable):
     print "ERROR: I can't find a g4lbne executable at "+g4lbne_executable
     sys.exit()
     
-ppfx_setup = options.g4lbne_dir+"/ppfx/setup_for_dune_cvmfs.sh "+options.MODE
+ppfx_setup = options.g4lbne_dir+"/ppfx/setup.sh "+options.MODE
 ppfx_xml = options.g4lbne_dir+"/ppfx/scripts/inputs_default.xml"
 if options.ppfx_options:
         if not os.path.exists(ppfx_xml):
@@ -170,7 +170,7 @@ if options.ppfx_options:
 	                sys.exit()
 
 if options.ppfx_options:
-        if not os.path.exists(options.g4lbne_dir+"/ppfx/setup_for_dune_cvmfs.sh"):
+        if not os.path.exists(options.g4lbne_dir+"/ppfx/setup.sh"):
                 print "I can't find a ppfx setup at "+ppfx_setup
                 sys.exit()
         mode=str(options.MODE)
