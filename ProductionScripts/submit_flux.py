@@ -954,25 +954,25 @@ if 1>0:
     if options.interactive:
 	    print "type "+script_filename+" to execute"
     elif options.osg:
-#	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
-	    os.system("jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=Nebraska,Wisconsin,FNAL,MWT2,Clemson,Cornell --expected-lifetime 4h --group=dune -L "+logfile+" file:///"+script_filename);
-#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
-#	    os.system("jobsub_submit.py --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=SU-OG --group=dune -L "+logfile+" file:///"+script_filename);
+	    os.system("jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=Nebraska,Wisconsin,FNAL,MWT2,Clemson,Cornell --expected-lifetime 4h --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=Nebraska,Caltech,Wisconsin,MWT2 --group=dune -L "+logfile+" file:///"+script_filename);
+#	    os.system("jobsub_submit --resource-provides=usage_model=OFFSITE --OS="+osver+" --disk=9000MB --site=FNAL --group=dune -L "+logfile+" file:///"+script_filename);
     else:
-#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 4h --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+#	    jobsub_command = "jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 4h --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 # 100k potpf probably ok
-	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --memory 512MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+	    jobsub_command = "jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --memory 512MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 # 100k potpf Good
-#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 7h --memory 1000MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+#	    jobsub_command = "jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 7h --memory 1000MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 # 250k potpf Good
-#           jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 10h --memory 1200MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+#           jobsub_command = "jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 10h --memory 1200MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 # 500k pofpf OK
-#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 12h --memory 1200MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+#	    jobsub_command = "jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 12h --memory 1200MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 # 1M   pofpf Ok.
-#	    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 60h --memory 1500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+#	    jobsub_command = "jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 60h --memory 1500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 
 	    if options.xtest:
-		    jobsub_command = "jobsub_submit.py -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 1h --memory 500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
+		    jobsub_command = "jobsub_submit -N "+str(int(options.last_job)-int(options.first_job)+1)+" --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 1h --memory 500MB --OS="+osver+" --group=dune -L "+logfile+" file://"+script_filename;
 
             print "\n\n"+jobsub_command+"\n\n"
 
