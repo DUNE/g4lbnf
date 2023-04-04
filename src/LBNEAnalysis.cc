@@ -51,7 +51,8 @@
 
 using namespace std;
 
-// #define HORN3C_INCLUDED_FOR_PPFX // to include horn3/C into ppfx
+// Required for HORN3 data to be taken -IDK
+#define HORN3C_INCLUDED_FOR_PPFX // to include horn3/C into ppfx
 
 LBNEAnalysis* LBNEAnalysis::instance = 0;
 
@@ -1473,22 +1474,43 @@ std::vector<G4VTrajectory*>& history)
 
        }// end for loop
 
-        for(int ii=0;ii<3;ii++){
-                fDk2Nu->vdbl.push_back(dist_IC1[ii]);
-                fDk2Nu->vdbl.push_back(dist_IC2[ii]);
-                //fDk2Nu->vdbl.push_back(dist_IC3[ii]); // tack on to the end below
-                fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
-                fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
-        }
+
+//##########################################################################################################################################################
+// ################################################ IDK's VDBL ORDERING FIX -4/13/22 #######################################################################
+//##########################################################################################################################################################
+
+// The vdbl ordering fix - 4/13/22 -IDK
+
+//std::cout<<"\nExecuting new vdbl[ii] loops -IDK\n"<< std::endl; // Use as a check to make sure this is being executed.
+for(int ii = 0;ii<3;ii++){
+	fDk2Nu->vdbl.push_back(dist_IC1[ii]);
+}
+for(int ii = 0; ii < 3; ii++){
+	fDk2Nu->vdbl.push_back(dist_IC2[ii]);
+}
+for(int ii = 0;ii<3;ii++){
+	fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
+}
+for(int ii = 0; ii < 3; ii++){
+	fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
+}
+
+// Add in HORN 3
+
+//std::cout<<"\nHorn 3 Found, filling vdbl now... -IDK\n" <<std::endl;
+
+// INCLUDE HORN 3 (Toggle by uncommenting)
 
 # ifdef HORN3C_INCLUDED_FOR_PPFX
         for(int ii=0;ii<3;ii++)  fDk2Nu->vdbl.push_back(dist_IC3[ii]);
 #endif
 
+
+//##########################################################################################################################################################
+//##########################################################################################################################################################
 	
-	//if(dist_DVOL[ii] != 0)std::cout<<dist_DVOL[ii]<<" and level is "<<ii<<std::endl;
-	
-	
+
+
 	//Now we write the traj branches....A. Bashyal December 17 2015
 	        bsim::Traj tmp_traj; //Declaration outside the loop??
 	double trkx[10];
