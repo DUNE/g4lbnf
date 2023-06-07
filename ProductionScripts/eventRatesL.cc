@@ -1397,8 +1397,9 @@ double eventRates::GetOscillatedNeutrinoType(double E) {
   const int    numubar =  55;
   const int    nutau    =  59; 
   const int    nutaubar =  58;
-  if(isDk2nu)
-    Ntype = dk2nu->decay.ntype;
+  if(isDk2nu) {
+    flavbefore = dk2nu->decay.ntype;
+  }
   else if (Ntype == nuebar) flavbefore = -12;
   else if (Ntype == numubar) flavbefore = -14;
   else if (Ntype == nutaubar) flavbefore = -16;
