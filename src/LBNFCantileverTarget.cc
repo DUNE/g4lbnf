@@ -28,6 +28,8 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
 	      << std::endl;
     std::cout << "PlaceCantileverTarget: Target core length = "<<fRALSimpleTargetLength
 	      <<" mm and radius = "<<fRALTargetRadius<<" mm"<<std::endl;
+    std::cout << "Target core material is " << fTargetMaterialName << " with density "
+	      << fTargetDensity*CLHEP::cm3/CLHEP::g << " g/cm3" << std::endl;
 
     // Mother volume is the TargetHallAndHorn1 region
     const LBNEVolumePlacementData *plDatMother = this->Find(G4String(""),
@@ -45,6 +47,8 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     G4Material* titanium = G4Material::GetMaterial(std::string("TitaniumG5"));
     G4Material* helium = G4Material::GetMaterial(std::string("Helium"));
     G4Material* graphite = G4Material::GetMaterial(std::string("Graphite"));
+    // Use the different graphite material grade for the target "core and joins"
+    G4Material* tgtGraphite = G4Material::GetMaterial(std::string("Target"));
     G4Material* aluminum = G4Material::GetMaterial(std::string("Aluminum"));
     G4Material* alumina = G4Material::GetMaterial(std::string("Alumina"));
     
@@ -224,7 +228,7 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     
     const double targetHalfL = 0.5*fRALSimpleTargetLength;
     G4Tubs* tCore = new G4Tubs("tCore", 0.0, fRALTargetRadius, targetHalfL, 0.0, 360.0*CLHEP::degree);
-    G4LogicalVolume* tCoreLog = new G4LogicalVolume(tCore, graphite, "tCoreLog");
+    G4LogicalVolume* tCoreLog = new G4LogicalVolume(tCore, tgtGraphite, "tCoreLog");
 
     const double zMidTarget = targetHalfL - dzMotherTgtHe;
     const G4ThreeVector tCorePos(0.0, 0.0, zMidTarget);
@@ -247,7 +251,7 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     // Merge these two volumes
     G4UnionSolid* tUpEnd = new G4UnionSolid("tUpEnd", tUpEndA, tUpEndB, 0,
 					    G4ThreeVector(0.0, 0.0, tUpEndHalfL));
-    G4LogicalVolume* tUpEndLog = new G4LogicalVolume(tUpEnd, graphite, "tUpEndLog");
+    G4LogicalVolume* tUpEndLog = new G4LogicalVolume(tUpEnd, tgtGraphite, "tUpEndLog");
     
     // z shift (w.r.t tCone5 He mother volume) for placing mid-point of tUpEndA
     G4ThreeVector tUpEndPos(0.0, 0.0, -tUpEndQuarL-dzMotherTgtHe);
@@ -276,7 +280,7 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
 	tCoreJoins.push_back(tCoreJoin);
 	
 	G4String tCoreJoinLogName(tCoreJoinName); tCoreJoinLogName += "Log";
-	G4LogicalVolume* tCoreJoinLog = new G4LogicalVolume(tCoreJoin, graphite, tCoreJoinLogName);
+	G4LogicalVolume* tCoreJoinLog = new G4LogicalVolume(tCoreJoin, tgtGraphite, tCoreJoinLogName);
 	tCoreJoinLogs.push_back(tCoreJoinLog);
 
     }
