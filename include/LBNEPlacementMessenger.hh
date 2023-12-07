@@ -174,6 +174,7 @@ private:
   G4UIcmdWithADouble* fTargetContainerUSThick;
   G4UIcmdWithADouble* fTargetContainerMidThick;
   G4UIcmdWithADouble* fTargetContainerDSThick;
+  G4UIcmdWithADouble* fTargetLengthGap;
     
 // March 2014: implementing round corners.  Only for the 1.2 MW target.  
 //

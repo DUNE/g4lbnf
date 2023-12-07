@@ -30,6 +30,7 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
 	      <<" mm and radius = "<<fRALTargetRadius<<" mm"<<std::endl;
     std::cout << "Target core material is " << fTargetMaterialName << " with density "
 	      << fTargetDensity*CLHEP::cm3/CLHEP::g << " g/cm3" << std::endl;
+    std::cout << "Gaps between 4 graphite sections dz = "<<fTargetLengthGap<<" mm"<<std::endl;
 
     // Mother volume is the TargetHallAndHorn1 region
     const LBNEVolumePlacementData *plDatMother = this->Find(G4String(""),
@@ -81,8 +82,9 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     const double tOut1MinR1 = tOut1MaxR1 - thickTiCont2;
     const double thickTiDS(fTargetContainerDSThick); // smaller DS thickness, default = 0.7 mm
     const double tOut1MinR2 = tOut1MaxR2 - thickTiDS;
-    // tOut1Length = 109.4 cm for target L = 150 cm
-    const double tOut1Length = fRALSimpleTargetLength - 40.6*CLHEP::cm;
+    // Subtract 40 cm upstream Horn A cone length and slightly
+    // extend it at the end for the final spacer/fin end-join
+    const double tOut1Length = fRALSimpleTargetLength - 40.0*CLHEP::cm + fTargetLengthGap;
     const double tOut1HalfL(0.5*tOut1Length);
     const double tOut1MinZ = tCone2MinZ + 2.0*tCone2HalfL;
     const double tOut1Tan = (tOut1MinR1 - tOut1MinR2)/tOut1Length;
@@ -213,7 +215,7 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
 		      "TargetFlowDividerCone_P", motherTgtHeLog, false, 1, true);
 
     // Flow divider cylinder parallel to beam axis
-    const double tCyl2Z0 = fRALSimpleTargetLength + 6.0*CLHEP::mm; // end point
+    const double tCyl2Z0 = fRALSimpleTargetLength + 10.0*CLHEP::mm; // end point
     const double tCyl2HalfL = 0.5*(tCyl2Z0 - tCone3MaxZ0); // half-length
     G4Tubs* tCyl2 = new G4Tubs("tCyl2", tCone3MinR2, tCone3MaxR2, tCyl2HalfL, 0.0, 360.0*CLHEP::degree);
     G4LogicalVolume* tCyl2Log = new G4LogicalVolume(tCyl2, titanium, "tCyl2Log");
@@ -226,14 +228,54 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
 
     // ======== TARGET CORE ========
     
-    const double targetHalfL = 0.5*fRALSimpleTargetLength;
-    G4Tubs* tCore = new G4Tubs("tCore", 0.0, fRALTargetRadius, targetHalfL, 0.0, 360.0*CLHEP::degree);
-    G4LogicalVolume* tCoreLog = new G4LogicalVolume(tCore, tgtGraphite, "tCoreLog");
+    // The graphite target will be split up into roughly equal sections along its length L
+    // with small dz ~ 1 mm gaps between them for engineering (thermal expansion) reasons,
+    // and it will have an upstream conical connection to the support structure manifold.
+    // Target cylinder core will start at z = 0 cm and the upstream connection will
+    // meet the core surface between z = 0 up to 4 cm. Then we have the following:
+    // Section 1: z1a = 4 cm + dz to z1b = 42.2 cm (fixed endpoint)
+    // Section 2: z2a = z1b + dz to z2b = z2a + dL, where dL = (L - 42 - 3*dz)/3
+    // Section 3: z3a = z2b + dz to z3b = z3a + dL
+    // Section 4: z4a = z3b + dz to z4b = z4a + dL
 
-    const double zMidTarget = targetHalfL - dzMotherTgtHe;
-    const G4ThreeVector tCorePos(0.0, 0.0, zMidTarget);
-    new G4PVPlacement((G4RotationMatrix*) 0, tCorePos, tCoreLog, "TargetCore_P",
-		      motherTgtHeLog, false, 1, true);
+    // Core sections 0 to 4 with gaps
+    const double z1b = 42.0*CLHEP::cm;
+    // Length of each of the final 3 sections
+    const double dL = (fRALSimpleTargetLength - z1b)/3.0 - fTargetLengthGap;
+    // Length of section 0
+    const double core0L = 4.0*CLHEP::cm;
+    std::cout<<"Target core section length dL = "<<dL/CLHEP::cm<<std::endl;
+    for (int gk = 0; gk < 5; gk++) {
+
+	std::ostringstream cNumStr; cNumStr << gk;
+	G4String tCoreName("tCore"); tCoreName += cNumStr.str();
+
+	double coreSecL(dL);
+	if (gk == 0) {
+	    // Section 0, z = 0 to 4 cm
+	    coreSecL = core0L;
+	} else if (gk == 1) {
+	    // Section 1 up to z1b
+	    coreSecL = z1b - core0L - fTargetLengthGap;
+	}
+
+	G4Tubs* tCoreSec = new G4Tubs(tCoreName, 0.0, fRALTargetRadius, 0.5*coreSecL, 0.0, 360.0*CLHEP::degree);
+
+	G4String tCoreLogName(tCoreName); tCoreLogName += "Log";
+	G4LogicalVolume* tCoreSecLog = new G4LogicalVolume(tCoreSec, tgtGraphite, tCoreLogName);
+
+	double coreSecMidZ = z1b + (gk - 1)*fTargetLengthGap + (gk*1.0 - 1.5)*dL - dzMotherTgtHe;
+	if (gk == 0) {
+	    coreSecMidZ = core0L*0.5 - dzMotherTgtHe;
+	} else if (gk == 1) {
+	    coreSecMidZ = z1b - 0.5*coreSecL - dzMotherTgtHe;
+	}
+
+	const G4ThreeVector tCoreSecPos(0.0, 0.0, coreSecMidZ);
+	G4String tCorePlaceName(tCoreName); tCorePlaceName += "_P";
+	new G4PVPlacement((G4RotationMatrix*) 0, tCoreSecPos, tCoreSecLog, tCorePlaceName,
+			  motherTgtHeLog, false, 1, true);
+    }
 
     // Target core upstream conic sections that join the support structure
     const double tUpEndMinR1(2.1*CLHEP::cm);
@@ -258,10 +300,9 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     new G4PVPlacement((G4RotationMatrix*) 0, tUpEndPos, tUpEndLog,
 		      "TargetCoreUpEnd_P", motherTgtHeLog, false, 1, true);
 
-    // In reality the target will be split up into sections ~40 cm long and
-    // adjacent pieces will be connected together. Each join will also be
-    // connected radially to the flow divider tube using thin graphite pieces
-    // at +-45 and +-135 degrees. Use cylinders subtending +-2 degrees
+    // Each section will also be connected radially to the flow divider cylindrical
+    // tube using thin 2 cm long graphite join pieces at +-45 and +-135 degrees.
+    // Use cylinders subtending +-2 degrees centered between each core section gap
     const double tCoreJoinLength(2.0*CLHEP::cm);
     const double tCoreJoinHalfL(0.5*tCoreJoinLength);
     std::vector<G4Tubs*> tCoreJoins;
@@ -284,16 +325,20 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
 	tCoreJoinLogs.push_back(tCoreJoinLog);
 
     }
-	
-    // First set of joins centered just after the end of the upstream flow divider cone (tCone2)
-    const double tCoreJoinZStart = tCone2MaxZ0 + tCoreJoinHalfL - dzMotherTgtHe;
-    // We need 3 other joins along the rest of the target length
-    const double tCorePartLength = (targetHalfL + zMidTarget - tCoreJoinZStart - tCoreJoinHalfL)/3.0;
+
+    // First set of joins just after the end of the upstream flow divider cone (tCone2).
+    // Use relative position z1b from section 1 of the graphite core
+    const double tCoreJoinZStart = z1b - dzMotherTgtHe;
+    // The 3 other joins are centered along the gaps between the core sections
+    const double tCorePartLength = dL + fTargetLengthGap;
+    std::cout<<"Graphite join start z = "<<tCoreJoinZStart<<", join sections dL = "<<dL<<std::endl;
 
     // Loop over join z locations
     for (int jk = 0; jk < 4; jk++) {
 	
-	const double tCoreJoinZ = tCoreJoinZStart + jk*tCorePartLength;
+	const double tCoreJoinZ = tCoreJoinZStart + jk*tCorePartLength + 0.5*fTargetLengthGap;
+	std::cout<<"Graphite core join at relative z = "<<tCoreJoinZ
+		 <<"; global z = "<<tCoreJoinZ+dzMotherTgtHe<<std::endl;
 	const G4ThreeVector tCoreJoinPos(0.0, 0.0, tCoreJoinZ);
 	std::ostringstream cNumStr1; cNumStr1 << (jk+1);
 
@@ -314,7 +359,7 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
     
     // ======== SPACERS OR FINS FOR CONNECTING THE FLOW DIVIDER TO THE CONTAINER ========
 
-    // SPACERS: their location matches the previous core to flow divider joins.
+    // SPACERS: their location closely matches the previous core to flow divider joins.
     if (!fUseCantileverFins || fNumCantileverFins == 0) {
 
 	std::cout<<"Using support spacers for the cantilevered target"<<std::endl;
@@ -329,7 +374,9 @@ void LBNEVolumePlacements::PlaceCantileverTarget()
 	
 	for (int jk = 0; jk < 4; jk++) {
 
-	    const double tCoreJoinZ = tCoreJoinZStart + jk*tCorePartLength;
+	    // Offset to avoid the last spacer potentially overlapping the DS beam window
+	    const double spacerOffset = jk == 3 ? tSpacerHalfT : 0.0;
+	    const double tCoreJoinZ = tCoreJoinZStart + jk*tCorePartLength - spacerOffset;
 	    const G4ThreeVector tCoreJoinPos(0.0, 0.0, tCoreJoinZ);
 	    std::ostringstream cNumStr1; cNumStr1 << (jk+1);
 

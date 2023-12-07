@@ -938,7 +938,15 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
        G4String guidance("Downstream thickness of the cantilevered target container (mm)\n");
        fTargetContainerDSThick->SetGuidance(guidance);
        fTargetContainerDSThick->SetParameterName("TargetContainerDSThick", true);
-       fTargetContainerDSThick->SetDefaultValue(0.7*CLHEP::mm);
+       fTargetContainerDSThick->SetDefaultValue(1.0*CLHEP::mm);
+   }
+
+   {
+       fTargetLengthGap = new G4UIcmdWithADouble("/LBNE/det/TargetLengthGap", this);
+       G4String guidance("dz gap between each graphite core section of the cantilever target (mm)\n");
+       fTargetLengthGap->SetGuidance(guidance);
+       fTargetLengthGap->SetParameterName("TargetLengthGap", true);
+       fTargetLengthGap->SetDefaultValue(1.0*CLHEP::mm);
    }
 
    { 
@@ -2133,9 +2141,14 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 	   volP->SetHorn1StartRVertIOC(140.0*CLHEP::mm);
 	   volP->SetHorn1ICdz(400.0*CLHEP::mm);
 	   
-	   // Length = 1.8 m, radius = 8 mm, starting at MCZero
-	   volP->SetRALSimpleTargetLength(1800.0*CLHEP::mm);
+	   // Length = 1.5 m, radius = 8 mm, starting at MCZero
+	   volP->SetRALSimpleTargetLength(1500.0*CLHEP::mm);
 	   volP->SetRALTargetRadius(8.0*CLHEP::mm);
+
+           // Use 3 solid Ti fins to support the flow divider to the outer container
+           //volP->SetUseCantileverFins(true);
+           //volP->SetNumberCantileverFins(3);
+           //volP->SetCantileverFinHoleFrac(0.0);
 
 	   // Use spacers not fins to support the flow divider to the outer container
 	   volP->SetUseCantileverFins(false);
@@ -2143,7 +2156,10 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 	   // Target outer container thickness
 	   volP->SetTargetContainerUSThick(3.0*CLHEP::mm);
 	   volP->SetTargetContainerMidThick(1.0*CLHEP::mm);
-	   volP->SetTargetContainerDSThick(0.7*CLHEP::mm);
+	   volP->SetTargetContainerDSThick(1.0*CLHEP::mm);
+
+	   // dz gaps between the target core graphite sections
+	   volP->SetTargetLengthGap(1.0*CLHEP::mm);
 
 	   // Make sure the downstream support is disabled
 	   volP->SetInstallDownstTargetSupport(false);
@@ -2206,7 +2222,18 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
        std::cout << "Target container downstream thickness set to " << thickness << " mm" << std::endl;
        volP->SetTargetContainerDSThick(thickness);
    }
-   
+
+   if (command == fTargetLengthGap) {
+       G4UIcmdWithADouble* cmdWD = dynamic_cast<G4UIcmdWithADouble*>(command);
+       double dz = cmdWD->GetNewDoubleValue(newValue);
+       std::cout << "Target core gap length " << dz << " mm" << std::endl;
+       if (dz < 0.0) {
+	   std::cout << "Warning: setting negative length gap to 0.0 mm" << std::endl;
+	   dz = 0.0;
+       }
+       volP->SetTargetLengthGap(dz);
+   }
+
    if (command == fUse1p2MWSmallTgt) {
       G4UIcmdWithABool* cmdB = dynamic_cast<G4UIcmdWithABool*> (command);
       volP->SetUse1p2MWSmallTgt(cmdB->GetNewBoolValue(newValue.c_str()));
@@ -2712,17 +2739,26 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
 
        // Cantilevered target with bafflet (Sept 2020)
        volP->SetUseCantileverTarget(true);
+
+       // Target length = 1.5 m, radius = 8 mm, starting at MCZero
+       volP->SetRALSimpleTargetLength(1500.0*CLHEP::mm);
+       volP->SetRALTargetRadius(8.0*CLHEP::mm);
+
+       // Use 3 solid Ti fins to support the flow divider to the outer container
+       //volP->SetUseCantileverFins(true);
+       //volP->SetNumberCantileverFins(3);
+       //volP->SetCantileverFinHoleFrac(0.0);
+
        // Use spacers not fins to support the flow divider to the outer container
        volP->SetUseCantileverFins(false);
-
-       // Target length = 1.8 m, radius = 8 mm, starting at MCZero
-       volP->SetRALSimpleTargetLength(1800.0*CLHEP::mm);
-       volP->SetRALTargetRadius(8.0*CLHEP::mm);
 
        // Target outer container thickness
        volP->SetTargetContainerUSThick(3.0*CLHEP::mm);
        volP->SetTargetContainerMidThick(1.0*CLHEP::mm);
-       volP->SetTargetContainerDSThick(0.7*CLHEP::mm);
+       volP->SetTargetContainerDSThick(1.0*CLHEP::mm);
+
+       // Small dz gaps between the target core graphite sections
+       volP->SetTargetLengthGap(1.0*CLHEP::mm);
 
        // Make sure the downstream support is disabled
        volP->SetInstallDownstTargetSupport(false);

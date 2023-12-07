@@ -1211,7 +1211,8 @@ private:
    G4double fTargetContainerUSThick;
    G4double fTargetContainerMidThick;
    G4double fTargetContainerDSThick;
-   // degsign, Feb. 2014 
+   G4double fTargetLengthGap; // dz gaps between cantilever target core graphite sections
+
 //
 // Improve accuracy of volumes in target, rounded fins, March 2014
 //
@@ -1681,6 +1682,8 @@ public:
   inline void SetTargetContainerMidThick(double dx) { fTargetContainerMidThick = dx; }
   inline double GetTargetContainerDSThick() const { return fTargetContainerDSThick; }
   inline void SetTargetContainerDSThick(double dx) { fTargetContainerDSThick = dx; }
+  inline double GetTargetLengthGap() const { return fTargetLengthGap; }
+  inline void SetTargetLengthGap(double dz) { fTargetLengthGap = dz; }
 
 };
 
