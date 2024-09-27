@@ -203,220 +203,166 @@ fShiftSlope(2,0.)
 
 void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *Bfield) const
 {
-//   std::cerr << " LBNFMagneticFieldPolyconeHorn::GetFieldValue, z = " << Point[2] << std::endl;
-   for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
-   const double zGlobal = Point[2];
-   // Intialization of the coordinate transform. 
-//   const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance(); // no longer needed here. See above.. 
-   std::vector<double> ptTrans(3,0.);
-   for (size_t k=0; k != 2; k++) 
-     ptTrans[k] = Point[k] + fShift[k] + (zGlobal-fZDCBegin[0])*fShiftSlope[k]; 
-   if ((fCurrentEqualizerQuadAmpl > 1.) && (fField3DMapCurrentEqualizer.size() == 0)) {
-     fDebugIsOn = false; // O.K. for Now, until debugged. 
-     this->fill3DMapCurrentEqualizer();
-     fDebugIsOn = false; 
-   }
-   if (fCurrentEqualizerQuadAmpl > 1.) {
-   // From field map.. 
-      double bFieldFromMap[3];
-      ptTrans[2] = zGlobal;
-      this->getFieldFrom3DMapCurrentEqualizer(&ptTrans[0], bFieldFromMap);
-      Bfield[0] = bFieldFromMap[0];
-      Bfield[1] = bFieldFromMap[1];
-      if (fHornIsMisaligned) { 
-        std::vector<double> bFieldLocal(3); 
-        for(size_t k=0; k != 3; k++) { bFieldLocal[k] = Bfield[k]; Bfield[k] = 0.; } 
-        for (size_t k1=0; k1 !=3; k1++) {
-          for (size_t k2=0; k2 !=3; k2++) Bfield[k1] += fRotMatrixHornContainer[k1][k2]*bFieldLocal[k2];
-        }
-      }
-      return; // No Correction for skin depth effect.  Will be included in the map, if need be...  
-   }				        
-   G4double current = fHornCurrent/CLHEP::ampere/1000.;
-//   std::cerr << " LBNFMagneticFieldPolyconeHorn::GetFieldValue Z gobal  " << Point[2] 
-//            << " fZDCBegin, first " << fZDCBegin[0] << " last " <<  fZDCBegin[fZDCBegin.size() -1]
-//             << " for horn " << (hornNumber+1) << " current " << current << std::endl;
-   const double r = std::sqrt(ptTrans[0]*ptTrans[0] + ptTrans[1]*ptTrans[1]); 
-   const double phi = std::atan2(Point[1], Point[0]);
-   // "Mother" volume radius boundary; this is not equal to the outer radius of the Horn
-   if (r > fOuterRadius) return;
-   //   if ( r < 1.0e-3) return; // The field should go smoothly to zero at the center of the horm No longer valid if Eccentricity 
-
-   double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
-   // Implement the azimuthal anisotropy due to imperfection of the current equalizer section.
-   const bool doCurrentEqualizerCorr = ((std::abs(fCurrentEqualizerQuadAmpl) > 1.0e-9) || 
-                                       (std::abs(fCurrentEqualizerOctAmpl) > 1.0e-9) );
-   if (doCurrentEqualizerCorr) { 
-      double zFactAzi = 1.0e-6;
-      switch(hornNumber) {
-        case 0:
-        case 2:
-	  zFactAzi = ((zGlobal - fZDCBegin[0]) > 0.) ? (zGlobal - fZDCBegin[0])/fCurrentEqualizerLongAbsLength : 1.0e-6;
-	  break;
-	case 1:
-	  zFactAzi = ((fZDCBegin[fZDCBegin.size() -1] - zGlobal) > 0.) ? 
-	                 (fZDCBegin[fZDCBegin.size() -1] - zGlobal)/fCurrentEqualizerLongAbsLength : 1.0e-6; 
-	  break;
-	default:
-	 zFactAzi = 1.0e-6; // undefined, only 3 horns   
-      }
-      const double factCE = std::exp(-1.0*std::abs(zFactAzi)) * (fCurrentEqualizerQuadAmpl*std::sin(2.0*phi) 
-                                                   + fCurrentEqualizerOctAmpl*std::sin(4.0*phi));
-      magBField *= (1.0 + factCE);					   
-//      std::cerr << " ... Current Equalizer factor " << factCE << " Z " << zFactAzi << std::endl;					    
-   }
-   
-
-   double radIC(0.0), radOC(0.0), radIOCMax(0.0);
-   // For the given z, retrieve the inner conductor radius using
-   // fZDCBegin = fZCoordCDRevisedHornX from aPlacementHandler->GetHornsPolyInnerConductorZsHornXRev2() and
-   // fRadsInnerC = fRInCoordCDRevisedHornX from aPlacementHandler->GetHornsPolyInnerConductorRadiiHornXRev2()
-   // Also retrieve the newly added boundary radius of the horn and check that r < rMax, otherwise B = 0
-   // radOC = (radIC + conductor thickness) is not equal to the maximum radius of the conductor boundary
-   this->fillHornPolygonRadii(zGlobal, &radIC, &radOC, &radIOCMax);
-   // Return zero field if we are outside the horn conductor boundary
-   if (r > radIOCMax) {return;}
-   
-   if (std::abs(radIC) > 1.0e6) {
-      fEffectiveInnerRad = -1.0;
-      fEffectiveOuterRad = -1.0;
-//      std::cerr << " No effective radius at z " << zGlobal << std::endl;
-      return;
-   } else {
-//      std::cerr << " At zGlobal " << zGlobal << " zLocal " << ptTrans[2] << " radIC " 
-//                << radIC << " radOC " << radOC <<  std::endl; 
-   } 
-   fEffectiveInnerRad = radIC;
-   fEffectiveOuterRad = radOC;
-   fEffectiveSkinDepthFact = 1.0;
-     // Study of systematic effects. Define an effective radIC wich is large than the physics radIC.
-     // We assume here that the finite skin depth matter, and the current density is not 
-     // uniform. Simply increase the radIC
-   if (r < radIC && (fDeltaEccentricityIO < 1.0e-20)) {
-       return; // zero field region (Amps law). 
-    }
-    // We assume that the eccentricity is along the X axis.  The resulting dipole will then be vertical.  It does not depend on r 
-    // ( the variable magField goes like 1/r ) 
-    // Ref: NuMI note # 710, December 14 2000. 
-    //
-    double dipoleAtInnerInner = 0.;
-    if (std::abs(fDeltaEccentricityIO) > 1.0e-20) { 
-       // July 22 2017: flip this sign.  
-      dipoleAtInnerInner  = (-1.0)*magBField*r*fDeltaEccentricityIO/(radOC*radOC - radIC*radIC);
-      if (r < radIC && (std::abs(fDeltaEccentricityIO) > 1.0e-20)) {
-       Bfield[0] = 0.; 
-       Bfield[1] = dipoleAtInnerInner; // Is this realy indepedent of phi? Or an approximation
-       // We skip the eventual additional complexity of the mis-aligned horn.. 
-       return; 
-     }
-    } else {
-      if (r < radIC) return;
-    }
-//     const double deltaRIC = radOC - radIC;
-// Version from Dec 18-19 2013.      
-//     radIC += deltaRIC*std::min(0.99, fSkinDepthCorrInnerRad); 
-     //
-//     if ((r > radIC) && (r < radOC)) {
-//      const double surfCyl = radOC*radOC - radIC*radIC;
-//      const double deltaRSq = (r*r - radIC*radIC);
-//      magBField *= deltaRSq/surfCyl; // Assume uniform current density and apply Amps law. 
-//     }
-// Skin Depth effect, current disctribution in the conductor itself, 
-//  and Version from Zarko's thesis. ( (MINOS Document 5694-v1) ) 
-// 
-     double magFieldPhi = magBField;
-     double magFieldR = 0.;
-     
-     double factRInAlum = 1.0;	
-     if ((r > radIC) && (r < radOC)) {
-        const double surfCyl = radOC*radOC - radIC*radIC;
-        const double deltaRSq = (r*r - radIC*radIC);
-        factRInAlum = deltaRSq/surfCyl; // Inside the alumimum	
-	fEffectiveSkinDepthFact = factRInAlum;
-       if (fSkinDepthInnerRad > 10.*CLHEP::mm) { // default assume very large skin depth, assume constant current 
-                                      // current density .
-         magFieldPhi *= factRInAlum; // Assume uniform current density and apply Amps law. 
-       } else { // Realistic skin depth. 
-         magFieldPhi *= factRInAlum*getNormCurrDensityInnerC((r-radIC), (radOC-radIC))
-	                    /getNormCurrDensityInnerC((radOC-radIC), (radOC-radIC));
-       }
-     } 
-// Sin and cos factor bphi -> bx, by 
-//     std::cerr << " ....check r " << r << " magFieldPhi " 
-//               << magFieldPhi << " magBField " << magBField << std::endl;
-// 
-// See informal document given to Alberto M and Laura F. regarding the solution of 
-// divergence equation, for the multipole expansion. Sept 29, 2016. 
-//
-     double r12Fact = 1.0;
-     if (std::abs(fDeltaEllipticityI) > 1.0e-20) { 
-       // NuMi note 0710 and/or NuMI 0471 
-       const double rDelta = sqrt((ptTrans[0] - fDeltaEccentricityIO)*(ptTrans[0] - fDeltaEccentricityIO) +
-                              ptTrans[1]*ptTrans[1]);
-       r12Fact = fEffectiveInnerRad*fEffectiveInnerRad/
-           (fEffectiveOuterRad*fEffectiveOuterRad - fEffectiveInnerRad*fEffectiveInnerRad);
-       double deltaMagFieldPhiEc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::cos(phi);
-       double magFieldREc = magBField * r12Fact * (fDeltaEccentricityIO / rDelta) * std::sin(phi);
-       double deltaMagFieldPhiEl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r*r)) * std::cos(2.0*phi);
-       double magFieldREl = magBField * r12Fact * fEffectiveInnerRad * (fDeltaEllipticityI /(r * r)) * std::sin(2.0*phi);
-       // Reintroduce the bug, by setting 
-//       factRInAlum = 1.;
-       magFieldPhi = factRInAlum*(magBField - deltaMagFieldPhiEl - deltaMagFieldPhiEc);
-       magFieldR = factRInAlum*(magFieldREl + magFieldREc);       
-//       magFieldPhi = (magBField - deltaMagFieldPhiEl - deltaMagFieldPhiEc);
-//       magFieldR = (magFieldREl + magFieldREc); 
- // To be checked for ellipticity.       
-     }
-     Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
-     Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
-     //
-     // Analytical calculation, in cartesian coordinate, for the eccentricity. 
-     //
-     if (std::abs(fDeltaEccentricityIO) > 1.0e-20)  {
-        // Two Cartesian coordinate system, the first one, centered on Outer surface of the IC 
-	// The second one, translated by delta, say to the left, and with critical radius radIn 
-	const double ITot = magBField * r; // Up to a constant.. 
-	const double JTot = ITot/(radOC*radOC - radIC*radIC);
-	const double BField1Phi = (r < radOC) ? ( JTot * r) : (JTot * radOC*radOC/ r);
-	const double BField1X = -1.0*BField1Phi*std::sin(phi); 
-	const double BField1Y = BField1Phi*std::cos(phi);
-	const double h1 = r * std::sin(phi);
-	const double l2 = fDeltaEccentricityIO + r*std::cos(phi);
-	const double r2 = std::sqrt(l2*l2 + h1*h1); // with respect to the displaced inner radius. 
-	const double phi2 = std::atan2(h1, l2);
-	const double BField2Phi = (r2 < radIC) ? ( JTot * r2) : (JTot * radIC*radIC/ r2);
-	const double BField2X = -1.0*BField2Phi*std::sin(phi2); 
-	const double BField2Y = BField2Phi*std::cos(phi2);
-        Bfield[0] = BField1X - BField2X;
-        Bfield[1] = BField1Y - BField2Y;
-     }
-//     std::cerr << " Bfield .. " << Bfield[0]/CLHEP::tesla << " / " << Bfield[1]/CLHEP::tesla  
-//               << " r " << r << " radIC " << radIC << " radIC-eff " << fEffectiveInnerRad << std::endl;
-     if (doCurrentEqualizerCorr) { 
-        const double kOfPhiEQ = 
-	    (+1.0) * ( 2.0*fCurrentEqualizerQuadAmpl*std::cos(2.0*phi) + 
-	                         4.0*fCurrentEqualizerOctAmpl*std::cos(4.0*phi)) * std::log(r/radIC); 
-				 // See 2-page solution
-				 // The sign has been flipped, because the sign of magBField has been flipped 
-				 //for the main component.. 
-				 // Based on the arrow plot, and the divergence test. 
-         Bfield[0] += (magFieldPhi*ptTrans[0]/r) * kOfPhiEQ;
-         Bfield[1] += (magFieldPhi*ptTrans[1]/r) * kOfPhiEQ; 
-	 // We don't bother iwth the dadial componenent, too small.. 
-     }
-//
-// Important correction.. May 27 2017... ( a bug from a long time ago !?)
-// One needs to rotate the field as well.
+  for (size_t k=0; k!=3; ++k) Bfield[k] = 0.;
+  const double zGlobal = Point[2];
+  // Intialization of the coordinate transform. 
+  std::vector<double> ptTrans(3,0.);
+  for (size_t k=0; k != 2; k++) 
+    ptTrans[k] = Point[k] + fShift[k] + (zGlobal-fZDCBegin[0])*fShiftSlope[k]; 
+  if ((fCurrentEqualizerQuadAmpl > 1.) && (fField3DMapCurrentEqualizer.size() == 0)) {
+    fDebugIsOn = false; // O.K. for Now, until debugged. 
+    this->fill3DMapCurrentEqualizer();
+    fDebugIsOn = false; 
+  }
+  if (fCurrentEqualizerQuadAmpl > 1.) {
+    // From field map.. 
+    double bFieldFromMap[3];
+    ptTrans[2] = zGlobal;
+    this->getFieldFrom3DMapCurrentEqualizer(&ptTrans[0], bFieldFromMap);
+    Bfield[0] = bFieldFromMap[0];
+    Bfield[1] = bFieldFromMap[1];
     if (fHornIsMisaligned) { 
-       std::vector<double> bFieldLocal(3); 
-       for(size_t k=0; k != 3; k++) { bFieldLocal[k] = Bfield[k]; Bfield[k] = 0.; } 
-       for (size_t k1=0; k1 !=3; k1++) {
-         for (size_t k2=0; k2 !=3; k2++) Bfield[k1] += fRotMatrixHornContainer[k1][k2]*bFieldLocal[k2];
-       }
-//       std::cerr << " Misaligned Horn" << hornNumber+1 << ", rotation of the field ... " << std::endl;
-//       for(size_t k=0; k != 3; k++) std::cerr << " Component " << k 
-//                                              << " local " << bFieldLocal[k] << " global " << Bfield[k] << std::endl;
+      std::vector<double> bFieldLocal(3); 
+      for(size_t k=0; k != 3; k++) { bFieldLocal[k] = Bfield[k]; Bfield[k] = 0.; } 
+      for (size_t k1=0; k1 !=3; k1++) {
+	for (size_t k2=0; k2 !=3; k2++) Bfield[k1] += fRotMatrixHornContainer[k1][k2]*bFieldLocal[k2];
+      }
     }
+    return; // No Correction for skin depth effect.  Will be included in the map, if need be...  
+  }
+				        
+  G4double current = fHornCurrent/CLHEP::ampere/1000.;
+  const double r = std::sqrt(ptTrans[0]*ptTrans[0] + ptTrans[1]*ptTrans[1]); 
+  const double phi = std::atan2(Point[1], Point[0]);
+  // "Mother" volume radius boundary; this is not equal to the outer radius of the Horn
+  if (r > fOuterRadius) return;
+  
+  double magBField = current / (5.*r/CLHEP::cm)/10*CLHEP::tesla; //B(kG)=i(kA)/[5*r(cm)], 1T=10kG
+  // Implement the azimuthal anisotropy due to imperfection of the current equalizer section.
+  const bool doCurrentEqualizerCorr = ((std::abs(fCurrentEqualizerQuadAmpl) > 1.0e-9) || 
+                                       (std::abs(fCurrentEqualizerOctAmpl) > 1.0e-9) );
+  if (doCurrentEqualizerCorr) { 
+    double zFactAzi = 1.0e-6;
+    switch(hornNumber) {
+    case 0:
+    case 2:
+      zFactAzi = ((zGlobal - fZDCBegin[0]) > 0.) ? (zGlobal - fZDCBegin[0])/fCurrentEqualizerLongAbsLength : 1.0e-6;
+      break;
+    case 1:
+      zFactAzi = ((fZDCBegin[fZDCBegin.size() -1] - zGlobal) > 0.) ? 
+	(fZDCBegin[fZDCBegin.size() -1] - zGlobal)/fCurrentEqualizerLongAbsLength : 1.0e-6; 
+      break;
+    default:
+      zFactAzi = 1.0e-6; // undefined, only 3 horns   
+    }
+    const double factCE = std::exp(-1.0*std::abs(zFactAzi)) * (fCurrentEqualizerQuadAmpl*std::sin(2.0*phi) 
+							       + fCurrentEqualizerOctAmpl*std::sin(4.0*phi));
+    magBField *= (1.0 + factCE);					   
+  }
+   
+  double radIC(0.0), radOC(0.0), radIOCMax(0.0);
+  // For the given z, retrieve the inner conductor radius using
+  // fZDCBegin = fZCoordCDRevisedHornX from aPlacementHandler->GetHornsPolyInnerConductorZsHornXRev2() and
+  // fRadsInnerC = fRInCoordCDRevisedHornX from aPlacementHandler->GetHornsPolyInnerConductorRadiiHornXRev2()
+  // Also retrieve the newly added boundary radius of the horn and check that r < rMax, otherwise B = 0
+  // radOC = (radIC + conductor thickness) is not equal to the maximum radius of the conductor boundary
+  this->fillHornPolygonRadii(zGlobal, &radIC, &radOC, &radIOCMax);
+  // Return zero field if we are outside the horn conductor boundary
+  if (r > radIOCMax ||
+      (r<radIC &&  std::abs(fDeltaEllipticityI) < 1.0e-20 && std::abs(fDeltaEccentricityIO) < 1.0e-20 ) ) {return;}
+   
+  if (std::abs(radIC) > 1.0e6) {
+    fEffectiveInnerRad = -1.0;
+    fEffectiveOuterRad = -1.0;
+    return;
+  }
+  fEffectiveInnerRad = radIC;
+  fEffectiveOuterRad = radOC;
+  fEffectiveSkinDepthFact = 1.0;
+
+  // Skin Depth effect, current disctribution in the conductor itself, 
+  //  and Version from Zarko's thesis. ( (MINOS Document 5694-v1) ) 
+  // 
+  double magFieldPhi = magBField;
+  double magFieldR = 0.;
+     
+  double factRInAlum = 1.0;	
+  if ((r > radIC) && (r < radOC)) {
+    const double surfCyl = radOC*radOC - radIC*radIC;
+    const double deltaRSq = (r*r - radIC*radIC);
+    factRInAlum = deltaRSq/surfCyl; // Inside the alumimum	
+    fEffectiveSkinDepthFact = factRInAlum;
+    if (fSkinDepthInnerRad > 10.*CLHEP::mm) { // default assume very large skin depth, assume constant current 
+      // current density .
+      magFieldPhi *= factRInAlum; // Assume uniform current density and apply Amps law. 
+    } else { // Realistic skin depth. 
+      magFieldPhi *= factRInAlum*getNormCurrDensityInnerC((r-radIC), (radOC-radIC))
+	/getNormCurrDensityInnerC((radOC-radIC), (radOC-radIC));
+    }
+  }
+
+  Bfield[0] = -magFieldPhi*ptTrans[1]/r +  magFieldR*ptTrans[0]/r; 
+  Bfield[1] = magFieldPhi*ptTrans[0]/r +  magFieldR*ptTrans[1]/r;
+
+  //Deal with eccentricity and elipticity and field in otherwise "field free region" (ZP 09/27/2024 rewrite of code and fixing ellitpticity calculation)
+  //For eccentricity assuming shift on x-axis
+  //For ellipticity assuming inner surface is elliptical
+  //Following procedure outlined in NuMI 710 - summing up contribution from two currents flowing in opposite direction. 
+  //Field inside the conductor, for conductor with elliptical cross section is given with:
+  // Bx = -mu0*j/(a+b)*a*y
+  // By = mu0*j/(a+b)*b*x
+  //where a=R+fDeltaEllipticityI and b=R-fDeltaEllipticityI, and j is current density
+  //This reduces to Bx=-mu0*j/2*y and By=mu0*j/2*x in case of cylindrical conductor
+  //1) Ellipticity:
+  //    Bx = -mu0*j/2*y + mu0*j/2*y = 0
+  //    By = mu0*j/2*x - mu0*j/2*(x-fDeltaEccentricityIO)=mu0*j/2*fDeltaEccentricityIO
+  //2) Ellipticity
+  //    Bx = -mu0*j/2*y + mu0*j/(a+b)*a*y = -mu0*j/2*y + mu0*j/(2*fEffectiveInnerRad)*(fEffectiveInnerRad+fDeltaEllipticityI)*y
+  //       = mu0*j/2*y*fDeltaEllipticityI/fEffectiveInnerRad
+  //    By = mu0*j/2*x - mu0*j/(a+b)*b*x = mu0*j/2*x - mu0*j/(2*fEffectiveInnerRad)*(fEffectiveInnerRad-fDeltaEllipticityI)*x
+  //       = mu0j/2*x*fDeltaEllipticityI/fEffectiveInnerRad
+
+  if ( r < radIC ) {
+    // set the sign of current to match eccentricity calculation that was in previous versions of code (no change to eccentricity has been introduced) 
+    double currDensity=-current*1000/((pow(fEffectiveOuterRad/CLHEP::m,2)-pow(fEffectiveInnerRad/CLHEP::m,2)-pow(fDeltaEllipticityI/CLHEP::m,2))*CLHEP::pi); //current is in kA so convert to A to get the density in A/m2
+    double mu0=4*CLHEP::pi*1e-7;
+    Bfield[0]=0;
+    Bfield[1]=0;
+    if (std::abs(fDeltaEccentricityIO) > 1.0e-20) {
+      Bfield[0]+=0;
+      Bfield[1]+=(mu0*currDensity/2.0*fDeltaEccentricityIO/CLHEP::m)*CLHEP::tesla;
+    }
+    if (std::abs(fDeltaEllipticityI) > 1.0e-20) {
+      Bfield[0]+=mu0*currDensity/2.0*Point[1]/CLHEP::m*fDeltaEllipticityI/fEffectiveInnerRad*CLHEP::tesla;
+      Bfield[1]+=mu0*currDensity/2.0*Point[0]/CLHEP::m*fDeltaEllipticityI/fEffectiveInnerRad*CLHEP::tesla;
+    }
+  }  
+
+  if (doCurrentEqualizerCorr) { 
+    const double kOfPhiEQ = 
+      (+1.0) * ( 2.0*fCurrentEqualizerQuadAmpl*std::cos(2.0*phi) + 
+		 4.0*fCurrentEqualizerOctAmpl*std::cos(4.0*phi)) * std::log(r/radIC); 
+    // See 2-page solution
+    // The sign has been flipped, because the sign of magBField has been flipped 
+    //for the main component.. 
+    // Based on the arrow plot, and the divergence test. 
+    Bfield[0] += (magFieldPhi*ptTrans[0]/r) * kOfPhiEQ;
+    Bfield[1] += (magFieldPhi*ptTrans[1]/r) * kOfPhiEQ; 
+    // We don't bother iwth the dadial componenent, too small.. 
+  }
+  //
+  // Important correction.. May 27 2017... ( a bug from a long time ago !?)
+  // One needs to rotate the field as well.
+  if (fHornIsMisaligned) { 
+    std::vector<double> bFieldLocal(3); 
+    for(size_t k=0; k != 3; k++) { bFieldLocal[k] = Bfield[k]; Bfield[k] = 0.; } 
+    for (size_t k1=0; k1 !=3; k1++) {
+      for (size_t k2=0; k2 !=3; k2++) Bfield[k1] += fRotMatrixHornContainer[k1][k2]*bFieldLocal[k2];
+    }
+    //       std::cerr << " Misaligned Horn" << hornNumber+1 << ", rotation of the field ... " << std::endl;
+    //       for(size_t k=0; k != 3; k++) std::cerr << " Component " << k 
+    //                                              << " local " << bFieldLocal[k] << " global " << Bfield[k] << std::endl;
+  }
 }
 void LBNFMagneticFieldPolyconeHorn::dumpField() const {
 
