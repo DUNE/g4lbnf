@@ -324,7 +324,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
 
   if ( r < radIC ) {
     // set the sign of current to match eccentricity calculation that was in previous versions of code (no change to eccentricity has been introduced) 
-    double currDensity=-current*1000/((pow(fEffectiveOuterRad/CLHEP::m,2)-pow(fEffectiveInnerRad/CLHEP::m,2)-pow(fDeltaEllipticityI/CLHEP::m,2))*CLHEP::pi); //current is in kA so convert to A to get the density in A/m2
+    double currDensity=-current*1000/((pow(fEffectiveOuterRad/CLHEP::m,2)-pow(fEffectiveInnerRad/CLHEP::m,2)+pow(fDeltaEllipticityI/CLHEP::m,2))*CLHEP::pi); //current is in kA so convert to A to get the density in A/m2
     double mu0=4*CLHEP::pi*1e-7;
     Bfield[0]=0;
     Bfield[1]=0;
