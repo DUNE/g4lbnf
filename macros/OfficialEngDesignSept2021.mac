@@ -42,6 +42,7 @@
 # Horn current should be 300 kA for standard operations, not 293 kA
 /LBNE/det/seHornCurrent 300 kA
 
+/LBNE/det/GDMLAbsorberFilename ./gdml/TOP.gdml
 
 ### Tracking plane output controls. See  README_trackingplane.txt
 ### The commands below enable the creation of the tracking plane and corresponding output TTree in the dk2nu file. By default they are all set to false
@@ -93,7 +94,8 @@
 # Do not write out old Ntuple file
 /LBNE/output/CreateOutput False
 
-# Generates AlcoveTracks tree in dk2nu.root file:	/LBNE/output/CreateAlcoveTrackingOutput true
+# Generates AlcoveTracks tree in dk2nu.root file:
+/LBNE/output/CreateAlcoveTrackingOutput False
 
 # Control output in dk2nu tree (see g4lbnf/README_Dk2Nu_output_mac_options.txt)
 # Only write out the necessairy information for making flux predictions: /LBNE/output/MinimizeDk2NuOutputKeepingFlux True
