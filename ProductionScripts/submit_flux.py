@@ -238,11 +238,11 @@ g4lbnf_list=["g4lbnf",
              "gdml/TOP.gdml",
              "locations/etc/LBNElocations.txt",
              "setups/setup_g4lbne_cvmfs.sh",
-             "ProductionScripts/makeFluxHistogramsL"]
+             "ProductionScripts/makeFluxHistogramsL",
+             "ProductionScripts/data"]
 stage_list=[job_macro]
 histo_list=["ProductionScripts/makeFluxHistogramsAlcoveL",
-            "ProductionScripts/aggregateAlcoveFilesL",
-            "ProductionScripts/data"]
+            "ProductionScripts/aggregateAlcoveFilesL"]
 ppfx_list=["setup.sh",
            "bin/doReweight_dk2nu_dune",
            "lib",
