@@ -10,6 +10,8 @@
 ## protons, number of jobs and output directory
 ## specified by user
 ##
+## 20250416: Z Pavlovic) Added capability to submit and automatically setup jobs with g4lbnf/ppfx 
+##                       compiled either with SL7 or AL9
 ## 20250222: Z Pavlovic) Complete rewrite of the script. Removed unnecessary parts,
 ##                       updated to run with current computing setup (works in AL9 
 ##                       with python3).
@@ -27,6 +29,19 @@
 ##				Search: 'Make enviornment script for grid so xrootd voms doesn't break on grid running'
 ##
 ###################################################
+def getOS(exefile):
+    #return OS used to compile the exe (guessing based on compiler/spack usage)
+    elf=subprocess.run(['objcopy','--dump-section','.comment=/dev/stdout', exefile], cwd=args.g4lbne_dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    OS="Undefined"
+    if ("GCC: (GNU) 6.4.0" in elf.stdout.decode()):
+        OS="SL7"
+    elif ("GCC: (Spack GCC) 12.2.0" in elf.stdout.decode()):
+        OS="AL9"
+    else:
+        print("Failed to extract OS info from %s."%exefile)
+        sys.exit()
+    return OS
+
 import argparse
 import tarfile
 import sys
@@ -127,7 +142,18 @@ job_tar_file="g4lbnf_jobfiles.%i.tar"%(os.getpid())
 job_logfile=job_name+"_\$PROCESS.log"
 job_output_dir=os.path.join(args.output_dir,version,args.physics_list,job_name,args.mode)
 
+#Check how g4lbnf (and ppfx if used) were compiled
+OS=getOS(os.path.join(args.g4lbne_dir,"g4lbnf"))
+if (args.ppfx):
+    ppfxOS=getOS(os.path.join(args.ppfx_dir,"bin","doReweight_dk2nu"))
+    if (ppfxOS != OS):
+        print("Mismatch in how g4lbnf and ppfx were compiled. Both should be compiled on SL7 or AL9.")
+        print("g4lbnf: "+OS)
+        print("ppfx: "+ppfxOS)
+        sys.exit()
+
 print("Using g4lbne version %s"%version)
+print("Code compiled on %s. Will setup grid jobs accordingly."%OS)
 print("Using macro %s as template"%job_macro_input)
 print("Running %i jobs (runs %i to %i)"%(args.last_job-args.first_job+1,args.first_job,args.last_job))
 print("Events per job %i"%args.n_events)
@@ -135,7 +161,7 @@ print("Using GEANT4 physics list %s"%args.physics_list)
 print("Output directory %s"%job_output_dir)
 print("Creating alcove histograms") if (args.alcoves or args.aggregate_alcoves) else print("Not creating alcove histograms.")
 print("Running ppfx") if (args.ppfx) else print("Not running ppfx")
-      
+
 ###################################################
 #
 # Create directories 
@@ -232,7 +258,7 @@ if found_lines != lines_to_replace:
 #
 ###################################################
 g4lbnf_list=["g4lbnf",
-             "g4lbnfCint_rdict.pcm",
+             "build/g4lbnfCint_rdict.pcm",
              "build/libmyVersion.so",
              "build/libg4lbnfDict.so",
              "gdml/TOP.gdml",
@@ -281,9 +307,16 @@ export WORKDIR=${INPUT_TAR_DIR_LOCAL:-./}
 echo "Run number: " $RUN_NUMBER
 echo "Output directory: " $LOCAL_OUTPUT_DIR
 
-source /cvmfs/fermilab.opensciencegrid.org/products/common/etc/setups 
-source $WORKDIR/setups/setup_g4lbne_cvmfs.sh
-setup ifdhc
+if [ "%(OS)s" == "AL9" ]; then
+  source /cvmfs/dune.opensciencegrid.org/dune-spack/spack-v0.23.0-fermi/BIWG/setup-env.sh
+  spack env activate g4lbnf-geant4-10-4-3-gcc-12-2-0-cxx17-prof-almalinux9-x86_64_v2
+  export G4LBNE_DIR=${WORKDIR}
+  export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${WORKDIR}/build
+else
+  source /cvmfs/fermilab.opensciencegrid.org/products/common/etc/setups 
+  source $WORKDIR/setups/setup_g4lbne_cvmfs.sh
+  setup ifdhc
+fi
 
 if [ -v INPUT_TAR_DIR_LOCAL ]; then
   find ${INPUT_TAR_DIR_LOCAL} -mindepth 1 -maxdepth 1 -type d -exec ln -s {} \;
@@ -340,10 +373,12 @@ if [ "%(ppfx)s" == "True" ]; then
   export MODE=OPT
   export PPFX_DIR=$WORKDIR/ppfx
   export LD_LIBRARY_PATH=$PPFX_DIR/lib:$LD_LIBRARY_PATH
-  setup dk2nudata v01_10_00d -q e20:prof
-  setup dk2nugenie v01_10_00d -q e20:prof
-  setup fftw v3_3_4 -q prof
-  setup boost v1_75_0 -q e20:prof
+  if [ "%(OS)s" == "SL7" ]; then
+    setup dk2nudata v01_10_00d -q e20:prof
+    setup dk2nugenie v01_10_00d -q e20:prof
+    setup fftw v3_3_4 -q prof
+    setup boost v1_75_0 -q e20:prof
+  fi
   for FILE in ${LOCAL_OUTPUT_DIR}/*dk2nu.root 
   do
     OUTPPFX=${FILE//dk2nu.root/ppfx.root}
@@ -385,7 +420,8 @@ echo Done!
      'ppfx_outpath': dir["ppfx"],
      'histo_outpath': dir["histo"],
      'macro_outpath': dir["macro"],
-     'dk2nu_outpath': dir["flux"]
+     'dk2nu_outpath': dir["flux"],
+     'OS': OS
      }
 
 with open(os.path.join(job_output_dir,"wrappers",job_tstamp,job_script),'w') as wrapper:
@@ -396,11 +432,11 @@ with open(os.path.join(job_output_dir,"wrappers",job_tstamp,job_script),'w') as 
 # Submit command
 #
 ###################################################
-jobsub_command = "jobsub_submit --singularity-image /cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-sl7:latest -N %i --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --group=dune -L \"%s\" --tar_file_name=dropbox://%s file://%s"%(args.last_job-args.first_job+1,
- os.path.join(dir["log"],job_logfile),
- os.path.join(dir["stage"],job_tar_file),
- os.path.join(dir["wrapper"],job_script))                                       
-
+jobsub_command = "jobsub_submit"
+if (OS=="SL7"):
+    jobsub_command += " --singularity-image /cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-sl7:latest"
+jobsub_command += " -N %i --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --group=dune -L \"%s\" --tar_file_name=dropbox://%s file://%s"%(args.last_job-args.first_job+1,os.path.join(dir["log"],job_logfile), os.path.join(dir["stage"],job_tar_file), os.path.join(dir["wrapper"],job_script))
+    
 ###################################################
 #
 # Submit and cleanup
