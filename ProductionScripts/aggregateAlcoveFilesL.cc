@@ -302,8 +302,6 @@ int main(int argc, char* argv[]) {
          }   
    }// end args
    std::string G4LBNEWORKDIR = getenv("G4LBNEWORKDIR");
-   std::string DK2NU = getenv("DK2NU");
-
 
    s_ui.user = user;
    s_ui.version = version;

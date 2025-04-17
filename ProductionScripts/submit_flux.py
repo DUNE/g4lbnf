@@ -312,6 +312,7 @@ if [ "%(OS)s" == "AL9" ]; then
   spack env activate g4lbnf-geant4-10-4-3-gcc-12-2-0-cxx17-prof-almalinux9-x86_64_v2
   export G4LBNE_DIR=${WORKDIR}
   export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${WORKDIR}/build
+  export G4LBNEWORKDIR=${WORKDIR}
 else
   source /cvmfs/fermilab.opensciencegrid.org/products/common/etc/setups 
   source $WORKDIR/setups/setup_g4lbne_cvmfs.sh

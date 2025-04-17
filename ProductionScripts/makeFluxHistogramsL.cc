@@ -87,7 +87,7 @@ int main(int argc, char* argv[]) {
         }   
    }
    std::string G4LBNEWORKDIR = getenv("G4LBNEWORKDIR");
-   std::string DK2NU = getenv("DK2NU");
+
 //   eventRates t(user, version, macro, current, location, disk, physics_list, n_files, start_index, pot_per_file, on_grid, dk2nu);
       			
   std::cout << " Event Rate class loaded.. " << std::endl;
