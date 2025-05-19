@@ -40,34 +40,34 @@ def dump_list(filevec,list_outfile):
     buff=sys.stdout
     print_statements = False
     if print_statements:
-        print "  "+list_outfile
-        print filevec
-	print "   "
+        print("  "+list_outfile)
+        print(filevec)
+        print("   ")
 
     ifdh_b = ifdh.ifdh()
     if len(filevec)==0:
-        print "merge_hitsograms.py, dump_list(): No files to dump."
+        print("merge_hitsograms.py, dump_list(): No files to dump.")
         return;
     if os.path.isfile(list_outfile):	#Get Rid of file if it exists currently
       os.remove(list_outfile)
 
     use_system = True
     if use_system:
-	os.system("touch "+list_outfile);
-	for fname in filevec:
+        os.system("touch "+list_outfile);
+        for fname in filevec:
           input_xrootd_file = fname
           if print_statements:
             #print fname
             os.system("ifdh lss "+fname);
-            print "   "
-	  os.system("ifdh lss "+fname+" >> "+list_outfile); # use intermediate file, then use sed
+            print("   ")
+          os.system("ifdh lss "+fname+" >> "+list_outfile); # use intermediate file, then use sed
         #done with for loop over files
         if options.use_xrootd:        # now temp file list is made, use sed:
             xrootd_substr = "root://fndca1.fnal.gov:1096/pnfs/fnal.gov/usr/"
             in_substr_pnfs = "/pnfs/"
             if input_flux_dir.startswith(in_substr_pnfs):
-	      input_xrootd_file = fname.replace(in_substr_pnfs,xrootd_substr);
-	      os.system("sed -i 's+"+in_substr_scratch+"+"+xrootd_substr+"+' "+list_outfile) # sed doesn't care what symbol you use after s: 's/a/b' is the same as 's+a+b'
+                input_xrootd_file = fname.replace(in_substr_pnfs,xrootd_substr);
+                os.system("sed -i 's+"+in_substr_scratch+"+"+xrootd_substr+"+' "+list_outfile) # sed doesn't care what symbol you use after s: 's/a/b' is the same as 's+a+b'
 
     else:      # Old way, but I cannot get it to work --Pierce Weatherly 20220225
 	    #    ifdh.lss(fname,0) no longer returns the file-size as the second argument. That currently isn't happening.
@@ -88,7 +88,7 @@ def dump_list(filevec,list_outfile):
         ff.write('%s %ld\n'% (input_xrootd_file,filesize) )"""
     # done with else not use_system
    
-    print "Check ", list_outfile
+    print("Check ", list_outfile)
     return;
 
 def ifdh_exists(object):
@@ -117,7 +117,7 @@ def ifdh_exists(object):
 def merge_histosL_xrootd(listfile,outfile,nevents):
     scriptdir = os.path.abspath(sys.argv[0]+"/../.." )
     exec_mhxrd = scriptdir+"/ProductionScripts/merge_histosL"
-    print "Using MERGE executable: "+exec_mhxrd
+    print("Using MERGE executable: "+exec_mhxrd)
     args0 = exec_mhxrd+" -o "+outfile+" -l "+listfile+" -p "+nevents
 #    args = args0.split()
     args = args0
@@ -130,7 +130,7 @@ def merge_histosL_xrootd(listfile,outfile,nevents):
 def merge_histos(filevec,outfile):
 
     if len(filevec)==0:
-        print "merge_hitsograms.py, mergehistos(): No files to merge."
+        print("merge_hitsograms.py, mergehistos(): No files to merge.")
         return;
 
     # Temporary staging area
@@ -153,7 +153,7 @@ def merge_histos(filevec,outfile):
             xrootd_substr = "root://fndca1.fnal.gov:1096/pnfs/fnal.gov/usr/"
             in_substr_scratch = "/pnfs/"
             input_xrootd_file = filevec[i].replace(in_substr_scratch,xrootd_substr);
-	    print "mh_test: ",input_xrootd_file
+            print("mh_test: ",input_xrootd_file)
 #        in_tfile = ROOT.TFile(filevec[i]);
         in_tfile = ROOT.TFile(input_xrootd_file);
         if is_good_histo_file(in_tfile):
@@ -162,7 +162,7 @@ def merge_histos(filevec,outfile):
 
     n_files = 1
 
-    print "First good file: "+str(first_file_index)
+    print("First good file: "+str(first_file_index))
 
     last_time = datetime.datetime.now() 
     # Look through first file to find list of histograms that we should merge
@@ -175,7 +175,7 @@ def merge_histos(filevec,outfile):
     for i in range(first_file_index+1,len(filevec)):
         if i%50 == 0: 
             now = datetime.datetime.now()
-            print "Merging file number",i,"; time to merge last 50 files:",now-last_time
+            print("Merging file number",i,"; time to merge last 50 files:",now-last_time)
             last_time = now
         #tempfile = temppath + "/" +os.path.basename(filevec[i])
 
@@ -195,7 +195,7 @@ def merge_histos(filevec,outfile):
         next_tfile.Close()
         #os.remove(tempfile)
     out_tfile = ROOT.TFile(outfile,"RECREATE");
-    print "writing to "+outfile
+    print("writing to "+outfile)
     scale_factor = 1.0/n_files;
     for hist in output_histos:
         hist.Scale(scale_factor)
@@ -207,7 +207,7 @@ def merge_histos(filevec,outfile):
 def merge_globes(filevec,outfile):
 
     if len(filevec)==0:
-        print "merge_histograms.py, merge_globes(): No files to merge."
+        print("merge_histograms.py, merge_globes(): No files to merge.")
         return;
 
     n_files = 0
@@ -220,12 +220,12 @@ def merge_globes(filevec,outfile):
     #if not os.path.exists(temppath):
     #    os.makedirs(temppath)
 
-    print "merging",len(filevec),"globes files"
+    print("merging",len(filevec),"globes files")
     last_time = datetime.datetime.now() 
     for i in range(0,len(filevec)):
         if i%50==0: 
             now = datetime.datetime.now()
-            print "Merging file number",i,"; time since last print:",now-last_time
+            print("Merging file number",i,"; time since last print:",now-last_time)
             last_time = now
 
         #tempfile = temppath+"/"+os.path.basename(filevec[i])
@@ -254,21 +254,19 @@ def merge_globes(filevec,outfile):
                 for k in range(1,7):
                     total_flux[j][k] += flux[j][k]
             
-    print "Number of good globes files found:",n_files
+    print("Number of good globes files found:",n_files)
     for i in range(501):
         for j in range(1,7):
             total_flux[i][j] = total_flux[i][j]/n_files
 
     out_file = open(outfile,"w");
-    print "writing to "+outfile
+    print("writing to "+outfile)
     for i in range(501):
         for j in range(7):
             out_file.write(str(total_flux[i][j])+" ")
         out_file.write("\n")
 
     return
-
-
 
 ###################################################
 #
@@ -277,7 +275,7 @@ def merge_globes(filevec,outfile):
 #
 ###################################################
 scriptdir = os.path.abspath(sys.argv[0]+"/../..")
-print "default g4lbne directory:",scriptdir
+print("default g4lbne directory:",scriptdir)
 
 ###################################################
 #
@@ -302,11 +300,11 @@ parser.add_option("-n", "--n_events", dest="n_events",
 parser.add_option("-i", "--input_dir", dest="input_dir",
                   help="Input directory (ex. /pnfs/dune/scratch/users/$USER/fluxfiles/g4lbne", default="/pnfs/dune/scratch/users/$USER/fluxfiles/g4lbne")
 parser.add_option("-x", "--use_xrootd", dest="use_xrootd",
-		  help="Use XRootD for filestreaming", default=True)
+		  help="Use XRootD for filestreaming", default=False)
 #                  help="Input directory", default="root://fndca1.fnal.gov:1096/pnfs/fnal.gov/usr/dune/persistent/users/$USER/fluxfiles/g4lbne")
 
 parser.add_option("-o", "--output_dir", dest="output_dir",
-                  help="Output directory", default="/dune/data/users/$USER/fluxfiles/g4lbne")
+                  help="Output directory", default="/exp/dune/data/users/$USER/fluxfiles/g4lbne")
 #parser.add_option("-l","--location",dest="location",help="detector location",default="LBNEFD")
 parser.add_option("-l","--location",dest="location",help="detector location",default="DUNEFD")
 parser.add_option("-v","--version",dest="version",help="g4lbne version number",default="v3r5p10")
@@ -326,7 +324,6 @@ parser.add_option("-b","--do_merge_globes",dest="do_merge_globes",help="Toggle t
 
 (options, args) = parser.parse_args()
 
-
 if options.g4lbne_dir.find("$USER")>=0:
     options.g4lbne_dir = options.g4lbne_dir.replace("$USER",os.getenv("USER"));
 if options.input_dir.find("$USER")>=0:
@@ -336,7 +333,9 @@ if options.output_dir.find("$USER")>=0:
 
 
 physics_list = options.physics_list
-print "Using GEANT4 physics list",physics_list
+print("Using GEANT4 physics list",physics_list)
+
+
 
 ###################################################
 #
@@ -350,16 +349,15 @@ version=options.version
 # Print options
 #
 ###################################################
-print "Using the g4lbne installed at",options.g4lbne_dir
-print "Assuming each file corresponds to ",options.n_events,"protons on target."
-print "Using macro "+options.macro
-print "Using input location:",options.input_dir
-print "Using output location:",options.output_dir
-print "Using location:",options.location
-print "Regular Histogram Files will be merged: ",options.do_merge_histos
-print "Fastmc  Histogram Files will be merged: ",options.do_merge_fastmc
-print "Globes  Text Files will be merged:      ",options.do_merge_globes
-
+print("Using the g4lbne installed at",options.g4lbne_dir)
+print("Assuming each file corresponds to ",options.n_events,"protons on target.")
+print("Using macro "+options.macro)
+print("Using input location:",options.input_dir)
+print("Using output location:",options.output_dir)
+print("Using location:",options.location)
+print("Regular Histogram Files will be merged: ",options.do_merge_histos)
+print("Fastmc  Histogram Files will be merged: ",options.do_merge_fastmc)
+print("Globes  Text Files will be merged:      ",options.do_merge_globes)
 
 ###################################################
 #
@@ -373,12 +371,11 @@ output_flux_dir = options.output_dir+"/"+version+"/"+physics_list+"/"+options.ma
 #add in forced input and output directories
 if (options.force_input_flux_dir != "dummy"):
     input_flux_dir = options.force_input_flux_dir
-    print "Forced Input Location: ", input_flux_dir
+    print("Forced Input Location: ", input_flux_dir)
 
 if (options.force_output_flux_dir != "dummy"):
     output_flux_dir = options.force_output_flux_dir
-    print "Forced Output Location: ", output_flux_dir
-
+    print("Forced Output Location: ", output_flux_dir)
 
 input_xrootd_dir = input_flux_dir
 if options.use_xrootd:
@@ -388,8 +385,8 @@ if options.use_xrootd:
       input_xrootd_dir = input_flux_dir.replace(in_substr_scratch,xrootd_substr);
     else:
       options.use_xrootd = False
-    print "Input XROOTD Directory: ",input_xrootd_dir
-    print "Re-Check input_flux_dir: ",input_flux_dir
+    print("Input XROOTD Directory: ",input_xrootd_dir)
+    print("Re-Check input_flux_dir: ",input_flux_dir)
 
 ##	Proccess do_merge_... bools
 do_merge_histos = True
@@ -414,11 +411,11 @@ if (options.do_merge_globes == "False" or options.do_merge_globes == "false" or 
 #
 ###################################################
 if options.test:
-   print " " 
-   print " " 
-   print "	Test complete for merge_histograms.py"
-   print " " 
-   print " " 
+   print(" ") 
+   print(" ") 
+   print("	Test complete for merge_histograms.py")
+   print(" ") 
+   print(" ") 
    sys.exit()  # 
 
 ifdh_s = ifdh.ifdh()
@@ -430,7 +427,6 @@ plot_files = []
 fastmc_files = []
 globes_files = []
 
-
 #for file in os.listdir(input_flux_dir+"/histos/"):
 #for file in ifdh_s.ifdh_ls(self,input_flux_dir+"/histos/"):
 for file in ifdh_s.ls(input_flux_dir+"/histos/",1):
@@ -441,25 +437,25 @@ for file in ifdh_s.ls(input_flux_dir+"/histos/",1):
     elif file.endswith("_"+options.location+"_globes_flux.txt"):
         globes_files.append(os.path.join(input_flux_dir+"/histos/",file));
     else:
-        continue
-
-print "Found "+str(len(plot_files))+" histograms to merge."
+        continue    
+    
+print("Found "+str(len(plot_files))+" histograms to merge.")
 if not do_merge_histos:
-  print "    However, regular histogram files will not be merged."
-print "Found "+str(len(fastmc_files))+" fastmc files to merge."
+  print("    However, regular histogram files will not be merged.")
+print("Found "+str(len(fastmc_files))+" fastmc files to merge.")
 if not do_merge_fastmc:
-  print "    However, fastmc histogram files will not be merged."
-print "Found "+str(len(globes_files))+" globes files to merge."
+  print("    However, fastmc histogram files will not be merged.")
+print("Found "+str(len(globes_files))+" globes files to merge.")
 if not do_merge_globes:
-  print "    However, globes files will not be merged."
+  print("    However, globes files will not be merged.")
 
 if options.count_good_files:
    sys.exit()  #
 
-
+print("blah")
 # plot_files is vector, output is output...
 if do_merge_histos:
-  print "Begining Histogram Merger"
+  print("Begining Histogram Merger")
   tmp_dump_list = output_flux_dir+file_prefix+"_"+options.location+".filelist.txt"
   tmp_outfile = output_flux_dir+file_prefix+"_"+options.location+".root"
   dump_list(plot_files,tmp_dump_list);
@@ -467,7 +463,7 @@ if do_merge_histos:
 
 # Fast MC Files
 if do_merge_fastmc:
-  print "Begining fastmc Merger"
+  print("Begining fastmc Merger")
   tmp_dump_list_fmc = output_flux_dir+file_prefix+"_"+options.location+"_fastmc.filelist.txt"
   tmp_outfile_fmc = output_flux_dir+file_prefix+"_"+options.location+"_fastmc.root"
   dump_list(fastmc_files,tmp_dump_list_fmc);
@@ -475,7 +471,7 @@ if do_merge_fastmc:
 
 #Merge Globes Files
 if do_merge_globes:
-  print "Begining globes Merger"
+  print("Begining globes Merger")
   merge_globes(globes_files,output_flux_dir+file_prefix+"_"+options.location+"_globes_flux.txt");
 
 #merge_histos(plot_files,output_flux_dir+file_prefix+"_"+options.location+".root");
