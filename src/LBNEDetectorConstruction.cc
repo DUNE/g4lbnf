@@ -777,7 +777,7 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
 	// If the Inner conductors are a bit elliptical, then one expect a small dipole field in the so-called field-free region,
 	// inside the the voume comprised by the inner-inner conductor shape. 
 	//
-	if ((iH == 0) && ((std::abs(fDeltaEllipticityI[iH]) > 1.0e-6) || std::abs(fDeltaEccentricityIO[iH] > 1.0e-6)) ) {
+	if ((iH == 0) && ((std::abs(fDeltaEllipticityI[iH]) > 1.0e-6) || std::abs(fDeltaEccentricityIO[iH]) > 1.0e-6) ) {
 	   targethorn1Phys->GetLogicalVolume()->SetFieldManager(aFieldMgr,true);
            std::cerr << " Magnetic field attached to volume " << 
 	    targethorn1Phys->GetLogicalVolume()->GetName() << " Expecting field inside inner inner conductor " << std::endl;
