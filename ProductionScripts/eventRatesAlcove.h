@@ -348,7 +348,7 @@ eventRatesAlcove::eventRatesAlcove(std::string input_user, std::string version, 
   std::string output_flux_dir = input_flux_dir;
   if(!on_grid) {
     std::string output_user = getenv("USER");
-    output_flux_dir = "/dune/data/users/"+output_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
+    output_flux_dir = "/exp/dune/data/users/"+output_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
     system(("mkdir -p "+output_flux_dir).c_str());
   }
 
