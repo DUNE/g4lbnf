@@ -313,7 +313,7 @@ void LBNFMagneticFieldPolyconeHorn::GetFieldValue(const double Point[3],double *
   // By = mu0*j/(a+b)*b*x
   //where a=R+fDeltaEllipticityI and b=R-fDeltaEllipticityI, and j is current density
   //This reduces to Bx=-mu0*j/2*y and By=mu0*j/2*x in case of cylindrical conductor
-  //1) Ellipticity:
+  //1) Eccentricity:
   //    Bx = -mu0*j/2*y + mu0*j/2*y = 0
   //    By = mu0*j/2*x - mu0*j/2*(x-fDeltaEccentricityIO)=mu0*j/2*fDeltaEccentricityIO
   //2) Ellipticity
