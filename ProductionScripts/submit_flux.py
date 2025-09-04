@@ -87,6 +87,7 @@ parser_g4lbnf.add_argument("-l","--last_job",type=int,
 parser_g4lbnf.add_argument("-n","--n_events",type=int,
                            default=100000,
                            help="Number of events per job (POT) (default %(default)i)")
+parser_g4lbnf.add_argument("-e","--extramuons",type=int,default=0,help="Number of additional muons to generate for every hadronic decay with a muon decay product. Default 0. If 2 is selected, then the number of muons is tripled for instance.")
 parser_g4lbnf.add_argument("-x","--replace", action='append',nargs='*',default=[],
                            help="Replace a command in a macro with one given here. Note that if replacing horn current you need to make sure the mode is set consistently.")
 
@@ -157,6 +158,7 @@ print("Code compiled on %s. Will setup grid jobs accordingly."%OS)
 print("Using macro %s as template"%job_macro_input)
 print("Running %i jobs (runs %i to %i)"%(args.last_job-args.first_job+1,args.first_job,args.last_job))
 print("Events per job %i"%args.n_events)
+print("Number of extra muons %i"%args.extramuons) if args.extramuons>0 else None
 print("Using GEANT4 physics list %s"%args.physics_list)
 print("Output directory %s"%job_output_dir)
 print("Creating alcove histograms") if (args.alcoves or args.aggregate_alcoves) else print("Not creating alcove histograms.")
@@ -335,7 +337,7 @@ sed -i "s/setRndmSeed.*/setRndmSeed ${RUN_NUMBER}/g" ${LOCAL_OUTPUT_DIR}/${LOCAL
 CHECK=`ifdh ls %(dk2nu_outpath)s/ | grep "_${PADDED_RUN_NUMBER}.dk2nu.root"`
 if [ -z "$CHECK" ]; then
   echo "Running g4lbnf"
-  $WORKDIR/g4lbnf --physicslist %(physics_list)s ${LOCAL_OUTPUT_DIR}/${LOCAL_MACRO_FILE}
+  $WORKDIR/g4lbnf --physicslist %(physics_list)s --extramuons %(extramuons)s ${LOCAL_OUTPUT_DIR}/${LOCAL_MACRO_FILE}
   COPY_BACK_DK2NU=1
 else
   echo Skipping g4lbnf step.
@@ -415,6 +417,7 @@ echo Done!
      'macro':job_name,
      'mode':args.mode,
      'n_events':args.n_events,
+     'extramuons':args.extramuons,
      'alcoves':args.alcoves,
      'aggregate_alcoves':args.aggregate_alcoves,
      'ppfx':args.ppfx,

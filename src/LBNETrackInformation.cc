@@ -15,7 +15,8 @@ LBNETrackInformation::LBNETrackInformation()
    tgen(0),
    Nimpwt(1.0),
    fPerfectFocusingFlag(0),
-   fParentMomentumAtThisProduction(0.0,0.0,0.0)
+   fParentMomentumAtThisProduction(0.0,0.0,0.0),
+   fExtraMuProcessFlag(0)
 {
 // std::cerr << " Creating LBNETrackInformation.. " << (void*) this << std::endl;
 }
@@ -27,7 +28,8 @@ LBNETrackInformation::LBNETrackInformation(const LBNETrackInformation* aTrackInf
   tgen = aTrackInfo->tgen;
   Nimpwt = aTrackInfo->Nimpwt;
   fPerfectFocusingFlag = aTrackInfo->GetPFFlag();
-  fParentMomentumAtThisProduction = aTrackInfo->fParentMomentumAtThisProduction; 
+  fParentMomentumAtThisProduction = aTrackInfo->fParentMomentumAtThisProduction;
+  fExtraMuProcessFlag = aTrackInfo->GetExtraMuProcessFlag();
   std::cerr << " LBNETrackInformation copy from const pointer done " << std::endl;
 }
 LBNETrackInformation::LBNETrackInformation(const LBNETrackInformation& aTrackInfo):
@@ -37,7 +39,8 @@ G4VUserTrackInformation()
   tgen = aTrackInfo.GetTgen();
   Nimpwt = aTrackInfo.GetNImpWt();
   fPerfectFocusingFlag = aTrackInfo.GetPFFlag();
-  fParentMomentumAtThisProduction = aTrackInfo.fParentMomentumAtThisProduction;  
+  fParentMomentumAtThisProduction = aTrackInfo.fParentMomentumAtThisProduction;
+  fExtraMuProcessFlag = aTrackInfo.GetExtraMuProcessFlag();
   std::cerr << " LBNETrackInformation copy constr const by ref done " << std::endl;
 }
 LBNETrackInformation::LBNETrackInformation(LBNETrackInformation* aTrackInfo)
@@ -46,7 +49,8 @@ LBNETrackInformation::LBNETrackInformation(LBNETrackInformation* aTrackInfo)
   tgen = aTrackInfo->tgen;
   Nimpwt = aTrackInfo->Nimpwt;
   fPerfectFocusingFlag = aTrackInfo->GetPFFlag();
-  fParentMomentumAtThisProduction = aTrackInfo->fParentMomentumAtThisProduction;  
+  fParentMomentumAtThisProduction = aTrackInfo->fParentMomentumAtThisProduction;
+  fExtraMuProcessFlag = aTrackInfo->GetExtraMuProcessFlag();
   std::cerr << " LBNETrackInformation copy from pointer done " << std::endl;
 }
 LBNETrackInformation::LBNETrackInformation(LBNETrackInformation& aTrackInfo):
@@ -56,7 +60,8 @@ G4VUserTrackInformation()
   tgen = aTrackInfo.GetTgen();
   Nimpwt = aTrackInfo.GetNImpWt();
   fPerfectFocusingFlag = aTrackInfo.GetPFFlag();
-  fParentMomentumAtThisProduction = aTrackInfo.fParentMomentumAtThisProduction;  
+  fParentMomentumAtThisProduction = aTrackInfo.fParentMomentumAtThisProduction;
+  fExtraMuProcessFlag = aTrackInfo.GetExtraMuProcessFlag();
   std::cerr << " LBNETrackInformation copy constr by ref done " << std::endl;
 }
 LBNETrackInformation& LBNETrackInformation::operator=(const LBNETrackInformation& right)
@@ -66,6 +71,7 @@ LBNETrackInformation& LBNETrackInformation::operator=(const LBNETrackInformation
   Nimpwt = right.GetNImpWt();
   fPerfectFocusingFlag = right.GetPFFlag();
   fParentMomentumAtThisProduction = right.fParentMomentumAtThisProduction;
+  fExtraMuProcessFlag = right.GetExtraMuProcessFlag();
   std::cerr << " LBNETrackInformation assignment from const done " << std::endl;
   return *this;
 }
@@ -75,7 +81,8 @@ LBNETrackInformation& LBNETrackInformation::operator=(LBNETrackInformation& righ
   tgen = right.GetTgen();
   Nimpwt = right.GetNImpWt();
   fPerfectFocusingFlag = right.GetPFFlag();
-  fParentMomentumAtThisProduction = right.fParentMomentumAtThisProduction;  
+  fParentMomentumAtThisProduction = right.fParentMomentumAtThisProduction; 
+  fExtraMuProcessFlag = right.GetExtraMuProcessFlag(); 
   std::cerr << " LBNETrackInformation assignment done " << std::endl;
   return *this;
 }
@@ -89,7 +96,7 @@ void LBNETrackInformation::Print() const
     G4cout 
      << "tgen = " << tgen << G4endl;
     G4cout 
-     << "nimpwt = " << Nimpwt << " Perfect Focusing flag " << fPerfectFocusingFlag << G4endl;
+     << "nimpwt = " << Nimpwt << " Perfect Focusing flag " << fPerfectFocusingFlag << " Multiple muon decay flag " << fExtraMuProcessFlag << G4endl;
 }
 
 void LBNETrackInformation::Print(const G4Track *aTrack) const

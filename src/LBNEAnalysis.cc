@@ -367,7 +367,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
          }
 
 	 if (pRunManager->GetCreateTrkPlaneH1Output()) {
-           // Create Horn3 Tracking plane data in separate tree - Sudeshna Ganguly July 2021
+           // Create Horn1 Tracking plane data in separate tree - Sudeshna Ganguly July 2021
                                     
 	   std::cout << spaces << "Creating Horn1 Tracking Plane dk2nu Ntuple..." << std::endl;
            fHorn1TrackingTree = new TTree("Horn1TrackingData", "Particles in Horn 1/A Downstream Tracking Plane");
@@ -533,6 +533,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
            fHaDeSTrackingTree->Branch("PmomentumdirX",&fHaDeSPProductionDX,"HaDeSParentProductionMomDirX/D"); // parent momentum direction at production [GeV]
            fHaDeSTrackingTree->Branch("PmomentumdirY",&fHaDeSPProductionDY,"HaDeSParentProductionMomDirY/D"); // parent momentum direction at production [GeV]
            fHaDeSTrackingTree->Branch("PmomentumdirZ",&fHaDeSPProductionDZ,"HaDeSParentProductionMomDirZ/D"); // parent momentum direction at production [GeV]
+           fHaDeSTrackingTree->Branch("ParMass",&fHaDeSParentMass,"HaDeSParentMass/D"); // parent mass at production point [MeV]
            fHaDeSTrackingTree->Branch("CProcessIDNum",&fHaDeSCNProcess,"HaDeSCreationProcessIDNum/I");  // ID number of creation process, defined in ...
          }
 
@@ -540,12 +541,12 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
      if (pRunManager->GetCreateAlcoveTrackingOutput()){
            std::cout << spaces << "Creating Absorber Muon Alcove Tracking Plane Ntuple..." << std::endl;
            fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");            
-           fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I");
-           fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I");
-           fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I");
-           fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np][3]/I");
-           fAlcoveTrackingTree->Branch("alcoveBool",&fMuAlcoveBool,"alcoveBool[np][3]/O"); // was type b
-           fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np][3]/I");
+           fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I"); // Job/Run ID Number
+           fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I"); // PoT ID Number
+           fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I"); // order in which the particle in question was added to the ntuple
+           fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np][3]/I"); // geant4 track id of the particle passing through (the unique ID number of the simulated proton from the beam).
+           fAlcoveTrackingTree->Branch("alcoveBool",&fMuAlcoveBool,"alcoveBool[np][3]/O"); // was type b, but root uses letter O for boolean. For each particle instance, is true if it hit alcove 1, 2, 3.
+           fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np][3]/I"); // parent track id of the particle passing through
            fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np][3]/I");
            fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np][3]/D");
            fAlcoveTrackingTree->Branch("x",&fMuX,"x[np][3]/D");
@@ -554,6 +555,9 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
            fAlcoveTrackingTree->Branch("startx",&fMuStartX,"startx[np][3]/D");
            fAlcoveTrackingTree->Branch("starty",&fMuStartY,"starty[np][3]/D");
            fAlcoveTrackingTree->Branch("startz",&fMuStartZ,"startz[np][3]/D");
+           fAlcoveTrackingTree->Branch("startPxDir",&fMuStartPxDir,"startPxDir[np][3]/D"); //Added by Chinmay Murthy 10 February 2025
+           fAlcoveTrackingTree->Branch("startPyDir",&fMuStartPyDir,"startPyDir[np][3]/D"); //Added by Chinmay Murthy 10 February 2025
+           fAlcoveTrackingTree->Branch("startPzDir",&fMuStartPzDir,"startPzDir[np][3]/D"); //Added by Chinmay Murthy 10 February 2025
            fAlcoveTrackingTree->Branch("startE",&fMuStartE,"startE[np][3]/D");
            fAlcoveTrackingTree->Branch("px",&fMuPX,"px[np][3]/D");
            fAlcoveTrackingTree->Branch("py",&fMuPY,"py[np][3]/D");
@@ -566,6 +570,7 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
            fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np][3]/D");
            fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np][3]/D");
            fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np][3]/I");
+           fAlcoveTrackingTree->Branch("isExtra",&fMuIsExtra,"isExtra[np][3]/I");
            fAlcoveTrackingTree->Branch("parPDG",&fMuParPDG,"parPDG[np][3]/I");
            fAlcoveTrackingTree->Branch("parE",&fMuParE,"parE[np][3]/D");
            fAlcoveTrackingTree->Branch("parX",&fMuParX,"parX[np][3]/D");
@@ -2894,22 +2899,27 @@ void LBNEAnalysis::FillTrackingPlaneHaDeSData(const G4Step& step){
       else if(fHaDeSCProcess.contains("XiMinusInelastic"))fHaDeSCNProcess = 21;
       else if(fHaDeSCProcess.contains("XiZeroInelastic"))fHaDeSCNProcess = 22;
       else if(fHaDeSCProcess.contains("tInelastic"))fHaDeSCNProcess = 23;
+      else if(fHaDeSCProcess.contains("pMultipleMuonCreation"))fHaDeSCNProcess = 30;
       else fHaDeSCNProcess = 25;
     }
     else{
       fHaDeSCProcess = "NA";
       fHaDeSCNProcess = 0;
     }
-
+    LBNETrajectory* parTraj = nullptr;
     const G4ThreeVector ppoint = track->GetVertexPosition();
     const G4ThreeVector pmom = track->GetVertexMomentumDirection();
     fHaDeSPProductionDX = pmom.x();
     fHaDeSPProductionDY = pmom.y();
     fHaDeSPProductionDZ = pmom.z();
+
+    //std::cout << track->GetParentID() << " " << pmom.x() << std::endl;
+    G4ParticleDefinition* def = track->GetDefinition();
+    G4double mass = def->GetPDGMass();
+
     G4StepPoint *point = step.GetPostStepPoint();
     G4ThreeVector pos = point->GetPosition();
     G4ThreeVector dir = point->GetMomentumDirection();
-    G4ParticleDefinition *def = track->GetDefinition();
     G4ThreeVector mom = point->GetMomentum();
     fHaDeSPProductionX = ppoint.x()/CLHEP::cm;
     fHaDeSPProductionY = ppoint.y()/CLHEP::cm;
@@ -2929,8 +2939,8 @@ void LBNEAnalysis::FillTrackingPlaneHaDeSData(const G4Step& step){
     fHaDeSParticleMass = def->GetPDGMass();
     fHaDeSParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
     fHaDeSTrackID = track->GetTrackID();
-    //      std::cout<<fH2CProcess<<"   "<<fH2ParticlePDG<<"  "<<ppoint<<"   "<<mom<<std::endl;
-    fCurrent_job = pRunManager->GetCurrentRun()->GetRunID();//
+
+    fCurrent_job = pRunManager->GetCurrentRun()->GetRunID();
     fCurrent_potnum =	G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();           
     fHaDeSNParticles++;
     if (fHaDeSTrackingTree != 0) fHaDeSTrackingTree->Fill();
@@ -3043,6 +3053,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuAlcoveBool[index][fMuAlcoveNo]=true; // was 1
 
       G4ThreeVector vpos = track->GetVertexPosition();
+      G4ThreeVector vmom = track->GetVertexMomentumDirection();
       if(info != 0){
         fMuNimpWt[index][fMuAlcoveNo] = info->GetNImpWt();
       } 
@@ -3067,6 +3078,9 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuStartX[index][fMuAlcoveNo] = vpos.x()/CLHEP::cm;
       fMuStartY[index][fMuAlcoveNo] = vpos.y()/CLHEP::cm;
       fMuStartZ[index][fMuAlcoveNo] = vpos.z()/CLHEP::cm;
+      fMuStartPxDir[index][fMuAlcoveNo] = vmom.x();
+      fMuStartPyDir[index][fMuAlcoveNo] = vmom.y();
+      fMuStartPzDir[index][fMuAlcoveNo] = vmom.z();
       fMuStartE[index][fMuAlcoveNo] = track->GetVertexKineticEnergy()/CLHEP::GeV;
 
       fMuDE[index][fMuAlcoveNo] = aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
@@ -3074,7 +3088,12 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMudEdx[index][fMuAlcoveNo] = fMuDE[index][fMuAlcoveNo]/(aStep.GetStepLength()/CLHEP::cm);
       fMudEdx_ion[index][fMuAlcoveNo] = fMuDEion[index][fMuAlcoveNo]/(aStep.GetStepLength()/CLHEP::cm);
 
-      fMuNSteps[index][fMuAlcoveNo] = 1;     
+      fMuNSteps[index][fMuAlcoveNo] = 1;
+      int isExtra = -1;
+      //std::cout << track->GetCreatorProcess()->GetProcessName() << std::endl; //debugging code for extra muons
+      if (track->GetCreatorProcess()->GetProcessName().contains("pMultipleMuonCreation")) isExtra = 1;
+      fMuIsExtra[index][fMuAlcoveNo] = isExtra;
+
       //Parent info 
       LBNETrajectory* parTraj = GetParentTrajectory(fMuParentID[index][fMuAlcoveNo]);
 

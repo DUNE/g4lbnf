@@ -87,7 +87,8 @@ protected:
    bool fCreateTargetOutput;  //Amit Bashyal
    bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
    bool fUseRealisticNearDetectorVolume;// Laura Fields
-   int fVerboseLevel;   
+   int fVerboseLevel;
+   int fNExtraMuons;   
   
 public:
 
@@ -213,7 +214,10 @@ public:
    inline void SetNumberOfEventsLBNE( int n ) {nEvents = n;}
    inline int GetNumberOfEventsLBNE() { return nEvents;}
       
-   inline int GetVerboseLevel() const {return fVerboseLevel; }   
+   inline int GetVerboseLevel() const {return fVerboseLevel; }
+
+   inline void SetNExtraMuons(int n) {fNExtraMuons = n; }                                          // 20250626 Chinmay Murthy  Set number of extra mu^+\-
+   inline int GetNExtraMuons() {return fNExtraMuons; }
    
 };
 

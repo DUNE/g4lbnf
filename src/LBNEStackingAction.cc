@@ -19,6 +19,7 @@
 #include "LBNEAnalysis.hh"
 #include "LBNERunManager.hh"
 #include "LBNEQuickPiToNu.hh"
+#include "G4TransportationManager.hh"
 
 //----------------------------------------------------------------------------------
 LBNEStackingAction::LBNEStackingAction()
@@ -103,7 +104,15 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
        std::cerr << " LBNEStackingAction::ClassifyNewTrack, Energy is NaN, rejected " << std::endl;
        return fKill; 
    }
-   
+   int pdgPID = aTrack->GetParticleDefinition()->GetPDGEncoding();
+   LBNETrackInformation* info = reinterpret_cast<LBNETrackInformation*>(aTrack->GetUserInformation());
+   if (info!=0 && aTrack->GetCreatorProcess()->GetProcessName()=="pMultipleMuonCreation") {
+    info->SetDecayCode(-9999);
+    //std::cout << "Importance weight " << info->GetNImpWt() << std::endl;
+    info->SetExtraMuProcessFlag(1);
+
+    const_cast<G4Track*>(aTrack)->SetUserInformation(info);
+   }
    if (fOutHadronAtVectex.is_open()) {
       int myPid = aTrack->GetParticleDefinition()->GetPDGEncoding();
       if ((std::abs(myPid) == 211) || (myPid == 2212) || 
@@ -219,14 +228,41 @@ void LBNEStackingAction::PrepareNewEvent()
 
 void LBNEStackingAction::UnKillMuonAlcoveParticles(G4ClassificationOfNewTrack &classification, const G4Track* aTrack)
 {
+  //std::cout << aTrack->GetVolume()->GetLogicalVolume()->GetName() << std::endl;
+  //std::cout << "Running for " << aTrack->GetMomentum() << std::endl;
   if (classification != fKill) return;
 
   //
+
   LBNERunManager* runMan = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
   if (!runMan->GetCreateAlcoveTrackingOutput()) return;
+  G4Navigator* navigator = G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking();
+
+  // Locate the point in the geometry and retrieve the physical volume
+  //G4VPhysicalVolume* volume = navigator->LocateGlobalPointAndSetup(aNewPos);
+
+  //if (aTrack->GetParticleDefinition()->GetPDGEncoding()==13 || aTrack->GetParticleDefinition()->GetPDGEncoding()==-13) std::cout << "old track volume " << navigator->LocateGlobalPointAndSetup(aTrack->GetPosition())->GetName() << std::endl;
   G4String str = "";
-  if (aTrack->GetVolume()->GetLogicalVolume())
-    str = aTrack->GetVolume()->GetLogicalVolume()->GetName();
+  /*if (aTrack->GetParticleDefinition()->GetPDGEncoding()==13 || aTrack->GetParticleDefinition()->GetPDGEncoding()==-13) {
+    std::cout << aTrack->GetCreatorProcess()->GetProcessName() << std::endl;
+    std::cout << "Energy " << aTrack->GetKineticEnergy() << std::endl;
+    std::cout << "Position" << aTrack->GetPosition() << " " << aTrack->GetVertexPosition() << std::endl;
+    //G4double distanceToBoundary = navigator->ComputeStep(aTrack->GetPosition(), aTrack->GetMomentumDirection(), 1.e8, 0.0);
+    G4double safety = navigator->ComputeSafety(aTrack->GetPosition(), NULL, false);
+    std::cout << "Distance from boundary " << safety << std::endl;
+    std::cout << "Distance travelled " << aTrack->GetPosition()-aTrack->GetVertexPosition() << std::endl;
+  }*/
+  if (aTrack->GetVolume()) {
+    if (aTrack->GetVolume()->GetLogicalVolume()) { 
+      //std::cout << "Volume present" << std::endl;
+      str = aTrack->GetVolume()->GetLogicalVolume()->GetName();
+      //if ((aTrack->GetParticleDefinition()->GetPDGEncoding()==13 || aTrack->GetParticleDefinition()->GetPDGEncoding()==-13) && aTrack->GetCreatorProcess()->GetProcessName()=="pMultipleMuonCreation") std::cout << "Volume " << str << std::endl;
+    }
+  }
+  else {
+    str = navigator->LocateGlobalPointAndSetup(aTrack->GetPosition())->GetLogicalVolume()->GetName();
+    //std::cout << "Volume not present " << str << std::endl;
+  }
   if (str == "HadronAbsorberSculpAirBuffer" || str =="MuonTrackingBox" || str == "HadronAbsorberSculpBackWall")
   {
     classification = fUrgent;

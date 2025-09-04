@@ -430,7 +430,10 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 void LBNESteppingAction::SetMomentumInfoForParticle(const G4Step * theStep)
 {
 G4Track * aTrack = theStep->GetTrack();
-if(theStep->GetPreStepPoint()->GetProcessDefinedStep()==NULL)return;
+
+const G4DynamicParticle *pDef = aTrack->GetDynamicParticle();
+
+   if(theStep->GetPreStepPoint()->GetProcessDefinedStep()==NULL)return;
     G4ThreeVector mom = G4ThreeVector(0.,0.,0.);
  //Basically imported ditto from NumiSteppingAction for the sake of dk2nu ntuples..A Bashyal
         G4int nSecAtRest = fpSteppingManager->GetfN2ndariesAtRestDoIt();
@@ -457,9 +460,7 @@ if(theStep->GetPreStepPoint()->GetProcessDefinedStep()==NULL)return;
 	      
 	  }    
 	 // if(!isShower) mom = theStep->GetPostStepPoint()->GetMomentum();
-	  
-	 // std::cout<<"LBNESteppingAction:: "<<mom<<std::endl;
-	  
+         	  	  
 	//  LBNETrackInformation* trackInformation = (LBNETrackInformation*)(aTrack->GetUserInformation());
 	 // std::cout<<"I am here SteppingAction"<<std::endl;
           if (trackInformation != 0) {
@@ -707,7 +708,7 @@ void LBNESteppingAction::CheckInHornEndPlane(const G4Step * theStep)
 void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
 {
 
-   //G4Track * theTrack = theStep->GetTrack();
+   G4Track * theTrack = theStep->GetTrack();
    
    if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL || theStep->GetPostStepPoint()->GetPhysicalVolume()==NULL) return;
 
@@ -718,10 +719,11 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
    std::string postStepPointName  = 
      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+
    if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")) || (preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")) || (preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))//replaced MuonTrackingVol      
    {
 
-      G4VTrajectory* currTrajectory = 0;
+    G4VTrajectory* currTrajectory = 0;
       currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
 
       if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;

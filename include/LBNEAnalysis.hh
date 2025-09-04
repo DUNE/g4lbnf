@@ -293,6 +293,7 @@ private:
    double fHaDeSPProductionDX = 0;
    double fHaDeSPProductionDY = 0;
    double fHaDeSPProductionDZ = 0;
+   double fHaDeSParentMass = 0; // Chinmay Murthy 20250715
    G4String fHaDeSCProcess;
    int fHaDeSCNProcess = 0;
    int fHaDeSNParticles = 0;
@@ -318,6 +319,9 @@ private:
    double fMuStartX[kMaxP][3] = {0};
    double fMuStartY[kMaxP][3] = {0};
    double fMuStartZ[kMaxP][3] = {0};
+   double fMuStartPxDir[kMaxP][3] = {0}; // Chinmay Murthy 20250715
+   double fMuStartPyDir[kMaxP][3] = {0}; // Chinmay Murthy 20250715
+   double fMuStartPzDir[kMaxP][3] = {0}; // Chinmay Murthy 20250715
    double fMuStartE[kMaxP][3] = {0};
    double fMuMass[kMaxP][3] = {0};
    double fMuEnergy[kMaxP][3] = {0};
@@ -339,6 +343,7 @@ private:
    double fMuParPX[kMaxP][3] = {0};
    double fMuParPY[kMaxP][3] = {0};
    double fMuParPZ[kMaxP][3] = {0};
+   int fMuIsExtra[kMaxP][3] = {0}; // Chinmay Murthy 20250715
 
 
 

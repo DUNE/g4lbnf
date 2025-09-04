@@ -29,7 +29,7 @@ class LBNETrackInformation : public G4VUserTrackInformation
     inline G4int GetDecayCode() const 
     {return decay_code;}
     inline void SetDecayCode(G4int decaycode)
-    {decay_code=decaycode;} 
+    {decay_code=decaycode;}
   
     inline G4int GetTgen() const 
     {return tgen;}
@@ -57,11 +57,14 @@ class LBNETrackInformation : public G4VUserTrackInformation
     G4double           Nimpwt;
     G4int              fPerfectFocusingFlag;
     G4ThreeVector      fParentMomentumAtThisProduction;
+    G4int              fExtraMuProcessFlag;
     
   public:
   
      inline int GetPFFlag() const { return  fPerfectFocusingFlag; } 
-     inline void SetPFFlag(int f) { fPerfectFocusingFlag = f; } 
+     inline void SetPFFlag(int f) { fPerfectFocusingFlag = f; }
+     inline int GetExtraMuProcessFlag() const { return fExtraMuProcessFlag; }
+     inline void SetExtraMuProcessFlag(int f) {fExtraMuProcessFlag = f; }
 };
 
 extern G4Allocator<LBNETrackInformation> aTrackInformationAllocator;

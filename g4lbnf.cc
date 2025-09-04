@@ -53,11 +53,13 @@ void DisplayHelp()
   G4cout << "G4LBNF Help" << G4endl;
   G4cout << "Usage:" << G4endl;
   G4cout << "  /path/to/g4lbne --input /path/to/inputfile ";
-  G4cout << "--physicslist physlistname /path/to/macrofile" << G4endl;
+  G4cout << "--physicslist physlistname --extramuons nextramuons /path/to/macrofile" << G4endl;
   G4cout << "ALTERNATELY: " << G4endl;
   G4cout << "  /path/to/g4lbne -i /path/to/inputfile -p physlistname ";
-  G4cout << "/path/to/macrofile " << G4endl;
+  G4cout << "-m nextramuons /path/to/macrofile " << G4endl;
   G4cout << "The default physics list is QGSP_BERT" << G4endl;
+  G4cout << "extramuons controls the number of additional muons produced per decay. By default this is 0." << G4endl;
+  G4cout << "  For example, --extramuons 2 will produce 2 additional muons for each decay, for a total of 3 muons per decay event." << G4endl;
   G4cout << "The options --help or -h display this message " << G4endl;
   G4cout << "-------------------------------------------------" << G4endl;
   G4cout << "" << G4endl;
@@ -69,7 +71,7 @@ int main(int argc,char** argv)
   G4String macroFileName = "";
   G4String inputFileName = "";
   G4String physListName = "QGSP_BERT"; // default
-  
+  G4int numExtraMuons = 0; //default  
   VersionAndContext* versionContext = VersionAndContext::Instance();
   
   // Parse Arguments
@@ -80,9 +82,10 @@ int main(int argc,char** argv)
       {"help", 0, 0, 0},
       {"input", required_argument, 0, 0},
       {"physicslist", required_argument, 0, 0},
+      {"extramuons", required_argument, 0, 0},
       {0,0,0,0}
     };
-    c = getopt_long(argc, argv, "hi:p:", long_options, &option_index);
+    c = getopt_long(argc, argv, "hi:p:m:", long_options, &option_index);
     if(c == -1) break;
     switch (c) {
       case 0:
@@ -96,6 +99,10 @@ int main(int argc,char** argv)
           case 2: // --physicslist
             physListName = optarg;
             break;
+          case 3: // --extramuons
+            std::string argMuon(optarg);
+            if (!argMuon.empty() && argMuon.find_first_not_of("0123456789") == std::string::npos) numExtraMuons = std::stoi(argMuon);
+            break;
         }
         break;
       case 'h':
@@ -108,7 +115,11 @@ int main(int argc,char** argv)
       case 'p':
         physListName = optarg;
         break;
-    }  
+      case 'm':
+        std::string argMuon(optarg);
+        if (!argMuon.empty() && argMuon.find_first_not_of("0123456789") == std::string::npos) numExtraMuons = std::stoi(argMuon);
+        break;
+    }
   }
   if(optind < argc){ 
     G4cout << "Setting macroFile to " << argv[argc-1] << G4endl;
@@ -140,6 +151,7 @@ int main(int argc,char** argv)
   LBNERunManager* runManager = new LBNERunManager();
 
   runManager->SetPhysicsListName(physListName);
+  runManager->SetNExtraMuons(numExtraMuons);
 
   runManager->SetUserInitialization(theDetector);
   // set user action classes

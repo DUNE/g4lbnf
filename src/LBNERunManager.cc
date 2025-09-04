@@ -25,6 +25,7 @@
 #include "G4VModularPhysicsList.hh"
 #include "G4PhysListFactory.hh"
 #include "LBNEPerfectFocusProcess.hh"
+#include "LBNEMultipleMuonDecayProcess.hh"
 
 //------------------------------------------------------------------------------------
 LBNERunManager::LBNERunManager():
@@ -77,7 +78,8 @@ fCreateTrkPlaneHaDeSOutput(false), //Amit Bashyal To turn on and off the Horn 1 
 fCreateTrackingTargetOutASCII(false),
 fCreateTargetOutput(false),  //Amit Bashyal To turn on and off the Target Output
 fUseRealisticNearDetectorVolume(false),
-fVerboseLevel(1)
+fVerboseLevel(1),
+fNExtraMuons(0) //Chinmay Murthy To add extra muons per pion/kaon decay
 
 //:primaryGeneratorAction(0)
 {
@@ -351,6 +353,21 @@ void LBNERunManager::InitializePhysics() {
   G4ProcessManager *kMinusProcM = kMinus->GetProcessManager();
   kMinusProcM->AddDiscreteProcess(pfProc);
   
+  //Implementation of multiple muon creation as a G4Process for both mu+ and mu-.
+  //Added only if fNExtraMuons > 0.
+  int extraMu = fNExtraMuons;
+  if (extraMu) {
+    LBNEMultipleMuonDecayProcess *mmDecay = new LBNEMultipleMuonDecayProcess();
+    mmDecay->SetNParticles(extraMu);
+    G4ParticleDefinition *mu = particleTable->FindParticle(13);
+    G4ProcessManager *muProcM = mu->GetProcessManager();
+    muProcM->AddDiscreteProcess(mmDecay);
+    //std::cout << muProcM->GetProcessIndex(mmDecay) << std::endl;
+    G4ParticleDefinition *antiMu = particleTable->FindAntiParticle(13);
+    G4ProcessManager *antiMuProcM = antiMu->GetProcessManager();
+    antiMuProcM->AddDiscreteProcess(mmDecay);
+  }
+
  }
 void LBNERunManager::BeamOn(G4int n_event,const char* macroFile,G4int n_select)
 {
