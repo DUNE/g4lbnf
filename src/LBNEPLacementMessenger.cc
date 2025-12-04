@@ -1430,6 +1430,13 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
    fRALSimpleTargetLength->SetUnitCandidates ("m mm");
    fRALSimpleTargetLength->AvailableForStates(G4State_PreInit);
    }
+  {
+       fNumTargetZBins = new G4UIcmdWithAnInteger("/LBNE/det/NumTargetZBins", this);
+       G4String guidance("Number of target z bins for LBNFTargetZBinProcess\n");
+       fNumTargetZBins->SetGuidance(guidance);
+       fNumTargetZBins->SetParameterName("NumTargetZBins", true);
+       fNumTargetZBins->SetDefaultValue(0);
+   }
    {
      fRALTargetRadius = new G4UIcmdWithADoubleAndUnit("/LBNE/det/RALTargetRadius", this);
      fRALTargetRadius->SetGuidance("Radius of RAL target");
@@ -1945,6 +1952,12 @@ void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValu
      } 
      volP->SetSimpleTargetLength(cmdWD->GetNewDoubleValue(newValue)); 
      volP->SegmentTarget(); // To update the much simplified target... 
+   }
+   if (command == fNumTargetZBins) {
+       // For setting the number of target z bins for LBNFTargetZBinProcess
+       G4UIcmdWithAnInteger* cmdWD = dynamic_cast<G4UIcmdWithAnInteger*>(command);
+       const int N = cmdWD->GetNewIntValue(newValue);
+       volP->SetNumTargetZBins(N);
    }
    if (command == fMultiSphereTargetRadius) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);

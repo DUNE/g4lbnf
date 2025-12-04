@@ -278,6 +278,7 @@ LBNEVolumePlacements::LBNEVolumePlacements() {
   fSimpleTargetHeight = 20.0*CLHEP::mm; // not used if cylinder
   fTargetNumFinsWithWings = 3;
   fSimpleTargetWidth = 7.4*CLHEP::mm; // not used if cylinder 
+  fNumTargetZBins = 0; // Number of z bins for the target for LBNFTargetZBinProcess
   
 // Quynh, August 2014. 
   fUseMultiSphereTarget = false;//Quynh. Set by G4 UI card /LBNE/det/UseMultiSphereTarget

@@ -26,6 +26,8 @@
 #include "G4PhysListFactory.hh"
 #include "LBNEPerfectFocusProcess.hh"
 #include "LBNEMultipleMuonDecayProcess.hh"
+#include "LBNFTargetZBinProcess.hh"
+#include "LBNEVolumePlacements.hh"
 
 //------------------------------------------------------------------------------------
 LBNERunManager::LBNERunManager():
@@ -327,7 +329,7 @@ void LBNERunManager::InitializePhysics() {
   fLBNEStackingAction = new LBNEStackingAction;
   G4RunManager::SetUserAction(fLBNEStackingAction);
    
-   if (fVerboseLevel > 0) std::cerr << " All User Actions created and declared " << std::endl;
+  if (fVerboseLevel > 0) std::cerr << " All User Actions created and declared " << std::endl;
    
   if (!G4RunManager::ConfirmBeamOnCondition()) {
      std::ostringstream mStrStr;
@@ -337,10 +339,11 @@ void LBNERunManager::InitializePhysics() {
    } else {
      std::cout << " Expecting to be able to turn on the beam at this stage " << std::endl;
    } 
- // Implementation of Perfect Focusing: as a genuiune G4Process. 
-//
-  G4ParticleDefinition  *piPlus = particleTable->FindParticle(211);
+  // Implementation of Perfect Focusing: as a genuiune G4Process
+  std::cout<<"Adding perfect focusing discrete process for pi & K"<<std::endl;
   LBNEPerfectFocusProcess *pfProc = new LBNEPerfectFocusProcess();
+
+  G4ParticleDefinition  *piPlus = particleTable->FindParticle(211);
   G4ProcessManager *piPlusProcM = piPlus->GetProcessManager();
   piPlusProcM->AddDiscreteProcess(pfProc);
   G4ParticleDefinition  *piMinus = particleTable->FindAntiParticle(211);
@@ -352,7 +355,17 @@ void LBNERunManager::InitializePhysics() {
   G4ParticleDefinition  *kMinus = particleTable->FindAntiParticle(321);
   G4ProcessManager *kMinusProcM = kMinus->GetProcessManager();
   kMinusProcM->AddDiscreteProcess(pfProc);
-  
+
+  // Target z binning for charged pions & kaons
+  if (LBNEVolumePlacements::Instance()->GetNumTargetZBins() > 0) {
+      std::cout<<"Adding target z binning discrete process for pi & K"<<std::endl;
+      LBNFTargetZBinProcess *pZProc = new LBNFTargetZBinProcess();
+      piPlusProcM->AddDiscreteProcess(pZProc);
+      piMinusProcM->AddDiscreteProcess(pZProc);
+      kPlusProcM->AddDiscreteProcess(pZProc);
+      kMinusProcM->AddDiscreteProcess(pZProc);
+  }
+
   //Implementation of multiple muon creation as a G4Process for both mu+ and mu-.
   //Added only if fNExtraMuons > 0.
   int extraMu = fNExtraMuons;
@@ -368,7 +381,8 @@ void LBNERunManager::InitializePhysics() {
     antiMuProcM->AddDiscreteProcess(mmDecay);
   }
 
- }
+}
+
 void LBNERunManager::BeamOn(G4int n_event,const char* macroFile,G4int n_select)
 {
   G4bool runOn(true);

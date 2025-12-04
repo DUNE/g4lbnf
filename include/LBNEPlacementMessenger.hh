@@ -257,6 +257,7 @@ private:
  G4UIcmdWithABool* fInstallRALShortTarget;
  G4UIcmdWithADoubleAndUnit* fRALSimpleTargetLength;
  G4UIcmdWithADoubleAndUnit* fRALTargetRadius;
+ G4UIcmdWithAnInteger* fNumTargetZBins;  // Number of z bins for the target for LBNFTargetZBinProcess
  //
  // December 2016, install a cmd card to remove entirely the downstream target support. 
  //

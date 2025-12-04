@@ -973,6 +973,10 @@ private:
   G4double fTargetZ0Downstr; // For the two sections of the target. 
   G4double fTargetSWidth;
   G4double fTargetSHeight;
+
+  // Number of z bins for the target for LBNFTargetZBinProcess
+  G4int fNumTargetZBins;
+
   //
   // Variables that are part physicall part of Horn1 but located logically in G4, in UpstreamTargetAssembly. 
   // We decompose the Inner to Outer conductor transition into 5 section of cones. 
@@ -1621,6 +1625,9 @@ public:
   
   inline double GetRALTargetRadius() const {return fRALTargetRadius;}
   inline void SetRALTargetRadius(double r) {fRALTargetRadius = r;}
+
+  inline int GetNumTargetZBins() const {return fNumTargetZBins;}
+  inline void SetNumTargetZBins(int N) {fNumTargetZBins = N;}
 
   // Mar 2020: standardized Horn B and C designs
   inline void SetUseStandardEngHornB(bool f) {fUseStandardEngHornB = f;}
