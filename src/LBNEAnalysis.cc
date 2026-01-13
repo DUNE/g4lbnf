@@ -3094,8 +3094,13 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       if (track->GetCreatorProcess()->GetProcessName().contains("pMultipleMuonCreation")) isExtra = 1;
       fMuIsExtra[index][fMuAlcoveNo] = isExtra;
 
-      //Parent info 
+      //Parent info
       LBNETrajectory* parTraj = GetParentTrajectory(fMuParentID[index][fMuAlcoveNo]);
+      //Setting parent trajectory to be that of the parent pion for muons produced by multiple muon decay
+      if (fMuIsExtra[index][fMuAlcoveNo]==1) {
+        parTraj = GetParentTrajectory(parTraj->GetParentID());
+        fMuParentID[index][fMuAlcoveNo]=parTraj->GetParentID();
+      }
 
       if (parTraj){
         int npt = parTraj->GetPointEntries();
@@ -3107,7 +3112,9 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
         fMuParPY[index][fMuAlcoveNo] = parTraj->GetMomentum(npt-1).y()/CLHEP::GeV;
         fMuParPZ[index][fMuAlcoveNo] = parTraj->GetMomentum(npt-1).z()/CLHEP::GeV;
         fMuParE[index][fMuAlcoveNo] = sqrt(fMuParPX[index][fMuAlcoveNo]*fMuParPX[index][fMuAlcoveNo]+fMuParPY[index][fMuAlcoveNo]*fMuParPY[index][fMuAlcoveNo]+fMuParZ[index][fMuAlcoveNo]*fMuParZ[index][fMuAlcoveNo]  + parTraj->GetMass()*parTraj->GetMass() / (CLHEP::GeV*CLHEP::GeV)  )-parTraj->GetMass()/ CLHEP::GeV; 
-      }else{
+      }
+      
+      else{
         fMuParPDG[index][fMuAlcoveNo] = 0;
         fMuParE[index][fMuAlcoveNo] = -1;
       }
