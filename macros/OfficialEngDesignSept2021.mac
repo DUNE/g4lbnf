@@ -54,6 +54,10 @@
 # Generates Tracking Plane (& ttree in dk2nu file)  at the upstream end of the decay pipe:        			/LBNE/det/UseDecayPipeTrackingPlane true
 # Generates Tracking Plane (& ttree in dk2nu file)  at the Hadron Monitor						/LBNE/det/UseHaDeSTrackingPlane true
 
+#Remove subvolumes of particular volume
+#Command can be added multiple times for removing multiple volumes
+#/LBNE/det/removeVolume TargetHallAndHorn1
+#/LBNE/det/removeVolume LBNFSimpleHorn2Container
 
 # Construct geometry
 /LBNE/det/construct

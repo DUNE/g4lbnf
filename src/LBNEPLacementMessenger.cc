@@ -24,7 +24,13 @@ LBNEPlacementMessenger::~LBNEPlacementMessenger() {
 
 LBNEPlacementMessenger::LBNEPlacementMessenger()
  {
-
+   {
+     fRemoveVolume = new G4UIcmdWithAString("/LBNE/det/removeVolume",this);
+     fRemoveVolume->SetGuidance("Remove all daughters and sub volumes from a given volume. Volume itself is not removed");
+     fRemoveVolume->SetParameterName("RemoveVolume",true);
+     fRemoveVolume->SetDefaultValue(G4String(""));
+     fRemoveVolume->AvailableForStates(G4State_PreInit);
+   }
    //std::cerr << " LBNEPlacementMessenger::LBNEPlacementMessenger, contructor, starts " << std::endl;
    LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
    {
@@ -1635,7 +1641,12 @@ void LBNEPlacementMessenger::SetMyUnitsAndConditions(G4UIcmdWithADoubleAndUnit *
     cmd->AvailableForStates(G4State_PreInit);
 }
 void LBNEPlacementMessenger::SetNewValue(G4UIcommand* command,  G4String newValue) {
-   LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
+
+  LBNEVolumePlacements* volP=LBNEVolumePlacements::Instance();
+  if (command == fRemoveVolume) {
+    volP->AddVolumeToRemoveList(newValue);
+  }
+
    if (command == fWaterLayerThickInHorn) {
      G4UIcmdWithADoubleAndUnit* cmdWD = dynamic_cast<G4UIcmdWithADoubleAndUnit*> (command);
      volP->SetWaterLayerThickInHorns(cmdWD->GetNewDoubleValue(newValue));

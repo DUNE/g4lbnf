@@ -290,5 +290,8 @@ private:
  G4UIcmdWithADoubleAndUnit* fHornCOCLength;
  G4UIcmdWithADoubleAndUnit* fHornBFocalZPos;
  G4UIcmdWithADoubleAndUnit* fHornCFocalZPos;    
+
+  //Feb 2026: Adding option to remove volumes (all daughters of a given volume) after the geometry has been constructed
+  G4UIcmdWithAString* fRemoveVolume;
 };
 #endif

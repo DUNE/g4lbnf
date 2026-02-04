@@ -745,6 +745,9 @@ public:
      
   }
 
+  void AddVolumeToRemoveList(G4String volname) {fVolumesToRemove.push_back(volname);}
+  std::vector<G4String> GetListOfVolumesToRemove() {return fVolumesToRemove;}
+  
 private:
   // GUI Interface  
   
@@ -766,7 +769,7 @@ private:
   G4RotationMatrix fRotTgtTitCTubeHor;
 
   // Useful lengths/dimensions, gotten from the messenger class, or set internally.  
-
+  std::vector<G4String> fVolumesToRemove;
   G4double fTotalLength;
   G4double fLengthOfRockDownstr;
   G4double fTargetHallZ;

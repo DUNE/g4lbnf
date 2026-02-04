@@ -1041,14 +1041,26 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     DropMarsTargetHorns(tunnel);
 
   }
-  
-   fHasBeenConstructed = true;
-   
-   if(fPlacementHandler->GetWriteGDMLFile()) {
-     G4GDMLParser Parser;
-     Parser.Write("g4lbnf.gdml",tunnel);
-   }
 
+  //check if volumes (and its daughters) should be removed:
+  for (auto volName: fPlacementHandler->GetListOfVolumesToRemove()) {
+    G4LogicalVolume* lvol = G4LogicalVolumeStore::GetInstance()->GetVolume(volName);
+    G4cout<<"Removing "<<lvol->GetNoDaughters()<<" daughters (and all sub volumes) of "<<volName<<" logical volume."<<G4endl;
+    for (int i0=0;i0<lvol->GetNoDaughters();i0++) {
+      G4VPhysicalVolume* pdv=lvol->GetDaughter(i0);
+      G4LogicalVolume* ldv=pdv->GetLogicalVolume();
+      std::cout<<"\t Removing "<<ldv->GetName()<<" (m = "<<G4BestUnit(ldv->GetMass(true,true), "Mass")<<")"<<std::endl;
+    }
+    lvol->ClearDaughters();
+  }
+  
+  fHasBeenConstructed = true;
+   
+  if(fPlacementHandler->GetWriteGDMLFile()) {
+    G4GDMLParser Parser;
+    Parser.Write("g4lbnf.gdml",tunnel);
+  }
+  
   return fRock;
 }
 
