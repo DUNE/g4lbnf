@@ -1043,15 +1043,23 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
   }
 
   //check if volumes (and its daughters) should be removed:
+  std::vector<G4VPhysicalVolume*> toRemove;
   for (auto volName: fPlacementHandler->GetListOfVolumesToRemove()) {
     G4LogicalVolume* lvol = G4LogicalVolumeStore::GetInstance()->GetVolume(volName);
     G4cout<<"Removing "<<lvol->GetNoDaughters()<<" daughters (and all sub volumes) of "<<volName<<" logical volume."<<G4endl;
     for (int i0=0;i0<lvol->GetNoDaughters();i0++) {
       G4VPhysicalVolume* pdv=lvol->GetDaughter(i0);
       G4LogicalVolume* ldv=pdv->GetLogicalVolume();
-      std::cout<<"\t Removing "<<ldv->GetName()<<" (m = "<<G4BestUnit(ldv->GetMass(true,true), "Mass")<<")"<<std::endl;
+      std::string dvname=ldv->GetName();
+      if (dvname.find("TrackingPlane")!= std::string::npos) { //skipping tracking planes
+	std::cout<<"\t Not removing "<<ldv->GetName()<<" (m = "<<G4BestUnit(ldv->GetMass(true,true), "Mass")<<")"<<std::endl;
+      } else {
+	std::cout<<"\t Removing "<<ldv->GetName()<<" (m = "<<G4BestUnit(ldv->GetMass(true,true), "Mass")<<")"<<std::endl;
+	toRemove.push_back(pdv);
+      }
     }
-    lvol->ClearDaughters();
+    for (auto* dpvol : toRemove) 
+      lvol->RemoveDaughter(dpvol);
   }
   
   fHasBeenConstructed = true;
