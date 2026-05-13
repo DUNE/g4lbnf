@@ -109,7 +109,7 @@ void print_MCParam_struct(mc_param_tree& so){
   printf("\t nGood: ");
   for(int jj=0; jj<nAlcFiles; jj++) printf(" [%d] = %d, ",jj, so.nGood[jj]);
   printf("\n\t totalpot: ");
-  for(int jj=0; jj<nAlcFiles; jj++) printf(" [%d] = %ld, ",jj, so.totalpot[jj]);
+  for(int jj=0; jj<nAlcFiles; jj++) printf(" [%d] = %lld, ",jj, so.totalpot[jj]);
   printf("\n");  
 } 
 
@@ -131,7 +131,6 @@ void equate_mc_param_tree(mc_param_tree& si, mc_param_tree& so){
 }
 
 void add_to_out_tree(mc_param_tree& si, mc_param_tree& so){
-  bool print_junk = false;
   if(si.start_index < so.start_index) so.start_index = si.start_index;
   if(si.end_index > so.end_index) so.end_index = si.end_index;
   so.n_files += si.n_files;
@@ -247,22 +246,19 @@ bool check_if_good_file(const string& opt){
 // ------------------------------------------------------------------------------------------------------------------------------------------------
 
 int main(int argc, char *argv[]){
-  char fname[500],txtfile_in[500],outfile[500], hname[100], htitle[300];
+  char txtfile_in[500],outfile[500], hname[100];
   string opt, opt_fsize, strtmp;
   int requirements=0;
   int nfiles=-1, nfilesmax=-1; // nfiles = number of files in file-list, nfilesmax = max number of files to loop over.
-  int ifiles=-1; // ifiles = loop number while reading in file. Used as a crosscheck against nfiles
   int potperfile=250000;
-  long fTotalPOT = potperfile;
-  double integral_check=0.;
   bool is_good_file = false;
   int ihist=0, ihistmax=0;		// define the <const int ihistmax=0;> variable later
-  double det_x=0, det_y=0, det_z=0;
-  int ifnum_check_start = 0, ifnum_check_end = 0, nemptyfiles = 0, nbadfiles=0, server_no=1096;
+  int nemptyfiles = 0, nbadfiles=0;
   long filesize = -1;
   mc_param_tree s_mcpt_out;
 
 #ifdef check_for_problem
+  int ifnum_check_start = 0, ifnum_check_end = 0;
   ifnum_check_start = 1028+3;  // -Pi
   ifnum_check_end = ifnum_check_start+50;
 #endif
@@ -307,7 +303,7 @@ int main(int argc, char *argv[]){
 
         if(opt.compare("--potperfile")==0 || opt.compare("-p")==0 ){
                 potperfile = atoi(argv[k+1]);
-                printf("\t Using POT per file: %ld\n",potperfile);
+                printf("\t Using POT per file: %d\n",potperfile);
                 requirements++;
         }
         if(opt.compare("--nfiles")==0 || opt.compare("-n")==0 ){
@@ -343,11 +339,13 @@ int main(int argc, char *argv[]){
 
   // Read in the first line to generate the histos that will be used
   nfiles = -1;
+  char fname[256];
   while(!is_good_file){
     getline(ilfile,opt_fsize);
     nfiles++;
     is_good_file = false;    
-    sscanf(opt_fsize.c_str(), "%s %ld",opt.c_str(),&filesize);
+    sscanf(opt_fsize.c_str(), "%s %ld",fname,&filesize);
+    opt=fname;
     if(filesize==-1) filesize = fsize(opt.c_str());	// added to let users have more flexibility in making the file-list (don't need file size) for interactive use.
 #ifdef PRINT_FILE_INFO
     printf("\n LINE: %s ",opt_fsize.c_str() );
@@ -391,17 +389,18 @@ int main(int argc, char *argv[]){
   //
   // =====================================================================
   // =====================================================================
-  TFile *tmp = TFile::Open( opt.c_str() ); 
+  TFile *tmp1 = TFile::Open( opt.c_str() ); 
   mc_param_tree s_mcpt_in;
   s_mcpt_in.filename.assign(opt.c_str());  
-  TTree* tt_in0 = (TTree*) tmp->Get(s_mcpt_in.tree_name.c_str());
+  TTree* tt_in0 = (TTree*) tmp1->Get(s_mcpt_in.tree_name.c_str());
   read_input_ttree(*tt_in0, s_mcpt_in);
   tt_in0->GetEntry(0);
   s_mcpt_in.ihist_max =	s_mcpt_in.ihist_per_alcove*nAlcFiles;
   const int chMax = s_mcpt_in.ihist_max;
-  TH1D *vth1[chMax+1];  // define after knowing how many TH1's we have: TH1D *vth1[ihistmax];
+  //TH1D *vth1[chMax+1];  // define after knowing how many TH1's we have: TH1D *vth1[ihistmax];
+  std::vector<TH1D*> vth1;
   equate_mc_param_tree(s_mcpt_in, s_mcpt_out);
-  TIter keyList(tmp->GetListOfKeys());  	
+  TIter keyList(tmp1->GetListOfKeys());  	
   ihist=0;
   while (( key = (TKey*)keyList() )){
       TClass *cl = gROOT->GetClass(key->GetClassName());
@@ -411,7 +410,7 @@ int main(int argc, char *argv[]){
   //    vth1[ihist]->Add( h1 );
   //    strtmp.assign( h1->GetName() ); 
 
-      vth1[ihist] = (TH1D*)(key->ReadObj())->Clone();
+      vth1.push_back( (TH1D*)(key->ReadObj())->Clone());
       vth1[ihist]->SetDirectory(0);
       strtmp.assign( vth1[ihist]->GetName() ); 
 #ifdef PRINT_HISTO_IN_FILE
@@ -420,7 +419,7 @@ int main(int argc, char *argv[]){
       ihist++;
       vstr.push_back(strtmp);      
   }
-  tmp->Close();
+  tmp1->Close();
   ihistmax = ihist;
   printf("\n ----Files have %d TH1 histograms, Verrified %d histos \n", chMax, ihistmax);
   if(chMax != ihistmax) printf("\n\t^^^^^ WARNING!!! number of histograms not equal to expected!!!! \n\n");
@@ -438,7 +437,7 @@ int main(int argc, char *argv[]){
       if(nfiles%50==0){
 	tnow = std::chrono::system_clock::now();
 	elapsed_seconds = tnow-tprev;
-	printf("\tReading %d of %d files. Elapsed Time: %f [s]\n",nfiles,nfilesmax, elapsed_seconds);
+	printf("\tReading %d of %d files. Elapsed Time: %f [s]\n",nfiles,nfilesmax, elapsed_seconds.count());
 	tprev = tnow;
       }
 
@@ -457,7 +456,8 @@ int main(int argc, char *argv[]){
 #endif
       is_good_file=false;
       filesize=-1;
-      sscanf(opt_fsize.c_str(), "%s %ld",opt.c_str(),&filesize);
+      sscanf(opt_fsize.c_str(), "%s %ld",fname,&filesize);
+      opt=fname;
       if(filesize==-1) filesize = fsize(opt.c_str());	// added to let users have more flexibility in making the file-list (don't need file size) for interactive use.
       if(filesize<1){
 	printf("\n\t Empty File size (%ld b) %s\n",filesize,opt.c_str());
@@ -473,8 +473,8 @@ int main(int argc, char *argv[]){
       ihist=0;
 
       printf("  Opening input: %s \n", opt.c_str() );
-      TFile *tmp = TFile::Open( opt.c_str() );
-	TTree* tt_tmp = (TTree*) tmp->Get("MC_Parameters");
+      TFile *tmp2 = TFile::Open( opt.c_str() );
+	TTree* tt_tmp = (TTree*) tmp2->Get("MC_Parameters");
 	//tt_tmp->Show(0);
 	read_input_ttree(*tt_tmp, s_mcpt_in);
   	tt_tmp->GetEntry(0);
@@ -482,7 +482,7 @@ int main(int argc, char *argv[]){
   	add_to_out_tree(s_mcpt_in, s_mcpt_out);		
 // Use TKey List. Probably fine, but could cause problems.
 #ifdef use_tkey_list
-      TIter keyList(tmp->GetListOfKeys());
+      TIter keyList(tmp2->GetListOfKeys());
       while (( key = (TKey*)keyList() )){
       	TClass *cl = gROOT->GetClass(key->GetClassName());
       	if( !cl->InheritsFrom("TH1") ) continue;
@@ -493,16 +493,16 @@ int main(int argc, char *argv[]){
       // use loop over histograms up to ihistmax value, and use Get & GetName
       for(ihist=0; ihist<ihistmax; ihist++){
 	sprintf(hname,"%s", vth1[ihist]->GetName() );
-    	vth1[ihist]->Add( (TH1D*) tmp->Get(hname) );
+    	vth1[ihist]->Add( (TH1D*) tmp2->Get(hname) );
       }// loop over histograms
 #endif
-      tmp->Close();
-      delete tmp;
+      tmp2->Close();
+      delete tmp2;
       nfiles++;
   }  // while( getline(ilfile,opt) ){ 
   auto tend = std::chrono::system_clock::now();
   elapsed_seconds = tend - tstart;
-  printf("\n Merged %d good files with %d histograms (Total %d, Non-empty-Bad %d, Empty %d Time: %f [s]\n",nfiles, ihistmax,nfilesmax,nbadfiles,nemptyfiles, elapsed_seconds);
+  printf("\n Merged %d good files with %d histograms (Total %d, Non-empty-Bad %d, Empty %d Time: %f [s]\n",nfiles, ihistmax,nfilesmax,nbadfiles,nemptyfiles, elapsed_seconds.count());
 
   // =====================================================================
   // =====================================================================
@@ -512,7 +512,6 @@ int main(int argc, char *argv[]){
   // =====================================================================
   // =====================================================================
   tfout->cd();
-  //fTotalPOT = potperfile*nfiles;
   ttout->Fill();
   ttout->Show(0);
   ttout->Write();

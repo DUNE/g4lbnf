@@ -32,10 +32,7 @@ int main(int argc, char* argv[]) {
   bool on_grid = false;
   bool dk2nu=true;
   
-  char* myFile, myPath, myOutPath;
-
-
-   for (int i = 1; i < argc; i++) { 
+  for (int i = 1; i < argc; i++) { 
       std::string tmpStr = std::string(argv[i]);
          if (tmpStr.find("--user=") == 0) {
 	                //01234567

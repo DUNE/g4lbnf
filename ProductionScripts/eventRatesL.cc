@@ -1422,16 +1422,16 @@ double eventRates::GetOscillatedNeutrinoType(double E) {
 
   double P_e = 0;
   double P_t = 0;
-  double P_m = 0;
+  //double P_m = 0; //no need to calculate since probability assuming P_m=1-(P_e+P_t)
   
   if(flavbefore<0) {
     P_e = calculator.P(flavbefore, -12, E);
-    P_m = calculator.P(flavbefore, -14, E);
+    //P_m = calculator.P(flavbefore, -14, E);
     P_t = calculator.P(flavbefore, -16, E);
   }
   else {
     P_e = calculator.P(flavbefore, 12, E);
-    P_m = calculator.P(flavbefore, 14, E);
+    //P_m = calculator.P(flavbefore, 14, E);
     P_t = calculator.P(flavbefore, 16, E);
   }
   

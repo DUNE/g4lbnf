@@ -33,10 +33,7 @@ int main(int argc, char* argv[]) {
   bool dk2nu=true;
   int alcove=1;
   
-  char* myFile, myPath, myOutPath;
-
-
-   for (int i = 1; i < argc; i++) { 
+  for (int i = 1; i < argc; i++) { 
       std::string tmpStr = std::string(argv[i]);
          if (tmpStr.find("--user=") == 0) {
 	                //01234567

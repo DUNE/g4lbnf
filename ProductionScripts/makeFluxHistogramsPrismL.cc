@@ -45,11 +45,10 @@ int main(int argc, char* argv[]) {
   std::string which_duneprism ="ND_MainCavernCenter";
   int DPrism_Index = -2, DPrism_PlotType = 0, DPrism_VarType = 0;
   bool DPrism_isUnosc = true;
-  char* myFile, myPath, myOutPath;
 
   // Location input added 20201217
   // Input for z-coordinate positions from page 2  https://docs.dunescience.org/cgi-bin/sso/RetrieveFile?docid=15706&filename=DUNETDRFluxUncerts.v02.pdf&version=2  dated 20200509
-  bool is_duneprism=false, override_x=false,  override_z = false, shift_detectors=false, shift_det=false, shift_dpnd_cm = false, shift_dpnd_deg=false, h2_DUNEPRISM_histos=false;
+  bool is_duneprism=false, override_x=false,  override_z = false, shift_detectors=false, shift_det=false, shift_dpnd_cm = false, h2_DUNEPRISM_histos=false;
   double nd_horizontal_off_zaxis_deg = 0, nd_horizontal_off_zaxis_cm = 0;  // DUNEPRISM off-axis location
   double nd_z_location_cm = 57400.0, nd_z_tmp_loc_cm = 0., fd_z_location_cm = 129700000.0; // 57400.0 cm in standard eventRates.h, 56000.0 cm in g4lbnf master coordinates according to Luke Pickering
   double detector_location_vector_cm[3]={0}; //  = (nd_x, nd_y, nd_z, fd_x, fd_y, fd_z)
@@ -154,7 +153,6 @@ int main(int argc, char* argv[]) {
 	     		std::string ndoff_deg = tmpStr.substr(22);    	
 			nd_horizontal_off_zaxis_deg = atof(ndoff_deg.c_str());   
 			printf("nd_horizontal_off_zaxis_deg %f in -x dir\n",nd_horizontal_off_zaxis_deg);
-			shift_dpnd_deg=true;
 	 	}// if(tmpStr.find("--nd_off_zaxis_mx_deg=")==0)
 	     }//DUNEPRISM specified locations
   	// Direct ND & FD location settings [cm], z=0 is the MCzero

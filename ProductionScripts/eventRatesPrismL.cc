@@ -183,8 +183,8 @@ void eventRatesPrism::Loop()
      for(int ii=0; ii< duneprism_Nbins_Xaxis; ii++) printf(" %5.3f ", duneprism_Xaxis_bin_center[ii]);
      printf("\n");
    }
-   int Ntype_osc_atND = 0, Ntype_atND = 0;
-   int iflav = 0;
+   int Ntype_atND = 0;
+   //int iflav = 0;
 
  // Need z-bins	(23400,25000) [cm] is alcove region
    std::vector< Double_t > neutrino_production_location_z; // for duneprism 
@@ -285,7 +285,7 @@ void eventRatesPrism::Loop()
    const int nplotsets = nflavors * nplots * nosc * ndets * nwindows;	//  (int) flavor_str.size() * plot_type.size() *2* detector_name.size() * detector_window.size();  //6*3*2*9; 
    
 #  ifndef DO_ALL_DUNEPRISM_HISTS
-   TH2D *h2_DUNEPRISM_Flux[nplotsets];
+   std::vector<TH2D *> h2_DUNEPRISM_Flux;
    if(makeDUNEPRISMhistos){
     printf("\n Making DUNEPRISM_2D_HISTOS...\n");
     printf("\n    %d 2-D plot sets to be generated.",nplotsets);
@@ -359,7 +359,7 @@ void eventRatesPrism::Loop()
 		
 		}//end switch
 
-		h2_DUNEPRISM_Flux[ihist] = new TH2D(hname, htitle, x_axis_h2_part.size()-1, &x_axis_h2_part[0], y_axis_h2_part.size()-1, &y_axis_h2_part[0]);
+		h2_DUNEPRISM_Flux.push_back( new TH2D(hname, htitle, x_axis_h2_part.size()-1, &x_axis_h2_part[0], y_axis_h2_part.size()-1, &y_axis_h2_part[0]));
 		h2_DUNEPRISM_Flux[ihist]->Sumw2();
 		ihist++;
            } // iflav
@@ -833,7 +833,7 @@ void eventRatesPrism::Loop()
   // Diagnostics Plot: Isotope/Nuclide Plot
    int anc_Z = 0, anc_A=0;
    char nuc_char[10];
-   TH2F *h2_element_vs_isotope;  	// 90,1,90,150,1,150); // rediculously high 
+   TH2F *h2_element_vs_isotope=0;  	// 90,1,90,150,1,150); // rediculously high 
    TH2F *h2_production_location[4];     // xy, xz, yz, z_rho 
    TH2F *h2_E_vs_xyzrho[4];
    if(doDiagnosticsPlots){
@@ -1095,6 +1095,7 @@ void eventRatesPrism::Loop()
 	}// done looping over windows
 
 #  else
+	int Ntype_osc_atND = 0;
          for(int iz = 0; iz < 9; iz++){
        	   detvec_dprism[2] = NearDetector_z_WindowLocations[iz]; // detz is fixed here, since it is somewhat complicated to do the fluctuations in z at the moment.
 	   if(iz < 3) y_window_half_width = NearDetector_y_HalfWidth[0];
@@ -2194,7 +2195,7 @@ double eventRatesPrism::GetWeightNDOffAxis(const std::vector<double> xdet, doubl
 
    //assumes units are GeV and cm
 
-   const double rdet    =    100.0; //in cm
+   //const double rdet    =    100.0; //in cm //not used here for solid angle calculation
    const double pimass  =    0.13957; //in GeV
    const double kmass   =    0.49368;
    const double k0mass  =    0.49767;
@@ -2626,16 +2627,16 @@ double eventRatesPrism::GetOscillatedNeutrinoType(double E) {
 
   double P_e = 0;
   double P_t = 0;
-  double P_m = 0;
+  //  double P_m = 0; //no need to calculates since assuming probability is 1-(P_e+P_t)
   
   if(flavbefore<0) {
     P_e = calculator.P(flavbefore, -12, E);
-    P_m = calculator.P(flavbefore, -14, E);
+    //P_m = calculator.P(flavbefore, -14, E);
     P_t = calculator.P(flavbefore, -16, E);
   }
   else {
     P_e = calculator.P(flavbefore, 12, E);
-    P_m = calculator.P(flavbefore, 14, E);
+    //P_m = calculator.P(flavbefore, 14, E);
     P_t = calculator.P(flavbefore, 16, E);
   }
   
@@ -2665,13 +2666,13 @@ double eventRatesPrism::GetOscillatedNeutrinoType(double E) {
 }
 
 
-int eventRatesPrism::get_flavor_index(int Ntype) {
-	if(Ntype == 56 || Ntype ==  14) return 0;	// numu
-	if(Ntype == 55 || Ntype == -14) return 1;	// numubar
-	if(Ntype == 53 || Ntype ==  12)	return 2;	// nue
-	if(Ntype == 52 || Ntype == -12)	return 3;	// nuebar
-	if(Ntype == 59 || Ntype ==  16)	return 4;	// nutau
-	if(Ntype == 58 || Ntype == -16) return 5;	// nutaubar
+int eventRatesPrism::get_flavor_index(int nutype) {
+	if(nutype == 56 || nutype ==  14) return 0;	// numu
+	if(nutype == 55 || nutype == -14) return 1;	// numubar
+	if(nutype == 53 || nutype ==  12)	return 2;	// nue
+	if(nutype == 52 || nutype == -12)	return 3;	// nuebar
+	if(nutype == 59 || nutype ==  16)	return 4;	// nutau
+	if(nutype == 58 || nutype == -16) return 5;	// nutaubar
 	return -1;
 }
 
@@ -2679,7 +2680,7 @@ int eventRatesPrism::get_finemc_index(int i_unosc, int iplt, int iflav){
   	return iflav + 6*(iplt + 3*i_unosc);
 }
 
-int eventRatesPrism::get_ihisto_index(int Ntype, int idet, int iwin, bool is_osc, int iplot){
+int eventRatesPrism::get_ihisto_index(int nutype, int idet, int iwin, bool is_osc, int iplot){
 //int eventRatesPrism::get_ihisto_index(int Ntype, int iz, bool is_osc, int iplot){
 	//ihist =	get_ihisto_index(Ntype, iz, is_osc, iplot); // iplot*(3*2*6*3)+ idet*(2*6*3) + iosc*(6*3) + iwin*6 + iflav = iflav + 6*(iwin + 3*(iosc + 2*(idet + 3*iplot) ) );
 	int iflav_max 	= 4; // numu, numubar, nue, nuebar, nutau, nutaubar
@@ -2691,12 +2692,12 @@ int eventRatesPrism::get_ihisto_index(int Ntype, int idet, int iwin, bool is_osc
 	idet_max = ndets;
 	int iosc_max 	= 2; // oscillation or non-oscillation plot
 	iosc_max = nosc;
-	int iplot_max 	= 3; // flux (or other), CCeventRate, NCeventRate
-	iplot_max = nplots;
+	//int iplot_max 	= 3; // flux (or other), CCeventRate, NCeventRate
+	//iplot_max = nplots;
 	int iwin_max 	= 3; // fore, center, aft (from upstream to downstream)
 	iwin_max = nwindows;
 
-	int iflav = get_flavor_index(Ntype);
+	int iflav = get_flavor_index(nutype);
         int iosc = is_osc ? 1 : 0;
 	if(nosc==1) iosc = 0;
 

@@ -184,7 +184,7 @@ public :
    eventRatesAlcove(std::string input_user, std::string version, std::string macro, 
               std::string current, std::string location, std::string disk, std::string physics_list, 
 	      int n_files, int start_index, double pot_per_file, bool on_grid,
-	      bool dk2nu, int alcove_index);
+	      bool is_dk2nu, int alcove_index);
 
    virtual ~eventRatesAlcove();
    virtual Int_t    Cut(Long64_t entry);
@@ -227,7 +227,7 @@ public :
 
 #ifdef eventRatesAlcove_cxx
 
-eventRatesAlcove::eventRatesAlcove(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string disk, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu, int alcove_index)
+eventRatesAlcove::eventRatesAlcove(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string disk, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool is_dk2nu, int alcove_index)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
@@ -238,7 +238,7 @@ eventRatesAlcove::eventRatesAlcove(std::string input_user, std::string version, 
   // potperfile = 100000 (default)
 
   alcoveindex=alcove_index;
-  isDk2nu = dk2nu;
+  isDk2nu = is_dk2nu;
 
   // Read the cross-sections from files
   ReadXSecsFromFiles();
@@ -416,7 +416,8 @@ void eventRatesAlcove::Init(TTree *tree)
 
    // Set branch addresses and branch pointers
 
-   fCurrent = -1;
+  (void)tree; //avoid unused parameter compiler warning 
+  fCurrent = -1;
    
    
 
@@ -515,6 +516,7 @@ void eventRatesAlcove::Show(Long64_t entry)
 }
 Int_t eventRatesAlcove::Cut(Long64_t entry)
 {
+    (void)entry; //avoid unused parameter compiler warning 
 // This function may be called from Loop.
 // returns  1 if entry is accepted.
 // returns -1 otherwise.

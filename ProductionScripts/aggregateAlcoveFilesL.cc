@@ -227,12 +227,8 @@ int main(int argc, char* argv[]) {
   int start_index = 1; 
   int pot_per_file = 100000;
   bool on_grid = false;
-  bool dk2nu=true;
-  int alcove=1;
   
-  char* myFile, myPath, myOutPath;
-
-   for (int i = 1; i < argc; i++) { 
+  for (int i = 1; i < argc; i++) { 
       std::string tmpStr = std::string(argv[i]);
          if (tmpStr.find("--user=") == 0) {
 	                //01234567
@@ -274,15 +270,6 @@ int main(int argc, char* argv[]) {
 	     std::string log_on_grid = tmpStr.substr(10);
 	     if ((log_on_grid == std::string("false")) || (log_on_grid == std::string("False"))) on_grid=false;
 	     if ((log_on_grid == std::string("true")) || (log_on_grid == std::string("True"))) on_grid=true;
-         } else if (tmpStr.find("--dk2nu=") == 0) {
-	                       //012345678910123456789
-	     std::string log_dk2nu = tmpStr.substr(8);
-	     if ((log_dk2nu == std::string("false")) || (log_dk2nu == std::string("False"))) dk2nu=false;
-	     if ((log_dk2nu == std::string("true")) || (log_dk2nu == std::string("True"))) dk2nu=true;
-	     printf("\n\t--dk2nu option not used; no dk2nu files are opened/used by this program.\n");
-         } else if (tmpStr.find("--alcove=")==0) {
-         	alcove = atoi((tmpStr.substr(9)).c_str());
-		printf("\n\t--alcove not used; all alcoves will be aggregated\n");
          } else if (tmpStr.find("--force_output=") == 0) {
 	                       //01234567890123456789
 		output_histos_filename=tmpStr.substr(15);
@@ -395,7 +382,7 @@ void make_merge_aggregated_file(user_input& s){
   int ihist=0, ihist_max = 0;
   const int nFiles = 6; // 3 alcoves, ND & FD
   std::string tmp_string;
-  char dummy_char[800], hname[300];
+  char dummy_char[800];
   int end_index = s.start_index + s.n_files -1; // 
   Long64_t totalpot[nFiles] = {0};
   int nGood[nFiles] = {0};

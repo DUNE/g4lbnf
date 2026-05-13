@@ -185,7 +185,7 @@ public :
 
    double potinfile=0;  // pots branch in Meta
    double all_pots=0;   // total PoT/file put into program = fTotalPOT
-   Long64_t potperfile=0; // = potinfile
+  //Long64_t potperfile=0; // = potinfile //this is passed as function argument
    Long64_t ntotalpot=0; // = all_pots
 
    int    nfiles=0;	// Number of files in list
@@ -262,7 +262,7 @@ public :
 
    eventRatesPrism(std::string input_user, std::string version, std::string macro, 
 		std::string current, std::string location, std::string disk, std::string physics_list, 
-		int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu, 
+		int n_files,int start_index, double potperfile, bool on_grid,bool is_dk2nu, 
 		bool aggregateHistos, bool shift_detectors, double detector_location_vectors_cm[3], 
 		int DPrism_Index, int DPrism_PlotType, int DPrism_VarType, bool isUnosc_in, bool inDiagnosticsPlots);
 
@@ -270,7 +270,7 @@ public :
 
    void eventRatesPrism_original(std::string input_user, std::string version, std::string macro, 
               std::string current, std::string location, std::string disk, std::string physics_list, 
-	      int n_files, int start_index, double pot_per_file, bool on_grid, bool dk2nu);
+	      int n_files, int start_index, double pot_per_file, bool on_grid, bool is_dk2nu);
 
    virtual ~eventRatesPrism();
 
@@ -355,7 +355,7 @@ bool eventRatesPrism::fexists(const char* file1){
 
 
 void eventRatesPrism::eventRatesPrism_original(std::string input_user, std::string version, std::string macro, std::string current, std::string location, 
-				std::string disk, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu)
+				std::string disk, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool is_dk2nu)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
@@ -368,7 +368,7 @@ void eventRatesPrism::eventRatesPrism_original(std::string input_user, std::stri
   bool file_exists = true, is_zombie=false;
   char nsigma=0, plus_or_minus=1;
   double detdx=0, detdy=0, detdz=0;
-  isDk2nu = dk2nu;
+  isDk2nu = is_dk2nu;
 
   // Read the cross-sections from files
   printf("Reading cross section files\n");
@@ -615,7 +615,7 @@ void eventRatesPrism::eventRatesPrism_original(std::string input_user, std::stri
     }// done with not on grid with xrootd
     printf("\t\tFile %d check Complete\n",i);
   }//  for(int i = start_index; i< start_index+n_files; i++)
-  printf("\n\t %u Good Files\n",fFileVec.size() );
+  printf("\n\t %lu Good Files\n",fFileVec.size() );
   
     //----------------------------------------------------------------------
     //----------------------------------------------------------------------
@@ -689,7 +689,7 @@ void eventRatesPrism::eventRatesPrism_original(std::string input_user, std::stri
 
 // Add in direct option for user to set locations or use pre-prescribed locations for DUNEPRISM -Pierce Weatherly 20201218 
 eventRatesPrism::eventRatesPrism(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string disk, std::string physics_list, 
-			int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu, bool aggregateHistos, 
+			int n_files,int start_index, double potperfile, bool on_grid,bool is_dk2nu, bool aggregateHistos, 
 			bool shift_detectors, double detector_location_vectors_cm[3], int DPrism_Index, int DPrism_PlotType, int DPrism_VarType, bool isUnosc_in, bool inDiagnosticsPlots){
    	aggregateAllHistograms = aggregateHistos;
 	isUnosc = isUnosc_in; // should come before check_duneprism_input()
@@ -698,7 +698,7 @@ eventRatesPrism::eventRatesPrism(std::string input_user, std::string version, st
 	for(int ii=0; ii<3; ii++) input_detector_location_vectors_cm[ii] = detector_location_vectors_cm[ii];
 	startFresh=true;
         doDiagnosticsPlots = inDiagnosticsPlots;
-   	eventRatesPrism_original(input_user, version, macro, current, location, disk, physics_list, n_files, start_index, potperfile, on_grid, dk2nu);      
+   	eventRatesPrism_original(input_user, version, macro, current, location, disk, physics_list, n_files, start_index, potperfile, on_grid, is_dk2nu);      
 }
 
 
@@ -743,7 +743,7 @@ void eventRatesPrism::Init(TTree *tree)
    // Set branch addresses and branch pointers
 
    fCurrent = -1;
-   
+   (void)tree; //avoids unused variable compiler warning
    
 
    if(!isDk2nu) {
@@ -849,6 +849,7 @@ void eventRatesPrism::Show(Long64_t entry)
 }
 Int_t eventRatesPrism::Cut(Long64_t entry)
 {
+     (void)entry; //avoids unused variable compiler warning
 // This function may be called from Loop.
 // returns  1 if entry is accepted.
 // returns -1 otherwise.

@@ -70,7 +70,7 @@ namespace osc {
   double OscCalculator::P_tt(double E, bool antinu) { return 1 - P_te(E,antinu) - P_tm(E,antinu); }
 
   TF1* OscCalculator::GetTF1(int flavBefore, int flavAfter) {
-    TF1 *theTF1 = new TF1(Form("OscCalculatorFunction_%d_%d_%p",flavBefore,flavAfter,this),
+    TF1 *theTF1 = new TF1(Form("OscCalculatorFunction_%d_%d_%p",flavBefore,flavAfter,(void*)this),
                           this,&osc::OscCalculator::P_wrapper,0,120,2,"OscCalculator","P_wrapper");
     theTF1->SetParameters(flavBefore,flavAfter);
     theTF1->SetNpx(1000);

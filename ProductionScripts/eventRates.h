@@ -214,7 +214,7 @@ public :
    eventRates(std::string input_user, std::string version, std::string macro, 
               std::string current, std::string location, std::string disk, std::string physics_list, 
 	      int n_files, int start_index, double pot_per_file, bool on_grid,
-	      bool dk2nu);
+	      bool is_dk2nu);
 
    virtual ~eventRates();
    virtual Int_t    Cut(Long64_t entry);
@@ -285,7 +285,7 @@ bool eventRates::fexists(const char* file1){
 }
 
 
-eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string disk, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool dk2nu)
+eventRates::eventRates(std::string input_user, std::string version, std::string macro, std::string current, std::string location, std::string disk, std::string physics_list, int n_files,int start_index, double potperfile, bool on_grid,bool is_dk2nu)
 {
   // simulation = G4PBeam (default) or Fluka
   // macro = Nominal, etc
@@ -298,7 +298,7 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
   bool file_exists = true, is_zombie=false;
   char nsigma=0, plus_or_minus=1;
   double detdx=0, detdy=0, detdz=0;
-  isDk2nu = dk2nu;
+  isDk2nu = is_dk2nu;
 
   // Read the cross-sections from files
   printf("Reading cross section files\n");
@@ -516,7 +516,7 @@ eventRates::eventRates(std::string input_user, std::string version, std::string 
     }// done with not on grid with xrootd
     printf("\t\tFile %d check Complete\n",i);
   }//  for(int i = start_index; i< start_index+n_files; i++)
-  printf("\n\t %u Good Files\n",fFileVec.size() );
+  printf("\n\t %lu Good Files\n",fFileVec.size() );
   
     //----------------------------------------------------------------------
     //----------------------------------------------------------------------
@@ -628,8 +628,7 @@ void eventRates::Init(TTree *tree)
    // Set branch addresses and branch pointers
 
    fCurrent = -1;
-   
-   
+   (void)tree; //so compiler doesn't complain about unused variable
 
    if(!isDk2nu) {
      fChain->SetMakeClass(1);
@@ -734,6 +733,7 @@ void eventRates::Show(Long64_t entry)
 }
 Int_t eventRates::Cut(Long64_t entry)
 {
+  (void)entry; //so compiler doesn't complain about unused variable
 // This function may be called from Loop.
 // returns  1 if entry is accepted.
 // returns -1 otherwise.

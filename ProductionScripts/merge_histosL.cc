@@ -127,21 +127,20 @@ bool check_if_good_file(const string& opt){
 // ------------------------------------------------------------------------------------------------------------------------------------------------
 
 int main(int argc, char *argv[]){
-  char fname[500],txtfile_in[500],outfile[500], hname[100], htitle[300];
+  char txtfile_in[500],outfile[500], hname[100];
   string opt, opt_fsize, strtmp;
   int requirements=0;
   int nfiles=-1, nfilesmax=-1; // nfiles = number of files in file-list, nfilesmax = max number of files to loop over.
-  int ifiles=-1; // ifiles = loop number while reading in file. Used as a crosscheck against nfiles
   int potperfile=250000;
   long fTotalPOT = potperfile;
-  double integral_check=0.;
   bool is_good_file = false;
   int ihist=0, ihistmax=0;
-  double det_x=0, det_y=0, det_z=0;
-  int ifnum_check_start = 0, ifnum_check_end = 0, nemptyfiles = 0, nbadfiles=0, server_no=1096;
+  //double det_x=0, det_y=0, det_z=0;
+  int nemptyfiles = 0, nbadfiles=0;
   long filesize = -1;
 
 #ifdef check_for_problem
+  int ifnum_check_start = 0, ifnum_check_end = 0;
   ifnum_check_start = 1028+3;  // -Pi
   ifnum_check_end = ifnum_check_start+50;
 #endif
@@ -186,7 +185,7 @@ int main(int argc, char *argv[]){
 
         if(opt.compare("--potperfile")==0 || opt.compare("-p")==0 ){
                 potperfile = atoi(argv[k+1]);
-                printf("\t Using POT per file: %ld\n",potperfile);
+                printf("\t Using POT per file: %d\n",potperfile);
                 requirements++;
         }
         if(opt.compare("--nfiles")==0 || opt.compare("-n")==0 ){
@@ -235,11 +234,13 @@ int main(int argc, char *argv[]){
 
   // Read in the first line to generate the histos that will be used
   nfiles = -1;
+  char fname[256];
   while(!is_good_file){
     getline(ilfile,opt_fsize);
     nfiles++;
     is_good_file = false;    
-    sscanf(opt_fsize.c_str(), "%s %ld",opt.c_str(),&filesize);
+    sscanf(opt_fsize.c_str(), "%s %ld",fname,&filesize);
+    opt=fname;
     if(filesize==-1) filesize = fsize(opt.c_str());	// added to let users have more flexibility in making the file-list (don't need file size) for interactive use.
 #ifdef PRINT_FILE_INFO
     printf("\n LINE: %s ",opt_fsize.c_str() );
@@ -299,7 +300,7 @@ int main(int argc, char *argv[]){
       if(nfiles%50==0){
 	tnow = std::chrono::system_clock::now();
 	elapsed_seconds = tnow-tprev;
-	printf("\tReading %d of %d files. Elapsed Time: %f [s]\n",nfiles,nfilesmax, elapsed_seconds);
+	printf("\tReading %d of %d files. Elapsed Time: %f [s]\n",nfiles,nfilesmax, elapsed_seconds.count());
 	tprev = tnow;
       }
 
@@ -318,7 +319,8 @@ int main(int argc, char *argv[]){
 #endif
       is_good_file=false;
       filesize = -1;
-      sscanf(opt_fsize.c_str(), "%s %ld",opt.c_str(),&filesize);
+      sscanf(opt_fsize.c_str(), "%s %ld",fname,&filesize);
+      opt=fname;
       if(filesize==-1) filesize = fsize(opt.c_str());   // added to let users have more flexibility in making the file-list (don't need file size) for interactive use.
       if(filesize<1){
 	printf("\n\t Empty File size (%ld b) %s\n",filesize,opt.c_str());
@@ -354,7 +356,7 @@ int main(int argc, char *argv[]){
   }  // while( getline(ilfile,opt) ){ 
   auto tend = std::chrono::system_clock::now();
   elapsed_seconds = tend - tstart;
-  printf("\n Merged %d good files with %d histograms (Total %d, Non-empty-Bad %d, Empty %d Time: %f [s]\n",nfiles, ihistmax,nfilesmax,nbadfiles,nemptyfiles, elapsed_seconds);
+  printf("\n Merged %d good files with %d histograms (Total %d, Non-empty-Bad %d, Empty %d Time: %f [s]\n",nfiles, ihistmax,nfilesmax,nbadfiles,nemptyfiles, elapsed_seconds.count());
 
   // =====================================================================
   // =====================================================================
