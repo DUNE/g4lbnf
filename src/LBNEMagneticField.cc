@@ -489,7 +489,7 @@ LBNEMagneticFieldDecayPipe::~LBNEMagneticFieldDecayPipe(){;}
   fWireRadius(0.)
 {
 }*/
-void LBNEMagneticFieldDecayPipe::GetFieldValue(const double Point[3], double *Bfield) const
+void LBNEMagneticFieldDecayPipe::GetFieldValue(const double* , double *Bfield) const
 {
 
   const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();

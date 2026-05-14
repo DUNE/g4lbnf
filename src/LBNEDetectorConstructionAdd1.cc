@@ -113,7 +113,7 @@ void LBNEDetectorConstruction::ConstructLBNEHadronAbsorberSculpted(G4VPhysicalVo
      new G4PVPlacement((G4RotationMatrix *) 0, shiftZby2, airBuffVol, aAirBuffTStrD+std::string("_P") , topVol, false, 1, true);    
    }
    zCurrentSl += lengthCylBuffer/2.  - shortLengthCylBuffer/2. +  aFoot/2. ;						
-   for (size_t kSlice=0; kSlice != 23-fRemoveLayers; kSlice++) {
+   for (int kSlice=0; kSlice != 23-fRemoveLayers; kSlice++) {
      const double halfHSl = halfHeight - 2.0*CLHEP::cm - std::abs((aFoot/2.)*std::sin(fBeamlineAngle));
      const double halfWSl = halfWidth - 2.0*CLHEP::cm;
      std::ostringstream  aSlVStrStr;  aSlVStrStr << "HadronAbsorberSculpSlice-" << kSlice;

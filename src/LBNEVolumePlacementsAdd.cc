@@ -769,7 +769,7 @@ void LBNEVolumePlacements::PlaceFinalDownstrTarget1p2MW(G4PVPlacement *mother) {
 //    LBNEVolumePlacementData &infoTmpRLeft = itTmpRLeft->second;
 //    std::map<G4String, LBNEVolumePlacementData>::iterator itTmpRRight = fSubVolumes.find(G4String("TargetAlignmentRingRight"));
 //    LBNEVolumePlacementData &infoTmpRRight = itTmpRRight->second;
-    std::map<G4String, LBNEVolumePlacementData>::iterator itMother = fSubVolumes.find(G4String("Horn1TargetDownstrHelium"));
+     //std::map<G4String, LBNEVolumePlacementData>::iterator itMother = fSubVolumes.find(G4String("Horn1TargetDownstrHelium"));
 //    LBNEVolumePlacementData *plMother = &itMother ->second;
 //    if (fUseSimpleTargetCylinder) { 
 //        PlaceFinalDownstrTargetSimpleCylinder(plMother, vMHe);

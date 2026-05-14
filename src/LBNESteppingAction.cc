@@ -429,9 +429,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 //----------------------------------------------------------------------------------------------------------------
 void LBNESteppingAction::SetMomentumInfoForParticle(const G4Step * theStep)
 {
-G4Track * aTrack = theStep->GetTrack();
-
-const G4DynamicParticle *pDef = aTrack->GetDynamicParticle();
+  G4Track * aTrack = theStep->GetTrack();
 
    if(theStep->GetPreStepPoint()->GetProcessDefinedStep()==NULL)return;
     G4ThreeVector mom = G4ThreeVector(0.,0.,0.);
@@ -707,9 +705,6 @@ void LBNESteppingAction::CheckInHornEndPlane(const G4Step * theStep)
 //----------------------------------------------------------------------
 void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
 {
-
-   G4Track * theTrack = theStep->GetTrack();
-   
    if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL || theStep->GetPostStepPoint()->GetPhysicalVolume()==NULL) return;
 
    G4int pdg = abs(theStep->GetTrack()->GetDefinition()->GetPDGEncoding());

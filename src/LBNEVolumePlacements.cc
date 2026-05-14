@@ -1577,10 +1577,10 @@ LBNEVolumePlacementData*
 	       
 	    info.fParams[0]   = 0.;
             info.fParams[1]   = fTargetHeContTubeLargeConeOuterRad;
-            info.fParams[2]   = 0.;plInfoM->fParams[0];
+            info.fParams[2]   = plInfoM->fParams[0]; //ZP: fixed while addressing various compiler warnings. no effect on flux with OfficialEngDesignSept2021.mac geometry 
 	    info.fParams[3]   = plInfoM->fParams[1]; 
 	    info.fParams[4]   = fTargetHeContTubeLargeConeLength;
-	    
+
             G4Cons* LargeCone = new G4Cons("LargeCone", info.fParams[0], info.fParams[1], 
 	    			info.fParams[2], info.fParams[3], info.fParams[4]/2., 
 				0.*CLHEP::degree, 360.0*CLHEP::degree);
@@ -3030,7 +3030,7 @@ LBNEVolumePlacementData*
   }
 
   // Modifed Decay Pipe for segmentation (3 pieces) & elliptical cross-sections 20210719 -Pierce Weatherly
-  G4double InitialPipeXYPosition[3] = {0.*CLHEP::mm, 0.*CLHEP::mm, 0.*CLHEP::mm};   bool segmented_offset=false;
+  //G4double InitialPipeXYPosition[3] = {0.*CLHEP::mm, 0.*CLHEP::mm, 0.*CLHEP::mm};   bool segmented_offset=false;
   if (name.find("DecayPipe") == 0) {
     if (name == G4String("DecayPipeHall")) { // Surveyable, for ease of convenience, let us do it at this level. 
        const LBNEVolumePlacementData *plInfoTunnel = Find(name, G4String("Tunnel"), G4String("Create"));
@@ -3150,8 +3150,8 @@ LBNEVolumePlacementData*
           // We want to union the three pieces of decay pipe. There may be a simpler solution without having an intermediate object to hold the curent union(s).
           G4Tubs* pipe_segments[30];  // just have a large array. I don't know how many pipe segments there are, but it's probably not this many.
           G4VSolid* unioned_pipe_segments[30];
-          segmented_offset=fOffsetSegmentedDecayPipes;
-          for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
+          //segmented_offset=fOffsetSegmentedDecayPipes;
+          //for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
         /*
           G4double fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;
           fDecayPipeSegment1_CentPosZ = -fSegmentedDecayPipeLengths;  // May need to use the set command
@@ -3212,8 +3212,8 @@ LBNEVolumePlacementData*
         }else{ //segmented decay pipe
           G4Tubs* pipe_segments[30];  // just have a large array. I don't know how many pipe segments there are, but it's probably not this many.
           G4VSolid* unioned_pipe_segments[30];
-          segmented_offset=fOffsetSegmentedDecayPipes;
-          for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
+          //segmented_offset=fOffsetSegmentedDecayPipes;
+          //for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
         /*
           G4double fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;
           fDecayPipeSegment1_CentPosZ = -fSegmentedDecayPipeLengths;  // May need to use the set command
@@ -3275,8 +3275,8 @@ LBNEVolumePlacementData*
         }else{ //segmented decay pipe
           G4Tubs* pipe_segments[30];  // just have a large array. I don't know how many pipe segments there are, but it's probably not this many.
           G4VSolid* unioned_pipe_segments[30];
-          segmented_offset=fOffsetSegmentedDecayPipes;
-          for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
+          //segmented_offset=fOffsetSegmentedDecayPipes;
+          //for(int iii=0; iii<3; iii++) InitialPipeXYPosition[iii] = info.fPosition[iii]; // Save the info for later
         /*
           G4double fSegmentedDecayPipeLengths = fDecayPipeLength/fNumberSegmentedDecayPipe;
           fDecayPipeSegment1_CentPosZ = -fSegmentedDecayPipeLengths;  // May need to use the set command

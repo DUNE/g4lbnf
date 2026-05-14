@@ -78,7 +78,7 @@ LBNEMultipleMuonDecayParticleChange* LBNEMultipleMuonDecayProcess::PostStepDoIt 
    G4ThreeVector aNewPos(stepData.GetPostStepPoint()->GetPosition()); //New particle position is at PostStepPoint for all extra muons
 
     // Get the navigator for tracking
-    G4Navigator* navigator = G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking();
+    //G4Navigator* navigator = G4TransportationManager::GetTransportationManager()->GetNavigatorForTracking();
 
    for (int i=0;i<nParticles;i++) {
     double azimuthRand = G4UniformRand()*2*CLHEP::pi; //Random number for azimuthal angle

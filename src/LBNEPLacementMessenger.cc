@@ -1071,7 +1071,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn2 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn2    \n  ");
      fHorn2PolyZStartPos->SetGuidance(guidance);
      fHorn2PolyZStartPos->SetParameterName("Horn2PolyZStartPos", true);
-     bool value = -5.0e3*CLHEP::m; // 
+     double value = -5.0e3*CLHEP::m; //
      fHorn2PolyZStartPos->SetDefaultValue(value);
      fHorn2PolyZStartPos->SetDefaultUnit ("mm");
      fHorn2PolyZStartPos->SetUnitCandidates ("mm cm m");
@@ -1115,7 +1115,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn3 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn3    \n  ");
      fHorn3PolyZStartPos->SetGuidance(guidance);
      fHorn3PolyZStartPos->SetParameterName("Horn3PolyZStartPos", true);
-     bool value = -5.0e3*CLHEP::m; // 
+     double value = -5.0e3*CLHEP::m; // 
      fHorn3PolyZStartPos->SetDefaultValue(value);
      fHorn3PolyZStartPos->SetDefaultUnit ("mm");
      fHorn3PolyZStartPos->SetUnitCandidates ("mm cm m");
@@ -1159,7 +1159,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn4 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn4    \n  ");
      fHorn4PolyZStartPos->SetGuidance(guidance);
      fHorn4PolyZStartPos->SetParameterName("Horn4PolyZStartPos", true);
-     bool value = -5.0e3*CLHEP::m; // 
+     double value = -5.0e3*CLHEP::m; // 
      fHorn4PolyZStartPos->SetDefaultValue(value);
      fHorn4PolyZStartPos->SetDefaultUnit ("mm");
      fHorn4PolyZStartPos->SetUnitCandidates ("mm cm m");
@@ -1203,7 +1203,7 @@ LBNEPlacementMessenger::LBNEPlacementMessenger()
      G4String guidance("Horn5 Polycone Starting Position (Z of the first inner coord, in G4 world syst., for Horn5    \n  ");
      fHorn5PolyZStartPos->SetGuidance(guidance);
      fHorn5PolyZStartPos->SetParameterName("Horn5PolyZStartPos", true);
-     bool value = -5.0e3*CLHEP::m; // 
+     double value = -5.0e3*CLHEP::m; // 
      fHorn5PolyZStartPos->SetDefaultValue(value);
      fHorn5PolyZStartPos->SetDefaultUnit ("mm");
      fHorn5PolyZStartPos->SetUnitCandidates ("mm cm m");

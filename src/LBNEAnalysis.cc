@@ -1243,7 +1243,6 @@ std::vector<G4VTrajectory*>& history)
 
     //So here  we write down the tgtexit ntuples for dk2nu. A. Bashyal 12/22/2015
     bsim::TgtExit tgt;
-    G4int tar_pdg = 0;
       int Tptype = 99;
       //LBNEParticleCode::AsInt(LBNEParticleCode::StringToEnum(PParentTrack->GetParticleName()));
       
@@ -1335,7 +1334,6 @@ std::vector<G4VTrajectory*>& history)
      fDk2Nu->ancestor.clear();
      fDk2Nu->vint.clear();
      //A. Bashyal...few more additions for ppfx.
-     size_t nmax = 0;
      int idx_tar_in_chain = -1;
      size_t ntrajectory = history.size();
       std::vector<G4VTrajectory*>TmpHistory(history);
@@ -1425,9 +1423,9 @@ std::vector<G4VTrajectory*>& history)
         const int Nanc = 3; //parent, granparent and greatgranparent for ancestry
         const double fact_Al = (26.98/2.7);
 	const double fact_steel316 = (52.73/8.0);
-	const double fact_concrete = (33.63/2.03);
-	const double fact_water = (18.01/1.0);
-	const double fact_iron = (207.19/11.35);
+	//const double fact_concrete = (33.63/2.03);
+	//const double fact_water = (18.01/1.0);
+	//const double fact_iron = (207.19/11.35);
 	const double fact_helium = (4.003/0.000145);//This from G4numi
    
         for(int ii = 0;ii<Nanc;ii++){
@@ -2906,7 +2904,7 @@ void LBNEAnalysis::FillTrackingPlaneHaDeSData(const G4Step& step){
       fHaDeSCProcess = "NA";
       fHaDeSCNProcess = 0;
     }
-    LBNETrajectory* parTraj = nullptr;
+
     const G4ThreeVector ppoint = track->GetVertexPosition();
     const G4ThreeVector pmom = track->GetVertexMomentumDirection();
     fHaDeSPProductionDX = pmom.x();
@@ -2915,7 +2913,6 @@ void LBNEAnalysis::FillTrackingPlaneHaDeSData(const G4Step& step){
 
     //std::cout << track->GetParentID() << " " << pmom.x() << std::endl;
     G4ParticleDefinition* def = track->GetDefinition();
-    G4double mass = def->GetPDGMass();
 
     G4StepPoint *point = step.GetPostStepPoint();
     G4ThreeVector pos = point->GetPosition();

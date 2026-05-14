@@ -104,7 +104,7 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
        std::cerr << " LBNEStackingAction::ClassifyNewTrack, Energy is NaN, rejected " << std::endl;
        return fKill; 
    }
-   int pdgPID = aTrack->GetParticleDefinition()->GetPDGEncoding();
+
    LBNETrackInformation* info = reinterpret_cast<LBNETrackInformation*>(aTrack->GetUserInformation());
    if (info!=0 && aTrack->GetCreatorProcess()->GetProcessName()=="pMultipleMuonCreation") {
     info->SetDecayCode(-9999);
