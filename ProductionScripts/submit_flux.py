@@ -52,7 +52,7 @@ from datetime import datetime
 examples='''Examples:
 %(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10
 %(prog)s -m macros/OfficialEngDesignSept2021.mac -f 1 -l 10 -M antineutrino
-%(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNE/generator/beamSigmaX 1 mm -x /LBNE/generator/beamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
+%(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNE/generator/beamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
 '''
 parser = argparse.ArgumentParser(description='Script to submit g4lbnf jobs.',epilog=examples,formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("-d","--debug", action="store_true",
