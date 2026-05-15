@@ -68,6 +68,11 @@ public:
 
   bool HasBeenConstructed() const {return fHasBeenConstructed; }
 
+  bool UseParameterizedMuonShielding() {return fUseParameterizedMuonShielding;}
+  G4int GetAlc1ShieldingLayers() {return fAlc1ShieldingLayers;}
+  G4int GetAlc2ShieldingLayers() {return fAlc2ShieldingLayers;}
+  
+
   //Set boolean for simple geometry of Absorber
   void SetConstructSimpAbsorber(G4bool aBool) { fConstructSimpAbsorber = aBool; }
   //Set boolean for simple geometry of Absorber
@@ -82,7 +87,11 @@ public:
   void SetExpandAlLayers(G4bool aBool){ fExpandAlLayers = aBool;}
   //Remove layers from the downstream end of the absorber
   void SetRemoveLayers(G4int anInt){ fRemoveLayers = anInt;}
-   
+
+  void UseParameterizedMuonShielding(G4bool aBool) {fUseParameterizedMuonShielding = aBool;}
+  void SetAlc1ShieldingLayers(G4int anInt) {fAlc1ShieldingLayers = anInt;}
+  void SetAlc2ShieldingLayers(G4int anInt) {fAlc2ShieldingLayers = anInt;}
+  
 private:
 
    bool fHasBeenConstructed; // The construct method has been called (only once per run...) 
@@ -135,6 +144,11 @@ private:
   // Define steel, concrete downstream width of absorber and simple geometry variables
   G4double fDwStrAbsSteelWidth; 
   G4double fDwStrAbsConcreteWidth;
+
+  //muon monitor shielding
+  bool fUseParameterizedMuonShielding;
+  G4int fAlc1ShieldingLayers;
+  G4int fAlc2ShieldingLayers;
   
   void PrintDetectorGeometry();
   void PrintDetectorGeometry(const G4String &desc, 

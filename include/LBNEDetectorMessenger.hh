@@ -27,6 +27,9 @@ private:
    G4UIdirectory*              LBNEDir;
    G4UIdirectory*              detDir;
 
+   G4UIcmdWithABool*           UseParameterizedMuonShielding;
+   G4UIcmdWithAnInteger*       Alc1ShieldingLayers;
+   G4UIcmdWithAnInteger*       Alc2ShieldingLayers;
 
    G4UIcmdWithABool*           ConstructTarget;
 

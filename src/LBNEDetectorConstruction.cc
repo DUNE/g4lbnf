@@ -114,6 +114,11 @@ LBNEDetectorConstruction::LBNEDetectorConstruction()
    fInstallLBNFNanoMagnetDwnstr = false;
    fInstallLBNFNanoCerenkov = false;
    fInstallLBNFNanoCalorimeter = false;
+
+   //muon alcoves
+   fUseParameterizedMuonShielding = false;
+   fAlc1ShieldingLayers = 6;
+   fAlc2ShieldingLayers = 4;
       
 }
 
@@ -1041,10 +1046,10 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     DropMarsTargetHorns(tunnel);
 
   }
-
   //check if volumes (and its daughters) should be removed:
-  std::vector<G4VPhysicalVolume*> toRemove;
-  for (auto volName: fPlacementHandler->GetListOfVolumesToRemove()) {
+  std::set<G4String> volsToRemove(fPlacementHandler->GetListOfVolumesToRemove().begin(),fPlacementHandler->GetListOfVolumesToRemove().end());
+  for (auto volName: volsToRemove ) {
+    std::vector<G4VPhysicalVolume*> toRemove;
     G4LogicalVolume* lvol = G4LogicalVolumeStore::GetInstance()->GetVolume(volName);
     G4cout<<"Removing "<<lvol->GetNoDaughters()<<" daughters (and all sub volumes) of "<<volName<<" logical volume."<<G4endl;
     for (int i0=0;i0<lvol->GetNoDaughters();i0++) {
@@ -1060,6 +1065,90 @@ G4VPhysicalVolume* LBNEDetectorConstruction::Construct() {
     }
     for (auto* dpvol : toRemove) 
       lvol->RemoveDaughter(dpvol);
+  }
+
+  if ( fUseParameterizedMuonShielding ){
+    G4cout<<"Using parameterised muon shielding!"<<G4endl;
+    G4cout<<"First remove existing blocks."<<G4endl;
+    G4LogicalVolume* lvol = G4LogicalVolumeStore::GetInstance()->GetVolume("HadronAbsorberAlc");
+    std::vector<G4VPhysicalVolume*> toRemove;
+    std::set<G4String> mu_shielding({"sh11_alc_P", "sh12_alc_P", "sh13_alc_P", "sh1_sd_P", "sh21_alc_P", "sh2_sd_P"});
+    for (int ild=0;ild<lvol->GetNoDaughters();ild++) {
+      G4VPhysicalVolume* pv=lvol->GetDaughter(ild);
+      if (mu_shielding.find(pv->GetName()) != mu_shielding.end())
+	  toRemove.push_back(pv);
+    }
+    for (auto* dpvol : toRemove) {
+      G4cout<<"\tRemoving "<<dpvol->GetName()<<G4endl;
+      lvol->RemoveDaughter(dpvol);
+    }
+    G4double in=2.54*CLHEP::cm;
+    G4double bbHalfX=52.3/2.*in;
+    G4double bbHalfY=52.3/2.*in;
+    G4double bbHalfZ=26.3/2.*in;
+    G4double bbHalfGap=2.5*CLHEP::mm;
+    G4double xstagger=0*in;
+    G4double ystagger=0*in;
+    G4cout<<"Using half gap = "<<bbHalfGap<<" xstagger = "<<xstagger<<" ystagger = "<<ystagger<<G4endl;
+    G4Box* sBlueBlock=new G4Box("BlueBlock",bbHalfX-bbHalfGap,
+				            bbHalfY-bbHalfGap,
+				            bbHalfZ-bbHalfGap);
+    G4LogicalVolume* lBB=new G4LogicalVolume(sBlueBlock,Blu_Stl,"lBB");
+    G4VPhysicalVolume* pvMother = G4PhysicalVolumeStore::GetInstance()->GetVolume("HadronAbsorberAlc");
+    //alcove 1 shielding
+    G4cout<<"Adding "<<fAlc1ShieldingLayers<<" layers of vertically stacked 3x2 BluBlocks."<<G4endl;
+    G4ThreeVector alc1Trans(0.095,-1381,-3245);
+    for (int i=0;i<3;i++) {
+      for (int j=0;j<2;j++) {
+	for (int k=0;k<fAlc1ShieldingLayers;k++){
+	  G4ThreeVector stagger(k*xstagger,-k*ystagger,0);
+	  G4ThreeVector pos=alc1Trans+G4ThreeVector((i-1)*bbHalfX*2,(2*j-1)*bbHalfY,k*bbHalfZ*2.)+stagger;
+	  new G4PVPlacement((G4RotationMatrix*)0,pos,"bbAlc1",lBB,pvMother,true,i*4+j);
+	}
+      }
+    }
+    //adjust the bottom part of the shielding
+    G4VPhysicalVolume* pvShieldBottomMM1 = G4PhysicalVolumeStore::GetInstance()->GetVolume("sh1_dwn_P");
+    G4LogicalVolume* lvShieldBottomMM1=pvShieldBottomMM1->GetLogicalVolume();
+    G4Box* sShieldBottomMM1=dynamic_cast<G4Box*>(lvShieldBottomMM1->GetSolid());
+    sShieldBottomMM1->SetZHalfLength(sShieldBottomMM1->GetZHalfLength()-(6-fAlc1ShieldingLayers)*bbHalfZ);
+    pvShieldBottomMM1->SetTranslation(pvShieldBottomMM1->GetTranslation()
+				      -G4ThreeVector(0,0,bbHalfZ*(6-fAlc1ShieldingLayers)));
+
+    //bottom plate
+    G4VPhysicalVolume* pvBottomPlateMM1 = G4PhysicalVolumeStore::GetInstance()->GetVolume("fl2A_ahs_P");
+    G4LogicalVolume* lvBottomPlateMM1=pvBottomPlateMM1->GetLogicalVolume();
+    G4Box* sBottomPlateMM1=dynamic_cast<G4Box*>(lvBottomPlateMM1->GetSolid());
+    sBottomPlateMM1->SetZHalfLength(sBottomPlateMM1->GetZHalfLength()-std::max((6-fAlc1ShieldingLayers)*bbHalfZ,0.));
+    pvBottomPlateMM1->SetTranslation(pvBottomPlateMM1->GetTranslation()
+				     -G4ThreeVector(0,0,std::max(bbHalfZ*(6-fAlc1ShieldingLayers),0.)));
+    
+    //pull back muon monitors in alcove 2 if layers were removed from shielding upstream
+    G4VPhysicalVolume* pvMM1 = G4PhysicalVolumeStore::GetInstance()->GetVolume("smc1_alc_P");
+    G4ThreeVector trans=pvMM1->GetTranslation();
+    pvMM1->SetTranslation(trans-G4ThreeVector(0,0,bbHalfZ*2*(6-fAlc1ShieldingLayers)));
+
+    //alcove 2 shielding
+    G4cout<<"Adding "<<fAlc1ShieldingLayers<<" layers of vertically stacked 3x2 BluBlocks."<<G4endl;
+    G4ThreeVector alc2Trans(0.095,-1824,4356-bbHalfZ*2*(fAlc2ShieldingLayers-4));
+    alc2Trans=alc2Trans-G4ThreeVector(0,0,bbHalfZ*5);
+    G4cout<<G4ThreeVector(0,0,bbHalfZ*5)<<G4endl;
+    for (int i=0;i<3;i++) {
+      for (int j=0;j<2;j++) {
+	for (int k=0;k<fAlc2ShieldingLayers;k++){
+	  G4ThreeVector stagger(k*xstagger,-k*ystagger,0);
+	  G4ThreeVector pos=alc2Trans+G4ThreeVector((i-1)*bbHalfX*2,(2*j-1)*bbHalfY,k*bbHalfZ*2.)+stagger;
+	  new G4PVPlacement((G4RotationMatrix*)0,pos,"bbAlc2",lBB,pvMother,true,i*4+j);
+	}
+      }
+    }
+    //adjust the bottom part of the shielding
+    G4VPhysicalVolume* pvShieldBottomMM2 = G4PhysicalVolumeStore::GetInstance()->GetVolume("sh2_dwn_P");
+    G4LogicalVolume* lvShieldBottomMM2=pvShieldBottomMM2->GetLogicalVolume();
+    G4Box* sShieldBottomMM2=dynamic_cast<G4Box*>(lvShieldBottomMM2->GetSolid());
+    sShieldBottomMM2->SetZHalfLength(sShieldBottomMM2->GetZHalfLength()-(4-fAlc2ShieldingLayers)*bbHalfZ);
+    pvShieldBottomMM2->SetTranslation(pvShieldBottomMM2->GetTranslation()
+				      -G4ThreeVector(0,0,bbHalfZ*(fAlc2ShieldingLayers-4)));
   }
   
   fHasBeenConstructed = true;
@@ -2484,6 +2573,23 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
    detDir = new G4UIdirectory("/LBNE/det/");
    detDir->SetGuidance("detector control");
    
+   UseParameterizedMuonShielding = new G4UIcmdWithABool("/LBNE/det/useParameterizedMuonShielding",this); 
+   UseParameterizedMuonShielding->SetParameterName("useParameterizedMuonShielding", false);
+   UseParameterizedMuonShielding->SetGuidance("Use Parameterized Muon Shielding on/off. Will replace shielding in alcove 1 and 2 included in TOP.gdml"); 
+   UseParameterizedMuonShielding->SetParameterName("useParameterizedMuonShielding",true); 
+   UseParameterizedMuonShielding->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+   Alc1ShieldingLayers = new G4UIcmdWithAnInteger("/LBNE/det/alc1ShieldingLayers",this);
+   Alc1ShieldingLayers->SetParameterName("alc1ShieldingLayers",true);
+   Alc1ShieldingLayers->SetGuidance("Number of vertically stacked blueblock layers in front of MM1. 6 layers should be approximately the same as using default shielding defined in TOP.gdml.");
+   Alc1ShieldingLayers->SetDefaultValue(6);
+   Alc1ShieldingLayers->AvailableForStates(G4State_PreInit,G4State_Idle);
+
+   Alc2ShieldingLayers = new G4UIcmdWithAnInteger("/LBNE/det/alc2ShieldingLayers",this);
+   Alc2ShieldingLayers->SetParameterName("alc2ShieldingLayers",true);
+   Alc2ShieldingLayers->SetGuidance("Number of vertically stacked blueblock layers in front of MM2. 4 layers should be approximately the same as using default shielding defined in TOP.gdml.");
+   Alc2ShieldingLayers->SetDefaultValue(4);
+   Alc2ShieldingLayers->AvailableForStates(G4State_PreInit,G4State_Idle);
    
    ConstructTarget = new G4UIcmdWithABool("/LBNE/det/constructTarget",this); 
    ConstructTarget->SetParameterName("constructTarget", false);
@@ -2491,8 +2597,7 @@ LBNEDetectorMessenger::LBNEDetectorMessenger( LBNEDetectorConstruction* LBNEDet)
    ConstructTarget->SetParameterName("constructTarget",true); 
    ConstructTarget->AvailableForStates(G4State_PreInit,G4State_Idle);
    
-   SetBeamlineAngle = new
-   G4UIcmdWithADoubleAndUnit("/LBNE/det/setBeamlineAngle",this);
+   SetBeamlineAngle = new G4UIcmdWithADoubleAndUnit("/LBNE/det/setBeamlineAngle",this);
    SetBeamlineAngle->SetParameterName("angle", false);
    SetBeamlineAngle->SetGuidance("Set the angle of the beamline");
    
@@ -2754,6 +2859,10 @@ LBNEDetectorMessenger::~LBNEDetectorMessenger()
    delete DisableMask;
    delete ExpandAlLayers;
    delete RemoveLayers;
+
+   delete UseParameterizedMuonShielding;
+   delete Alc1ShieldingLayers;
+   delete Alc2ShieldingLayers;
 }
 
 
@@ -2879,6 +2988,16 @@ void LBNEDetectorMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
        std::cout << " You have chosen a near perfect focus entering the decay channel at Z =  " << val << std::endl;
      }
    }
+   if (command == UseParameterizedMuonShielding) {
+     LBNEDetector->UseParameterizedMuonShielding(UseParameterizedMuonShielding->GetNewBoolValue(newValue));
+   }
+   if (command == Alc1ShieldingLayers) {
+     LBNEDetector->SetAlc1ShieldingLayers(Alc1ShieldingLayers->GetNewIntValue(newValue));
+   }
+   if (command == Alc2ShieldingLayers) {
+     LBNEDetector->SetAlc2ShieldingLayers(Alc2ShieldingLayers->GetNewIntValue(newValue));
+   }
+   
    /*
    ** not yet deployed.. 
    **
