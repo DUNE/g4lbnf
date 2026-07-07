@@ -1,0 +1,10 @@
+# g4lbnf
+
+This repository contains a [geant4](https://geant4.web.cern.ch/) based application g4lbnf. This application is used to calculate the neutrino flux from the Long Baseline Neutrino Facility (LBNF) beamline, as well as to calculate the muon flux at the muon monitors (MuMS).
+
+The code was moved here from the Fermilab's Redmine git. This is the official repository, and Redmine has been deprecated. 
+
+When predictiong the neutrino flux g4lbnf should be used in conjunction with [PPFX](https://github.com/NuSoftHEP/ppfx) which reweights the geant4 hadron production models to external hadron production data relevant to LBNF. PPFX is also used to predict the systematic uncertainties associated with hadron production.
+
+Instructions on how to install and use g4lbnf can be found [here](docs/index.md).
+
