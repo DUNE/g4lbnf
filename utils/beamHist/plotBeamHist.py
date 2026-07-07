@@ -35,9 +35,9 @@ oi_colors = {
 cols=[TColor.GetColor(hex_code) for name, hex_code in oi_colors.items()]
 
 parser = argparse.ArgumentParser(description='Plot beamHist histograms.')
-parser.add_argument("-d", "--data",
+parser.add_argument("-i", "--input",
                     required=True,
-                    help="Histogram file to compare to (plotted with dots). When plotting ratios this histogram is used as denominator")
+                    help="Input histogram file.")
 parser.add_argument("-o", "--output",
                     default="plots.pdf",
                     help="Output pdf file with all the plots.")
