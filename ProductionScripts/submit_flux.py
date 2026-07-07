@@ -144,7 +144,7 @@ job_logfile=job_name+"_\$PROCESS.log"
 job_output_dir=os.path.join(args.output_dir,version,args.physics_list,job_name,args.mode)
 
 #Check how g4lbnf (and ppfx if used) were compiled
-OS=getOS(os.path.join(args.g4lbne_dir,"g4lbnf"))
+OS=getOS(os.path.join(args.g4lbne_dir,"bin","g4lbnf"))
 if (args.ppfx):
     ppfxOS=getOS(os.path.join(args.ppfx_dir,"bin","doReweight_dk2nu"))
     if (ppfxOS != OS):
@@ -259,19 +259,13 @@ if found_lines != lines_to_replace:
 # Create tar file
 #
 ###################################################
-g4lbnf_list=["g4lbnf",
-             "build/g4lbnfCint_rdict.pcm",
-             "build/libmyVersion.so",
-             "build/libg4lbnfDict.so",
+g4lbnf_list=["bin",
+             "lib",
              "include",
              "gdml/TOP.gdml",
              "locations/etc/LBNElocations.txt",
-             "setups/setup_g4lbne_cvmfs.sh",
-             "ProductionScripts/makeFluxHistogramsL",
              "ProductionScripts/data"]
 stage_list=[job_macro]
-histo_list=["ProductionScripts/makeFluxHistogramsAlcoveL",
-            "ProductionScripts/aggregateAlcoveFilesL"]
 ppfx_list=["setup.sh",
            "bin/doReweight_dk2nu_dune",
            "lib",
@@ -284,9 +278,6 @@ with tarfile.open(os.path.join(dir["stage"],job_tar_file), mode='w') as outtar:
         outtar.add(os.path.join(args.g4lbne_dir,f),arcname=f)
     for f in stage_list:
         outtar.add(os.path.join(dir["stage"],f),arcname=f)
-    if args.alcoves or args.aggregate_alcoves:
-        for f in histo_list:
-            outtar.add(os.path.join(args.g4lbne_dir,f),arcname=f)
     if args.ppfx:
         for f in ppfx_list:
             outtar.add(os.path.join(args.ppfx_dir,f),arcname=os.path.join("ppfx",f))
@@ -310,15 +301,21 @@ export WORKDIR=${INPUT_TAR_DIR_LOCAL:-./}
 echo "Run number: " $RUN_NUMBER
 echo "Output directory: " $LOCAL_OUTPUT_DIR
 
+export G4LBNE_DIR=${WORKDIR}
+export G4LBNEWORKDIR=${WORKDIR}
+export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${WORKDIR}/lib
 if [ "%(OS)s" == "AL9" ]; then
   source /cvmfs/dune.opensciencegrid.org/dune-spack/spack-v0.23.0-fermi/BIWG/setup-env.sh
   spack env activate g4lbnf-geant4-10-4-3-gcc-12-2-0-cxx17-prof-almalinux9-x86_64_v2
-  export G4LBNE_DIR=${WORKDIR}
-  export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${WORKDIR}/build
-  export G4LBNEWORKDIR=${WORKDIR}
+
 else
   source /cvmfs/fermilab.opensciencegrid.org/products/common/etc/setups 
-  source $WORKDIR/setups/setup_g4lbne_cvmfs.sh
+  source /cvmfs/dune.opensciencegrid.org/products/dune/setup_dune.sh
+  source /cvmfs/larsoft.opensciencegrid.org/products/setup
+  setup geant4 v4_10_3_p03b -q e15:prof
+  setup fftw v3_3_6_pl2 -q prof
+  setup python v2_7_14
+  setup dk2nu v01_05_01b -q e15:prof
   setup ifdhc
 fi
 
@@ -338,7 +335,7 @@ sed -i "s/setRndmSeed.*/setRndmSeed ${RUN_NUMBER}/g" ${LOCAL_OUTPUT_DIR}/${LOCAL
 CHECK=`ifdh ls %(dk2nu_outpath)s/ | grep "_${PADDED_RUN_NUMBER}.dk2nu.root"`
 if [ -z "$CHECK" ]; then
   echo "Running g4lbnf"
-  $WORKDIR/g4lbnf --physicslist %(physics_list)s --extramuons %(extramuons)s ${LOCAL_OUTPUT_DIR}/${LOCAL_MACRO_FILE}
+  $WORKDIR/bin/g4lbnf --physicslist %(physics_list)s --extramuons %(extramuons)s ${LOCAL_OUTPUT_DIR}/${LOCAL_MACRO_FILE}
   COPY_BACK_DK2NU=1
 else
   echo Skipping g4lbnf step.
@@ -350,7 +347,7 @@ fi
 echo "Running makeFluxHistogramsL"
 for LOC in "DUNEND" "DUNEFD"
 do
-  $WORKDIR/ProductionScripts/makeFluxHistogramsL --user=${USER} --version=%(version)s --macro=%(macro)s --current=%(mode)s --location=${LOC} --physics_list=%(physics_list)s --n_files=1 --start_index=${RUN_NUMBER} --pot_per_file=%(n_events)s --on_grid=True
+  $WORKDIR/bin/makeFluxHistogramsL --user=${USER} --version=%(version)s --macro=%(macro)s --current=%(mode)s --location=${LOC} --physics_list=%(physics_list)s --n_files=1 --start_index=${RUN_NUMBER} --pot_per_file=%(n_events)s --on_grid=True
 done
 
 if [ "%(alcoves)s" == "True" -o "%(aggregate_alcoves)s" == "True" ]; then
@@ -359,12 +356,12 @@ if [ "%(alcoves)s" == "True" -o "%(aggregate_alcoves)s" == "True" ]; then
   do
     for LOC in "DUNEND" "DUNEFD"
     do
-       $WORKDIR/ProductionScripts/makeFluxHistogramsAlcoveL --user=${USER} --version=%(version)s --macro=%(macro)s --current=%(mode)s --location=${LOC} --physics_list=%(physics_list)s --n_files=1 --start_index=${RUN_NUMBER} --pot_per_file=%(n_events)s --on_grid=True --alcove=${ALC}
+       $WORKDIR/bin/makeFluxHistogramsAlcoveL --user=${USER} --version=%(version)s --macro=%(macro)s --current=%(mode)s --location=${LOC} --physics_list=%(physics_list)s --n_files=1 --start_index=${RUN_NUMBER} --pot_per_file=%(n_events)s --on_grid=True --alcove=${ALC}
     done
   done
   if [ "%(aggregate_alcoves)s" == "True" ]; then
      echo "Running aggregateAlcoveFilesL"
-     $WORKDIR/ProductionScripts/aggregateAlcoveFilesL --user=${USER} --version=%(version)s --macro=%(macro)s --current=%(mode)s --location=${LOC} --physics_list=%(physics_list)s --n_files=1 --start_index=${RUN_NUMBER} --pot_per_file=%(n_events)s --on_grid=True
+     $WORKDIR/bin/aggregateAlcoveFilesL --user=${USER} --version=%(version)s --macro=%(macro)s --current=%(mode)s --location=${LOC} --physics_list=%(physics_list)s --n_files=1 --start_index=${RUN_NUMBER} --pot_per_file=%(n_events)s --on_grid=True
   fi
 fi
 
