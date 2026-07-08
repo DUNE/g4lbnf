@@ -31,4 +31,5 @@ Note that this is work in progress, not all of the features have been documented
           - [Calculating Event Rates](utils/beamHist.md#calculating-event-rates)
           - [Plots](utils/beamHist.md#plots)
      - [Visualization](utils/visualization.md)
+          - [Wormplot](utils/visualization.md#wormplot)
           - [Paraview](utils/visualization.md#paraview)

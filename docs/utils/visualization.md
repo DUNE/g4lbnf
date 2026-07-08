@@ -1,5 +1,21 @@
 # Visualization
 
+## Wormplot
+
+Wormplotter allows you to visualize a slice of the geometry. It uses geantino interaction points along the line. To use it one needs to add several /vis/wormPlot commands to the macro file that define the range included in the plot (xMin, xMax, yMin, yMax) and the plane orientation (through xAxis and yAxis vectors). The commands should be placed after /LBNE/det/construct and /run/initialize commands and before /rub/beamOn command.
+Following example will produce a plot of target and horn A.
+```
+/vis/wormPlot/xAxis 0.0 0.0 1.0
+/vis/wormPlot/yAxis 0.0 1.0 0.0
+/vis/wormPlot/xName "z(cm)"
+/vis/wormPlot/yName "y(cm)"
+/vis/wormPlot/xMin -60.0 cm
+/vis/wormPlot/xMax 250.0 cm
+/vis/wormPlot/yMin -30.0 cm
+/vis/wormPlot/yMax 30.0 cm
+/vis/wormPlot/createPlot target_and_hornA.png
+```
+
 ## Paraview
 
 **Point of contact: Sudeshna Ganguly (sganguly@fnal.gov) & Amit Bashyal (amit.bashyal@gmail.com)**
