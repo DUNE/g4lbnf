@@ -2,6 +2,7 @@
 \#*\#
 VersionAndContext.cc
 stage/
+g4lbnfCint.cxx
 
 #CMake build
 bin/
