@@ -47,11 +47,11 @@ parser.add_argument("-l", "--logy",
 
 args = parser.parse_args()
 
-if (not os.path.isfile(args.data)):
-    print("%s does not exist."%args.data)
+if (not os.path.isfile(args.input)):
+    print("%s does not exist."%args.input)
     sys.exit(1)
 
-fdata=TFile(args.data)
+fdata=TFile(args.input)
 
 gROOT.SetBatch(True)
 gStyle.SetTitleOffset(1.0,"x")
