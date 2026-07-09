@@ -3,7 +3,7 @@
 1.  Clone git repo if you haven't done this before.
     Go to the directory where you want to setup your work (likely within /exp/dune/app/users/$USER if on dune gpvm). 
     ```bash
-    git clone git@github.com:zarko1/g4lbnf.git
+    git clone git@github.com:DUNE/g4lbnf.git
     cd g4lbnf
     ```
 
