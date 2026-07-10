@@ -4,7 +4,7 @@ import argparse
 import os.path
 import sys
 
-from ROOT import TFile, TH1D, TCanvas, TLatex, TLine, TLegend, gStyle, gROOT, THStack, TColor, kRed, kBlue, kMagenta, kBlack, kGreen
+from ROOT import TFile, TH1D, TCanvas, TLatex, TLine, TLegend, gStyle, gROOT, THStack, TColor
 
 def toLtx(name):
     ltx={"nu_mu":     "#nu_{#mu}",
@@ -39,8 +39,23 @@ parser.add_argument("-i", "--input",
                     required=True,
                     help="Input histogram file.")
 parser.add_argument("-o", "--output",
-                    default="plots.pdf",
-                    help="Output pdf file with all the plots.")
+                    default="plots.pdf", type=str,
+                    help="Output file name. Should have {} within the name. Curly braces will be replaced with appropriate label for each plot. If {} is not within the name and it is a pdf file then multipage document will be created.")
+parser.add_argument("-P", "--plot-parent",
+                    action="store_true",
+                    help="Plot flux broken by neutrino parent.")
+parser.add_argument("-S", "--plot-secondary",
+                    action="store_true",
+                    help="Plot flux broken by secondary produced in p+C interaction.")
+parser.add_argument("-X", "--plot-xyz",
+                    action="store_true",
+                    help="Plot XY{Z} distributions if available.")
+parser.add_argument("-E", "--plot-events",
+                    action="store_true",
+                    help="Plot events and cross sections if available.")
+parser.add_argument("-A", "--plot-all",
+                    action="store_true",
+                    help="Make all available plots.")
 parser.add_argument("-l", "--logy",
                     action="store_true",
                     help="Log y axis.")
@@ -49,6 +64,10 @@ args = parser.parse_args()
 
 if (not os.path.isfile(args.input)):
     print("%s does not exist."%args.input)
+    sys.exit(1)
+
+if not args.output.endswith(".pdf") and "{}" not in args.output:
+    print(f"Output file name {args.output} does not contain {{}} in its name and is not a pdf file. Name should be something like hist_{{}}.png or it needs to be a pdf file to create multi page document")
     sys.exit(1)
 
 fdata=TFile(args.input)
@@ -84,8 +103,9 @@ if meta.xseclist.size()>0:
     xsl=[str(x) for x in meta.xseclist] 
     txt.DrawLatex(0.1,next(ity), "Events calculated for "+", ".join(xsl))
 txt.DrawLatex(0.1, next(ity), f"Based on {totPOT:.1e} POT")
-c.Print("%s("%args.output)
 
+if "{}" not in args.output:
+    c.Print(f"{args.output}(")
 
 if args.logy:
     c.SetLogy()
@@ -102,6 +122,7 @@ signu={}
 for nu in nulist:
     htot[nu]=fdata.Get("%s_flux/h_%s"%(nu,nu))
     signu[nu]=htot[nu].GetSumOfWeights()
+# Sorted dictionary based on significance
 sortednu = dict(sorted(signu.items(), key=lambda item: item[1], reverse=True))
 
 for i, nu in enumerate(signu):
@@ -119,7 +140,8 @@ for i, nu in enumerate(signu):
     else:
         htot[nu].DrawCopy("SAME HIST")
 leg.Draw()
-c.Print(args.output)
+fnout = args.output if "{}" not in args.output else args.output.replace("{}","all_nu_flux") 
+c.Print(fnout)
 
 for nu in nulist:
     hsec={}
@@ -140,19 +162,15 @@ for nu in nulist:
     sortedpar = dict(sorted(sigpar.items(), key=lambda item: item[1], reverse=True))
 
     # Broken by secondary produced in target
-    legsec=TLegend(0.6,0.55,0.88,0.88)
-    legsec.SetBorderSize(0)
-    legsec.SetFillStyle(0)
-    legsec.SetTextFont(43)
-    legsec.SetTextSize(24)
-    legsec.AddEntry(htot[nu],"Total","L")
+    leg.Clear()
+    leg.AddEntry(htot[nu],"Total","L")
     hss=THStack("hss","")
     icol=1
     for k,v in sortedsec.items():
         if v>0.01: #draw only components that are bigger than 1%
             hsec[k].SetFillColor(cols[icol%len(cols)])
             hss.Add(hsec[k])
-            legsec.AddEntry(hsec[k],f"{toLtx(k)} ({v*100:.1f}%)","f")
+            leg.AddEntry(hsec[k],f"{toLtx(k)} ({v*100:.1f}%)","f")
             icol+=1
     hss.SetTitle(f"p+C->X-> ... ->{toLtx(nu)};{htot[nu].GetXaxis().GetTitle()};{htot[nu].GetYaxis().GetTitle()};")
     hss.Draw("HIST")
@@ -160,23 +178,22 @@ for nu in nulist:
     hss.GetYaxis().SetTitleOffset(htot[nu].GetYaxis().GetTitleOffset())
     htot[nu].SetLineColor(cols[0])
     htot[nu].DrawCopy("SAME HIST")
-    legsec.Draw()
-    c.Print(args.output)
+    leg.SetY1NDC(0.55)
+    leg.Draw()
+    if args.plot_secondary or args.plot_all:
+        fnout = args.output if "{}" not in args.output else args.output.replace("{}",f"sec_{nu}") 
+        c.Print(fnout)
 
     # Broken by neutrino parent
-    legpar=TLegend(0.6,0.55,0.88,0.88)
-    legpar.SetBorderSize(0)
-    legpar.SetFillStyle(0)
-    legpar.SetTextFont(43)
-    legpar.SetTextSize(24)
-    legpar.AddEntry(htot[nu],"Total","L")
+    leg.Clear()
+    leg.AddEntry(htot[nu],"Total","L")
     hsp=THStack("hsp","")
     icol=1
     for k,v in sortedpar.items():
         if v>0.01: #draw only components that are bigger than 1%
             hpar[k].SetFillColor(cols[icol%len(cols)])
             hsp.Add(hpar[k])
-            legpar.AddEntry(hpar[k],f"{toLtx(k)} ({v*100:.1f}%)","f")
+            leg.AddEntry(hpar[k],f"{toLtx(k)} ({v*100:.1f}%)","f")
             icol+=1
     hsp.SetTitle(f"p+C->...->X->{toLtx(nu)};{htot[nu].GetXaxis().GetTitle()};{htot[nu].GetYaxis().GetTitle()};")            
     hsp.Draw("HIST")
@@ -184,9 +201,11 @@ for nu in nulist:
     hsp.GetYaxis().SetTitleOffset(htot[nu].GetYaxis().GetTitleOffset())
     htot[nu].SetLineColor(cols[0])
     htot[nu].DrawCopy("SAME HIST")
-    legpar.Draw()
-    c.Print(args.output)
-
+    leg.Draw()
+    if args.plot_parent or args.plot_all:
+        fnout = args.output if "{}" not in args.output else args.output.replace("{}",f"par_{nu}") 
+        c.Print(fnout)
+    
 # Make xyz distribution plots (if events were smeared over detector)
 hXYZ={}
 if doXY:
@@ -195,16 +214,14 @@ if doXY:
         hXYZ[xy]=fdata.Get(f"h{xy}Plane")
         hXYZ[xy].SetStats(0)
         hXYZ[xy].Draw("colz")
-        c.Print(args.output)
+        if args.plot_xyz or args.plot_all:
+            fnout = args.output if "{}" not in args.output else args.output.replace("{}",f"flux_{xy}") 
+            c.Print(fnout)
         
 for xs in [str(x) for x in meta.xseclist]:
     # Make events plots (if cross sections were included)
     isFirst=True
-    leg=TLegend(0.55,0.6,0.88,0.88)
-    leg.SetBorderSize(0)
-    leg.SetFillStyle(0)
-    leg.SetTextFont(43)
-    leg.SetTextSize(24)
+    leg.Clear()
     for i,nu in enumerate(sortednu):
         hevts=fdata.Get(f"{nu}_evts/h_{nu}_{xs}")
         hevts.SetStats(0)
@@ -217,17 +234,17 @@ for xs in [str(x) for x in meta.xseclist]:
         else:
             hevts.Draw("SAME HIST")
         leg.AddEntry(hevts,f"{toLtx(nu)} ({hevts.GetSumOfWeights():.2g})","L")    
+    leg.SetX1NDC(0.55)
+    leg.SetY1NDC(0.6)
     leg.Draw()
-    c.Print(args.output)
+    if args.plot_events or args.plot_all:
+        fnout = args.output if "{}" not in args.output else args.output.replace("{}",f"events_{xs}") 
+        c.Print(fnout)
 
 for xs in [str(x) for x in meta.xseclist]:
     # Make xsec plots (if cross sections were included)
     isFirst=True
-    leg=TLegend(0.75,0.15,0.88,0.35)
-    leg.SetBorderSize(0)
-    leg.SetFillStyle(0)
-    leg.SetTextFont(43)
-    leg.SetTextSize(24)
+    leg.Clear()
     for i,nu in enumerate(sortednu):
         gxsec=fdata.Get(f"xsec/{nu}_{xs}")
         gxsec.SetTitle(xs)
@@ -246,14 +263,14 @@ for xs in [str(x) for x in meta.xseclist]:
             isFirst=False
         else:
             gxsec.Draw(pl)
+    leg.SetX1NDC(0.15)
+    leg.SetY1NDC(0.65)
     leg.Draw()
-    c.Print(args.output)
+    if args.plot_events or args.plot_all:
+        fnout = args.output if "{}" not in args.output else args.output.replace("{}",f"xsec_{xs}")
+        c.Print(fnout)
 
-#This repeats the last page, but otherwise one needs logic to figure out when writing out last plot
-c.Print("%s)"%args.output)
-
-
-
-
-
-
+#This prints empty page otherwise would need logic to figure out which is the last plot
+c.Clear()
+if "{}" not in args.output:
+    c.Print("%s)"%args.output)

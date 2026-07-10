@@ -4,7 +4,7 @@ This tool can be used to produce neutrino histograms and plots from dk2nu files.
 
 ## Setup
 
-To install follow the instructions for g4lbnf setup. After compiling g4lbnf the beamHist and associated scripts will be installed in the bin subdirectory alongside with g4lbnf executable.
+To install follow the instructions for g4lbnf setup. After compiling g4lbnf, the beamHist and associated scripts will be installed in the bin subdirectory alongside with g4lbnf executable.
 
 If setting up independently from g4lbnf, the code links against root, boost and dk2nu. These need to be setup first. Then to build the code as usual:
 ```bash
@@ -15,7 +15,7 @@ make
 
 ## Running
 
-There are several options that one can provide:
+There are several options that one can provide to beamHist:
 ```
 Options:
   -h [ --help ]                         Print help message
@@ -69,9 +69,9 @@ Example to calculate flux at far detector:
 bin/beamHist -i "/pnfs/dune/persistent/physicsgroups/dunebeam/ikotler/DUNE_PRISM/OnAxis/neutrino/dk2nu/*.dk2nu.root" -x "0 0 129700000" -o hist_dune_fd_neutrino.root -t 4
 ```
 
-The options used when creating the histogram files are stored within the meta tree in the root output file.
+The options used when creating the histogram file are stored within the meta tree in the root output file.
 
-The code can be ran interactively, however if running on a large number of files it is better to split it into multiple jobs (and run it on grid).
+The code can be run interactively, however if running on a large number of files it is better to split it into multiple jobs (and/or run it on grid). 
 One can merge files with provided mergeBeamHist.py script:
 ```
 usage: mergeBeamHist.py [-h] -i INPUT_FILES [INPUT_FILES ...] -o OUTPUT_FILE
@@ -95,9 +95,9 @@ bin/beamHist -i "/pnfs/dune/persistent/physicsgroups/dunebeam/ikotler/DUNE_PRISM
 
 ## Plots
 
-Example python script is provided that makes the plots out of the beamHist output root file.
+Provided plotBeamHist.py python script makes the plots out of the beamHist output root file.
 ```
-usage: plotBeamHist.py [-h] -i INPUT [-o OUTPUT] [-l]
+usage: plotBeamHist.py [-h] -i INPUT [-o OUTPUT] [-P] [-S] [-X] [-E] [-A] [-l]
 
 Plot beamHist histograms.
 
@@ -106,12 +106,46 @@ optional arguments:
   -i INPUT, --input INPUT
                         Input histogram file.
   -o OUTPUT, --output OUTPUT
-                        Output pdf file with all the plots.
+                        Output file name. Should have {} within the name. Curly braces will be
+			replaced with appropriate label for each plot. If {} is not within the
+                        name and it is a pdf file then multipage document will be created.
+  -P, --plot-parent     Plot flux broken by neutrino parent.
+  -S, --plot-secondary  Plot flux broken by secondary produced in p+C interaction.
+  -X, --plot-xyz        Plot XY{Z} distributions if available.
+  -E, --plot-events     Plot events and cross sections if available.
+  -A, --plot-all        Make all available plots.
   -l, --logy            Log y axis.
 ```
 
 For example running:
 ```bash
-bin/plotBeamHist.py -d hist_dune_nd_neutrino.root -o plots_dune_nd_neutrino.pdf
+bin/plotBeamHist.py -i hist_dune_nd_neutrino.root -o plots_dune_nd_neutrino.pdf
 ```
-will produce a set of typical plots from histograms available in the root file and store them all in a specified pdf file.
+will produce a standard set of plots and store them all into a single pdf file. While
+```bash
+bin/plotBeamHist.py -i hist_dune_nd_neutrino.root -o plots_dune_nd_neutrino_{}.png
+```
+would create a png file for each plot.
+
+Another script that is available is compareBeamHist.py which can be used to compare fluxes from multiple histogram files.
+```
+usage: compareBeamHist.py [-h] -i INPUT [INPUT ...] [-o OUTPUT] [-L LABELS [LABELS ...]] [-P] [-S] [-A] [-l]
+
+Compare beamHist histograms.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -i INPUT [INPUT ...], --input INPUT [INPUT ...]
+                        List of input histogram files.
+  -o OUTPUT, --output OUTPUT
+                        Output file name. Should have {} within the name. Curly braces will be
+			replaced with appropriate label for each plot. If {} is not within the
+			name and it is a pdf file then multipage document will be created.
+  -L LABELS [LABELS ...], --labels LABELS [LABELS ...]
+                        Labels used for histograms in the legend. File names used if not provided
+  -P, --plot-parent     Compare histograms when broken by neutrino parent.
+  -S, --plot-secondary  Compare histograms when broken by secondary produced in p+C interaction.
+  -A, --plot-all        Make all available plots.
+  -l, --logy            Log y axis.
+```
+First file in the input files list is used as a baseline to which all other files are compared to.

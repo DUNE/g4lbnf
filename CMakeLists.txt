@@ -19,7 +19,6 @@ include(${ROOT_USE_FILE})
 # Locate sources and headers for this project
 #
 include_directories(${PROJECT_SOURCE_DIR}/include
-                    ${PROJECT_SOURCE_DIR}
 		    $ENV{CMAKE_PREFIX_PATH}/include
 		  )
 		  
@@ -48,10 +47,12 @@ add_custom_command(TARGET g4lbnfDict POST_BUILD
 #----------------------------------------------------------------------------
 # generateVersionAndContext		   
 #
-add_executable(generateVersionAndContext  generateVersionAndContext.cc )
-add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/VersionAndContext.cc 
-                   COMMAND generateVersionAndContext ${PROJECT_SOURCE_DIR}
-		   DEPENDS ${sources} ${headers} ${hheaders} )
+add_executable(generateVersionAndContext generateVersionAndContext.cc )
+add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/VersionAndContext.cc
+                   COMMAND ${CMAKE_COMMAND} -E env
+                   G4LBNE_DIR="${PROJECT_SOURCE_DIR}"
+                   $<TARGET_FILE_DIR:generateVersionAndContext>/generateVersionAndContext ${PROJECT_SOURCE_DIR}
+		   DEPENDS generateVersionAndContext ${sources} ${headers} ${hheaders} )
 add_library(myVersion SHARED ${PROJECT_SOURCE_DIR}/VersionAndContext.cc )
 
 #----------------------------------------------------------------------------

@@ -249,12 +249,12 @@ void* FillHist(void* hpvoid)
   for (auto nu : hp->cfg.nulist) {
     for (auto par : hp->cfg.nupar) {
       hp->hFluxPar[{nu,par}]=new TH1D(Form("h_X_%s_%s%s",par.c_str(),nu.c_str(),suffix.c_str()),
-				      Form("... #rightarrow %s #rightarrow %s;Energy %s (GeV);#phi(%s)/GeV/m^{2}/1.1#times10^{21}POT",getParticleNameLtx(par).c_str(),getParticleNameLtx(nu).c_str(),getParticleNameLtx(nu).c_str(),getParticleNameLtx(nu).c_str()),hp->cfg.nbins,0,hp->cfg.emax);
+				      Form("pC #rightarrow ... #rightarrow %s #rightarrow %s;Energy %s (GeV);#phi(%s)/GeV/m^{2}/1.1#times10^{21}POT",getParticleNameLtx(par).c_str(),getParticleNameLtx(nu).c_str(),getParticleNameLtx(nu).c_str(),getParticleNameLtx(nu).c_str()),hp->cfg.nbins,0,hp->cfg.emax);
       hp->hFluxPar[{nu,par}]->Sumw2();
     }
     for (auto sec : hp->cfg.tgtsec) {
       hp->hFluxSec[{nu,sec}]=new TH1D(Form("h_%s_X_%s%s",sec.c_str(),nu.c_str(),suffix.c_str()),
-				      Form("pc #rightarrow %s #rightarrow X #rightarrow %s;Energy %s (GeV);#phi(%s)/GeV/m^{2}/1.1#times10^{21}POT",getParticleNameLtx(sec).c_str(),getParticleNameLtx(nu).c_str(),getParticleNameLtx(nu).c_str(),getParticleNameLtx(nu).c_str()),hp->cfg.nbins,0,hp->cfg.emax);
+				      Form("pC #rightarrow %s #rightarrow ... #rightarrow %s;Energy %s (GeV);#phi(%s)/GeV/m^{2}/1.1#times10^{21}POT",getParticleNameLtx(sec).c_str(),getParticleNameLtx(nu).c_str(),getParticleNameLtx(nu).c_str(),getParticleNameLtx(nu).c_str()),hp->cfg.nbins,0,hp->cfg.emax);
       hp->hFluxSec[{nu,sec}]->Sumw2();
     }
   }

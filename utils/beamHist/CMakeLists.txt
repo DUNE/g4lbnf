@@ -13,9 +13,11 @@ find_library(DK2NU_LIB
 add_executable(beamHist beamHist.cc)
 target_link_libraries(beamHist ${Boost_LIBRARIES} ${DK2NU_LIB} ${ROOT_LIBRARIES})
 
+file(GLOB pyscripts ${PROJECT_SOURCE_DIR}/*.py)
+
 add_custom_command(
     TARGET beamHist POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    ${PROJECT_SOURCE_DIR}/mergeBeamHist.py ${PROJECT_SOURCE_DIR}/plotBeamHist.py
+    ${pyscripts}
     $<TARGET_FILE_DIR:beamHist>
 )
