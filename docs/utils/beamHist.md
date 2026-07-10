@@ -59,9 +59,9 @@ bin/beamHist -i "/pnfs/dune/persistent/physicsgroups/dunebeam/ikotler/DUNE_PRISM
 ```
 will create a histogram file (hist.root) from the given selection of dk2nu files at the (0, 0, 57400)cm location, the default location (DUNE ND) if no other location is provided with -x option. 
 
-When detector dimensions are provided flux is calculated through the detector volume. In this case one can also provide redecay option which can smooth out the histograms somewhat. Note that using redecay without smearing over detector does nothing, just makes the code run longer since each redecay ends up with exactly the same energy and weight. Example to average flux through WxHxL=700x300x500$cm^3$ detector with center point at (x, y, z)=(0, 0, 57400)cm:
+When detector dimensions are provided flux is calculated through the detector volume. In this case one can also provide redecay option which can smooth out the histograms somewhat. Note that using redecay without smearing over detector does nothing, just makes the code run longer since each redecay ends up with exactly the same energy and weight. Example to average flux through WxHxL=700x300x500cm<sup>3</sup> detector with center point at (x, y, z)=(0, 0, 57400)cm:
 ```bash
-bin/beamHist -i "/pnfs/dune/persistent/physicsgroups/dunebeam/ikotler/DUNE_PRISM/OnAxis/neutrino/dk2nu/*.dk2nu.root" -x "0 0 57400" -d "700 300 500" -o hist_dune_nd_neutrino.root -t 4 -N 10em
+bin/beamHist -i "/pnfs/dune/persistent/physicsgroups/dunebeam/ikotler/DUNE_PRISM/OnAxis/neutrino/dk2nu/*.dk2nu.root" -x "0 0 57400" -d "700 300 500" -o hist_dune_nd_neutrino.root -t 4 -N 10
 ```
 
 Example to calculate flux at far detector:
