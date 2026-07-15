@@ -57,21 +57,21 @@ examples='''Examples:
 parser = argparse.ArgumentParser(description='Script to submit g4lbnf jobs.',epilog=examples,formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("-d","--debug", action="store_true",
                     help="Debug mode. Just create scripts, macros without submitting the job.")
-parser.add_argument("-J","--job_name",
+parser.add_argument("-J","--job-name",
                     help="By default is set to macro name.")
-parser.add_argument("-o", "--output_dir", dest="output_dir",
+parser.add_argument("-o", "--output-dir", dest="output_dir",
                     help="Output directory (default %(default)s).", default="/pnfs/dune/scratch/users/%s/fluxfiles/g4lbne"%os.environ['USER'])
-parser.add_argument("--overwrite_all", action="store_true",
+parser.add_argument("--overwrite-all", action="store_true",
                     help="Overwrite all existing files in output directory.")
-parser.add_argument("--reuse_dk2nu",action="store_true",
+parser.add_argument("--reuse-dk2nu",action="store_true",
                     help="Reuse any dk2nu files if they exist in output directory. Any downstream products will still be overwritten.")
 
 parser_g4lbnf=parser.add_argument_group("g4lbnf configuration","")
-parser_g4lbnf.add_argument("-g", "--g4lbne_dir",
+parser_g4lbnf.add_argument("-g", "--g4lbne-dir",
                            help="Top g4lbne directory (default %(default)s).", default=os.getcwd())
-parser_g4lbnf.add_argument("-V","--set_version",
+parser_g4lbnf.add_argument("-V","--set-version",
                            help="Override the version tag (default is set to git describe). Has to be set if top dir is not git repository.")
-parser_g4lbnf.add_argument("-p", "--physics_list",
+parser_g4lbnf.add_argument("-p", "--physics-list",
                            default="QGSP_BERT",
                            help="Geant4 Physics List (default %(default)s).") 
 parser_g4lbnf.add_argument("-m","--macro",
@@ -80,11 +80,11 @@ parser_g4lbnf.add_argument("-m","--macro",
 parser_g4lbnf.add_argument("-M", "--mode",
                            default="neutrino",
                            help="Mode can be neutrino or antineutrino (default %(default)s).")
-parser_g4lbnf.add_argument("-f","--first_job",type=int,
+parser_g4lbnf.add_argument("-f","--first-job",type=int,
                            required=True)
-parser_g4lbnf.add_argument("-l","--last_job",type=int,
+parser_g4lbnf.add_argument("-l","--last-job",type=int,
                            required=True)
-parser_g4lbnf.add_argument("-n","--n_events",type=int,
+parser_g4lbnf.add_argument("-n","--n-events",type=int,
                            default=100000,
                            help="Number of events per job (POT) (default %(default)i)")
 parser_g4lbnf.add_argument("-e","--extramuons",type=int,default=0,help="Number of additional muons to generate for every hadronic decay with a muon decay product. Default 0. If 2 is selected, then the number of muons is tripled for instance.")
@@ -94,13 +94,13 @@ parser_g4lbnf.add_argument("-x","--replace", action='append',nargs='*',default=[
 parser_histo=parser.add_argument_group("Histogram configuration","Optionally make histograms for mumon studies.")
 parser_histo.add_argument("-c","--alcoves",action="store_true",
                           help="Option for generating nu flux histos restricted to muon alcoves.")
-parser_histo.add_argument("-C","--aggregate_alcoves",action="store_true",
+parser_histo.add_argument("-C","--aggregate-alcoves",action="store_true",
 		          help="Aggregate the 6 histo files for alcoves into a single file. Implies -c.");
 
 parser_ppfx=parser.add_argument_group("ppfx configuration","Optionally run ppfx.")
 parser_ppfx.add_argument("-P", "--ppfx", action="store_true",
                          help="Run ppfx.")
-parser_ppfx.add_argument("-X", "--ppfx_dir", dest="ppfx_dir",
+parser_ppfx.add_argument("-X", "--ppfx-dir", dest="ppfx_dir",
                          help="Top ppfx directory (default %(default)s).", default=os.path.abspath("../ppfx"))
 
 args = parser.parse_args()
@@ -197,7 +197,7 @@ for run in range(args.first_job, args.last_job+1):
         existing_files.extend([os.path.join(d,f) for f in os.listdir(d) if "_%i_"%run in f or "_%05i."%run in f])
 
 if (len(existing_files)>0 and (not args.overwrite_all ^ args.reuse_dk2nu)):
-    print("There are existing files in %s with run numbers within this production range. (You can use debug (-d) to list them.)\n!!! You have to explicitly choose either --overwrite_all or --reuse_dk2nu (can't be none or both)!!!"%job_output_dir)
+    print("There are existing files in %s with run numbers within this production range. (You can use debug (-d) to list them.)\n!!! You have to explicitly choose either --overwrite-all or --reuse-dk2nu (can't be none or both)!!!"%job_output_dir)
     if args.debug: print("\n".join(existing_files))
     os.rmdir(dir["wrapper"])
     os.rmdir(dir["log"])
@@ -230,24 +230,24 @@ if args.debug: print("Updating following lines in the macro file:")
 with open(job_macro_input,'r') as macro_in:
     with open(os.path.join(dir["stage"],job_macro),'w') as macro_out:
         for l in macro_in:
+            outl=l
             if not l.strip() or l.strip()[0]=="#":
                 continue
-            elif "/LBNE/det/seHornCurrent" in l and "/LBNE/det/seHornCurrent" not in override:
-                splitline = l.split()
-                if args.mode=="neutrino":
-                    splitline[1]=str(abs(float(splitline[1])))
-                    macro_out.write(" ".join(splitline)+"\n")
-                elif args.mode=="antineutrino":
-                    splitline[1]=str(-abs(float(splitline[1])))
-                    macro_out.write(" ".join(splitline)+"\n")
             elif any(el[0] in l for el in update_lines):
                 for r in args.replace:
                     if r[0] == l.split()[0]:
                         if args.debug: print("\t"+" ".join(r))
                         found_lines+=1
-                        macro_out.write(" ".join(r)+"\n")
-            else:
-                macro_out.write(l)
+                        outl=" ".join(r)+"\n"
+            if "/LBNE/det/seHornCurrent" in outl:
+                splitline = outl.split()
+                if args.mode=="neutrino":
+                    splitline[1]=str(abs(float(splitline[1])))
+                    outl=" ".join(splitline)+"\n"
+                elif args.mode=="antineutrino":
+                    splitline[1]=str(-abs(float(splitline[1])))
+                    outl=" ".join(splitline)+"\n"
+            macro_out.write(outl)
 
 if found_lines != lines_to_replace:
     print("Failed to replace some of these lines in the macro! Line may be missing in the template macro or there is a typo. (only %i/%i replaced)"%(found_lines,lines_to_replace))

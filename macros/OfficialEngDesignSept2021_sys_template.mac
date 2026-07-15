@@ -1,0 +1,100 @@
+# Macro based on OfficialEngDesignSept2021.mac to be used to generate systematic runs
+# using submit_jobs_systematic_runs.py script and a configuration yaml file.
+# This macro configures the job exactly the same as OfficialEngDesignSept2021.mac, but it contains
+# all of the commands that will be modified by various systematic runs with their default values.
+# The submit_jobs scripts replace these commands when they generate macros for specific job
+
+/LBNE/det/RALSimpleTargetLength 1500.000 mm
+/LBNE/det/TargetLengthOutsideHorn 450 mm
+/LBNE/det/TargetDensity 1.78 g/cm3
+
+/LBNE/Surveyor/PosUpstreamLeftPinTargetCanister         0.0 0.0 0.0
+/LBNE/Surveyor/PosUpstreamLeftPinTargetHeTube           0.0 0.0 0.0
+/LBNE/Surveyor/PosUpstreamRightPinTargetCanister        0.0 0.0 0.0
+/LBNE/Surveyor/PosUpstreamRightPinTargetHeTube          0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamLeftPinTargetCanister       0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamLeftPinTargetHeTube         0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamRightPinTargetCanister      0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamRightPinTargetHeTube        0.0 0.0 0.0
+/LBNE/det/TargetAndHorn1RadialSafety 2.5 mm
+
+/LBNE/det/UseStandardEngHornDesign True
+/LBNE/det/seHornCurrent 300 kA
+
+/LBNE/det/waterThickInHorn 1.0 mm
+
+/LBNE/Surveyor/PosUpstreamLeftBallHorn1 0.0 0.0 0.0
+/LBNE/Surveyor/PosUpstreamRightBallHorn1 0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamLeftBallHorn1 0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamRightBallHorn1 0.0 0.0 0.0
+
+/LBNE/Surveyor/PosUpstreamLeftBallHorn2 0.0 0.0 0.0
+/LBNE/Surveyor/PosUpstreamRightBallHorn2 0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamLeftBallHorn2 0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamRightBallHorn2 0.0 0.0 0.0
+
+/LBNE/Surveyor/PosUpstreamLeftBallHorn3 0.0 0.0 0.0
+/LBNE/Surveyor/PosUpstreamRightBallHorn3 0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamLeftBallHorn3 0.0 0.0 0.0
+/LBNE/Surveyor/PosDownstreamRightBallHorn3 0.0 0.0 0.0
+
+/LBNE/det/SetHorn1DeltaEccentricityIO 0.0 mm
+/LBNE/det/SetHorn1DeltaEllipticityI 0.0 mm
+/LBNE/det/SetHorn2DeltaEccentricityIO 0.0 mm
+/LBNE/det/SetHorn2DeltaEllipticityI 0.0 mm
+/LBNE/det/SetHorn3DeltaEccentricityIO 0.0 mm
+/LBNE/det/SetHorn3DeltaEllipticityI 0.0 mm
+
+/LBNE/det/decayPipeRadius 2.0 m
+
+/LBNE/det/UseSegmentedDecayPipe False
+/LBNE/det/DecayPipeSegment1_XOffset 0 cm
+/LBNE/det/DecayPipeSegment2_XOffset 0 cm
+/LBNE/det/DecayPipeSegment3_XOffset 0 cm
+/LBNE/det/DecayPipeSegment1_YOffset 0 cm
+/LBNE/det/DecayPipeSegment2_YOffset 0 cm
+/LBNE/det/DecayPipeSegment3_YOffset 0 cm
+
+/LBNE/det/UseEllipticalDecayPipe False
+/LBNE/det/DecayPipeEllipticalDeviationXA 0 cm
+/LBNE/det/DecayPipeEllipticalDeviationYB 0 cm
+
+/LBNE/Surveyor/PosUpstreamRightDecayPipe   0. 0. 0.
+/LBNE/Surveyor/PosUpstreamLeftDecayPipe    0. 0. 0.
+/LBNE/Surveyor/PosDownstreamRightDecayPipe 0. 0. 0.
+/LBNE/Surveyor/PosDownstreamLeftDecayPipe  0. 0. 0
+
+/LBNE/det/ApplyDecayPipeMagneticField False
+/LBNE/det/DecayPipeMagneticFieldScale 0
+
+/LBNE/det/GDMLAbsorberFilename ./gdml/TOP.gdml
+
+/LBNE/det/construct
+/run/initialize
+
+/LBNE/primary/protonMomentum 120.0 GeV
+
+/LBNE/generator/beamOffsetX 0 mm
+/LBNE/generator/beamOffsetY 0 mm
+/LBNE/generator/beamSigmaX 2.7 mm
+/LBNE/generator/beamSigmaY 2.7 mm
+/LBNE/generator/beamPhi 0 rad
+/LBNE/generator/beamTheta 0 rad
+
+/event/verbose 0
+/tracking/verbose 0
+/LBNE/run/SetSelectionByImportanceWeight True
+/LBNE/run/setRunID 11
+/LBNE/rndm/setRndmSeed 11
+
+/LBNE/output/CreateDk2NuOutput True
+/LBNE/output/OutputDk2NuFileName AA_Dk2nu
+/LBNE/output/CreateOutput False
+
+/LBNE/output/CreateAlcoveTrackingOutput True
+/LBNE/output/MinimizeDk2NuOutputKeepingFlux True
+
+
+/LBNE/run/NEvents 5000
+/run/beamOn
+exit

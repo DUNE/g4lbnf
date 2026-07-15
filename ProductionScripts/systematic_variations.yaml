@@ -1,0 +1,411 @@
+# yaml file that defines the systematic jobs
+# each systematic can be added like this:
+#
+# SYSTEMATIC_NAME:
+#   enabled: True       # If not specified assumed it is true. Other option is False
+#   min_sigma: X        # Optional; Do not submit jobs with sigma<X
+#   max_sigma: X        # Optional; Do not submit jobs with sigma>X
+#   config:             # List of commands that aren't affected by sigma scaling
+#     - /SOME/MACRO/COMMAND [OPTIONS]
+#     - ...
+#   command:            # List of commands that will have its option scaled by number of sigma 
+#     - /SOME/MACRO/COMMAND 1_SIGMA_SHIFT UNIT  # Nominal value taken from template macro
+#     - ...                                     # n sigma shift = n * (1_SIGMA_SHIFT-NOMINAL)+NOMINAL 
+
+###########################################################
+#
+# Proton beam variations
+#
+###########################################################
+Beam Offset X:
+  command:
+    - /LBNE/generator/beamOffsetX 0.5 mm
+
+Beam Offset Y:
+  command:
+    - /LBNE/generator/beamOffsetY 0.5 mm
+
+Beam Width X:
+  command:
+    - /LBNE/generator/beamSigmaX 2.97 mm
+
+Beam Width Y:
+  command:
+    - /LBNE/generator/beamSigmaY 2.97 mm
+
+Beam Angle X:
+  command:
+    - /LBNE/generator/beamTheta 7.0e-5 rad # autocorrect option is on by default and compensates for offset
+
+Beam Angle Y:
+  config:
+    - /LBNE/generator/beamPhi 1.570796326795 rad
+  command:
+    - /LBNE/generator/beamTheta 7.0e-5 rad
+
+###########################################################
+#
+# Baffle and bafflet scraping
+#    Baffle and bafflet scraping are special runs
+#    the only run that makes sense for them is 1 sigma run. 
+#
+###########################################################
+Baffle Scraping X:
+  enabled: False
+  config:       
+    - /LBNE/generator/beamSigmaX 0.001 mm
+    - /LBNE/generator/beamSigmaY 0.001 mm
+    - /LBNE/generator/beamOffsetX 10 mm
+    
+Baffle Scraping Y:
+  enabled: False
+  config:
+    - /LBNE/generator/beamSigmaX 0.001 mm
+    - /LBNE/generator/beamSigmaY 0.001 mm
+    - /LBNE/generator/beamOffsetY 10 mm
+
+Bafflet Scraping X:
+  enabled: True
+  config:       
+    - /LBNE/generator/beamSigmaX 0.001 mm
+    - /LBNE/generator/beamSigmaY 0.001 mm
+    - /LBNE/generator/beamOffsetX 8.003 mm # pushed a bit more into bafflet (compared to 8.001 mm what it used to be) 
+
+Bafflet Scraping Y:
+  enabled: True
+  config:       
+    - /LBNE/generator/beamSigmaX 0.001 mm
+    - /LBNE/generator/beamSigmaY 0.001 mm
+    - /LBNE/generator/beamOffsetY 8.003 mm
+
+###########################################################
+#
+# Target variations
+#
+###########################################################
+Target Density:
+  command:
+    - /LBNE/det/TargetDensity 1.8156 g/cm3
+
+Target Degradation: # minus sigma will not make sense for this systematic
+  enabled: False
+  command:
+    - /LBNE/det/RALSimpleTargetLength 1495.000 mm
+    - /LBNE/det/TargetLengthOutsideHorn -445.0 mm #-5mm is likely wrong (450 mm  is default)
+
+Target Length:
+  command:
+    - /LBNE/det/RALSimpleTargetLength 1498.500 mm
+
+Target Offset X:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetCanister         0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetHeTube           0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetCanister        0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetHeTube          0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetCanister       0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetHeTube         0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetCanister      0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetHeTube        0.5 0.0 0.0
+
+Target Offset Y:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetCanister         0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetHeTube           0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetCanister        0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetHeTube          0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetCanister       0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetHeTube         0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetCanister      0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetHeTube        0.0 0.5 0.0
+
+Target Offset Z:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetCanister         0.0 0.0 2.0
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetHeTube           0.0 0.0 2.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetCanister        0.0 0.0 2.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetHeTube          0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetCanister       0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetHeTube         0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetCanister      0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetHeTube        0.0 0.0 2.0
+
+Target Tilt X:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetCanister         0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetHeTube           0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetCanister        0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetHeTube          0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetCanister       -0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetHeTube         -0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetCanister      -0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetHeTube        -0.5 0.0 0.0
+    
+Target Tilt Y:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetCanister         0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamLeftPinTargetHeTube           0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetCanister        0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightPinTargetHeTube          0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetCanister       0.0 -0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftPinTargetHeTube         0.0 -0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetCanister      0.0 -0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightPinTargetHeTube        0.0 -0.5 0.0
+
+###########################################################
+#
+# All Horns
+#
+###########################################################
+Horn Water Layer:
+  min_sigma: -2 # 1 mm defautl value
+  command:
+    - /LBNE/det/waterThickInHorn 1.5 mm
+
+Horn Current:
+  command:
+    - /LBNE/det/seHornCurrent 303 kA
+
+###########################################################
+#
+# Horn A variations
+#
+###########################################################
+Horn A Offset X:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn1    0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn1   0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn1  0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn1 0.5 0.0 0.0
+    
+Horn A Offset Y:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn1    0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn1   0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn1  0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn1 0.0 0.5 0.0
+
+Horn A Offset Z:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn1    0.0 0.0 2.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn1   0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn1  0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn1 0.0 0.0 2.0
+
+Horn A Tilt X:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn1    0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn1   0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn1  -0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn1 -0.5 0.0 0.0
+    
+Horn A Tilt Y:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn1    0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn1   0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn1  0.0 -0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn1 0.0 -0.5 0.0
+
+Horn A Eccentricity:
+  command:
+    - /LBNE/det/SetHorn1DeltaEccentricityIO 0.035 mm
+
+Horn A Ellipticity:
+  command:
+    - /LBNE/det/SetHorn1DeltaEllipticityI 0.12 mm
+
+###########################################################
+#
+# Horn B variations
+#
+###########################################################
+Horn B Offset X:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn2    0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn2   0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn2  0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn2 0.5 0.0 0.0
+    
+Horn B Offset Y:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn2    0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn2   0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn2  0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn2 0.0 0.5 0.0
+
+Horn B Offset Z:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn2    0.0 0.0 2.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn2   0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn2  0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn2 0.0 0.0 2.0
+
+Horn B Tilt X:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn2    0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn2   0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn2  -0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn2 -0.5 0.0 0.0
+    
+Horn B Tilt Y:
+  config:
+    - /LBNE/det/TargetAndHorn1RadialSafety 0.1 mm
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn2    0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn2   0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn2  0.0 -0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn2 0.0 -0.5 0.0
+
+Horn B Eccentricity:
+  command:
+    - /LBNE/det/SetHorn2DeltaEccentricityIO 0.070 mm
+
+Horn B Ellipticity:
+  command:
+    - /LBNE/det/SetHorn2DeltaEllipticityI 0.18 mm
+
+###########################################################
+#
+# Horn C variations
+#
+###########################################################
+Horn C Offset X:
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn3    0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn3   0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn3  0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn3 0.5 0.0 0.0
+    
+Horn C Offset Y:
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn3    0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn3   0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn3  0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn3 0.0 0.5 0.0
+
+Horn C Offset Z:
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn3    0.0 0.0 2.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn3   0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn3  0.0 0.0 2.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn3 0.0 0.0 2.0
+
+Horn C Tilt X:
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn3    0.5 0.0 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn3   0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn3  -0.5 0.0 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn3 -0.5 0.0 0.0
+    
+Horn C Tilt Y:
+  command:
+    - /LBNE/Surveyor/PosUpstreamLeftBallHorn3    0.0 0.5 0.0
+    - /LBNE/Surveyor/PosUpstreamRightBallHorn3   0.0 0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamLeftBallHorn3  0.0 -0.5 0.0
+    - /LBNE/Surveyor/PosDownstreamRightBallHorn3 0.0 -0.5 0.0
+
+Horn C Eccentricity:
+  command:
+    - /LBNE/det/SetHorn3DeltaEccentricityIO 0.035 mm
+
+Horn C Ellipticity:
+  command:
+    - /LBNE/det/SetHorn3DeltaEllipticityI 0.18 mm
+    
+###########################################################
+#
+# Decay pipe  variations
+#
+###########################################################
+Decay Pipe Radius:
+  command:
+    - /LBNE/det/decayPipeRadius 2.02 m
+
+Decay Pipe 3 Segments X:
+  config:
+    - /LBNE/det/UseSegmentedDecayPipe True
+  command:
+    - /LBNE/det/DecayPipeSegment1_XOffset -2.5 cm
+    - /LBNE/det/DecayPipeSegment2_XOffset 2.5 cm
+    - /LBNE/det/DecayPipeSegment3_XOffset -2.5 cm
+
+Decay Pipe 3 Segments Y:
+  config:
+    - /LBNE/det/UseSegmentedDecayPipe True
+  command:
+    - /LBNE/det/DecayPipeSegment1_YOffset -2.5 cm
+    - /LBNE/det/DecayPipeSegment2_YOffset 2.5 cm
+    - /LBNE/det/DecayPipeSegment3_YOffset -2.5 cm
+
+# Shift/Tilt Decay Pipe similar to horns. Some simulations will be more complicated.
+# Keep the downstream pipe on-axis as per Johnathan Lewis' suggestions
+Decay Pipe Offset X:
+  command:
+    - /LBNE/Surveyor/PosUpstreamRightDecayPipe   25. 0. 0.
+    - /LBNE/Surveyor/PosUpstreamLeftDecayPipe    25. 0. 0.
+    - /LBNE/Surveyor/PosDownstreamRightDecayPipe 25. 0. 0.
+    - /LBNE/Surveyor/PosDownstreamLeftDecayPipe  25. 0. 0.
+    
+Decay Pipe Offset Y:
+  command:
+    - /LBNE/Surveyor/PosUpstreamRightDecayPipe   0. 25. 0.
+    - /LBNE/Surveyor/PosUpstreamLeftDecayPipe    0. 25. 0.
+    - /LBNE/Surveyor/PosDownstreamRightDecayPipe 0. 25. 0.
+    - /LBNE/Surveyor/PosDownstreamLeftDecayPipe  0. 25. 0.
+    
+Decay Pipe Tilt X:
+  command:
+    - /LBNE/Surveyor/PosUpstreamRightDecayPipe 25. 0. 0.
+    - /LBNE/Surveyor/PosUpstreamLeftDecayPipe  25. 0. 0.
+
+Decay Pipe Tilt Y:
+  command:
+    - /LBNE/Surveyor/PosUpstreamRightDecayPipe 0. 25. 0.
+    - /LBNE/Surveyor/PosUpstreamLeftDecayPipe  0. 25. 0.
+
+#Changing either X (A) or Y (B) axis of the ellipse
+Decay Pipe Elliptical X:
+  config:
+    - /LBNE/det/UseEllipticalDecayPipe true
+  command:
+    - /LBNE/det/DecayPipeEllipticalDeviationXA 2.5 cm
+
+Decay Pipe Elliptical Y:
+  config:
+    - /LBNE/det/UseEllipticalDecayPipe true
+  command:
+    - /LBNE/det/DecayPipeEllipticalDeviationYB 2.5 cm
+
+Decay Pipe Magnetic Field:
+  config:
+    - /LBNE/det/ApplyDecayPipeMagneticField True
+  command:
+    - /LBNE/det/DecayPipeMagneticFieldScale 1
