@@ -89,9 +89,10 @@ Target Density:
 
 Target Degradation: # minus sigma will not make sense for this systematic
   enabled: False
+  min_sigma: 0
   command:
     - /LBNE/det/RALSimpleTargetLength 1495.000 mm
-    - /LBNE/det/TargetLengthOutsideHorn -445.0 mm #-5mm is likely wrong (450 mm  is default)
+    - /LBNE/det/TargetLengthOutsideHorn 445.0 mm #-5mm is likely wrong (used in the past); 450 mm is default. this does not work as intended with LBNFCantileverTarget
 
 Target Length:
   command:
