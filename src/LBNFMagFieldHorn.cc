@@ -220,7 +220,7 @@ void LBNFMagFieldHorn::SplitGenericPolyconeCorners(const G4VSolid* solid,
   const G4int half = n / 2;
   G4int minOffset = 0;
   //finding which points are on the outer and which are on the inner surface 
-  if (n==4) { //since the conductor is thin, one can find the pair on each surface by comparing the distance between two lines (note that they points always go clockwise around polycone). the smaller distance is the one we need.
+  if (n==4) { //since the conductor is thin, one can find the pair on each surface by comparing the distance between two lines (note that the points always go clockwise around polycone). the smaller distance is the one we need.
     auto getMidPoint=[](const RZPoint& p1, const RZPoint& p2) {
       return RZPoint({ (p1.z + p2.z) / 2.0, (p1.r + p2.r) / 2.0 });
     };
