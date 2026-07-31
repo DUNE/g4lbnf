@@ -1,9 +1,3 @@
-//----------------------------------------------------------------------
-// LBNESteppingAction.cc
-// $Id: LBNESteppingAction.cc,v 1.1.1.1.2.16 2013/12/02 20:24:52 lebrun Exp $
-//----------------------------------------------------------------------
-
-//C++
 #include <string>
 
 #include "LBNESteppingAction.hh"
@@ -29,11 +23,8 @@
 #include "LBNEAnalysis.hh"
 #include "LBNEEventAction.hh"
 #include "LBNERunManager.hh"
-#include "LBNEMagneticField.hh"
-#include "LBNFMagneticFieldPolyconeHorn.hh"
-#include "LBNEVolumePlacements.hh"
 #include "LBNEQuickPiToNu.hh"
-#include "LBNEDetectorConstruction.hh"
+#include "LBNFDetectorConstruction.hh"
 #include "LBNFDeDxMap.hh"
 #include "TFile.h"
 #include "TTree.h"
@@ -296,7 +287,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 //      std::cerr << " Pion or Kaon, Id " << theTrack->GetTrackID() << "  at " << theStep->GetPreStepPoint()->GetPosition() 
 //                << " Momentum " << theTrack->GetMomentum() << " Flag " << oldTrInfo->GetPFFlag() << std::endl;
 //  }
-
+/*REPLACE REPLACE
   if (pRunManager->GetCreateTrkPlaneOutput()){
     //---tracking planes
     TrkPlnLogical =
@@ -418,10 +409,22 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
         }
     }
   }//end HaDeS Hadron Monitor
-
+*/
+   
   //Sculpted absorber alcove tracking plane Tyler Reyhak
   if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
 
+  G4VPhysicalVolume* preVolume = theStep->GetPreStepPoint()->GetPhysicalVolume();
+  G4String preName = preVolume ? preVolume->GetName() : "OutOfWorld";
+  if (fGeomBoundary && preName.find("Tracking")!=std::string::npos) {
+    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+    if (preName.find("HornA")!=std::string::npos) analysis->FillTrackingPlaneH1Data(*theStep);
+    else if (preName.find("HornB")!=std::string::npos) analysis->FillTrackingPlaneH2Data(*theStep);
+    else if (preName.find("HornC")!=std::string::npos) analysis->FillTrackingPlaneH3Data(*theStep);
+    else if (preName.find("DP")!=std::string::npos) analysis->FillTrackingPlaneDPData(*theStep);
+  }
+
+  
 }// end function LBNESteppingAction::UserSteppingAction
 
 
@@ -516,7 +519,7 @@ void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
          theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
        if (preStepPointName=="HadronAbsorberSculpBackWall" || postStepPointName=="HadronAbsorberSculpBackWall" ||
            preStepPointName=="HadronAbsorberSculpAirBuffer" || postStepPointName=="HadronAbsorberSculpAirBuffer" ||
-           preStepPointName=="smc0_alc" || postStepPointName=="smc0_alc" || preStepPointName=="smc1_alc" || postStepPointName=="smc1_alc" || preStepPointName=="smc2_alc" || postStepPointName=="smc2_alc")//replaced MuonTrackingVol
+           preStepPointName=="smc0_alc_1" || postStepPointName=="smc0_alc_1" || preStepPointName=="smc1_alc_1" || postStepPointName=="smc1_alc_1" || preStepPointName=="smc2_alc_1" || postStepPointName=="smc2_alc_1")//replaced MuonTrackingVol
          return;//Don't kill tracks in back wall, muon alcove or tracking plane
        
      }//if step volumes exist
@@ -714,11 +717,11 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
    std::string postStepPointName  = 
      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
-
+   //   if (preStepPointName.find("alc")!=std::string::npos || postStepPointName.find("alc") != std::string::npos)
+     
    if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")) || (preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")) || (preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))//replaced MuonTrackingVol      
    {
-
-    G4VTrajectory* currTrajectory = 0;
+     G4VTrajectory* currTrajectory = 0;
       currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
 
       if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
@@ -1161,8 +1164,8 @@ void LBNESteppingAction::GenerateVolumeCrossingsRZMap(const G4Step * theStep) {
      itMRZ->second += 1;
 }
 
-void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
-
+void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * /* theStep */) {
+  /*
   int idEvt = pRunManager->GetCurrentEvent()->GetEventID();
   if (fEvtIdPrevious != idEvt) {
       if (fOutStepStudy.is_open()) fOutStepStudy.close();
@@ -1253,16 +1256,17 @@ void LBNESteppingAction::dumpStepCheckVolumeAndFields(const G4Step * theStep) {
    fOutStepStudy << " " << effInnerRad << " " << effOuterRad << " " << effSkinD; 
   } 
   fOutStepStudy << " " << postPtr->GetPhysicalVolume()->GetLogicalVolume()->GetName() << std::endl;
+  */
 }
 
-void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
-
+void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* /* theStep */) {
+  /*
    G4Track * theTrack = theStep->GetTrack();
    if (theTrack == 0) return;
    //
    // Simplified version for animation with muons...
    //
-   /*
+   THE FOLLOWING BLOCK WAS COMMENTED OUT ANYWAYS
    if (theTrack->GetPosition()[2] > 15000.) return;
    G4ThreeVector direction = theTrack->GetMomentumDirection();
    const double eTot = theTrack->GetTotalEnergy();
@@ -1284,7 +1288,7 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
    for (int k=0; k != 3; k++) fOutStudy << " " << 0.001*pTot*direction[k];
    fOutStudy <<  std::endl;   
    return;
-   */
+   UP TO HERE
    G4StepPoint* prePtr = theStep->GetPreStepPoint();
    G4StepPoint* postPtr = theStep->GetPostStepPoint();
    if (prePtr->GetPhysicalVolume() == 0) return;
@@ -1322,9 +1326,10 @@ void LBNESteppingAction::StudyParticleThroughHorns(const G4Step* theStep) {
    LBNETrackInformation* info = reinterpret_cast<LBNETrackInformation*>(theTrack->GetUserInformation());
    fOutStudy << " "  <<  info->GetNImpWt();  // Importance weight
    fOutStudy << std::endl;
-
+*/
 }
-void LBNESteppingAction::StudyPionsThroughHorn2 (const G4Step* theStep) {
+void LBNESteppingAction::StudyPionsThroughHorn2 (const G4Step* /* theStep */) {
+  /*
   const G4Track * theTrack = theStep->GetTrack();
   if (theTrack == 0) return;
   int pID = theTrack->GetParticleDefinition()->GetPDGEncoding();
@@ -1345,6 +1350,7 @@ void LBNESteppingAction::StudyPionsThroughHorn2 (const G4Step* theStep) {
       int sign = (pID > 0) ? 1 : -1;
       ptr->RingHangerPion(theTrack->GetTrackID(), sign, theTrack->GetMomentum(), postPtr->GetPosition()); 
    }
+  */
 }
 
 void LBNESteppingAction::CheckInTrackingDetectorPlane(const G4Step *theStep)

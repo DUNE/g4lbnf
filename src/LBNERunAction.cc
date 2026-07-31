@@ -24,6 +24,10 @@
 #include "LBNEQuickPiToNu.hh"
 #include "LBNFDeDxMap.hh"
 
+#include "G4TransportationManager.hh"
+#include "G4FieldManager.hh"
+#include "G4LogicalVolumeStore.hh"
+
 //------------------------------------------------------------------------------
 LBNERunAction::LBNERunAction():
 fVerboseLevel(1),
@@ -196,7 +200,6 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
 
    std::cout << "LBNERunAction::BeginOfRunAction() - ...completed run initialization. " << std::endl;
    std::cout << std::endl;
-
   
 }
 

@@ -26,7 +26,6 @@
 #include "G4ThreeVector.hh"
 #include "G4TrajectoryContainer.hh"
 #include "G4EventManager.hh"
-#include "LBNERunManager.hh"
 #include "G4ParticleDefinition.hh"
 #include "G4ParticleTypes.hh"
 #include "G4Navigator.hh"
@@ -36,18 +35,19 @@
 #include "G4VProcess.hh"
 #include "VersionAndContext.hh"
 
-//g4numi -> g4lbne.. 
+//g4numi -> g4lbne..
+#include "LBNERunManager.hh"
 #include "LBNEDataNtp_t.hh"
 #include "LBNEParticleCode.hh"
 #include "LBNEAnalysis.hh"
 #include "LBNETrackInformation.hh"
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNENuWeight.hh"
-#include "LBNEVolumePlacements.hh"
-#include "LBNEDetectorConstruction.hh"
+#include "LBNFDetectorConstruction.hh"
 #include "LBNEQuickPiToNu.hh"
 #include "dk2nu/tree/readWeightLocations.h"
 #include "dk2nu/tree/calcLocationWeights.h"
+#include "LBNFParameterRegistry.hh"
 
 using namespace std;
 
@@ -328,8 +328,15 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
          fOutTreeDk2NuMeta  = new TTree("dkmetaTree", "g4lbne neutrino ntuple, dk2Nu format, metadata");
          fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,99);
 	
-
-
+	 std::vector<ComponentSpec> components=dynamic_cast<const LBNFDetectorConstruction*>(pRunManager->GetUserDetectorConstruction())->GetComponentSpecs();
+	 for ( auto spec : components) {
+	   if (spec.typeName=="TrackingVolume") {
+	     if (spec.instanceName.find("HornA")!=std::string::npos) pRunManager->SetCreateTrkPlaneH1Output(true);
+	     else if (spec.instanceName.find("HornB")!=std::string::npos) pRunManager->SetCreateTrkPlaneH2Output(true);
+	     else if (spec.instanceName.find("HornC")!=std::string::npos) pRunManager->SetCreateTrkPlaneH3Output(true);
+	     else if (spec.instanceName.find("DP")!=std::string::npos) pRunManager->SetCreateTrkPlaneDPOutput(true);
+	   }
+	 }
 
 	 if  (pRunManager->GetCreateTrkPlanePreTargetOutput()) {
            // Create PreTarget back-scattered particles & for Be wires tracking plane data in separate tree 20210924 -Pierce Weatherly
@@ -688,37 +695,35 @@ void LBNEAnalysis::fillDkMeta() {
      fDkMeta->physcuts += oStrStr.str();
    }
    
-   LBNEVolumePlacements *plManager = LBNEVolumePlacements::Instance();
+   auto& PR=LBNFParameterRegistry::Instance();
    {
+     /* ZP::looks like this is unused 
      //if (plManager->GetUse1p2MW()) fDkMeta->tgtcfg += std::string("1p2MW");
      //else fDkMeta->tgtcfg += std::string("700kW");
      std::ostringstream oStrStr;
      oStrStr.precision(4);
-     oStrStr << "-length" << (plManager->GetTargetSLengthGraphite())/CLHEP::cm;
-     oStrStr << "-Pos" << (plManager->GetTargetSLengthGraphite() - 
-                           plManager->GetTargetLengthIntoHorn() + 25.3*CLHEP::mm)/CLHEP::cm;
+     G4double tgtl=PR.GetValue<G4double>("Target","SLengthGraphite")/CLHEP::cm;
+     oStrStr << "-length" << tgtl;
+     G4double tgtpos=(PR.GetValue<G4double>("Target","SLengthGraphite") - 
+		      PR.GetValue<G4double>("Target","LengthIntoHorn") + 25.3*CLHEP::mm)/CLHEP::cm;
+     oStrStr << "-Pos" << tgtpos;
      oStrStr << "cm";
+     */
+     
      fDkMeta->tgtcfg = "le00zdu";//versionContext->GetMacroFileName();
    }
    {
      std::ostringstream oStrStr;
      oStrStr.precision(4);
-     const LBNEDetectorConstruction *pDet = 
-            static_cast<const LBNEDetectorConstruction*> (theRunManager->GetUserDetectorConstruction());
-     oStrStr << "Current-" << pDet->GetHornCurrent()/(CLHEP::ampere*1000.); //in kAmp
-    // fDkMeta->horncfg = oStrStr.str();
-     oStrStr << "Current-" << pDet->GetHornCurrent()/(CLHEP::ampere*1000.); //in kAmp    
-   // fDkMeta->horncfg = std::string("230i");
-   fDkMeta->horncfg = pDet->GetHornCurrent()/(CLHEP::ampere*1000.);
+     oStrStr << "Current-" << PR.GetValue<G4double>("Horn","Current")/(CLHEP::ampere*1000.); //in kAmp
+
+     fDkMeta->horncfg = PR.GetValue<G4double>("Horn","Current")/(CLHEP::ampere*1000.);
    }
-  // fDkMeta->dkvolcfg = plManager->GetDecayPipeGas();
-  std::cout<<"GetDecayPipeGas() "<<plManager->GetDecayPipeGas()<<std::endl;
-  fDkMeta->dkvolcfg = std::string("helium");
+   fDkMeta->dkvolcfg = std::string("helium");
    {
      std::ostringstream oStrStr;
      oStrStr.precision(4);
-     oStrStr << "length-" << plManager->GetDecayPipeLength()/CLHEP::cm << "cm";
-    // fDkMeta->dkvolcfg += oStrStr.str();
+     oStrStr << "length-" << PR.GetValue<G4double>("DecayPipe","Length")/CLHEP::cm << "cm";
    }
    //
    // Beam parameters 
@@ -1065,12 +1070,11 @@ std::vector<G4VTrajectory*>& history)
    }
 //   std::cerr << " protonOrigin " << protonOrigin << " momentum " << protonMomentum << std::endl;
    
-   LBNEVolumePlacements *volDB = LBNEVolumePlacements::Instance();
+   auto& PR=LBNFParameterRegistry::Instance();
    if (pRunManager->GetCreateOutput()) {
-     fLBNEOutNtpData->nuTarZ      = volDB->GetTargetLengthIntoHorn(); // A better info that the somewhat meaningless Z0 
+     fLBNEOutNtpData->nuTarZ      = PR.GetValue<G4double>("Target","LengthIntoHorn"); // A better info that the somewhat meaningless Z0 
    }
-   const LBNEDetectorConstruction *detDB = 
-      dynamic_cast<const LBNEDetectorConstruction*>(pRunManager->GetUserDetectorConstruction());
+   
    //other info
    // Neutrino origin:
    // 3 From muon decay
@@ -1083,7 +1087,7 @@ std::vector<G4VTrajectory*>& history)
    if (firstvolname.contains("Baffle") || firstvolname.contains("TGT")) Norig = 1;
    
    if (pRunManager->GetCreateOutput()) {
-      fLBNEOutNtpData->hornCurrent = detDB->GetHornCurrent()/CLHEP::ampere/1000.;
+     fLBNEOutNtpData->hornCurrent = PR.GetValue<G4double>("Horn","Current")/CLHEP::ampere/1000.;
    
      // Random decay - these neutrinos rarely hit any of the detectors
      fLBNEOutNtpData->Ndxdz   = NuMomentum[0]/NuMomentum[2];
@@ -1307,12 +1311,11 @@ std::vector<G4VTrajectory*>& history)
      size_t numAncestors = 0; 
      G4int trackIDTmp = track.GetParentID();
      LBNETrajectory *tmpTraj = GetTrajectory(trackIDTmp);
-     const LBNEVolumePlacements *aPlacementHandler = LBNEVolumePlacements::Instance();
-    
-     std::vector<G4String> Horn1ICList = aPlacementHandler->GetHorn1ICList();
-     std::vector<G4String>Horn2ICList = aPlacementHandler->GetHorn2ICList();     
+
+     std::vector<G4String> Horn1ICList = PR.GetValue<std::vector<G4String> >("HornA","ICList");
+     std::vector<G4String>Horn2ICList = PR.GetValue<std::vector<G4String> >("HornB","ICList");
 # ifdef HORN3C_INCLUDED_FOR_PPFX
-     std::vector<G4String>Horn3ICList = aPlacementHandler->GetHorn3ICList();
+     std::vector<G4String>Horn3ICList = PR.GetValue<std::vector<G4String> >("HornC","ICList");
 # endif
      while (trackIDTmp > 0) {
        numAncestors++;
@@ -1644,16 +1647,16 @@ for(int ii = 0; ii < 3; ii++){
 	trkpy[6] = ParentMomentum[1]/CLHEP::GeV;
 	trkpz[6] = ParentMomentum[2]/CLHEP::GeV;
 	}
-
-	const double NomH1InnerRad = aPlacementHandler->GetHorn1NeckInnerRadius()/CLHEP::cm;
-	const double NomH1NeckZloc = aPlacementHandler->GetHorn1NeckZPosition()/CLHEP::cm;
+	//!!!LOG_WARN<<"Commenting out these for now. Need to find out if it is still relevant";
+	const double NomH1InnerRad = 0;//PR.GetValue<G4double>("HornA","NeckInnerRadius")/CLHEP::cm;
+	const double NomH1NeckZloc = 0;//PR.GetValue<G4double>("HornA","NeckZPosition")/CLHEP::cm;
 	double OptH1InnerRad = 0.0;
 	double OptH1NeckZLoc = 0.0;
-	if(aPlacementHandler->GetUseHorn1Polycone()||aPlacementHandler->GetNumberOfHornsPolycone() >0){
-	OptH1InnerRad = 
-	aPlacementHandler->GetHorn1PolyInnerConductorRadius(1)/CLHEP::cm;
-	OptH1NeckZLoc = aPlacementHandler->GetHorn1PolyInnerConductorZCoord(3)/CLHEP::cm; //This way the target interactions are not ignored
-	} //1 for the inner neck radius...see DUNECDR_Optimized.mac in macros.
+	//if(PR.GetValue<G4bool>("HornA","UsePolycone")||PR.GetValue<G4int>("Horn","NumberOfHornsPolycone") >0){
+	  //OptH1InnerRad = 
+	  //PR.GetValue<G4double>("HornA","PolyInnerConductorRadius")/CLHEP::cm;
+	//OptH1NeckZLoc = PR.GetValue<G4double>("HornA","PolyInnerConductorZCoord")/CLHEP::cm; //This way the target interactions are not ignored
+	//} //1 for the inner neck radius...see DUNECDR_Optimized.mac in macros.
 	double H1NeckInnerRad = 0.0;
 	double H1NeckZLoc = 0.0;
 	if(NomH1InnerRad != 0){
@@ -1666,7 +1669,8 @@ for(int ii = 0; ii < 3; ii++){
 	}
 	//std::cout<<H1NeckZLoc<< " is neck NLocation"<<std::endl;
 	//const double H1NeckInnerRad = (aPlacementHandler->GetHorn1NeckInnerRadius())/CLHEP::cm;
-	const double H2NeckInnerRad = (aPlacementHandler->GetHorn2NeckInnerRadius())/CLHEP::cm;
+	//!!!LOG_WARN<<"Commenting out these for now. Need to find out if it is still relevant";
+	const double H2NeckInnerRad = 0.;//PR.GetValue<G4double>("HornB","NeckInnerRadius")/CLHEP::cm;
 	//std::cout<<"Horn1neck and horn2 neck inner rad are" << H1NeckInnerRad <<" "<<H2NeckInnerRad<<std::endl;
 //Exclude the particles through the neck of the horns.
 	if((sqrt(ParentPosition[0]*ParentPosition[0]+ParentPosition[1]*ParentPosition[1])<H1NeckInnerRad)&&ParentPosition[2]>H1NeckZLoc)
@@ -2055,12 +2059,9 @@ void LBNEAnalysis::FillTrackingNtuple(const G4Track& track, LBNETrajectory* curr
    fLBNEOutNtpData->protonPy             = protonMomentum[1];
    fLBNEOutNtpData->protonPz             = protonMomentum[2];
    
-   LBNEVolumePlacements *volDB = LBNEVolumePlacements::Instance();
-   
-   fLBNEOutNtpData->nuTarZ      = volDB->GetTargetLengthIntoHorn(); // A better info that the somewhat meaningless Z0 
-   const LBNEDetectorConstruction *detDB = 
-      dynamic_cast<const LBNEDetectorConstruction*>(pRunManager->GetUserDetectorConstruction());
-   fLBNEOutNtpData->hornCurrent = detDB->GetHornCurrent()/CLHEP::ampere/1000.;
+   auto& PR=LBNFParameterRegistry::Instance();
+   fLBNEOutNtpData->nuTarZ      = PR.GetValue<G4double>("Target","LengthIntoHorn"); // A better info that the somewhat meaningless Z0 
+   fLBNEOutNtpData->hornCurrent = PR.GetValue<G4double>("Horn","Current")/CLHEP::ampere/1000.;
 
    G4int trackID                   = track.GetTrackID();
    G4String currentTrackVolName    = track.GetVolume() -> GetName();
@@ -3007,7 +3008,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
  
     G4ThreeVector mom = point->GetMomentum();
     G4ThreeVector pos = point->GetPosition();
-
+    
     int theTrackID = aStep.GetTrack()->GetTrackID();
     int index = -1;
 
