@@ -9,6 +9,8 @@
 #include "G4PVPlacement.hh"
 #include "G4FieldManager.hh"
 
+#include <iomanip>
+
 LBNFGeoStandardEngHornB::LBNFGeoStandardEngHornB(const G4String& instanceName)
   : LBNFGeoComponent(instanceName) {
   auto& PR = LBNFParameterRegistry::Instance();
@@ -406,14 +408,14 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
 
     // Water layer
     if (fWaterLayerThickInHorns > 1.0e-6) {
-      const double lengthNeckW = lengthNeck - 0.010*CLHEP::mm;
+      const double lengthNeckW = lengthNeck;
       const double radInnerNeckW = radInnerOuterNeck + 0.010*CLHEP::mm;
       const double radOuterNeckW = radInnerNeckW + fWaterLayerThickInHorns;
       std::string  aNStrTmpW(fInstanceName+"NeckWater");
       G4Tubs* aVolNeckGTW = new G4Tubs(aNStrTmpW, radInnerNeckW, radOuterNeckW,
 				       0.5*lengthNeckW, 0.0, 360.0*CLHEP::degree); 
       G4LogicalVolume *aVolNeckGW = new G4LogicalVolume(aVolNeckGTW, myWater, aNStrTmpW);
-      G4ThreeVector posTmpW(posTmp); posTmpW[2] -= 0.050*CLHEP::mm;
+      G4ThreeVector posTmpW(posTmp); 
       new G4PVPlacement((G4RotationMatrix *) 0, posTmpW, aVolNeckGW, aNStrTmpW + std::string("_P"),
 			volMother, false, 1, true);
 	
@@ -448,7 +450,6 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
       zTmps[4+kk] = zTmps[4 - kk - 1];
       rTmps[4+kk] = rTmps[4 - kk - 1] + thickInner;
     }
-      
     G4GenericPolycone *aVolGPCD = 
       new G4GenericPolycone(aNStrTmp, 0.0, 360.0*CLHEP::degree, 8, &rTmps[0], &zTmps[0]);
     G4LogicalVolume *aVolGCD = new G4LogicalVolume(aVolGPCD, myAlumIC, aNStrTmp);
@@ -463,8 +464,8 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
 
     if (fWaterLayerThickInHorns > 1.0e-6) {
       std::vector<double> rTmpsW(rTmps);
-      for (size_t kk=0; kk != 4; kk++) {rTmps[kk] = rTmps[4+kk] + 0.025*CLHEP::mm;}
-      for (size_t kk=0; kk != 4; kk++) {rTmps[kk+4] = rTmps[4] + fWaterLayerThickInHorns;}
+      for (size_t kk=0; kk != 4; kk++) {rTmpsW[kk] = rTmps[8-kk-1] + 0.025*CLHEP::mm;}
+      for (size_t kk=0; kk != 4; kk++) {rTmpsW[kk+4] = rTmpsW[4-kk-1] + fWaterLayerThickInHorns;}
       std::vector<double> zTmpsW(zTmps);
       std::string  aNStrTmpW(fInstanceName+"DwnstrConeWater");
       G4GenericPolycone* aVolDCGTW =
