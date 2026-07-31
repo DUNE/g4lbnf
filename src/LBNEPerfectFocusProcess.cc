@@ -5,8 +5,7 @@
 #include "LBNEPerfectFocusProcess.hh"
 #include "LBNETrackInformation.hh"
 #include "G4ios.hh"
-#include "LBNEDetectorConstruction.hh"
-#include "LBNERunManager.hh"
+#include "LBNFParameterRegistry.hh"
 
 LBNEPerfectFocusParticleChange::LBNEPerfectFocusParticleChange() {
  ;
@@ -18,10 +17,9 @@ LBNEPerfectFocusProcess::LBNEPerfectFocusProcess(const G4String &aName, G4Proces
 G4VDiscreteProcess(aName, aType)
  {
   enablePostStepDoIt = true;
-  const G4RunManager *pRunManager = G4RunManager::GetRunManager();
-  const LBNEDetectorConstruction *LBNEDetCr = reinterpret_cast<const LBNEDetectorConstruction*>(pRunManager->GetUserDetectorConstruction());
-  fZCoordForPerfectFocusing = LBNEDetCr->GetZCoordForPerfectFocusing();
-  const double rr = LBNEDetCr->GetRCoordOutOfTarget();
+  fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *CLHEP::m;
+ 
+  const double rr = 38*CLHEP::mm; //not sure if this is correct 
   fRCoordOutOfTargetSq = rr*rr;
   fParticleChange = 0;
 //   std::cerr << "  LBNEPerfectFocusProcess::LBNEPerfectFocusProcess, got here!  fZCoordForPerfectFocusing = " 

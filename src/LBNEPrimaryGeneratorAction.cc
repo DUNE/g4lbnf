@@ -23,8 +23,6 @@
 #include "LBNERunManager.hh"
 #include "LBNEParticleCode.hh"
 #include "LBNEAnalysis.hh"
-#include "LBNEVolumePlacements.hh"
-
 
 #include "TROOT.h"
 #include <TFile.h>
@@ -503,9 +501,15 @@ void LBNEPrimaryGeneratorAction::GenerateG4ProtonBeam(G4Event* anEvent)
 //
 void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
 {
-
+   double x0 = fBeamOffsetX;
+   double y0 = fBeamOffsetY;
+   double z0 = fBeamOffsetZ;
+   fProtonN = fCurrentPrimaryNo;
    
-    
+   fParticleGun->SetParticlePosition(G4ThreeVector(x0,y0,z0));
+   fParticleGun->SetParticleMomentumDirection(G4ThreeVector(0,0,1));
+   fParticleGun->GeneratePrimaryVertex(anEvent);
+   return;
 // If nothing else is set, use a proton beam
     
     const double dr = fPolarAngleGeantinoMin + 

@@ -1,8 +1,3 @@
-//----------------------------------------------------------------------
-// LBNERunManager.cc
-// $Id: LBNERunManager.cc,v 1.1.1.1.2.5 2013/09/05 19:27:58 lebrun Exp $
-//----------------------------------------------------------------------
-
 #include "LBNERunManager.hh"
 #include "TStopwatch.h"
 #include "TTime.h"
@@ -27,7 +22,7 @@
 #include "LBNEPerfectFocusProcess.hh"
 #include "LBNEMultipleMuonDecayProcess.hh"
 #include "LBNFTargetZBinProcess.hh"
-#include "LBNEVolumePlacements.hh"
+#include "LBNFParameterRegistry.hh"
 
 //------------------------------------------------------------------------------------
 LBNERunManager::LBNERunManager():
@@ -47,8 +42,8 @@ fDk2NuOutputFileName(""),
 fDetectorLocationFileName("?"),
 fUseFluka(false),
 fUseMars(false),
-fCreateOutput(true),
-fCreateDk2NuOutput(false),
+fCreateOutput(false),
+fCreateDk2NuOutput(true),
 fMinimizeDk2NuOutputKeepingFlux(false),	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
 fMinimizeDk2NuOutputKeepingNu2Mu(false), //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
 fMinimizeDk2NuOutputKeepingPPFX(false),  //20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux & PPFX calculations.
@@ -356,8 +351,9 @@ void LBNERunManager::InitializePhysics() {
   G4ProcessManager *kMinusProcM = kMinus->GetProcessManager();
   kMinusProcM->AddDiscreteProcess(pfProc);
 
+  auto& PR=LBNFParameterRegistry::Instance();
   // Target z binning for charged pions & kaons
-  if (LBNEVolumePlacements::Instance()->GetNumTargetZBins() > 0) {
+  if (PR.GetValue<G4int>("Config","NumTargetZBins") > 0) {
       std::cout<<"Adding target z binning discrete process for pi & K"<<std::endl;
       LBNFTargetZBinProcess *pZProc = new LBNFTargetZBinProcess();
       piPlusProcM->AddDiscreteProcess(pZProc);

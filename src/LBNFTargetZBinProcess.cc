@@ -5,8 +5,8 @@
 #include "LBNFTargetZBinProcess.hh"
 #include "LBNETrackInformation.hh"
 #include "G4ios.hh"
-#include "LBNEDetectorConstruction.hh"
 #include "LBNERunManager.hh"
+#include "LBNFParameterRegistry.hh"
 
 LBNFTargetZBinProcess::LBNFTargetZBinProcess(const G4String &aName, G4ProcessType aType):
     G4VDiscreteProcess(aName, aType)
@@ -15,14 +15,15 @@ LBNFTargetZBinProcess::LBNFTargetZBinProcess(const G4String &aName, G4ProcessTyp
     fParticleChange = nullptr;
     fPreviousStepInTarget = false;
     std::cout << "Setting up LBNFTargetZBinProcess " << std::endl;
-    fTargetLength = LBNEVolumePlacements::Instance()->GetRALSimpleTargetLength() ;
-    fTargetRadius = LBNEVolumePlacements::Instance()->GetRALTargetRadius();
+    auto& PR=LBNFParameterRegistry::Instance();
+    fTargetLength = PR.GetValue<G4double>("Target","Length") ;
+    fTargetRadius = PR.GetValue<G4double>("Target","Radius");
 
     // Target starts at z = 0
     fzStart = 0.0;
 
     // z binning
-    fNZBins = LBNEVolumePlacements::Instance()->GetNumTargetZBins();
+    fNZBins = PR.GetValue<G4double>("Target","NumZBins");
     fdz = fTargetLength/(fNZBins*1.0);
     for (int iZ = 0; iZ < fNZBins; iZ++) {
 	const double zC = (iZ + 0.5)*fdz + fzStart;

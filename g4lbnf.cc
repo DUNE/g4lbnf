@@ -23,7 +23,7 @@
 #include "G4ParticleDefinition.hh"
 #include "G4VEnergyLossProcess.hh"
 
-#include "LBNEDetectorConstruction.hh"
+#include "LBNFDetectorConstruction.hh"
 
 // Interaction Physics Lists
 #include "G4PhysListFactory.hh"
@@ -35,10 +35,8 @@
 #include "LBNETrackingAction.hh"
 #include "LBNERunAction.hh"
 #include "LBNERunManager.hh"
-#include "LBNESurveyor.hh"
-#include "LBNEVolumePlacements.hh"
-#include "LBNEPlacementMessenger.hh"
 #include "VersionAndContext.hh"
+#include "LBNFLoggerSession.hh"
 
 #ifdef G4VIS_USE
 #include "LBNEVisManager.hh"
@@ -129,32 +127,18 @@ int main(int argc,char** argv)
   versionContext->SetMacroFileName(aNameTmp);
   std::string aNameTmp2(physListName);
   versionContext->SetPhysicsList(aNameTmp2);
-  
-  // Invoke both the Surveoyr class and the Volume placement 
-  // such the internal variable are define and the messenger are set 
-  // prior to declare a run 
-  
-  LBNESurveyor::Instance();
-//  std::cerr << " LBNESurveyor created  " << std::endl;
-  
-  LBNEVolumePlacements::Instance();
-  LBNEPlacementMessenger::Instance();
-  
-// The class that sets up the geometry.. 
-  
-   LBNEDetectorConstruction *theDetector = new LBNEDetectorConstruction;
    
   // get the pointer to the UI manager and set verbosities
   G4UImanager* UI = G4UImanager::GetUIpointer();
-
+  
   // Construct the default run manager
   LBNERunManager* runManager = new LBNERunManager();
 
   runManager->SetPhysicsListName(physListName);
   runManager->SetNExtraMuons(numExtraMuons);
+  runManager->SetUserInitialization(new LBNFDetectorConstruction());
 
-  runManager->SetUserInitialization(theDetector);
-  // set user action classes
+  
   
 #ifdef G4VIS_USE
   // Visualization, if you choose to have it!
@@ -185,7 +169,11 @@ int main(int argc,char** argv)
 
   }
   else  // Batch mode
-  { 
+  {
+    static LBNFLoggerSession lbnfSession;
+    UI->SetCoutDestination(&lbnfSession);
+    static StdRedirector coutRedirect(std::cout, LogLevel::kInfo);
+    static StdRedirector cerrRedirect(std::cerr, LogLevel::kDebug);
     G4String command = "/control/execute ";
     G4cout << "Executing " << command+macroFileName << G4endl;
     UI->ApplyCommand(command+macroFileName);

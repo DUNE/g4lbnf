@@ -1,6 +1,5 @@
 #include <sstream>
 #include "LBNFDeDxMap.hh"
-#include "LBNEVolumePlacements.hh"
 
 LBNFDeDxMap::LBNFDeDxMap(const std::string &aName):
 fName(aName),

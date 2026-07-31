@@ -1,110 +1,114 @@
 # An 'official' example script for running the G4LBNF simulation 
-# for the version v3r5p8 tagged release at the begining of Sept 2021.
-# This implements the July 2020 engineered design for the RAL
-# cantilevered target with the 3-horn system, where horn A has
-# a conic inner conductor and horns B & C are standardized, which
-# include full stripline volumes with their (approximate) fields.
-#
-# dk2nu output only. All dk2nu information is written. 
-#  See README_Dk2Nu_output_mac_options.txt to cater to your needs.
-#  If you only wish to make flux plots, the command (search below)
-#   /LBNE/output/MinimizeDk2NuOutputKeepingFlux True
-#  will retain only the necessairy information, and reduce disk
-#  ussage by 10x.
-#
-# Place here the commands that modify the default geometry. 
-# We are at Geant4 stage call "PreInit"
-#
-# For 1.2 MW operation
+# to be used with updated g4lbnf with refactored geometry.
+# It implements cantilevered target with the 3-horn system, where
+# horn A has a conic inner conductor and horns B & C are
+# standardized, which include full stripline volumes with their
+# (approximate) fields.
+# This refactored version of g4lbnf has breaking changes and it
+# is not possible to use any of the older geometry.
 
-# Enable the 3-horn geometry based on the engineered conceptual (TDR)
-# design, along with the horn A cone and the standardized horns B & C
-# with their striplines. Target is the RAL-designed helium-cooled 1.8 m 
-# (should be 1.5 m for DUNE start)
-# long cantilevered graphite cylinder with a core radius of 8 mm:
+# Everything gets setup by default and one can just set
+# the horn current and issue /run/initialize command. Here we
+# redefine the full geometry as an example
 
-/LBNE/det/UseStandardEngHornDesign True
+/LBNF/parameters/setString Log Level INFO # DEBUG, INFO, WARN, ERROR
 
-# For other target & horn geometry options please see DrawHornBCStand.mac;
-# e.g. to change the target length or radius (was 1500. mm):
-#/LBNE/det/RALTargetRadius 8.0 mm
-# 1.5 m target is the standard; not 1.8 m. 
-# See BIWG parallel session in the DUNE Collab Meeting Sept 22, 2021
-/LBNE/det/RALSimpleTargetLength 1500.000 mm
+# To rebuild beamline we need to clear the existing setup first
+/LBNF/geo/clearComponents
+
+# One can run /LBNF/geo/listAvailable in interactive session to see
+# all options available and instances configured for the current run.
+# Right now only the most recent geometry has been implemented,
+# so not many alternatives available.
+
+# Now we can add components of geometry. Or skip if we do not want
+# to install any of it.
+# It is also possible to just disable the component with
+# /LBNF/parameters/setBool Instance_Name Enabled false
+# it was already added or if one just modifies the default setup.
+
+#                      Component Type         Instance Name   Mother Volume 
+#                                                             (defaults to world)
+/LBNF/geo/addComponent TargetHall             TargetHall
+/LBNF/geo/addComponent Baffle                 Baffle           TargetHall                     
+/LBNF/geo/addComponent StandardEngHornA       HornA            TargetHall
+/LBNF/geo/addComponent CantileverTarget       Target           HornA
+/LBNF/geo/addComponent StandardEngHornB       HornB            TargetHall
+/LBNF/geo/addComponent StandardHornStriplines HornBStripline   HornB
+/LBNF/geo/addComponent StandardEngHornC       HornC            TargetHall
+/LBNF/geo/addComponent StandardHornStriplines HornCStripline   HornC
+/LBNF/geo/addComponent DecayPipe              DecayPipe
+/LBNF/geo/addComponent AbsorberHall           AbsorberHall
+
+# One can also change certain parameters for any of the components using
+# /LBNF/parameters/setDouble, setInt, setBool, and setString commands
+# These insert parameters into a registry. All parameters are kept in folders
+# that typically correspond to instance name. Typical command will look 
+# like this:
+# /LBNF/parameters/setDouble FOLDER PARAMETER VALUE [OPTIONAL_UNIT]
+
+# for misalignments here are few examples:
+# /LBNF/parameters/setDouble HornA OffsetX 0.5 mm # or OffsetY, OffsetZ
+# /LBNF/parameters/setDouble HornB RotX 1 mrad    # or RotY or even RotZ
+
+# It is also possible to change various parameters for the geometry.
+# One can look into the code for particular geometry component to
+# see what can be changed. Look for PR.Register (where PR is instance
+# of LBNFParameterRegistry) in any of the LBNFGeo* files. Also at the
+# end of this macro /LBNF/parameters/printAll prints all parameters in
+# registry. Most of them can be chaned from macro using these commands.
+# Few examples:
+# /LBNF/parameters/setDouble DecayPipe Length 200 m
+# /LBNF/parameters/setDouble DecayPipe Radius 1 m
+# /LBNF/parameters/setDouble Target Length 1.4 m
 
 # Use spacers (default) or fins to support the cantilevered target
-#/LBNE/det/UseCantileverFins True
+# /LBNF/parameters/setBool Target UseCantileverFins True
 # Number of fin sections (up to 3)
-#/LBNE/det/NumCantileverFins 3
+# /LBNF/parameters/setInt NumCantileverFins 3
 # Removed material fraction for the support fins (0.0 = solid, 1.0 = edge only)
-#/LBNE/det/CantileverFinHoleFrac 0.5
+# /LBNF/parameters/setDouble CantileverFinHoleFrac 0.5
 
-# Horn current should be 300 kA for standard operations, not 293 kA
-/LBNE/det/seHornCurrent 300 kA
+# This is how one can add tracking planes.
+# Note that this is work in progress, so right now instance name needs
+# to contain HornA, HornB, HornC, or DP (although you could put them
+# to any GlobalZ position in TargetHall or Absorber). Just make sure they
+# don't overlap with some other geometry. Dimensions can be changed with
+# usual /LBNF/parameters/setDouble commands
+#/LBNF/geo/addComponent TrackingVolume HornATrackingPlane TargetHall
+#/LBNF/parameters/setDouble HornATrackingPlane GlobalZ 2.7 m
 
-/LBNE/det/GDMLAbsorberFilename ./gdml/TOP.gdml
+#/LBNF/geo/addComponent TrackingVolume HornBTrackingPlane TargetHall
+#/LBNF/parameters/setDouble HornBTrackingPlane GlobalZ 8.6 m
 
-### Tracking plane output controls. See  README_trackingplane.txt
-### The commands below enable the creation of the tracking plane and corresponding output TTree in the dk2nu file. By default they are all set to false
-# Generates Tracking Plane (& ttree in dk2nu file)  upstream of Target &  HornA/1:      				/LBNE/det/UsePreTargetTrackingPlane true
-# False: keep only backscattered particles, true: incident beam protons & backscattered protons (default false):	/LBNE/det/IncludeProtonBeamInPreTargetTracking false  
-# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornA (horn1):        				/LBNE/det/UseHorn1TrackingPlane true
-# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornB (horn2):        				/LBNE/det/UseHorn2TrackingPlane true
-# Generates Tracking Plane (& ttree in dk2nu file)  at the end of HornC (horn3):        				/LBNE/det/UseHorn3TrackingPlane true
-# Generates Tracking Plane (& ttree in dk2nu file)  at the upstream end of the decay pipe:        			/LBNE/det/UseDecayPipeTrackingPlane true
-# Generates Tracking Plane (& ttree in dk2nu file)  at the Hadron Monitor						/LBNE/det/UseHaDeSTrackingPlane true
+#/LBNF/geo/addComponent TrackingVolume HornCTrackingPlane TargetHall
+#/LBNF/parameters/setDouble HornCTrackingPlane GlobalZ 20.6 m
 
-#Remove subvolumes of particular volume
-#Command can be added multiple times for removing multiple volumes
-#/LBNE/det/removeVolume TargetHallAndHorn1
-#/LBNE/det/removeVolume LBNFSimpleHorn2Container
+#/LBNF/geo/addComponent TrackingVolume DPEndTrackingPlane AbsorberHall
+#/LBNF/parameters/setDouble DPEndTrackingPlane RotX -101 mrad
+#/LBNF/parameters/setDouble DPEndTrackingPlane GlobalZ 224.5 m
 
-# When useParameterizedMuonShielding is set to true alc1ShieldingLayers and alc2ShieldingLayers are used to generate given number of layers of vertically stacked
-# blue blocks in front of corresponding muon monitor. If it is set to false, the shielding layers commands are ignored and default shielding given in TOP.gdml is used.
-# Default shielding roughly corresponds to alc1ShieldingLayers=6 and alc2ShieldingLayers=4.
-/LBNE/det/useParameterizedMuonShielding false
-/LBNE/det/alc1ShieldingLayers 3
-/LBNE/det/alc2ShieldingLayers 6
-
-
-# Construct geometry
-/LBNE/det/construct
+# The only command necessary if using default beamline geometry is
+# to set the horn current
+/LBNF/parameters/setDouble Horn Current 300000 ampere # weirdly does not like kA
 
 /run/initialize
+
+# The rest can be setup as in past
 
 /LBNE/generator/beamSigmaX 2.7 mm
 /LBNE/generator/beamSigmaY 2.7 mm
 /LBNE/primary/protonMomentum 120.0 GeV
 
-#
-# We are at Geant4 stage "idle" 
-#
-/event/verbose 0
-/tracking/verbose 0
-
-#
-# Primary vertex setting 
-#
-# Allows the RunID, which is included in the
-# output file name(s), to be set at runtime.
-#
-
 /LBNE/run/SetSelectionByImportanceWeight True
 /LBNE/run/setRunID 11
 /LBNE/rndm/setRndmSeed 11
 
-#
-# If NOT using an external hadron file then this establishes how 
-# many particles(protons) to use during the simulation. To be consistent 
-# with past neutrino ntuples each run uses 500000 or 100000 protons
-#
 /LBNE/run/NEvents 5000
 
 # Write the Dk2Nu file
 /LBNE/output/CreateDk2NuOutput True
 /LBNE/output/OutputDk2NuFileName AA_Dk2nu
-# Do not write out old Ntuple file
-/LBNE/output/CreateOutput False
 
 # Generates AlcoveTracks tree in dk2nu.root file:
 /LBNE/output/CreateAlcoveTrackingOutput False
@@ -114,11 +118,8 @@
 # Do not write out a bunch of extra ancestor information, only the information needed for Nu2Mu (also includes Flux info): /LBNE/output/MinimizeDk2NuOutputKeepingNu2Mu True
 # Keep all information needed for PPFX & Flux calculations: 		/LBNE/output/MinimizeDk2NuOutputKeepingPPFX True
 
-
-# This will place Geant4 in the stage "EventProc", i.e. ,simulating events. 
-#
-#/tracking/verbose 0
-
 /run/beamOn
+# Print out all the parameters that were configured for the run
+/LBNF/parameters/printAll
 
 exit

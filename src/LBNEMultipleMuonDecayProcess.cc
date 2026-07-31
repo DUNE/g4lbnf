@@ -5,7 +5,7 @@
 #include "LBNETrackInformation.hh"
 #include "G4ios.hh"
 #include "G4PhysicalConstants.hh"
-#include "LBNEDetectorConstruction.hh"
+#include "LBNFDetectorConstruction.hh"
 #include "LBNERunManager.hh"
 #include "LBNETrajectory.hh"
 #include "LBNEAnalysis.hh"
