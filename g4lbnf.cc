@@ -1,132 +1,62 @@
-#include <getopt.h>
+#include "LBNERunManager.hh"
+#include "LBNFDetectorConstruction.hh"
+#include "LBNFLoggerSession.hh"
+#include "VersionAndContext.hh"
 
-#include "G4RunManager.hh"
 #include "G4UImanager.hh"
 #include "G4UIExecutive.hh"
-#include "G4UIterminal.hh"
-#include "G4UItcsh.hh"
-#ifdef G4VIS_USE_OPENGLQT
-#include "G4UIQt.hh"
-#endif 
-#ifdef G4VIS_USE_OPENGLXM
-#include "G4UIXm.hh"
-#endif
-
-#include "G4ParticleDefinition.hh"
-#include "G4ParticleTypes.hh"
-#include "G4DecayTable.hh"
-#include "G4KL3DecayChannel.hh"
-#include "G4StepLimiter.hh"
-#include "G4ParticleTable.hh"
-
-#include "G4ProcessManager.hh"
-#include "G4ParticleDefinition.hh"
-#include "G4VEnergyLossProcess.hh"
-
-#include "LBNFDetectorConstruction.hh"
-
-// Interaction Physics Lists
-#include "G4PhysListFactory.hh"
-
-#include "LBNEPrimaryGeneratorAction.hh"
-#include "LBNEEventAction.hh"
-#include "LBNEStackingAction.hh"
-#include "LBNESteppingAction.hh"
-#include "LBNETrackingAction.hh"
-#include "LBNERunAction.hh"
-#include "LBNERunManager.hh"
-#include "VersionAndContext.hh"
-#include "LBNFLoggerSession.hh"
-
 #ifdef G4VIS_USE
-#include "LBNEVisManager.hh"
+#include "G4VisManager.hh"
+#include "G4VisExecutive.hh"
+#include "LBNFWormPlot.hh"
 #endif
 
-
-void DisplayHelp()
-{
-  // Helpful help message goes here
-  G4cout << "" << G4endl;
-  G4cout << "-------------------------------------------------" << G4endl;
-  G4cout << "G4LBNF Help" << G4endl;
-  G4cout << "Usage:" << G4endl;
-  G4cout << "  /path/to/g4lbne --input /path/to/inputfile ";
-  G4cout << "--physicslist physlistname --extramuons nextramuons /path/to/macrofile" << G4endl;
-  G4cout << "ALTERNATELY: " << G4endl;
-  G4cout << "  /path/to/g4lbne -i /path/to/inputfile -p physlistname ";
-  G4cout << "-m nextramuons /path/to/macrofile " << G4endl;
-  G4cout << "The default physics list is QGSP_BERT" << G4endl;
-  G4cout << "extramuons controls the number of additional muons produced per decay. By default this is 0." << G4endl;
-  G4cout << "  For example, --extramuons 2 will produce 2 additional muons for each decay, for a total of 3 muons per decay event." << G4endl;
-  G4cout << "The options --help or -h display this message " << G4endl;
-  G4cout << "-------------------------------------------------" << G4endl;
-  G4cout << "" << G4endl;
-}
+#include <boost/program_options.hpp>
+namespace po=boost::program_options;
 
 int main(int argc,char** argv)
 {
-
   G4String macroFileName = "";
   G4String inputFileName = "";
   G4String physListName = "QGSP_BERT"; // default
   G4int numExtraMuons = 0; //default  
   VersionAndContext* versionContext = VersionAndContext::Instance();
+
+  po::options_description opt("Options");
+  opt.add_options()
+    ("help,h", "Print help message")
+    ("physicslist,p", po::value<std::string>(&physListName)->default_value("QGSP_BERT"),
+     "Physics list.")
+    ("extramuons,m",  po::value<int>(&numExtraMuons)->default_value(0),
+     "Controls the number of additional muons produced per decay."
+     "By default this is 0. For example if set to 2 it will produce 2"
+     "additional muons for each decay, for a total of 3 muons per decay event");
+  po::options_description optpos("Positional");
+  optpos.add_options()
+    ("input-macro", po::value<std::string>(&macroFileName),"Macro file name");
+
+  po::options_description allopt;
+  allopt.add(opt).add(optpos);
   
-  // Parse Arguments
-  int c;
-  while(1){
-    int option_index = 0;
-    static struct option long_options[] = {
-      {"help", 0, 0, 0},
-      {"input", required_argument, 0, 0},
-      {"physicslist", required_argument, 0, 0},
-      {"extramuons", required_argument, 0, 0},
-      {0,0,0,0}
-    };
-    c = getopt_long(argc, argv, "hi:p:m:", long_options, &option_index);
-    if(c == -1) break;
-    switch (c) {
-      case 0:
-        switch(option_index){
-          case 0: // --help
-            DisplayHelp();
-            exit(0);
-          case 1: // --input
-            inputFileName = optarg;
-            break;
-          case 2: // --physicslist
-            physListName = optarg;
-            break;
-          case 3: // --extramuons
-            std::string argMuon(optarg);
-            if (!argMuon.empty() && argMuon.find_first_not_of("0123456789") == std::string::npos) numExtraMuons = std::stoi(argMuon);
-            break;
-        }
-        break;
-      case 'h':
-        DisplayHelp();
-        exit(0);
-        break;
-      case 'i':
-        inputFileName = optarg;
-        break;
-      case 'p':
-        physListName = optarg;
-        break;
-      case 'm':
-        std::string argMuon(optarg);
-        if (!argMuon.empty() && argMuon.find_first_not_of("0123456789") == std::string::npos) numExtraMuons = std::stoi(argMuon);
-        break;
-    }
+  po::positional_options_description p;
+  p.add("input-macro",1);
+  po::variables_map vm;
+  try {
+    po::store(po::command_line_parser(argc, argv).options(allopt).positional(p).run(), vm);
+    po::notify(vm);
+  } catch (const std::exception& e) {
+    std::cout << "Usage: " << argv[0] << " [options] [macro]"<<std::endl;
+    std::cout << opt << std::endl;
+    return 1;
   }
-  if(optind < argc){ 
-    G4cout << "Setting macroFile to " << argv[argc-1] << G4endl;
-    macroFileName = argv[argc-1];
+
+  if (vm.count("help")) {
+    std::cout << opt << "\n";
+    return 0;
   }
-  std::string aNameTmp(macroFileName);
-  versionContext->SetMacroFileName(aNameTmp);
-  std::string aNameTmp2(physListName);
-  versionContext->SetPhysicsList(aNameTmp2);
+
+  versionContext->SetMacroFileName(macroFileName);
+  versionContext->SetPhysicsList(physListName);
    
   // get the pointer to the UI manager and set verbosities
   G4UImanager* UI = G4UImanager::GetUIpointer();
@@ -137,39 +67,18 @@ int main(int argc,char** argv)
   runManager->SetPhysicsListName(physListName);
   runManager->SetNExtraMuons(numExtraMuons);
   runManager->SetUserInitialization(new LBNFDetectorConstruction());
-
-  
-  
+    
 #ifdef G4VIS_USE
-  // Visualization, if you choose to have it!
-  G4VisManager* visManager = new LBNEVisManager;
+  G4VisManager* visManager = new G4VisExecutive("Quiet");
+  visManager->RegisterGraphicsSystem (new LBNFWormPlot);
   visManager->Initialize();
 #endif
 
-  if(argc==1)
-  // Define (G)UI terminal for interactive mode  
-  {
-    /*
-    G4UIsession * session = 0;
-
-    // G4UIterminal is a (dumb) terminal.
-#ifdef G4UI_USE_TCSH
-      session = new G4UIterminal(new G4UItcsh);      
-#else
-      session = new G4UIterminal();
-#endif    
-
-    session->SessionStart();
-    delete session;
-    */
-    //    G4UIExecutive* ui = new G4UIExecutive(argc,argv,"tcsh");
+  if(macroFileName=="") {   // Define (G)UI terminal for interactive mode  
     G4UIExecutive* ui = new G4UIExecutive(argc,argv);
     ui->SessionStart();
     delete ui;
-
-  }
-  else  // Batch mode
-  {
+  } else  { // Batch mode
     static LBNFLoggerSession lbnfSession;
     UI->SetCoutDestination(&lbnfSession);
     static StdRedirector coutRedirect(std::cout, LogLevel::kInfo);
@@ -179,8 +88,6 @@ int main(int argc,char** argv)
     UI->ApplyCommand(command+macroFileName);
   }
 
-#  // job termination
-  G4cout<<"Delete RunManager"<<G4endl;
   delete runManager;
   return 0;
 }
