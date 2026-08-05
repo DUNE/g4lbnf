@@ -24,6 +24,7 @@ class G4Track;
 class LBNETrajectory;
 class LBNEPrimaryGeneratorAction;
 class LBNFTrackVolData;
+class LBNFMuMonData;
 typedef std::vector<G4String>vstring_t; //A. Bashyal for ppfx...
 
 const int kMaxP = 10000;
@@ -73,7 +74,9 @@ private:
    std::map<G4String, LBNFTrackVolData*> fTrackVolData;
 
    TTree* fAlcoveTrackingTree; 
-
+   LBNFMuMonData* fMuMonData;  
+   G4double fMuNParticles;
+  
    TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
    //Variables to Study the Particles coming out of Target Amit Bashyal  
    int fTTrackID;
@@ -89,51 +92,6 @@ private:
    int fTNParticles;
 
   G4double noProtons;
-
-
-   //Variables to study particles in the sculpted absorber tracking plane	Muon Alcoves, Tyler Rehak, Early 2020
-   int fMuRunNo = 0;
-   int fMuEvtNo = 0;
-   int fMuNParticles = 0;
-   int fMuTrackID[kMaxP][3] = {0};
-   short fMuAlcoveNo=0;
-   bool fMuAlcoveBool[kMaxP][3] = {0};
-   int fMuParentID[kMaxP][3] = {0};
-   int fMuPDG[kMaxP][3] = {0};
-   double fMuNimpWt[kMaxP][3] = {0};
-   double fMuX[kMaxP][3] = {0};
-   double fMuY[kMaxP][3] = {0};
-   double fMuZ[kMaxP][3] = {0};
-   double fMuT[kMaxP][3] = {0};
-   double fMuStartX[kMaxP][3] = {0};
-   double fMuStartY[kMaxP][3] = {0};
-   double fMuStartZ[kMaxP][3] = {0};
-   double fMuStartPxDir[kMaxP][3] = {0}; // Chinmay Murthy 20250715
-   double fMuStartPyDir[kMaxP][3] = {0}; // Chinmay Murthy 20250715
-   double fMuStartPzDir[kMaxP][3] = {0}; // Chinmay Murthy 20250715
-   double fMuStartE[kMaxP][3] = {0};
-   double fMuMass[kMaxP][3] = {0};
-   double fMuEnergy[kMaxP][3] = {0};
-   double fMuPX[kMaxP][3] = {0};
-   double fMuPY[kMaxP][3] = {0};
-   double fMuPZ[kMaxP][3] = {0};
-   double fMuTheta[kMaxP][3] = {0};
-   double fMudEdx[kMaxP][3] = {0};
-   double fMudEdx_ion[kMaxP][3] = {0};
-   double fMuDE[kMaxP][3] = {0};
-   double fMuDEion[kMaxP][3] = {0};
-//   double fMuDEnonion[kMaxP] = {0};
-   int fMuNSteps[kMaxP][3] = {0};
-   int fMuParPDG[kMaxP][3] = {0};
-   double fMuParX[kMaxP][3] = {0};
-   double fMuParY[kMaxP][3] = {0};
-   double fMuParZ[kMaxP][3] = {0};
-   double fMuParE[kMaxP][3] = {0};
-   double fMuParPX[kMaxP][3] = {0};
-   double fMuParPY[kMaxP][3] = {0};
-   double fMuParPZ[kMaxP][3] = {0};
-   int fMuIsExtra[kMaxP][3] = {0}; // Chinmay Murthy 20250715
-
             
    G4int nGenAbs = 3;
    G4int nVolAbs = 4;

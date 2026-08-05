@@ -6,6 +6,7 @@
 #include "LBNFDetectorConstruction.hh"
 #include "LBNEQuickPiToNu.hh"
 #include "LBNFTrackVolData.hh"
+#include "LBNFMuMonData.hh"
 #include "LBNFParameterRegistry.hh"
 #include "LBNFLogger.hh"
 
@@ -88,53 +89,13 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
     }
   }
   
-         //output muon alcove data in separate tree - T. Rehak Dec 2019
-     if (pRunManager->GetCreateAlcoveTrackingOutput()){
-	   LOG_INFO<< "Creating Absorber Muon Alcove Tracking Plane Ntuple...";
-           fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");            
-           fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I"); // Job/Run ID Number
-           fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I"); // PoT ID Number
-           fAlcoveTrackingTree->Branch("np",&fMuNParticles,"np/I"); // order in which the particle in question was added to the ntuple
-           fAlcoveTrackingTree->Branch("ID",&fMuTrackID,"ID[np][3]/I"); // geant4 track id of the particle passing through (the unique ID number of the simulated proton from the beam).
-           fAlcoveTrackingTree->Branch("alcoveBool",&fMuAlcoveBool,"alcoveBool[np][3]/O"); // was type b, but root uses letter O for boolean. For each particle instance, is true if it hit alcove 1, 2, 3.
-           fAlcoveTrackingTree->Branch("ParID",&fMuParentID,"ParID[np][3]/I"); // parent track id of the particle passing through
-           fAlcoveTrackingTree->Branch("PDG",&fMuPDG,"PDG[np][3]/I");
-           fAlcoveTrackingTree->Branch("impwt",&fMuNimpWt,"impwt[np][3]/D");
-           fAlcoveTrackingTree->Branch("x",&fMuX,"x[np][3]/D");
-           fAlcoveTrackingTree->Branch("y",&fMuY,"y[np][3]/D");
-           fAlcoveTrackingTree->Branch("z",&fMuZ,"z[np][3]/D");
-           fAlcoveTrackingTree->Branch("startx",&fMuStartX,"startx[np][3]/D");
-           fAlcoveTrackingTree->Branch("starty",&fMuStartY,"starty[np][3]/D");
-           fAlcoveTrackingTree->Branch("startz",&fMuStartZ,"startz[np][3]/D");
-           fAlcoveTrackingTree->Branch("startPxDir",&fMuStartPxDir,"startPxDir[np][3]/D"); //Added by Chinmay Murthy 10 February 2025
-           fAlcoveTrackingTree->Branch("startPyDir",&fMuStartPyDir,"startPyDir[np][3]/D"); //Added by Chinmay Murthy 10 February 2025
-           fAlcoveTrackingTree->Branch("startPzDir",&fMuStartPzDir,"startPzDir[np][3]/D"); //Added by Chinmay Murthy 10 February 2025
-           fAlcoveTrackingTree->Branch("startE",&fMuStartE,"startE[np][3]/D");
-           fAlcoveTrackingTree->Branch("px",&fMuPX,"px[np][3]/D");
-           fAlcoveTrackingTree->Branch("py",&fMuPY,"py[np][3]/D");
-           fAlcoveTrackingTree->Branch("pz",&fMuPZ,"pz[np][3]/D");
-           fAlcoveTrackingTree->Branch("m",&fMuMass,"m[np][3]/D");
-           fAlcoveTrackingTree->Branch("E",&fMuEnergy,"E[np][3]/D");
-           fAlcoveTrackingTree->Branch("dEdx",&fMudEdx,"dEdx[np][3]/D");
-           fAlcoveTrackingTree->Branch("dEdx_ion",&fMudEdx_ion,"dEdx_ion[np][3]/D");
-           fAlcoveTrackingTree->Branch("cosTheta",&fMuTheta,"cosTheta[np][3]/D");
-           fAlcoveTrackingTree->Branch("edep",&fMuDE,"edep[np][3]/D");
-           fAlcoveTrackingTree->Branch("edep_ion",&fMuDEion,"edep_ion[np][3]/D");
-           fAlcoveTrackingTree->Branch("nsteps",&fMuNSteps,"nsteps[np][3]/I");
-           fAlcoveTrackingTree->Branch("isExtra",&fMuIsExtra,"isExtra[np][3]/I");
-           fAlcoveTrackingTree->Branch("parPDG",&fMuParPDG,"parPDG[np][3]/I");
-           fAlcoveTrackingTree->Branch("parE",&fMuParE,"parE[np][3]/D");
-           fAlcoveTrackingTree->Branch("parX",&fMuParX,"parX[np][3]/D");
-           fAlcoveTrackingTree->Branch("parY",&fMuParY,"parY[np][3]/D");
-           fAlcoveTrackingTree->Branch("parZ",&fMuParZ,"parZ[np][3]/D");
-           fAlcoveTrackingTree->Branch("parPX",&fMuParPX,"parPX[np][3]/D");
-           fAlcoveTrackingTree->Branch("parPY",&fMuParPY,"parPY[np][3]/D");
-           fAlcoveTrackingTree->Branch("parPZ",&fMuParPZ,"parPZ[np][3]/D");
-
-           fMuNParticles = 0;//ensure that we start with no particles
-       }//done with muon alcove tracking
-
-	 std::cerr << "Done Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
+  //output muon alcove data in separate tree - T. Rehak Dec 2019
+  if (pRunManager->GetCreateAlcoveTrackingOutput()){
+    LOG_INFO<< "Creating Absorber Muon Alcove Tracking Plane Ntuple...";
+    fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");
+    fMuMonData = new LBNFMuMonData();
+    fAlcoveTrackingTree->Branch("MuMonData",fMuMonData,32000,99);
+  }//done with muon alcove tracking
 
 	 //20191122 -Pierce Weatherly: Output Options for Dk2Nu stated in output.
 	 if (pRunManager->GetMinimizeDk2NuOutputKeepingFlux() || pRunManager->GetMinimizeDk2NuOutputKeepingNu2Mu() ){  // 31414141		
@@ -1300,134 +1261,126 @@ void LBNEAnalysis::FillTargetOutputData(const G4Step& step){
 
 void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
 {
-  //static int MuEventNum=0;
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-  if (pRunManager->GetCreateAlcoveTrackingOutput())
-  {
-    G4Track *track = aStep.GetTrack();
-    LBNETrackInformation *info =
-            (LBNETrackInformation*)(track->GetUserInformation());
-    G4StepPoint *point = aStep.GetPostStepPoint();
-    std::string preStepPointName  = 
-     aStep.GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
-    std::string postStepPointName  = 
-     aStep.GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
- 
-    G4ThreeVector mom = point->GetMomentum();
-    G4ThreeVector pos = point->GetPosition();
-    
-    int theTrackID = aStep.GetTrack()->GetTrackID();
-    int index = -1;
 
-    //get which alcove this particle just interacted with
-    if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")))
-      fMuAlcoveNo=0;
-    if ((preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")))
-      fMuAlcoveNo=1;
-    if ((preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))
-      fMuAlcoveNo=2;
+  if (!pRunManager->GetCreateAlcoveTrackingOutput())
+    return;
 
+  G4Track *track = aStep.GetTrack();
+  LBNETrackInformation *info =
+    (LBNETrackInformation*)(track->GetUserInformation());
+
+  std::string preStepPointName  = 
+    aStep.GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+  std::string postStepPointName  = 
+    aStep.GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
+
+  G4int alcNo=0;
+  //get which alcove this particle just interacted with
+  if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")))
+    alcNo=0;
+  if ((preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")))
+    alcNo=1;
+  if ((preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))
+    alcNo=2;
+  
+  int index = -1;
+  int theTrackID = aStep.GetTrack()->GetTrackID();
   //First look for this track
-    for (int i = 0 ; i < fMuNParticles; i++)
-    {
-      if (fMuTrackID[i][fMuAlcoveNo]== theTrackID){
-        index = i;
-      }
+  for (size_t i=0; i<fMuMonData->ID.size(); i++) {
+    if (fMuMonData->ID[i][alcNo] == theTrackID){
+      index = i;
+    }
+  }
+  G4StepPoint *point = aStep.GetPostStepPoint();
+  G4ThreeVector mom = point->GetMomentum();
+  G4ThreeVector pos = point->GetPosition();
+  
+  if (index > -1) { //Found track
+    fMuMonData->nsteps[index][alcNo]++;
+    fMuMonData->edep[index][alcNo] += aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
+    fMuMonData->edep_ion[index][alcNo] += (aStep.GetTotalEnergyDeposit()- aStep.GetNonIonizingEnergyDeposit())/CLHEP::MeV;
+    fMuMonData->dEdx[index][alcNo] += aStep.GetStepLength()/CLHEP::cm;
+    fMuMonData->dEdx_ion[index][alcNo] += aStep.GetStepLength()/CLHEP::cm;
+  } else {//Track not already saved
+    index = fMuMonData->ID.size();
+    fMuNParticles++;
+    fMuMonData->run   = pRunManager->GetCurrentRun()->GetRunID();
+    fMuMonData->event = pRunManager->GetCurrentEvent()->GetEventID();
+    fMuMonData->np=index+1;
+    
+    fMuMonData->Resize(index+1);
+    fMuMonData->alcoveBool[index][alcNo]=true; // was 1
+    G4ThreeVector vpos = track->GetVertexPosition();
+    G4ThreeVector vmom = track->GetVertexMomentumDirection();
+    if(info != 0){
+      fMuMonData->impwt[index][alcNo]=  info->GetNImpWt();
+    } 
+
+    fMuMonData->ID[index][alcNo]     =(theTrackID);
+    fMuMonData->ParID[index][alcNo]  =(track->GetParentID());
+    fMuMonData->PDG[index][alcNo]    =(track->GetDefinition()->GetPDGEncoding());
+    fMuMonData->m[index][alcNo]      =(track->GetDefinition()->GetPDGMass()/CLHEP::GeV );
+    fMuMonData->t[index][alcNo]      =(point->GetGlobalTime()/CLHEP::ns );
+    fMuMonData->px[index][alcNo]     =(mom.x()/CLHEP::GeV);
+    fMuMonData->py[index][alcNo]     =(mom.y()/CLHEP::GeV);
+    fMuMonData->pz[index][alcNo]     =(mom.z()/CLHEP::GeV);
+    fMuMonData->x[index][alcNo]      =(pos.x()/CLHEP::cm);
+    fMuMonData->y[index][alcNo]      =(pos.y()/CLHEP::cm);
+    fMuMonData->z[index][alcNo]      =(pos.z()/CLHEP::cm);
+    fMuMonData->cosTheta[index][alcNo]=(mom.z()/sqrt(mom.z()*mom.z()+mom.y()*mom.y()+mom.x()*mom.x()));
+    fMuMonData->E[index][alcNo]      =(point->GetKineticEnergy()/CLHEP::GeV);
+    fMuMonData->startx[index][alcNo] =(vpos.x()/CLHEP::cm);
+    fMuMonData->starty[index][alcNo] =(vpos.y()/CLHEP::cm);
+    fMuMonData->startz[index][alcNo] =(vpos.z()/CLHEP::cm);
+    fMuMonData->startPxDir[index][alcNo]= (vmom.x());
+    fMuMonData->startPyDir[index][alcNo]= (vmom.y());
+    fMuMonData->startPzDir[index][alcNo]= (vmom.z());
+    fMuMonData->startE[index][alcNo]    = (track->GetVertexKineticEnergy()/CLHEP::GeV);
+    
+    G4double edep = aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
+    G4double edep_ion = aStep.GetTotalEnergyDeposit()/CLHEP::MeV - aStep.GetNonIonizingEnergyDeposit()/CLHEP::MeV;
+    fMuMonData->edep[index][alcNo]     =  (edep);
+    fMuMonData->edep_ion[index][alcNo] =  (edep_ion);
+    fMuMonData->dEdx[index][alcNo]     =  (edep/(aStep.GetStepLength()/CLHEP::cm));
+    fMuMonData->dEdx_ion[index][alcNo] =  (edep_ion/(aStep.GetStepLength()/CLHEP::cm));
+
+    fMuMonData->nsteps[index][alcNo] = 1;
+    int isExtra = -1;
+    if (track->GetCreatorProcess()->GetProcessName().contains("pMultipleMuonCreation")) isExtra = 1;
+    fMuMonData->isExtra[index][alcNo]=isExtra;
+  
+    //Parent info
+    LBNETrajectory* parTraj = GetParentTrajectory(fMuMonData->ParID[index][alcNo]);
+    //Setting parent trajectory to be that of the parent pion for muons produced by multiple muon decay
+    if (fMuMonData->isExtra[index][alcNo] == 1) {
+      parTraj = GetParentTrajectory(parTraj->GetParentID());
+      fMuMonData->ParID[index][alcNo] = parTraj->GetParentID();
     }
 
-    if (index > -1){//Found track
-
-      fMuNSteps[index][fMuAlcoveNo]++;
-      fMuDE[index][fMuAlcoveNo] += aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
-      fMuDEion[index][fMuAlcoveNo] += (aStep.GetTotalEnergyDeposit()- aStep.GetNonIonizingEnergyDeposit())/CLHEP::MeV;
-      fMudEdx[index][fMuAlcoveNo] += aStep.GetStepLength()/CLHEP::cm;
-      fMudEdx_ion[index][fMuAlcoveNo] += aStep.GetStepLength()/CLHEP::cm;
-    }else{//Track not already saved
-
-      index = fMuNParticles;
-      if (index >= kMaxP)
-      {
-        G4cout << "Alcove Tracking: Max Number of Particles Reached. Not saving ... " <<G4endl;
-        return;
-      }
-      fMuNParticles++;
-
-      fMuEvtNo = pRunManager->GetCurrentEvent()->GetEventID();      
-      fMuRunNo = pRunManager->GetCurrentRun()->GetRunID();
-
-      fMuAlcoveBool[index][fMuAlcoveNo]=true; // was 1
-
-      G4ThreeVector vpos = track->GetVertexPosition();
-      G4ThreeVector vmom = track->GetVertexMomentumDirection();
-      if(info != 0){
-        fMuNimpWt[index][fMuAlcoveNo] = info->GetNImpWt();
-      } 
-      
-      G4ParticleDefinition* theParticle = track->GetDefinition();
-
-      fMuTrackID[index][fMuAlcoveNo] = theTrackID;
-      fMuParentID[index][fMuAlcoveNo] = track->GetParentID();
-      
-      fMuPDG[index][fMuAlcoveNo] = theParticle->GetPDGEncoding();
-      fMuMass[index][fMuAlcoveNo] = theParticle->GetPDGMass()/CLHEP::GeV;
-
-      fMuT[index][fMuAlcoveNo] = point->GetGlobalTime()/CLHEP::ns;
-      fMuPX[index][fMuAlcoveNo] = mom.x()/CLHEP::GeV;
-      fMuPY[index][fMuAlcoveNo] = mom.y()/CLHEP::GeV;
-      fMuPZ[index][fMuAlcoveNo] = mom.z()/CLHEP::GeV;
-      fMuX[index][fMuAlcoveNo] = pos.x()/CLHEP::cm;
-      fMuY[index][fMuAlcoveNo] = pos.y()/CLHEP::cm;
-      fMuZ[index][fMuAlcoveNo] = pos.z()/CLHEP::cm;
-      fMuTheta[index][fMuAlcoveNo] = mom.z()/sqrt(mom.z()*mom.z()+mom.y()*mom.y()+mom.x()*mom.x());
-      fMuEnergy[index][fMuAlcoveNo] = point->GetKineticEnergy()/CLHEP::GeV;
-      fMuStartX[index][fMuAlcoveNo] = vpos.x()/CLHEP::cm;
-      fMuStartY[index][fMuAlcoveNo] = vpos.y()/CLHEP::cm;
-      fMuStartZ[index][fMuAlcoveNo] = vpos.z()/CLHEP::cm;
-      fMuStartPxDir[index][fMuAlcoveNo] = vmom.x();
-      fMuStartPyDir[index][fMuAlcoveNo] = vmom.y();
-      fMuStartPzDir[index][fMuAlcoveNo] = vmom.z();
-      fMuStartE[index][fMuAlcoveNo] = track->GetVertexKineticEnergy()/CLHEP::GeV;
-
-      fMuDE[index][fMuAlcoveNo] = aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
-      fMuDEion[index][fMuAlcoveNo] = fMuDE[index][fMuAlcoveNo] - aStep.GetNonIonizingEnergyDeposit()/CLHEP::MeV;
-      fMudEdx[index][fMuAlcoveNo] = fMuDE[index][fMuAlcoveNo]/(aStep.GetStepLength()/CLHEP::cm);
-      fMudEdx_ion[index][fMuAlcoveNo] = fMuDEion[index][fMuAlcoveNo]/(aStep.GetStepLength()/CLHEP::cm);
-
-      fMuNSteps[index][fMuAlcoveNo] = 1;
-      int isExtra = -1;
-      //std::cout << track->GetCreatorProcess()->GetProcessName() << std::endl; //debugging code for extra muons
-      if (track->GetCreatorProcess()->GetProcessName().contains("pMultipleMuonCreation")) isExtra = 1;
-      fMuIsExtra[index][fMuAlcoveNo] = isExtra;
-
-      //Parent info
-      LBNETrajectory* parTraj = GetParentTrajectory(fMuParentID[index][fMuAlcoveNo]);
-      //Setting parent trajectory to be that of the parent pion for muons produced by multiple muon decay
-      if (fMuIsExtra[index][fMuAlcoveNo]==1) {
-        parTraj = GetParentTrajectory(parTraj->GetParentID());
-        fMuParentID[index][fMuAlcoveNo]=parTraj->GetParentID();
-      }
-
-      if (parTraj){
-        int npt = parTraj->GetPointEntries();
-        fMuParPDG[index][fMuAlcoveNo] = parTraj->GetPDGEncoding();
-        fMuParX[index][fMuAlcoveNo] = parTraj->GetPoint(npt-1)->GetPosition().x()/CLHEP::cm;
-        fMuParY[index][fMuAlcoveNo] = parTraj->GetPoint(npt-1)->GetPosition().y()/CLHEP::cm;
-        fMuParZ[index][fMuAlcoveNo] = parTraj->GetPoint(npt-1)->GetPosition().z()/CLHEP::cm;
-        fMuParPX[index][fMuAlcoveNo] = parTraj->GetMomentum(npt-1).x()/CLHEP::GeV;
-        fMuParPY[index][fMuAlcoveNo] = parTraj->GetMomentum(npt-1).y()/CLHEP::GeV;
-        fMuParPZ[index][fMuAlcoveNo] = parTraj->GetMomentum(npt-1).z()/CLHEP::GeV;
-        fMuParE[index][fMuAlcoveNo] = sqrt(fMuParPX[index][fMuAlcoveNo]*fMuParPX[index][fMuAlcoveNo]+fMuParPY[index][fMuAlcoveNo]*fMuParPY[index][fMuAlcoveNo]+fMuParZ[index][fMuAlcoveNo]*fMuParZ[index][fMuAlcoveNo]  + parTraj->GetMass()*parTraj->GetMass() / (CLHEP::GeV*CLHEP::GeV)  )-parTraj->GetMass()/ CLHEP::GeV; 
-      }
-      
-      else{
-        fMuParPDG[index][fMuAlcoveNo] = 0;
-        fMuParE[index][fMuAlcoveNo] = -1;
-      }
+    if (parTraj){
+      int npt = parTraj->GetPointEntries();
+      fMuMonData->parPDG[index][alcNo]=(  parTraj->GetPDGEncoding());
+      fMuMonData->parX[index][alcNo]=(    parTraj->GetPoint(npt-1)->GetPosition().x()/CLHEP::cm);
+      fMuMonData->parY[index][alcNo]=(    parTraj->GetPoint(npt-1)->GetPosition().y()/CLHEP::cm);
+      fMuMonData->parZ[index][alcNo]=(    parTraj->GetPoint(npt-1)->GetPosition().z()/CLHEP::cm);
+      fMuMonData->parPX[index][alcNo]=(   parTraj->GetMomentum(npt-1).x()/CLHEP::GeV);
+      fMuMonData->parPY[index][alcNo]=(   parTraj->GetMomentum(npt-1).y()/CLHEP::GeV);
+      fMuMonData->parPZ[index][alcNo]=(   parTraj->GetMomentum(npt-1).z()/CLHEP::GeV);
+      fMuMonData->parE[index][alcNo]=
+	(sqrt(fMuMonData->parPX[index][alcNo]*fMuMonData->parPX[index][alcNo] +
+	      fMuMonData->parPY[index][alcNo]*fMuMonData->parPY[index][alcNo] +
+	      fMuMonData->parPZ[index][alcNo]*fMuMonData->parPZ[index][alcNo] + 
+	      parTraj->GetMass()*parTraj->GetMass() / (CLHEP::GeV*CLHEP::GeV) ) -
+	 parTraj->GetMass()/ CLHEP::GeV); 
+    } else {
+      fMuMonData->parPDG[index][alcNo]=0;
+      fMuMonData->parE[index][alcNo]=1;
     }
-  }//end if sculpted muon alcove plane is on
-
+  }
 }
+
 //-------------------------------------------------------------------------------------------------
 //PPFx stuff again!!! A. Bashyal
 G4double LBNEAnalysis::GetDistanceInVolume(LBNETrajectory* wanted_traj, G4String wanted_vol){
@@ -1494,58 +1447,18 @@ G4double LBNEAnalysis::GetDistanceInVolume(LBNETrajectory* wanted_traj, G4String
 //-------------------------------------------------------------------------------------------
 void LBNEAnalysis::ResetEvent()
 {
-
   fTNParticles = 0;
+  fMuNParticles = 0;
   //reset muon alcove arrays
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
   if (pRunManager->GetCreateAlcoveTrackingOutput())
-  {
-    fMuNParticles = 0;
-    for (int i=0; i<3; i++){
-      for (int j=0; j<kMaxP; j++){
-        fMuAlcoveBool[j][i]=false; // was 0
-        fMuTrackID[j][i]=0;
-        fMuParentID[j][i]=0;
-        fMuPDG[j][i]=0;
-        fMuNimpWt[j][i]=0;
-        fMuX[j][i]=0;
-        fMuY[j][i]=0;
-        fMuZ[j][i]=0;
-        fMuT[j][i]=0;
-        fMuStartX[j][i]=0;
-        fMuStartY[j][i]=0;
-        fMuStartZ[j][i]=0;
-        fMuStartE[j][i]=0;
-        fMuMass[j][i]=0;
-        fMuEnergy[j][i]=0;
-        fMuPX[j][i]=0;
-        fMuPY[j][i]=0;
-        fMuPZ[j][i]=0;
-        fMuTheta[j][i]=0;
-        fMudEdx[j][i]=0;
-        fMudEdx_ion[j][i]=0;
-        fMuDE[j][i]=0;
-        fMuDEion[j][i]=0;
-        fMuNSteps[j][i]=0;
-        fMuParPDG[j][i]=0;
-        fMuParX[j][i]=0;
-        fMuParY[j][i]=0;
-        fMuParZ[j][i]=0;
-        fMuParE[j][i]=0;
-        fMuParPX[j][i]=0;
-        fMuParPY[j][i]=0;
-        fMuParPZ[j][i]=0;
-      }
-    }
-  }
-  //  std::cout << "Resetting event" << std::endl;
+    fMuMonData->Reset();
 }
 
 
 void LBNEAnalysis::FillEvent()
 {
-
   if(fTNParticles>0){
     fTargetOutputTree->Fill();
   }
@@ -1553,8 +1466,6 @@ void LBNEAnalysis::FillEvent()
   if(fMuNParticles>0){
     fAlcoveTrackingTree->Fill();
   }
-
-
 }
 
 void LBNEAnalysis::CalcLocationWeights(const bsim::DkMeta* dkmeta, bsim::Dk2Nu* dk2nu, bool useRealisticNearDetectorVolume)	
