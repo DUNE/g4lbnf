@@ -1,11 +1,10 @@
-//
-// LBNESteppingAction.hh
-//
-
 #ifndef LBNESteppingAction_H
 #define LBNESteppingAction_H 1
+
 #include <fstream>
 #include <iostream>
+#include <unordered_set>
+#include <string>
 #include "globals.hh"
 #include "G4UserSteppingAction.hh"
 #include "G4LogicalVolume.hh"
@@ -45,15 +44,9 @@ private:
    LBNERunManager *pRunManager;
    G4EventManager *EvtManager;
    LBNEEventAction *LBNEEvtAct;
-   G4LogicalVolume *TrkPlnLogical;   // tracking plane stuff
-   G4LogicalVolume *TrkPlnPreTargetLogical;	// PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924
-   G4LogicalVolume *TrkPlnH1Logical; //tracking plane in the end of Horn1
-   G4LogicalVolume *TrkPlnH2Logical; //tracking plane in the end of Horn2
-   G4LogicalVolume *TrkPlnH3Logical;
-   G4LogicalVolume  *DecayPipeHall;
-   G4LogicalVolume *TrkPlnHaDeSLogical;	// 20210803 -Pierce Weatherly HaDeS Hadron Monitor
-   G4LogicalVolume *TrkPlnDPLogical;   //tracking plane at the end of DecayPipe
-//
+
+   std::unordered_set<std::string> fVolsDEDX;
+  
 // This partly "private code" from P. Lebrun, but could be used as template for other studies. 
 //  Should not hurt if not activated..
 // 
@@ -162,6 +155,7 @@ public:
    // contamination studies.
    
  private:
+  
    void CheckHadronsMarsCmpApr2017(const G4Step *theStep);
     
 };

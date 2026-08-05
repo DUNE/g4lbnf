@@ -5,7 +5,9 @@
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNFDetectorConstruction.hh"
 #include "LBNEQuickPiToNu.hh"
+#include "LBNFTrackVolData.hh"
 #include "LBNFParameterRegistry.hh"
+#include "LBNFLogger.hh"
 
 #include "VersionAndContext.hh"
 #include "dk2nu/tree/readWeightLocations.h"
@@ -36,34 +38,15 @@ LBNEAnalysis::LBNEAnalysis() :
     fDk2Nu(0),
     fDkMeta(0)
 {
-  LBNERunManager *pRunManager=
-    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-
- if (pRunManager->GetVerboseLevel() > 0) 
-  {
-     std::cout << "LBNEAnalysis Constructor Called." << std::endl;
-  }
-
- //fcount = 0;
- //fentry = 0;
-  
-  setDetectorPositions();
-  
+  LOG_DEBUG << "LBNEAnalysis Constructor Called.";
 }
+
 //------------------------------------------------------------------------------------
 LBNEAnalysis::~LBNEAnalysis()
 { 
-  LBNERunManager *pRunManager=
-    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-
- if (pRunManager->GetVerboseLevel() > 0) {
-      std::cout << "LBNEAnalysis Destructor Called." << std::endl;
-   }
-
-#ifdef G4ANALYSIS_USE
-  // delete things
-#endif
+  LOG_DEBUG << "LBNEAnalysis Destructor Called.";
 }
+
 //------------------------------------------------------------------------------------
 LBNEAnalysis* LBNEAnalysis::getInstance()
 {
@@ -73,39 +56,41 @@ LBNEAnalysis* LBNEAnalysis::getInstance()
 
 G4bool LBNEAnalysis::CreateDk2NuOutput()
 {
-
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
 
-   if (pRunManager->GetCreateDk2NuOutput()) 
-   {
-      G4String spaces = "      ";
-      std::cout << "    LBNEAnalysis::CreateOutput() - Creating output ntuple..." << std::endl; 
-
-      
-      {
-	 //std::cout << spaces << "Creating G4LBNEData Ntuple..." << std::endl;
-	 //return LBNEAnalysis::CreateG4LBNEDataNtp();
-
-         pRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-         fDk2Nu  = new bsim::Dk2Nu;
-	 fDk2Nu->jobindx = 0; // added to initialize
-         fDkMeta = new bsim::DkMeta;
-	 char nuNtupleFileName[1024];
-	 snprintf(nuNtupleFileName, 1023, "%s_%05d.dk2nu.root",
+  if (!pRunManager->GetCreateDk2NuOutput())
+    return false;      
+  
+  fDk2Nu  = new bsim::Dk2Nu;
+  fDk2Nu->jobindx = 0; // added to initialize
+  fDkMeta = new bsim::DkMeta;
+  char nuNtupleFileName[1024];
+  snprintf(nuNtupleFileName, 1023, "%s_%05d.dk2nu.root",
 	   (pRunManager->GetOutputDk2NuFileName()).c_str(),pRunManager->GetCurrentRun()->GetRunID());
-	 fOutFileDk2Nu = new TFile(nuNtupleFileName,"RECREATE","root ntuple");
-	 std::cerr << "Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
-//	 std::cout << "Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName << std::endl;
-	 
-         fOutTreeDk2Nu = new TTree("dk2nuTree", "g4lbne neutrino ntuple, dk2Nu format");
-         fOutTreeDk2Nu->Branch("dk2nu", "bsim::Dk2Nu", &fDk2Nu, 32000, 99);
-         fOutTreeDk2NuMeta  = new TTree("dkmetaTree", "g4lbne neutrino ntuple, dk2Nu format, metadata");
-         fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,99);
-	
+  LOG_INFO<<"Creating neutrino ntuple, Dk2Nu : " << nuNtupleFileName;
+  
+  fOutFileDk2Nu = new TFile(nuNtupleFileName,"RECREATE","root ntuple");	 
+  fOutTreeDk2Nu = new TTree("dk2nuTree", "g4lbne neutrino ntuple, dk2Nu format");
+  fOutTreeDk2Nu->Branch("dk2nu", "bsim::Dk2Nu", &fDk2Nu, 32000, 99);
+  fOutTreeDk2NuMeta  = new TTree("dkmetaTree", "g4lbne neutrino ntuple, dk2Nu format, metadata");
+  fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,99);
+
+    std::vector<ComponentSpec> components=dynamic_cast<const LBNFDetectorConstruction*>
+    (pRunManager->GetUserDetectorConstruction())->GetComponentSpecs();
+  for ( auto spec : components) {
+    if (spec.typeName=="TrackingVolume") {
+      LOG_INFO<<"Creating tracking ntuple, LBNFTrackVolData : " << spec.instanceName;
+      fTrackingTreeMap[spec.instanceName] = new TTree(spec.instanceName, "LBNFTrackVolData tracking");
+      fTrackVolData[spec.instanceName] = new LBNFTrackVolData();
+      fTrackingTreeMap[spec.instanceName]->Branch("LBNFTrackVolData",
+						  fTrackVolData[spec.instanceName], 32000, 99);
+    }
+  }
+  
          //output muon alcove data in separate tree - T. Rehak Dec 2019
      if (pRunManager->GetCreateAlcoveTrackingOutput()){
-           std::cout << spaces << "Creating Absorber Muon Alcove Tracking Plane Ntuple..." << std::endl;
+	   LOG_INFO<< "Creating Absorber Muon Alcove Tracking Plane Ntuple...";
            fAlcoveTrackingTree = new TTree("AlcoveTracks","Alcove Tracking");            
            fAlcoveTrackingTree->Branch("run",&fMuRunNo,"run/I"); // Job/Run ID Number
            fAlcoveTrackingTree->Branch("event",&fMuEvtNo,"event/I"); // PoT ID Number
@@ -221,11 +206,8 @@ G4bool LBNEAnalysis::CreateDk2NuOutput()
 	 } // Done with Dk2Nu filsesize minimization for Flux Calcs && Nu2Mu calcs
 	 printf("\n");
 
-	 return true;	 
-      }      
-      return false;      
-   }   
-   return false;      
+	 return true; 
+ 
 }
 
 void LBNEAnalysis::fillDkMeta() {
@@ -376,26 +358,27 @@ void LBNEAnalysis::fillDkMeta() {
 }
 
 void LBNEAnalysis::CloseDk2NuOutput()
-{  
+{
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-  if (pRunManager->GetCreateDk2NuOutput()) {
-	fOutFileDk2Nu->cd();
-	std::cerr << "  Writting the Dk2Nu Ntuple and meta data to file: "<< fOutFileDk2Nu->GetName() <<" ..."<< std::endl; 
-	std::cerr << "        "<< fOutTreeDk2Nu->GetEntries()<<" events written out from dk2nu tree to dk2nu file. "<<std::endl;
-	fOutTreeDk2Nu->Write();
-	fOutTreeDk2NuMeta->Write();
-
-	if (pRunManager->GetCreateAlcoveTrackingOutput()){
-	   std::cerr << "        "<< fAlcoveTrackingTree->GetEntries() <<" events written out by Muon Absorber Alcove tracking plane(s) to dk2nu file. "<<std::endl;
-           if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
-        }
-
-	std::cerr << "  ... Dk2Nu Ntuple and meta data written to file, as well as any tracking info."<< std::endl; 
-	fOutFileDk2Nu->Close();
-	delete fOutFileDk2Nu;
+  if (!pRunManager->GetCreateDk2NuOutput())
+    return;
+  fOutFileDk2Nu->cd();
+  LOG_INFO << std::setw(8)<<fOutTreeDk2Nu->GetEntries()<< " events written into dk2nu tree.";
+  fOutTreeDk2Nu->Write();
+  fOutTreeDk2NuMeta->Write();
+  
+  for (const auto& [name, tree] : fTrackingTreeMap) {
+    LOG_INFO << std::setw(8)<<tree->GetEntries()<<" events written into "<<name<<" tree.";
+    tree->Write();
   }
-
+  
+  if (pRunManager->GetCreateAlcoveTrackingOutput()){
+    LOG_INFO << std::setw(8)<<fAlcoveTrackingTree->GetEntries() <<" events written into AlcoveTracking tree.";
+    if (fAlcoveTrackingTree != 0 ) fAlcoveTrackingTree->Write();
+  }
+  fOutFileDk2Nu->Close();
+  delete fOutFileDk2Nu;
 }
 
 //------------------------------------------------------------------------------------
@@ -1199,7 +1182,7 @@ LBNETrajectory* LBNEAnalysis::GetTrajectory(G4int trackID)
    
    if(container==0) 
    {
-      G4cout << "LBNEAnalysis::GetTrajectory - PROBLEM: No Trajectory Container for track ID = " << trackID << endl;
+     LOG_WARN<< "LBNEAnalysis::GetTrajectory - PROBLEM: No Trajectory Container for track ID = " << trackID;
       return 0;
    }   
 
@@ -1214,74 +1197,64 @@ LBNETrajectory* LBNEAnalysis::GetTrajectory(G4int trackID)
       ++ii; 
    }
 
-   G4cout << "LBNEAnalysis::GetTrajectory - PROBLEM: Failed to find track with ID = " << trackID << endl;
+   LOG_WARN<< "LBNEAnalysis::GetTrajectory - PROBLEM: Failed to find track with ID = " << trackID;
    
    return 0;
 }
-void LBNEAnalysis::setDetectorPositions() {  
 
-  // Info passed along in the Ntuple files, old or new (Dk2Nu), so we place these data statements in one place. 
-  
-  const int nNear=5;
-  const int nFar=3;
-  G4double xdetNear[]    = { 0.       ,  0.      ,    11.50,     0.         ,     25.84   };
-  G4double ydetNear[]    = { 0.       ,  0.      ,    -3.08,     0.         ,     78.42   };
-  G4double zdetNear[]    = {574.     ,1036.49   ,   1000.97,   1030.99     ,    745.25   };
-  fDetNameNear.clear();
-  fDetNameNear.push_back(std::string("LBNE"));
-//  fDetNameNear.push_back(std::string("Minos"));
-//  fDetNameNear.push_back(std::string("Nova"));
-//  fDetNameNear.push_back(std::string("Minerva"));
-//  fDetNameNear.push_back(std::string("MiniBooNE"));
-  G4double xdetFar[]     = { 0.       , 0.        , 11040.   };
-  G4double ydetFar[]     = { 0.       , 0.        , -4200.   };
-  G4double zdetFar[]     = { 1297000. , 735340.  , 810450.   };
-  fDetNameFar.clear();
-  fDetNameFar.push_back(std::string("LBNE"));
-//  fDetNameFar.push_back(std::string("Minos"));
-//  fDetNameFar.push_back(std::string("Nova"));
-  
-//  get(xdetNear[0], "FluxAreaX0near");
-//  get(ydetNear[0], "FluxAreaY0near");
-//  get(zdetNear[0], "FluxAreaZ0near");
-  
-//  get(xdetFar[0], "FluxAreaX0far");
-//  get(ydetFar[0], "FluxAreaY0far");
-//  get(zdetFar[0], "FluxAreaZ0far");
-   fXdet_near.clear();
-   fYdet_near.clear();
-   fZdet_near.clear();
-//   
-   fXdet_near.resize(nNear);
-   fYdet_near.resize(nNear);
-   fZdet_near.resize(nNear);
+void LBNEAnalysis::FillTrackingPlaneData(G4String trackVolName, const G4Step& step)
+{
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
 
-   for(G4int ii=0;ii<nNear;ii++){
-     fXdet_near[ii] = xdetNear[ii]*CLHEP::m;
-     fYdet_near[ii] = ydetNear[ii]*CLHEP::m;
-     fZdet_near[ii] = zdetNear[ii]*CLHEP::m;
-   }
-   //Far Detector
-   // Neutrino data at different points
-   // need neutrino parent info to be filled in fLBNEOutNtpData by this point
-   // 
-   fXdet_far.clear();
-   fYdet_far.clear();
-   fZdet_far.clear();
-   fXdet_far.resize(nFar);
-   fYdet_far.resize(nFar);
-   fZdet_far.resize(nFar);
-   
-  for(G4int ii=0;ii<nFar;ii++){
-    fXdet_far[ii] = xdetFar[ii]*CLHEP::m;
-    fYdet_far[ii] = ydetFar[ii]*CLHEP::m;
-    fZdet_far[ii] = zdetFar[ii]*CLHEP::m;
+  G4Track *track = step.GetTrack();
+     
+  fTrackVolData[trackVolName]->runID = pRunManager->GetCurrentRun()->GetRunID();
+  fTrackVolData[trackVolName]->eventID = G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();
+  fTrackVolData[trackVolName]->trackID = track->GetTrackID();
+  fTrackVolData[trackVolName]->pdg  = track->GetDefinition()->GetPDGEncoding();
+  fTrackVolData[trackVolName]->mass = track->GetDefinition()->GetPDGMass();
+  
+  G4StepPoint *point = step.GetPostStepPoint();
+  const G4ThreeVector pos = point->GetPosition();
+  const G4ThreeVector mom = point->GetMomentum();
+  const G4ThreeVector dir = point->GetMomentumDirection();
+  fTrackVolData[trackVolName]->E = point->GetTotalEnergy()/CLHEP::GeV;
+  fTrackVolData[trackVolName]->x  = pos.x()/CLHEP::cm;
+  fTrackVolData[trackVolName]->y  = pos.y()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->z  = pos.z()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->px = mom.x()/CLHEP::GeV;
+  fTrackVolData[trackVolName]->py = mom.y()/CLHEP::GeV;
+  fTrackVolData[trackVolName]->pz = mom.z()/CLHEP::GeV;
+  fTrackVolData[trackVolName]->dx = dir.x();
+  fTrackVolData[trackVolName]->dy = dir.y();
+  fTrackVolData[trackVolName]->dz = dir.z();
+  fTrackVolData[trackVolName]->pxpz = mom.x()/mom.z();
+  fTrackVolData[trackVolName]->pypz = mom.y()/mom.z();
+  
+  const G4ThreeVector prodpoint = track->GetVertexPosition();
+  const G4ThreeVector proddir   = track->GetVertexMomentumDirection();
+  fTrackVolData[trackVolName]->prodX = prodpoint.x()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->prodY = prodpoint.y()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->prodZ = prodpoint.z()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->prodDX = proddir.x();
+  fTrackVolData[trackVolName]->prodDY = proddir.y();
+  fTrackVolData[trackVolName]->prodDZ = proddir.z();
+  LBNETrackInformation* info = dynamic_cast<LBNETrackInformation*> (track->GetUserInformation());
+  if (info) {
+    fTrackVolData[trackVolName]->impWeight = info->GetNImpWt();
+    fTrackVolData[trackVolName]->edep = info->GetEdep(trackVolName)/CLHEP::GeV;
+    fTrackVolData[trackVolName]->dL   = info->GetPathLength(trackVolName)/CLHEP::cm;;
+    fTrackVolData[trackVolName]->dedx = fTrackVolData[trackVolName]->edep/fTrackVolData[trackVolName]->dL;
   }
-   
+  if(track->GetCreatorProcess()!=0){
+    G4String procName=track->GetCreatorProcess()->GetProcessName();
+    fTrackVolData[trackVolName]->processName = procName;
+    fTrackVolData[trackVolName]->processID   = fTrackVolData[trackVolName]->GetProcessID(procName);    
+  }
 
+  fTrackingTreeMap[trackVolName]->Fill();
 }
-
-
 
 // I tried to write the ntuples for the particles coming out of the target without implementing any target plane. However, because the LBNE target is made up of
 // small segments, the info of same particle is stored multiple times as it enters from one segment of the target to the another segment.

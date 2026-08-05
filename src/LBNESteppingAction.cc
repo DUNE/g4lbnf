@@ -82,6 +82,8 @@ LBNESteppingAction::LBNESteppingAction()
      (*fOutPtrsForMarsCmpApr2017[k]) << " evt trId pdg x y z px py pz ek " << std::endl;
    }
  }
+ 
+ fVolsDEDX.insert(pRunManager->GetVolsDEDX().begin(), pRunManager->GetVolsDEDX().end());
 }
 //----------------------------------------------------------------------
 LBNESteppingAction::~LBNESteppingAction()
@@ -238,13 +240,31 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       }
    }// end if (runUserAction->GetDoComputeEDepInArgonGas()) 
 
- 
+
+   //keep track of dE, dx for selected volumes (tracking planes, horn IC)
+   G4String volName=theStep->GetPreStepPoint()->GetTouchableHandle()->GetVolume()->GetLogicalVolume()->GetName();
+   if (fVolsDEDX.find(volName) != fVolsDEDX.end()) {
+     G4double edep  = theStep->GetTotalEnergyDeposit();
+     G4double dx    = theStep->GetStepLength();
+     G4Track* track = theStep->GetTrack();
+     auto* info = dynamic_cast<LBNETrackInformation*>(track->GetUserInformation());
+     if (info) 
+       info->AddStep(volName, edep, dx);
+   }
    
   //Sculpted absorber alcove tracking plane Tyler Reyhak
   if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
 
-  
-}// end function LBNESteppingAction::UserSteppingAction
+  //Fill tracking volume/plane ntuples
+  G4VPhysicalVolume* preVolume = theStep->GetPreStepPoint()->GetPhysicalVolume();
+  G4String preName = preVolume ? preVolume->GetName() : "OutOfWorld";
+  if (fGeomBoundary && preName.find("Tracking")!=std::string::npos) {
+    G4int pdg = abs(theStep->GetTrack()->GetDefinition()->GetPDGEncoding());
+    if (pdg == 12 || pdg == 14 || pdg == 16) return;//Don't save neutrino info
+    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+    analysis->FillTrackingPlaneData(preName, *theStep);
+  } 
+}
 
 
 //More PPFX stuff...yea!!! A. Bashyal

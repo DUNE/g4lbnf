@@ -24,8 +24,16 @@ public:
    }
    
    G4int nEvents;
+
+  const std::vector<G4String>& GetVolsDEDX() const {return fVolsDEDX;}
+  void InsertVolsDEDX(std::vector<G4String> volList) {
+    fVolsDEDX.insert(fVolsDEDX.end(),volList.begin(),volList.end());
+  }
+
    
 protected:
+  std::vector<G4String> fVolsDEDX;
+  
    bool fGeometryIntializedHere;
    bool fPhysicsInitializedHere;
    G4String fPhysicsListName; // such that we can write it onto the Dk2Nu Meta tree at a later point. 

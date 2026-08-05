@@ -1,9 +1,3 @@
-//----------------------------------------------------------------------
-// LBNETrackingAction.cc
-// $Id: LBNETrackingAction.cc,v 1.1.1.1.2.2 2013/10/28 12:06:50 lebrun Exp $
-//----------------------------------------------------------------------
-
-
 #include "G4TrackingManager.hh"
 #include "G4Track.hh"
 #include "G4Trajectory.hh"
@@ -20,7 +14,6 @@
 #include "LBNEEventAction.hh"
 #include "LBNEQuickPiToNu.hh"
 #include "LBNESteppingAction.hh"
-
 
 //--------------------------------------------------------------------------------------
 LBNETrackingAction::LBNETrackingAction()
@@ -70,7 +63,6 @@ void LBNETrackingAction::OpenHadronAtVertex() const { // Pseudo const..
 //--------------------------------------------------------------------------------------
 void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
 {
-
    const LBNESteppingAction* LBNEUStep=
     reinterpret_cast<const LBNESteppingAction*>(pRunManager->GetUserSteppingAction());
    LBNEUStep->ResetFlagParticleGotToHAFront();
@@ -90,19 +82,7 @@ void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
       
      }
    }
-//   const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(aTrack->GetUserInformation());
-//     std::cerr << " LBNETrackingAction::PreUserTrackingAction, track ID " << aTrack->GetTrackID() 
-//             << " Track Ptr " << (void *) aTrack   << " User info " << oldTrInfo << std::endl;
-//   if ((oldTrInfo != 0) && (oldTrInfo->GetPFFlag() == 1)) {
-//     std::cerr << " ............. skip, job done in LBNEPerfectFocusProcess " << std::endl;
-//     return;
-//   }
-   // 
-   //
-   // This was a track whose Pt has been set to zero, and redefine. No further information is needed. 
-   //
 
-//   G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
    if(fpTrackingManager->GetVerboseLevel() > 1)
    {
       G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
@@ -110,16 +90,10 @@ void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
       if(fpTrackingManager->GetVerboseLevel() > 2)
       {
 	 LBNETrackInformation* trackinfo=new LBNETrackInformation(); 
-	 trackinfo -> Print(aTrack);
+	 trackinfo -> Print();
 	 delete trackinfo;
       }
    }
-   // Debugging the infinite memory blowup.. 
-//   if (evtno == 32135) {
-//     std::cerr << " At track  " << aTrack->GetTrackID() << " At " << aTrack->GetPosition() 
-//               << " P " << aTrack->GetMomentumDirection() << " E " << aTrack->GetTotalEnergy() 
-//	       << " name " << aTrack->GetParticleDefinition()->GetParticleName() <<  std::endl;
-//   }
    
     const LBNESteppingAction *pStep = dynamic_cast<const LBNESteppingAction*>(pRunManager->GetUserSteppingAction());
     pStep->ResetNumSteps();
@@ -154,22 +128,11 @@ void LBNETrackingAction::PostUserTrackingAction(const G4Track* aTrack)
       if(fpTrackingManager->GetVerboseLevel() > 2)
       {
 	 LBNETrackInformation* trackinfo=new LBNETrackInformation(); 
-	 trackinfo -> Print(aTrack);
+	 trackinfo -> Print();
 	 delete trackinfo;
       }
    }
-// 
-// specific checks for impotance weight. 
-//
-//   if (std::abs(aTrack->GetParticleDefinition()->GetPDGEncoding()) == 211) { 
-//    G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
-//    LBNETrackInformation *trInfo = reinterpret_cast<LBNETrackInformation*> (aTrack->GetUserInformation());  
-//    if (trInfo != 0) std::cerr << "LBNETrackingAction::PostUserTrackingAction, Event " << evtno 
-//               << " Track ID " << aTrack->GetTrackID() << " Imp Weight " << trInfo->GetNImpWt() << std::endl;
-//    else  std::cerr << "LBNETrackingAction::PostUserTrackingAction, Event " << evtno 
-//               << " Track ID " << aTrack->GetTrackID() << " has no weight " << std::endl;       
-//    
-//   }
+
    LBNETrackingAction::SetPostLBNETrackInformation(aTrack);
 
 
@@ -180,10 +143,6 @@ void LBNETrackingAction::PostUserTrackingAction(const G4Track* aTrack)
 
 
 }
-
-
-
-
 
 //--------------------------------------------------------------------------------------
 //--------------------------------------------------------------------------------------
