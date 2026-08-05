@@ -1,17 +1,13 @@
-//
-// LBNERunManager.hh
-//
-
 #ifndef LBNERunManager_h
 #define LBNERunManager_h 1
 
 #include "G4RunManager.hh"
+
 #include "LBNERunAction.hh"
 #include "LBNEEventAction.hh"
 #include "LBNETrackingAction.hh"
 #include "LBNESteppingAction.hh"
 #include "LBNEStackingAction.hh"
-
 #include "LBNEPrimaryGeneratorAction.hh"
 
 class LBNERunManager : public G4RunManager
@@ -44,13 +40,13 @@ protected:
 //   LBNEPrimaryGeneratorAction * primaryGeneratorAction;
   
    G4String fMarsOrFlukaInputFileName;
-   G4String fAsciiOutputFileName;
-   G4String fNptOutputFileName;
+  //   G4String fAsciiOutputFileName;
+  //G4String fNptOutputFileName;
    G4String fDk2NuOutputFileName;
    G4String fDetectorLocationFileName;
    bool fUseFluka;
    bool fUseMars;
-   bool fCreateOutput;
+  //bool fCreateOutput;
    bool fCreateDk2NuOutput;
    bool fMinimizeDk2NuOutputKeepingFlux; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
    bool fMinimizeDk2NuOutputKeepingNu2Mu; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
@@ -73,7 +69,7 @@ protected:
    bool fRemoveFromDk2NuOutputIsSetForFlagbits;
    bool fRemoveFromDk2NuOutputIsSetForVint;
    bool fRemoveFromDk2NuOutputIsSetForVdbl;     //<< && ^^ 20191122 -Pierce Weatherly: Override the MinimizeDk2NuOutputIsSetForKeepingFlux & MinimizeDk2NuOutputIsSetForKeepingNu2Mu options
-   bool fCreateAsciiOutput;
+  // bool fCreateAsciiOutput;
    bool fCreateTrkPlaneOutput;
    bool fIncludeProtonBeamInPreTargetTracking; // PreTarget Tracking Plane info includes incident protons from beam --Pierce Weatherly 20210929
    bool fCreateTrkPlanePreTargetOutput; // PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 202109274
@@ -107,15 +103,15 @@ public:
    inline bool GetUseMarsInput() const {return  fUseMars;} 
    inline G4String GetNptInputFileName() const {return fMarsOrFlukaInputFileName;}
    
-   inline void SetOutputNtpFileName(G4String &aName) {fNptOutputFileName = aName;} 
-   inline G4String  GetOutputNtpFileName() const {return fNptOutputFileName;} 
+  //inline void SetOutputNtpFileName(G4String &aName) {fNptOutputFileName = aName;} 
+  //inline G4String  GetOutputNtpFileName() const {return fNptOutputFileName;} 
    inline void SetOutputDk2NuFileName(G4String &aName) {fDk2NuOutputFileName = aName;} 
    inline G4String  GetOutputDk2NuFileName() const {return fDk2NuOutputFileName;} 
-   inline void SetOutputASCIIFileName(G4String &aName) {fAsciiOutputFileName = aName;} 
-   inline G4String  GetOutputASCIIFileName() const {return fAsciiOutputFileName;} 
+  //inline void SetOutputASCIIFileName(G4String &aName) {fAsciiOutputFileName = aName;} 
+  //inline G4String  GetOutputASCIIFileName() const {return fAsciiOutputFileName;} 
    
-   inline bool GetCreateOutput() const { return fCreateOutput; }
-   inline void SetCreateOutput(bool t) { fCreateOutput = t;}
+  //inline bool GetCreateOutput() const { return fCreateOutput; }
+  //inline void SetCreateOutput(bool t) { fCreateOutput = t;}
    inline bool GetCreateDk2NuOutput() const { return fCreateDk2NuOutput; }
    inline void SetCreateDk2NuOutput(bool t) { fCreateDk2NuOutput = t;}
    inline bool GetMinimizeDk2NuOutputKeepingFlux() const { return fMinimizeDk2NuOutputKeepingFlux; } 	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
@@ -166,8 +162,8 @@ public:
    inline void SetRemoveFromDk2NuOutputIsSetForVdbl(bool t) { fRemoveFromDk2NuOutputIsSetForVdbl = t;}        //20191122 -Pierce Weatherly: For Overriding Options MinimizeDk2NuOutputIsSetForKeepingFlux/Nu2Mu
 
 
-   inline bool GetCreateASCIIOutput() const { return fCreateAsciiOutput; }
-   inline void SetCreateASCIIOutput(bool t) { fCreateAsciiOutput = t;}
+  //inline bool GetCreateASCIIOutput() const { return fCreateAsciiOutput; }
+  //inline void SetCreateASCIIOutput(bool t) { fCreateAsciiOutput = t;}
    inline bool GetCreateTrkPlaneOutput() const { return fCreateTrkPlaneOutput; }
    inline void SetCreateTrkPlaneOutput(bool t) { fCreateTrkPlaneOutput = t;}
    inline bool GetUseRealisticNearDetectorVolume() const { return fUseRealisticNearDetectorVolume; }

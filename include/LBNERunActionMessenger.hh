@@ -44,7 +44,6 @@ private:
    
    G4UIcmdWithAString*         PhysicsListName;
    G4UIcmdWithAString*         SimulationName;
-   G4UIcmdWithAString*         InputNtpTreeName;
    G4UIcmdWithAString*         InputNtpFileName;
    
    G4UIcmdWithAnInteger*       DebugLevel;
@@ -92,12 +91,9 @@ private:
    //
    G4UIdirectory*              LBNEOutputDir;
 
-   G4UIcmdWithAString*         setNuNtupleFile; 
    G4UIcmdWithAString*         setDk2NuNtupleFile; 
-   G4UIcmdWithAString*         setASCIIFile; 
    G4UIcmdWithAString*         setDetectorPositionsFile; 
 
-   G4UIcmdWithABool*           CreateOutput;
    G4UIcmdWithABool*           CreateDk2NuOutput;
    G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingFlux; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
    G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingNu2Mu; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
@@ -111,7 +107,7 @@ private:
    G4UIcmdWithABool*           RemoveFromDk2NuOutputFlagbits;
    G4UIcmdWithABool*           RemoveFromDk2NuOutputVint;
    G4UIcmdWithABool*           RemoveFromDk2NuOutputVdbl; //<< && ^^ are added options for overriding MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu  20191122 -Pierce Weatherly
-   G4UIcmdWithABool*           outputASCIIFile;
+
    G4UIcmdWithABool*           CreateTrkPlaneOutput;
    G4UIcmdWithABool*           CreateAlcoveTrackingOutput;
    G4UIcmdWithABool*           UseRealisticNearDetectorVolume;

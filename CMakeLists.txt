@@ -37,10 +37,9 @@ find_library(DK2NU_LIB
 
 #----------------------------------------------------------------------------
 # g4lbnfCint
-root_generate_dictionary(g4lbnfCint ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh ${PROJECT_SOURCE_DIR}/include/LBNEDataNtp_t.hh LINKDEF ${PROJECT_SOURCE_DIR}/Linkdef.h NOINSTALL)
+root_generate_dictionary(g4lbnfCint ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh LINKDEF ${PROJECT_SOURCE_DIR}/Linkdef.h NOINSTALL)
 add_library(g4lbnfDict SHARED g4lbnfCint.cxx
             ${PROJECT_SOURCE_DIR}/src/TrackPoint_t.cc 
-	    ${PROJECT_SOURCE_DIR}/src/LBNEDataNtp_t.cc
 	  )
 add_custom_command(TARGET g4lbnfDict POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE_DIR:g4lbnfDict>/libg4lbnfCint_rdict.pcm" "$<TARGET_FILE_DIR:g4lbnf>/")

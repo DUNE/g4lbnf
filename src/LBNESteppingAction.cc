@@ -1,7 +1,5 @@
 #include <string>
 
-#include "LBNESteppingAction.hh"
-
 #include "G4ProcessManager.hh"
 #include "G4SteppingManager.hh"
 #include "G4Track.hh"
@@ -17,6 +15,7 @@
 #include "G4FieldManager.hh"
 #include "G4TrackingManager.hh"
 
+#include "LBNESteppingAction.hh"
 #include "LBNETrackInformation.hh"
 #include "LBNETrajectory.hh"
 #include "LBNETrackInformation.hh"
@@ -696,9 +695,6 @@ void LBNESteppingAction::CheckInHornEndPlane(const G4Step * theStep)
             
       newtrajectory ->AppendStep(theStep);
 
-      LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->FillTrackingNtuple(*theTrack, newtrajectory);
-      
       delete newtrajectory;
    }
 
@@ -770,9 +766,6 @@ void LBNESteppingAction::CheckInTgtEndPlane(const G4Step * theStep)
             
       newtrajectory ->AppendStep(theStep);
 
-      LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->FillTrackingNtuple(*theTrack, newtrajectory);
-      
       delete newtrajectory;
    }
 
