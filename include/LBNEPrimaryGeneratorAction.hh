@@ -25,7 +25,6 @@ class LBNEPrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
 
   void GeneratePrimaries(G4Event* anEvent);
   void GenerateG4ProtonBeam(G4Event* anEvent);
-  void GenerateBeamFromInput(G4Event* anEvent);
   void GenerateFlukaPrimary(G4Event* anEvent);
   void Geantino(G4Event* anEvent);
 

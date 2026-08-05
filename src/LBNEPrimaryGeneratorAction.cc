@@ -21,7 +21,6 @@
 
 #include "LBNEPrimaryMessenger.hh"
 #include "LBNERunManager.hh"
-#include "LBNEParticleCode.hh"
 #include "LBNEAnalysis.hh"
 
 #include "TROOT.h"
@@ -383,12 +382,6 @@ void LBNEPrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
    }
    
    {
-/* 
-      if (fLBNEData->GetUseFlukaInput() || fLBNEData->GetUseMarsInput()) 
-      {
-	 LBNEPrimaryGeneratorAction::GenerateBeamFromInput(anEvent);
-      }
-*/      
       if (fUseGeantino || fUseMuonGeantino || fUseChargedGeantino) {
         LBNEPrimaryGeneratorAction::Geantino(anEvent);
       }
@@ -400,7 +393,6 @@ void LBNEPrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
       
    }   
    
-   //fCurrentPrimaryNo++;
    ++fCurrentPrimaryNo;
 }
 
@@ -596,93 +588,6 @@ void LBNEPrimaryGeneratorAction::Geantino(G4Event* anEvent)
     fParticleGun->GeneratePrimaryVertex(anEvent);
 }
 
-
-
-//---------------------------------------------------------------------------------------
-// 
-// Old interface... 
-// 
-void LBNEPrimaryGeneratorAction::GenerateBeamFromInput(G4Event* anEvent)
-{
-    /*
-     Fluka and Mars input variables:
-     FLUKA                           MARS                   
-     -----------------------------------------------------------------------------------------------
-     TYPE                            TYPE                                      - type of particle (see LBNEAnalysis::GetParticleName())
-     X, Y, Z                         X,Y,Z                                     - particle coordinates
-     PX, PY, PZ                      PX, PY, PZ                                - particle momentum
-     WEIGHT                          WEIGHT                                    - particle weight
-     GENER                           GENER                                     - particle generation
-     PROTVX, PROTVY, PROTVZ          PVTXX, PVTXY, PVTXZ                       - proton interaction vertex 
-     PROTX, PROTY, PROTZ             PROTX, PROTY, PROTZ                       - proton initial coordinates
-     PROTPX, PROTPY, PROTPZ          PROTPX, PROTPY, PROTPZ                    - proton initial momentum
-     MOMPX,MOMPY,MOMPZ               PPX, PPY, PPZ                             - ???
-     MOMTYPE                         PTYPE                                     - ???
-     */
-
-   G4Exception("LBNEPrimaryGeneratorAction::GenerateBeamFromInput", " ", 
-                FatalErrorInArgument, " Input Ntuple not yet supported ");
-      //
-    //Need to create a new Gun each time
-    //so Geant v4.9 doesn't complain
-    //about momentum not match KE
-    //
-     if(fParticleGun){ delete fParticleGun; fParticleGun = 0;}
-     fParticleGun = new G4ParticleGun(1);
-     fParticleGun->SetParticleEnergy(0.0*CLHEP::GeV);
-    
-    G4double x0,y0,z0,px,py,pz;
-    G4String particleName;
-    fInputTree->GetEntry(fCurrentPrimaryNo);
-
-    fProtonN = fInputTree->GetLeaf("event")->GetValue();
-    
-    x0 = fInputTree->GetLeaf("x")->GetValue()*CLHEP::cm;
-    y0 = fInputTree->GetLeaf("y")->GetValue()*CLHEP::cm;
-    z0 = fBeamOffsetZ; // fixed translation!!! Input file not yet supported anyways... 
-//    z0 = fInputTree->GetLeaf("z")->GetValue()*CLHEP::cm+fLBNEData->GetTargetZ0(0)+fLBNEData->GetExtraFlukaNumiTargetZShift();
-    //z0 = fInputTree->GetLeaf("z")->GetValue()*CLHEP::cm+fLBNEData->TargetZ0+fLBNEData->GetExtraFlukaNumiTargetZShift();
-    
-    px = fInputTree->GetLeaf("px")->GetValue()*CLHEP::GeV;
-    py = fInputTree->GetLeaf("py")->GetValue()*CLHEP::GeV;
-    pz = fInputTree->GetLeaf("pz")->GetValue()*CLHEP::GeV;
-    
-    fParticlePosition=G4ThreeVector(x0,y0,z0);
-    fParticleMomentum=G4ThreeVector(px,py,pz);
-    
-    fWeight = fInputTree->GetLeaf("weight")->GetValue();
-    fType = G4int(fInputTree->GetLeaf("type")->GetValue());
-    fTgen = G4int(fInputTree->GetLeaf("gener")->GetValue());
-    particleName=LBNEParticleCode::AsString(LBNEParticleCode::IntToEnum(fType));
-    fProtonOrigin   = G4ThreeVector(fInputTree->GetLeaf("protx")->GetValue()*CLHEP::cm,
-                                    fInputTree->GetLeaf("proty")->GetValue()*CLHEP::cm,
-                                    fInputTree->GetLeaf("protz")->GetValue()*CLHEP::cm);
-    fProtonMomentum = G4ThreeVector(fInputTree->GetLeaf("protpx")->GetValue()*CLHEP::cm,
-                                    fInputTree->GetLeaf("protpy")->GetValue()*CLHEP::cm,
-                                    fInputTree->GetLeaf("protpz")->GetValue()*CLHEP::cm);
-    
-/*
-    if (fLBNEData->GetUseMarsInput()){
-      fProtonIntVertex = G4ThreeVector(fInputTree->GetLeaf("pvtxx")->GetValue()*CLHEP::cm,
-                                       fInputTree->GetLeaf("pvtxy")->GetValue()*CLHEP::cm,
-                                       fInputTree->GetLeaf("pvtxz")->GetValue()*CLHEP::cm);
-    }
-    else if (fLBNEData->GetUseFlukaInput()){
-      fProtonIntVertex = G4ThreeVector(fInputTree->GetLeaf("protvx")->GetValue()*CLHEP::cm,
-                                       fInputTree->GetLeaf("protvy")->GetValue()*CLHEP::cm,
-                                       fInputTree->GetLeaf("protvz")->GetValue()*CLHEP::cm);
-    }
-*/    
-    G4ParticleTable* particleTable = G4ParticleTable::GetParticleTable();
-    fParticleGun->SetParticleDefinition(particleTable->FindParticle(particleName));
-    //G4double mass=particleTable->FindParticle(particleName)->GetPDGMass();
-    
-    //fParticleGun->SetParticleEnergy(sqrt(mass*CLHEP::mass+px*px+py*py+pz*pz)-mass);
-    fParticleGun->SetParticlePosition(G4ThreeVector(x0,y0,z0));
-    fParticleGun->SetParticleMomentum(G4ThreeVector(px,py,pz));
-    fParticleGun->GeneratePrimaryVertex(anEvent);
-
-}
 //
 // New Fluka interface 
 //
