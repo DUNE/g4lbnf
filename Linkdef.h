@@ -4,8 +4,9 @@
 #pragma link off all functions;
 
 #pragma link C++ namespace     LBNFTrackVolData;
+#pragma link C++ namespace     LBNFMuMonData;
 
 #pragma link C++ class LBNFTrackVolData+;
-
+#pragma link C++ class LBNFMuMonData+;
 
 #endif
