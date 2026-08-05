@@ -25,9 +25,7 @@ class LBNETrajectory;
 class LBNEPrimaryGeneratorAction;
 class LBNFTrackVolData;
 class LBNFMuMonData;
-typedef std::vector<G4String>vstring_t; //A. Bashyal for ppfx...
 
-const int kMaxP = 10000;
 const int HkMaxP = 100000000;
 
 class LBNEAnalysis
@@ -49,7 +47,6 @@ public:
   
    void FillTargetOutputData(const G4Step& aStep);
 
-   LBNETrajectory* GetParentTrajectory(G4int parentID);
    LBNETrajectory* GetTrajectory(G4int trackID);
 
    void CalcLocationWeights(const bsim::DkMeta* dkmeta, bsim::Dk2Nu* dk2nu, bool useRealisticNearDetectorVolume); 
@@ -93,9 +90,6 @@ private:
 
   G4double noProtons;
             
-   G4int nGenAbs = 3;
-   G4int nVolAbs = 4;
-   
    std::vector<G4double> fXdet_near;
    std::vector<G4double> fYdet_near;
    std::vector<G4double> fZdet_near;
@@ -108,17 +102,11 @@ private:
      std::vector<bsim::Traj>vec_traj; //A. Bashyal
    int tar_trackID=-1;
    int dk_trackID;
-   int nVintTot;
-   int nVdblTot;
    G4double dist_IC1[3];
    G4double dist_IC2[3];
    G4double dist_IC3[3];
    G4double dist_DPIP[3];
    G4double dist_DVOL[3];
-   vstring_t VolVdblName;
-   vstring_t VolAbsName;
-   vstring_t VolVintName;
-   vstring_t GenAbsName;
    bool doPPFx;
    std::ofstream fOutDBGDk2nu_; // Backdoor ASCII Ntuple to understand relative rates
                                 // Missing pion in the Revisited NuMI Small Tgt. 
