@@ -1,6 +1,5 @@
 #include "LBNEAnalysis.hh"
 #include "LBNERunManager.hh"
-#include "LBNEParticleCode.hh"
 #include "LBNETrackInformation.hh"
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNFDetectorConstruction.hh"
@@ -32,12 +31,14 @@ LBNEAnalysis* LBNEAnalysis::instance = 0;
 //------------------------------------------------------------------------------------
 LBNEAnalysis::LBNEAnalysis() :
     fDk2NuDetectorFileRead(false),
-    fTargetOutputTree(0),
     fOutFileDk2Nu(0),
     fOutTreeDk2Nu(0),
     fOutTreeDk2NuMeta(0),
     fDk2Nu(0),
-    fDkMeta(0)
+    fDkMeta(0),
+    fAlcoveTrackingTree(0),
+    fMuMonData(0),
+    fTargetOutputTree(0)
 {
   LOG_DEBUG << "LBNEAnalysis Constructor Called.";
 }
@@ -433,7 +434,7 @@ std::vector<G4VTrajectory*>& history)
 //     std::cerr << " NuMomentum, Pz  in CLHEP::GeV " << NuMomentum[2]/CLHEP::GeV << " in nuray " << 	myNu.pz << std::endl;      
      fDk2Nu->nuray.push_back(myNu);
      fDk2Nu->decay.norig=Norig; // Same convention as in G4LBNE old Ntuple, i..e, as above
-     fDk2Nu->decay.ndecay=NuParentTrack->GetDecayCode(); // See details in LBNESteppingAction::CheckDecay
+     fDk2Nu->decay.ndecay=NuParentTrack->GetTrackInformation().GetDecayCode(); // See details in LBNESteppingAction::CheckDecay
      fDk2Nu->decay.ntype=track.GetDefinition()->GetPDGEncoding();
   
      fDk2Nu->decay.vx = x/CLHEP::cm;
@@ -489,7 +490,6 @@ std::vector<G4VTrajectory*>& history)
     //So here  we write down the tgtexit ntuples for dk2nu. A. Bashyal 12/22/2015
     bsim::TgtExit tgt;
       int Tptype = 99;
-      //LBNEParticleCode::AsInt(LBNEParticleCode::StringToEnum(PParentTrack->GetParticleName()));
       
       //int ptrkid = PParentTrack->GetTrackID();
       G4ThreeVector TParticleMomentum = G4ThreeVector(-999999,-999999,-999999);
@@ -533,7 +533,7 @@ std::vector<G4VTrajectory*>& history)
       LBNETrajectory *tgtraj = dynamic_cast<LBNETrajectory*>(TempHistory.at(trackno));
       TParticleMomentum = tgtraj->GetMomentum(pointno)/CLHEP::GeV;
       TParticlePosition = tgtraj->GetPoint(pointno)->GetPosition()/CLHEP::cm;
-      Tptype = LBNEParticleCode::AsInt(LBNEParticleCode::StringToEnum(tgtraj->GetParticleName()));
+      Tptype = tgtraj->GetPDGEncoding();
       }
       tgt.tvx = TParticlePosition[0];
       tgt.tvy = TParticlePosition[1];
@@ -616,7 +616,7 @@ std::vector<G4VTrajectory*>& history)
        //particle before it produces the secondaries. I am assuming this is 
        //equilavent to the particle momentum before the particle decays into 
        //whatever it has to.
-       G4ThreeVector momatProd = t->GetParentMomentumAtThisProduction();
+       G4ThreeVector momatProd = t->GetTrackInformation().GetParentMomentumAtThisProduction();
        // fix the pprodp issue in the ancestory -Amit Bashyal 20211117
        if(momatProd[2]==0){
          if(t->GetMomentum(np-2)[2]>1e-100) momatProd = t->GetMomentum(np-2);

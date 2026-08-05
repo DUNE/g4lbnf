@@ -1,11 +1,10 @@
-// $Id: LBNEImpWeight.cc,v 1.1.1.1.2.1 2013/09/05 12:32:50 lebrun Exp $
-//g4numi
 #include "LBNERunManager.hh"
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNETrackInformation.hh"
 #include "LBNEImpWeight.hh"
 #include "LBNETrajectory.hh"
 #include "LBNEAnalysis.hh"
+#include "LBNFLogger.hh"
 
 //geant4
 #include "G4ParticleDefinition.hh"
@@ -24,7 +23,6 @@ LBNEImpWeight::~LBNEImpWeight()
 }
 G4double LBNEImpWeight::CalculateImpWeight(const G4Track *aTrack)
 {
-
   LBNERunManager* pRunManager = 
        dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
        
@@ -52,13 +50,11 @@ G4double LBNEImpWeight::CalculateImpWeight(const G4Track *aTrack)
       while (ii<G4int(vect->size())){  
 	tr=(*vect)[ii]; 
 	LBNETrajectory* tr1=dynamic_cast<LBNETrajectory*>(tr);  
-	if(tr1->GetTrackID()==aTrack->GetParentID()) impwt=tr1->GetNImpWt(); 
+	if(tr1->GetTrackID()==aTrack->GetParentID()) impwt=tr1->GetTrackInformation().GetNImpWt(); 
 	ii++; 
       }
-//      std::cerr << " LBNEImpWeight::CalculateImpWeight, ancestor weight for track ID " 
-//               << aTrack->GetTrackID() << " is " << impwt << std::endl;
     } else {
-      G4cout <<"LBNEImpWeight::Not a primary and no particle info"<<G4endl;
+      LOG_WARN<<"LBNEImpWeight::Not a primary and no particle info";
     }
     //Check if particle is neutrino
     if (particleType==G4NeutrinoE::NeutrinoEDefinition()||  
@@ -98,19 +94,11 @@ G4double LBNEImpWeight::CalculateImpWeight(const G4Track *aTrack)
     else if (particleType==G4AntiProton::AntiProtonDefinition())       psave = wHad;
     else if (particleType==G4KaonZeroShort::KaonZeroShortDefinition()) psave = wHad;
     else    	                                                       psave = wHad;
-    
-    if (psave > 1. || impwt/psave>100.) psave = 1.0;
+
     //don't let the weight be bigger than 100
-   
-   
-    if (G4UniformRand()<psave) {  //G4UniformRand() returns random number between 0 and 1
-//      std::cerr << " LBNEImpWeight::CalculateImpWeight, final weight for track ID " 
-//               << aTrack->GetTrackID() << " is " << impwt*1.0/psave << 
-//	       " Track P " << aTrack->GetMomentum() << " E " << totE << " psave " << psave << " parent weight " << impwt <<  std::endl;
-      return impwt*1.0/psave;
-    } else {
-      return 0.;
-    }
+    if (psave > 1. || impwt/psave>100.) psave = 1.0;
+    
+    return G4UniformRand()<psave ? impwt*1.0/psave : 0;
   }
 }  
 

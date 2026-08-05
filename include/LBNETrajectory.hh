@@ -48,7 +48,6 @@ public:
   void          AppendStep(const G4Step* aStep)                  override;
   void          MergeTrajectory(G4VTrajectory* secondTrajectory) override;
   
-  G4int GetDecayCode() const { return fTrackInformation.GetDecayCode();}
   G4double GetMass() const { return fParticleMass; }
   G4String GetMaterialName(G4int i)const {return (*fMaterialName)[i];}
   G4String GetMaterialName1rst() const { return fMaterialName1rst; }
@@ -57,10 +56,6 @@ public:
   G4int GetMaterialNumberLast() const {return fMaterialNumberLast;}
   void SetMaterialNumberLast(G4double matNum) {fMaterialNumberLast = matNum;}  
   G4ThreeVector GetMomentum(G4int i) const { return (*fMomentumRecord)[i]; }
-  G4double GetNImpWt() const {return fTrackInformation.GetNImpWt();}
-  const G4ThreeVector GetParentMomentumAtThisProduction() const {
-    return fTrackInformation.GetParentMomentumAtThisProduction();
-  }
   G4int GetPDGNucleus() const { return fPDGNucleus; }
   G4VTrajectoryPoint* GetPoint(G4int i) const { return (*fPositionRecord)[i]; }
   G4ThreeVector GetPolarization() const { return fPolarization;}
@@ -68,7 +63,6 @@ public:
   void Print() const;
   G4String GetProcessName() const { return fProcessName; }
   G4double GetStepLength(G4int i) const {return (*fStepLength)[i];}
-  G4int GetTgen() const { return fTrackInformation.GetTgen();}
   G4double GetTimeStart() const {return fTimeStart;}
   LBNETrackInformation GetTrackInformation() {return fTrackInformation;};
   const G4ThreeVector& GetVertexPosition() const { return fVertexPosition; }
