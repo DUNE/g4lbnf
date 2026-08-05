@@ -1,31 +1,27 @@
-//
-// LBNEAnalysis.hh
-//
-// Modified Jul 2005 by A. MArino to make data_t and hadmmtuple_t classes
-
 #ifndef LBNEANALYSIS_HH
 #define LBNEANALYSIS_HH
+
 #include <fstream>
+#include <map>
+
+//G4
 #include "globals.hh"
+#include "G4ios.hh"
+#include "G4TrajectoryContainer.hh"
 #include "G4Trajectory.hh"
 #include "G4TrajectoryPoint.hh"
-#include "dk2nu/tree/dk2nu.h"
-#include "dk2nu/tree/dkmeta.h"
+
 //root
 #include "TSystem.h"
 
-//G4
-#include "G4ios.hh"
-#include "G4TrajectoryContainer.hh"
-
-#include <map>
+#include "dk2nu/tree/dk2nu.h"
+#include "dk2nu/tree/dkmeta.h"
 
 class G4ParticleDefinition;
 class G4Step;
 class TFile;
 class TTree;
 class G4Track;
-class LBNEDataNtp_t;
 class LBNEPrimaryGeneratorAction;
 typedef std::vector<G4String>vstring_t; //A. Bashyal for ppfx...
 
@@ -39,15 +35,9 @@ public:
    LBNEAnalysis();
    ~LBNEAnalysis();
    
-   //void book();
-   //void finish();
-   G4bool CreateOutput();
    G4bool CreateDk2NuOutput();
-   void CloseOutput();
    void CloseDk2NuOutput();
    void FillNeutrinoNtuple(const G4Track& track,const std::vector<G4VTrajectory*>& nuHistory);
-   void FillTrackingNtuple(const G4Track& track, LBNETrajectory* currTrajectory);
-   void TrackThroughGeometry(const LBNETrajectory* TrackTrajectory);      
    void fillDkMeta(); // From runAction, with input from PrimaryGenerator Action
 
 
@@ -70,14 +60,8 @@ public:
    
    void ResetEvent();  //---needed for tracking planes
    void FillEvent();
-   void SetCount(G4int count);
-   G4int GetCount();
-   void SetEntry(G4int entry);
-   G4int GetEntry();
-   G4double GetDistanceInVolume(LBNETrajectory* wanted_traj,G4String wanted_vol); //For ppfx ...A. Bashyal
-   
-private:
 
+   G4double GetDistanceInVolume(LBNETrajectory* wanted_traj,G4String wanted_vol); //For ppfx ...A. Bashyal
    
 private:
    static LBNEAnalysis* instance;
@@ -356,20 +340,6 @@ private:
    TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
    TTree* fAlcoveTrackingTree; 
 
-// What it should be..    
- //  std::string nuNtupleFileName;
-   char nuNtupleFileName[1024];
-   char nuNtupleFileNameDK2Nu[1024]; // New file to support standard complete 
-   //
-   //need this or get a seg fault don't know why
-   //
-   std::map<int, int> code;
-   //
-   
-   TFile* fOutFile;
-   TTree* fOutTree;
-
-   TFile* nuNtuple;
 
    TFile* fOutFileDk2Nu; // The new (dk2nu, r487) NTuple file 
    TTree* fOutTreeDk2Nu;
@@ -381,13 +351,6 @@ private:
    bsim::Dk2Nu*  fDk2Nu;
    bsim::DkMeta*  fDkMeta;
             
-   LBNEDataNtp_t *fLBNEOutNtpData; // Not used for Dk2Nu, we rely solely on G4Trajectory and G4TrajectoryPt
-   LBNEDataNtp_t *fTrackingPlaneData; // not used?
-
-   
-   
-   G4int fcount;
-   G4int fentry;
    G4int nGenAbs = 3;
    G4int nVolAbs = 4;
    

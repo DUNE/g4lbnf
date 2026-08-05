@@ -1,32 +1,29 @@
-//
-// LBNERunAction.cc
-//
 #include <unistd.h>
 #include <stdlib.h>
 #include <ios>
 #include <iostream>
 #include <fstream>
 #include <string>
+#include "Randomize.hh"
 
 #include "G4Run.hh"
 #include "G4UImanager.hh"
 #include "G4VVisManager.hh"
+#include "G4ProcessTable.hh"
+#include "G4ExceptionSeverity.hh"
+#include "G4TransportationManager.hh"
+#include "G4FieldManager.hh"
+#include "G4LogicalVolumeStore.hh"
+
 #include "LBNERunAction.hh"
 #include "LBNERunActionMessenger.hh"
 #include "LBNEAnalysis.hh"
 #include "LBNETrajectory.hh"
-#include "Randomize.hh"
 #include "LBNERunManager.hh"
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNESteppingAction.hh"
-#include "G4ProcessTable.hh"
-#include "G4ExceptionSeverity.hh"
 #include "LBNEQuickPiToNu.hh"
 #include "LBNFDeDxMap.hh"
-
-#include "G4TransportationManager.hh"
-#include "G4FieldManager.hh"
-#include "G4LogicalVolumeStore.hh"
 
 //------------------------------------------------------------------------------
 LBNERunAction::LBNERunAction():
@@ -160,15 +157,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
    //If still ok to run open output file
    //
 
-   LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-   if(theRunManager -> GetCreateOutput()) 
-      if(!(analysis->CreateOutput())) {
-            std::ostringstream mStrStr;
-	    mStrStr << "PROBLEM: FAILED TO OPEN OUTPUT NTUPLE. Fatal " << std::endl;
-            G4String mStr(mStrStr.str());
-            G4Exception("LBNERunAction::BeginOfRunAction", " ", RunMustBeAborted, mStr.c_str()); 
-      } 
-    
+   LBNEAnalysis* analysis=LBNEAnalysis::getInstance();    
     if(theRunManager -> GetCreateDk2NuOutput()) { 
       if(!(analysis->CreateDk2NuOutput())) {
             std::ostringstream mStrStr;
@@ -180,6 +169,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
    }
       
    std::cout << std::endl;
+   /*
    const bool doLBNEQuickPiToNu = false; // default should be false!.  It will slow down execution otherise. 
    if (doLBNEQuickPiToNu) {
       LBNEQuickPiToNuVect::Instance()->YesDoThis();
@@ -192,7 +182,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
       std::cerr << " QuickPitoNu file name " << fName << std::endl;
       LBNEQuickPiToNuVect::Instance()->open(fName);
    }                                     // if usefull 
-
+   */
    if (fDoComputeEDepInHorns) {
       std::string aNameHH("HornAConceptDesignJan2017");
       fG4MARSDeDxMap = new LBNFDeDxMap(aNameHH);
@@ -251,12 +241,6 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
       primaryGeneratorAction->CloseNtuple();
    }
    
-   if(theRunManager -> GetCreateOutput()) 
-   {
-      std::cout << spaces << "Closing Output File... " << std::endl;
-      LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->CloseOutput();
-   }
    if(theRunManager -> GetCreateDk2NuOutput()) 
    {
       std::cout << spaces << "Closing Dk2Nu Output File... " << std::endl;

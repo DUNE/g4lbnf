@@ -1,9 +1,6 @@
-//----------------------------------------------------------------------
-// $Id
-//----------------------------------------------------------------------
+#include "Randomize.hh"
 
-#include "LBNERunActionMessenger.hh"
-#include "LBNERunAction.hh"
+#include "globals.hh"
 #include "G4UIdirectory.hh"
 #include "G4UIcmdWithAnInteger.hh"
 #include "G4UIcmdWithADoubleAndUnit.hh"
@@ -12,9 +9,10 @@
 #include "G4UIcmdWithABool.hh"
 #include "G4UIcmdWithoutParameter.hh"
 #include "G4ios.hh"
-#include "globals.hh"
-#include "Randomize.hh"
+
 #include "LBNERunManager.hh"
+#include "LBNERunActionMessenger.hh"
+#include "LBNERunAction.hh"
 
 LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   :runAction (RA)
@@ -124,11 +122,6 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   SimulationName->SetParameterName("Simulation",true);
   SimulationName->AvailableForStates(G4State_PreInit,G4State_Idle);
 
-  InputNtpTreeName = new G4UIcmdWithAString("/LBNE/run/InputNtpTreeName",this);
-  InputNtpTreeName->SetGuidance("Set the name of the ROOT Tree in the Input Ntuple");
-  InputNtpTreeName->SetParameterName("InputNtpTreeName",true);
-  InputNtpTreeName->AvailableForStates(G4State_PreInit,G4State_Idle);
-
   InputNtpFileName = new G4UIcmdWithAString("/LBNE/run/InputNtpFileName",this);
   InputNtpFileName->SetGuidance("set input (fluka/mars) ntuple file name");
   InputNtpFileName->SetParameterName("extNtupleFileName",true);
@@ -211,24 +204,6 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   LBNEOutputDir = new G4UIdirectory("/LBNE/output/");
   LBNEOutputDir->SetGuidance("LBNE output management");
 
-  setNuNtupleFile = new G4UIcmdWithAString("/LBNE/output/OutputNtpFileName",this);
-  setNuNtupleFile->SetGuidance("set output ntuple file name");
-  setNuNtupleFile->SetParameterName("fileName",true);
-  setNuNtupleFile->SetDefaultValue (G4String(""));
-  setNuNtupleFile->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-  setASCIIFile = new G4UIcmdWithAString("/LBNE/output/setASCIIFile",this);
-  setASCIIFile->SetGuidance("set ASCII file name");
-  setASCIIFile->SetParameterName("fileName",true);
-  setASCIIFile->SetDefaultValue (G4String(""));
-  setASCIIFile->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-  CreateOutput = new G4UIcmdWithABool("/LBNE/output/CreateOutput",this);
-  CreateOutput->SetGuidance("Create Output Ntuple (true/false)");
-  CreateOutput->SetParameterName("CreateOutput",true);
-  CreateOutput->SetDefaultValue(false);
-  CreateOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
-
   CreateDk2NuOutput = new G4UIcmdWithABool("/LBNE/output/CreateDk2NuOutput",this);
   CreateDk2NuOutput->SetGuidance("Create Output Ntuple, full Ancestry list based on Dk2nu package (true/false)");
   CreateDk2NuOutput->SetParameterName("CreateDk2NuOutput",true);
@@ -240,8 +215,6 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   setDk2NuNtupleFile->SetParameterName("fileNameDk2Nu",true);
   setDk2NuNtupleFile->SetDefaultValue (G4String(""));
   setDk2NuNtupleFile->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-
 
   //Dk2Nu Output Options
 
@@ -369,12 +342,6 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
 
   //end Dk2Nu
 
-  outputASCIIFile = new G4UIcmdWithABool("/LBNE/output/outputASCIIFile",this);
-  outputASCIIFile->SetGuidance("output ASCII file (true/false)");
-  outputASCIIFile->SetParameterName("outputASCIIFile",true);
-  outputASCIIFile->SetDefaultValue (false);
-  outputASCIIFile->AvailableForStates(G4State_PreInit,G4State_Idle);
-
   //----tracking planes
   CreateTrkPlaneOutput = new G4UIcmdWithABool("/LBNE/output/CreateTrkPlaneOutput",this);
   CreateTrkPlaneOutput->SetGuidance("Create Tracking Plane Output, stores particles passing through test plane (true/false)");
@@ -474,7 +441,6 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         showRndmCmd;
    delete         setRndmSeedCmd;
    
-   
    delete         LBNERunDir;
    delete         PhysicsListName;
    delete         TrackingPlanePreTargetOutput;		// 20210927 --Pierce Weatherly PreTarget Tracking Plane for backscatter & Be Wires
@@ -488,7 +454,6 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         SetSelectionByImportanceWeight;
 
    delete         SimulationName;
-   delete         InputNtpTreeName;
    delete         InputNtpFileName;
    delete         DebugLevel;
    delete         setNEvents;   
@@ -502,7 +467,6 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         KillTracking;
 
    delete         LBNEOutputDir;
-   delete         setNuNtupleFile;
    delete         setDk2NuNtupleFile;
    delete 	  MinimizeDk2NuOutputKeepingFlux;  	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
    delete 	  MinimizeDk2NuOutputKeepingNu2Mu;	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
@@ -516,10 +480,7 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete 	  RemoveFromDk2NuOutputFlagbits;
    delete 	  RemoveFromDk2NuOutputVint;
    delete 	  RemoveFromDk2NuOutputVdbl;	//20191120 -Pierce Weatherly: Added as override options for MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   delete         setASCIIFile;
-   delete         CreateOutput;
    delete         CreateDk2NuOutput;
-   delete         outputASCIIFile;
    delete         setDetectorPositionsFile;
    delete         CreateTrkPlaneOutput;
    delete         UseRealisticNearDetectorVolume;
@@ -634,14 +595,7 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
        traAct->SetDoImportanceWeightSelection(SetSelectionByImportanceWeight->GetNewBoolValue(newValues));
    
    }
-   if (command == InputNtpTreeName)
-   {
-      std::ostringstream mStrStr;
-      mStrStr << " Input NptTreeName not yet supported, Fatal ";
-      G4String mStr(mStrStr.str());
-      G4Exception("LBNERunActionMessenger::SetNewValue", " ", FatalErrorInArgument, mStr.c_str()); 
-//      LBNEData->SetInputNtpTreeName(newValues);
-   }
+  
    if (command == InputNtpFileName)
    {
       runManager->SetNptInputFileName(newValues);
@@ -707,23 +661,6 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    //
    //LBNE/output
    //
-   if (command == setNuNtupleFile)
-   {
-      runManager->SetOutputNtpFileName(newValues);
-   }
-   if (command == setASCIIFile)
-   {
-      runManager->SetOutputASCIIFileName(newValues);
-   }
-
-   if (command == CreateOutput)
-   {
-      runManager->SetCreateOutput(CreateOutput->GetNewBoolValue(newValues));
-   }
-   if (command == outputASCIIFile)
-   {
-      runManager->SetCreateASCIIOutput(outputASCIIFile->GetNewBoolValue(newValues));
-   }
 
    //dk2nu
 

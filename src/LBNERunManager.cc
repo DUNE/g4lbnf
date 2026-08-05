@@ -1,7 +1,3 @@
-#include "LBNERunManager.hh"
-#include "TStopwatch.h"
-#include "TTime.h"
-#include "LBNEPrimaryGeneratorAction.hh"
 #include "G4GeometryManager.hh"
 #include "G4StateManager.hh" 
 #include "G4UImanager.hh"
@@ -13,16 +9,21 @@
 #include "G4KL3DecayChannel.hh"
 #include "G4StepLimiter.hh"
 #include "G4ParticleTable.hh"
-
 #include "G4ProcessManager.hh"
 #include "G4ParticleDefinition.hh"
 #include "G4VEnergyLossProcess.hh"
 #include "G4VModularPhysicsList.hh"
 #include "G4PhysListFactory.hh"
+
+#include "LBNERunManager.hh"
+#include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNEPerfectFocusProcess.hh"
 #include "LBNEMultipleMuonDecayProcess.hh"
 #include "LBNFTargetZBinProcess.hh"
 #include "LBNFParameterRegistry.hh"
+
+#include "TStopwatch.h"
+#include "TTime.h"
 
 //------------------------------------------------------------------------------------
 LBNERunManager::LBNERunManager():
@@ -36,13 +37,10 @@ fLBNEStackingAction(0),
 fLBNETrackingAction(0),
 fLBNERunAction(0),
 fMarsOrFlukaInputFileName(""),
-fAsciiOutputFileName(""),
-fNptOutputFileName(""),
 fDk2NuOutputFileName(""),
 fDetectorLocationFileName("?"),
 fUseFluka(false),
 fUseMars(false),
-fCreateOutput(false),
 fCreateDk2NuOutput(true),
 fMinimizeDk2NuOutputKeepingFlux(false),	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
 fMinimizeDk2NuOutputKeepingNu2Mu(false), //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
@@ -65,7 +63,6 @@ fRemoveFromDk2NuOutputIsSetForTraj(false),
 fRemoveFromDk2NuOutputIsSetForFlagbits(false),
 fRemoveFromDk2NuOutputIsSetForVint(false),
 fRemoveFromDk2NuOutputIsSetForVdbl(false),      //<< && ^^ 20191122 -Pierce Weatherly: Override OutputIsSetFor Options MinimizeDk2NuOutputIsSetForKeepingFlux && MinimizeDk2NuOutputIsSetForKeepingNu2Mu
-fCreateAsciiOutput(false),
 fCreateTrkPlaneOutput(false),
 fCreateTrkPlanePreTargetOutput(false), //Amit Bashyal To turn on and off the Horn 1 output
 fCreateTrkPlaneH1Output(false), //Amit Bashyal To turn on and off the Horn 1 output
