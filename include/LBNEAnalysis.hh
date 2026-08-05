@@ -23,6 +23,7 @@ class TTree;
 class G4Track;
 class LBNETrajectory;
 class LBNEPrimaryGeneratorAction;
+class LBNFTrackVolData;
 typedef std::vector<G4String>vstring_t; //A. Bashyal for ppfx...
 
 const int kMaxP = 10000;
@@ -43,7 +44,8 @@ public:
    void fillDkMeta(); // From runAction, with input from PrimaryGenerator Action
 
    void FillAlcoveTrackingPlaneData(const G4Step& aStep);
-
+   void FillTrackingPlaneData(G4String trackVolName, const G4Step& aStep);
+  
    void FillTargetOutputData(const G4Step& aStep);
 
    LBNETrajectory* GetParentTrajectory(G4int parentID);
@@ -59,7 +61,20 @@ private:
    static LBNEAnalysis* instance;
   
    bool fDk2NuDetectorFileRead; 
-   
+
+   TFile* fOutFileDk2Nu; // The new (dk2nu, r487) NTuple file
+
+   TTree* fOutTreeDk2Nu;
+   TTree* fOutTreeDk2NuMeta;   
+   bsim::Dk2Nu*  fDk2Nu;
+   bsim::DkMeta*  fDkMeta;
+
+   std::map<G4String, TTree* > fTrackingTreeMap;
+   std::map<G4String, LBNFTrackVolData*> fTrackVolData;
+
+   TTree* fAlcoveTrackingTree; 
+
+   TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
    //Variables to Study the Particles coming out of Target Amit Bashyal  
    int fTTrackID;
    int fTParentID;
@@ -119,17 +134,6 @@ private:
    double fMuParPZ[kMaxP][3] = {0};
    int fMuIsExtra[kMaxP][3] = {0}; // Chinmay Murthy 20250715
 
-   TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
-   TTree* fAlcoveTrackingTree; 
-
-
-   TFile* fOutFileDk2Nu; // The new (dk2nu, r487) NTuple file 
-   TTree* fOutTreeDk2Nu;
-   TTree* fOutTreeDk2NuMeta;
-
-   
-   bsim::Dk2Nu*  fDk2Nu;
-   bsim::DkMeta*  fDkMeta;
             
    G4int nGenAbs = 3;
    G4int nVolAbs = 4;
@@ -163,9 +167,6 @@ private:
    int numEntFillNTu_;
    int numEntFillNTuPzR_;
    int numEntFillNTuDk2nuPzR_;
-   
-   
-   void setDetectorPositions(); // Obsollete if read from Dk2Nu file, as per Robert (Robert, not Rob), Hatcher, Sept 2014. 
 
 };
 #endif 

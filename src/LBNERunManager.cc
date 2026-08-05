@@ -1,3 +1,12 @@
+#include "LBNERunManager.hh"
+#include "LBNFDetectorConstruction.hh"
+#include "LBNEPrimaryGeneratorAction.hh"
+#include "LBNEPerfectFocusProcess.hh"
+#include "LBNEMultipleMuonDecayProcess.hh"
+#include "LBNFTargetZBinProcess.hh"
+#include "LBNFParameterRegistry.hh"
+#include "LBNFLogger.hh"
+
 #include "G4GeometryManager.hh"
 #include "G4StateManager.hh" 
 #include "G4UImanager.hh"
@@ -14,13 +23,6 @@
 #include "G4VEnergyLossProcess.hh"
 #include "G4VModularPhysicsList.hh"
 #include "G4PhysListFactory.hh"
-
-#include "LBNERunManager.hh"
-#include "LBNEPrimaryGeneratorAction.hh"
-#include "LBNEPerfectFocusProcess.hh"
-#include "LBNEMultipleMuonDecayProcess.hh"
-#include "LBNFTargetZBinProcess.hh"
-#include "LBNFParameterRegistry.hh"
 
 #include "TStopwatch.h"
 #include "TTime.h"
@@ -96,6 +98,16 @@ void LBNERunManager::InitializeGeometry() {
       G4RunManager::InitializeGeometry();
       std::cout << " ... Geometry has been closed. keep going...  " << std::endl;
       std::cout << " Geant4 is at stage " << G4StateManager::GetStateManager()->GetCurrentState() << std::endl;
+
+      // compile list of volumes for which we want to keep dEdx data
+      // add all tracking volumes in addition to those already inserted
+      std::vector<ComponentSpec> components=dynamic_cast<const LBNFDetectorConstruction*>(GetUserDetectorConstruction())->GetComponentSpecs();
+      for ( auto spec : components) {
+        if (spec.typeName=="TrackingVolume") {
+          fVolsDEDX.push_back(spec.instanceName);
+        }
+      }
+
       fGeometryIntializedHere = true;
 }
 

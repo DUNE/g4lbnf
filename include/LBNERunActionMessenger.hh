@@ -26,38 +26,27 @@ private:
 
    LBNERunAction*              runAction;
    //
-   //NuMI/rndm
+   // /LBNF/rndm
    //
    G4UIdirectory*              RndmDir;
-
    G4UIcmdWithAString*         readRndmCmd;  
-   
    G4UIcmdWithoutParameter*    showRndmCmd;
-   
    G4UIcmdWithAnInteger*       setRndmSeedCmd;
-   //
 
    //
-   //NuMI/run
+   // /LBNF/run
    //
    G4UIdirectory*              LBNERunDir;
-   
    G4UIcmdWithAString*         PhysicsListName;
-   G4UIcmdWithAString*         SimulationName;
    G4UIcmdWithAString*         InputNtpFileName;
    
-   G4UIcmdWithAnInteger*       DebugLevel;
    G4UIcmdWithAnInteger*       setNEvents;   
    G4UIcmdWithAnInteger*       setRunID;
    
-   G4UIcmdWithADoubleAndUnit*  FlukaNumiTgtShiftCmd; 
    G4UIcmdWithADoubleAndUnit*  KillTrackingThreshold;
-   G4UIcmdWithADoubleAndUnit*  setStepLimit;
 
-   G4UIcmdWithABool*           useNImpWeight;
    G4UIcmdWithABool*           useFlukaInput;
    G4UIcmdWithABool*           useMarsInput;
-   G4UIcmdWithABool*           KillTracking;
    G4UIcmdWithABool*           GenerateOutputNTuple;
    G4UIcmdWithABool*           DoComputeEDepInGraphite;
    G4UIcmdWithABool*           DoComputeEDepInArgonGasHorns;
@@ -75,16 +64,12 @@ private:
    G4UIcmdWithABool*           SetSelectionByImportanceWeight;
    
    //
-
-
-   //
-   //NuMI/output/
+   // /LBNF/output/
    //
    G4UIdirectory*              LBNEOutputDir;
 
    G4UIcmdWithAString*         setDk2NuNtupleFile; 
    G4UIcmdWithAString*         setDetectorPositionsFile; 
-
    G4UIcmdWithABool*           CreateDk2NuOutput;
    G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingFlux; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
    G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingNu2Mu; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
@@ -98,21 +83,8 @@ private:
    G4UIcmdWithABool*           RemoveFromDk2NuOutputFlagbits;
    G4UIcmdWithABool*           RemoveFromDk2NuOutputVint;
    G4UIcmdWithABool*           RemoveFromDk2NuOutputVdbl; //<< && ^^ are added options for overriding MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu  20191122 -Pierce Weatherly
-
-   G4UIcmdWithABool*           CreateTrkPlaneOutput;
    G4UIcmdWithABool*           CreateAlcoveTrackingOutput;
    G4UIcmdWithABool*           UseRealisticNearDetectorVolume;
-   G4UIcmdWithABool*           CreateTrkPlanePreTargetOutput;		//20210927 -Pierce Weatherly	PreTarget for backscattering/BeWires
-   G4UIcmdWithABool*           CreateTrkPlaneH1Output;
-   G4UIcmdWithABool*           CreateTrkPlaneH2Output;
-   G4UIcmdWithABool*           CreateTrkPlaneH3Output;
-   G4UIcmdWithABool*           CreateTrkPlaneDPOutput;
-   G4UIcmdWithABool*           CreateTrkPlaneHaDeSOutput;		// 20210803 -Pierce Weatherly	Hadron Monitor
-
-   //
-
-   
-      
 };
 
 #endif
