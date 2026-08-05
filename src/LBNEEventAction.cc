@@ -1,8 +1,3 @@
-//
-//LBNEEventAction.cc
-//
-
-//C++
 #include <string>
 #include <stdlib.h>
 
@@ -10,6 +5,7 @@
 #include "LBNERunManager.hh"
 #include "LBNEAnalysis.hh"
 #include "LBNETrajectory.hh"
+#include "LBNEQuickPiToNu.hh"
 
 #include "G4RunManager.hh"
 #include "G4Run.hh"
@@ -19,7 +15,7 @@
 #include "G4TrajectoryContainer.hh"
 #include "G4Trajectory.hh"
 #include "G4ios.hh"
-#include "LBNEQuickPiToNu.hh"
+
 
 //------------------------------------------------------------------------------------- 
 LBNEEventAction::LBNEEventAction()
@@ -61,29 +57,9 @@ void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
        stepAction->ResetEnergyDepInArgonGas();
 //       std::cerr << " Ready to tally energy deposition in the graphite ... " << std::endl;
    }
-   // This code does not work.. Need to be studied.. 
-//   if (evt->GetEventID() == -2222) {
-//    
-//     CLHEP::HepRandom::restoreEngineStatus("./rndm/beginRun_103Evt_32135.rndm");
-//     std::cerr << " Reloaded random from 103Evt_32135 " << std::endl;
-//   }
-// 
-//   if (evt->GetEventID() > 32130) {
-//     const G4Run* theRun = pRunManager->GetCurrentRun();
-//     std::ostringstream fOutRndmStrStr; 
-//     fOutRndmStrStr << "./rndm/beginRun_" << theRun->GetRunID() << "Evt_" << evt->GetEventID() << ".rndm";
-//     std::string fOutRndmStr(fOutRndmStrStr.str());
-//     CLHEP::HepRandom::saveEngineStatus(fOutRndmStr.c_str());
-     // delete the previous previous file 
-//     std::ostringstream fOutRndmPStrStr; 
-//     fOutRndmPStrStr << "rm -f ./rndm/beginRun_" << theRun->GetRunID() << "Evt_" << evt->GetEventID()-2 << ".rndm";
-//     std::string fOutRndmPStr(fOutRndmPStrStr.str());
-//     system(fOutRndmPStr.c_str());
-     // Also get the seeds May this what we have to save... 
-//     std::cerr << " The seed is now " << CLHEP::HepRandom::getTheSeed() << std::endl;
-//   }
 
-  if (pRunManager->GetCreateTrkPlaneOutput()||pRunManager->GetCreateAlcoveTrackingOutput()){
+
+  if (pRunManager->GetCreateAlcoveTrackingOutput()){
     //--for tracking planes
     LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
     analysis->ResetEvent();
@@ -118,7 +94,7 @@ void LBNEEventAction::EndOfEventAction(const G4Event* evt)
    }
 
    //--for tracking planes
-   if (pRunManager->GetCreateTrkPlaneOutput()||pRunManager->GetCreateAlcoveTrackingOutput()){
+   if (pRunManager->GetCreateAlcoveTrackingOutput()){
     LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
     analysis->FillEvent();
    }
