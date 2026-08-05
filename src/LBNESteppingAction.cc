@@ -121,20 +121,6 @@ LBNESteppingAction::~LBNESteppingAction()
 //----------------------------------------------------------------------
 void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 {
- // 
- // Temporary timing study: kill the track outside the target region,
- //
-// { 
-//   G4StepPoint *prePtr = theStep->GetPostStepPoint();
-//   G4ThreeVector posT = prePtr->GetPosition();
-//   const double rrSq = posT[0]*posT[0] + posT[1]*posT[1];
-//   G4Track *theTrack = theStep->GetTrack();
-//   if (rrSq > 310.) {
-//      if (posT[2] < 2500.) theTrack->SetTrackStatus(fStopAndKill);
-//   } else {
-//     if (posT[2] > 2500.) theTrack->SetTrackStatus(fStopAndKill);
-//   }
-// }
  // Killing tracks that are stuck on a boundary crossing 
  // This should not happen if the geometry has no overlap and is strictly 
  // correct.  For the nominal case, except for the hadron absorber, 
@@ -188,29 +174,6 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
   //
   if (fOutPtrsForMarsCmpApr2017.size() > 0) this->CheckHadronsMarsCmpApr2017(theStep);
 
-   // Debugging the bad neutrons in 4.9.6.p02 
-//   G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
-
-//   if (evtno == 32135) {
-//     const G4Track* aTrack= theStep->GetTrack(); 
-//     if (aTrack->GetTrackID() == 79) {
-//        G4StepPoint *prePtr = theStep->GetPreStepPoint();
-//        G4LogicalVolume *volPre = prePtr->GetPhysicalVolume()->GetLogicalVolume();	
-//        std::cout << " LBNESteppingAction::StudyPropagation, bad track 79 " << std::endl
-//	  << ".. from " << volPre->GetName() 
-//	             << " detected at " <<  prePtr->GetPosition() <<
-//		      " length " << theStep->GetStepLength() << std::endl;
-// Found : 		      
-//      LBNESteppingAction::StudyPropagation, bad track 79 
-//.. from Horn1IOTransCont detected at (31.0918,-3.71985,109.441) length 1.77636e-15
-// LBNESteppingAction::StudyPropagation, bad track 79 
-//.. from Horn1IOTransInnerPart3 detected at (31.0918,-3.71985,109.441) length 0
-// LBNESteppingAction::StudyPropagation, bad track 79 
-//.. from Horn1IOTransCont detected at (31.0918,-3.71985,109.441) length 1.77636e-15
-// For ever... 
-//
-//     }
-//   }
 
    int verboseLevel = 
    G4EventManager::GetEventManager()->GetTrackingManager()->GetSteppingManager()->GetverboseLevel();
@@ -275,153 +238,10 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       }
    }// end if (runUserAction->GetDoComputeEDepInArgonGas()) 
 
-  // 
-  // Adding checks for Perfect Focsuing..
-  //
-//  const G4Track *theTrack = theStep->GetTrack();
-//  const G4DynamicParticle *pDef = theTrack->GetDynamicParticle();
-//  const int pId = pDef->GetDefinition()->GetPDGEncoding();
-//  if (((std::abs(pId) == 211) || (std::abs(pId) == 321)) && (theStep->GetPreStepPoint()->GetPosition()[2] < 2000.*CLHEP::mm)) {
-//      const LBNETrackInformation *oldTrInfo = reinterpret_cast<const LBNETrackInformation*>(theTrack->GetUserInformation());
-//      std::cerr << " Pion or Kaon, Id " << theTrack->GetTrackID() << "  at " << theStep->GetPreStepPoint()->GetPosition() 
-//                << " Momentum " << theTrack->GetMomentum() << " Flag " << oldTrInfo->GetPFFlag() << std::endl;
-//  }
-/*REPLACE REPLACE
-  if (pRunManager->GetCreateTrkPlaneOutput()){
-    //---tracking planes
-    TrkPlnLogical =
-	 ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
-	  ->GetUserDetectorConstruction())->GetMuonDetectorLogical();
-
-    G4StepPoint *postStep = theStep->GetPostStepPoint();
-    if(postStep->GetPhysicalVolume()){
-        G4LogicalVolume *postStepVolume =
-	  postStep->GetPhysicalVolume()->GetLogicalVolume();
-        if(postStepVolume){
-	  //  std::cout << postStepVolume->GetName() << std::endl;	  
-          if(postStepVolume == TrkPlnLogical) CheckInTrackingDetectorPlane(theStep);
-        }
-    }
-  }// end if (pRunManager->GetCreateTrkPlaneOutput())
-
-  if(pRunManager->GetCreateTargetOutput()) CheckInTargetOutput(theStep);
-  
-  // if(pRunManager->GetCreateTrkPlaneDPOutput()) CheckInTrackingDetectorDPPlane(theStep);  // Unused
-
-  // 	20210927	-Pierce Weatherly	PreTarget Tracking Plane for backscatter & Be Wires
-  if (pRunManager->GetCreateTrkPlanePreTargetOutput()){
-   //---tracking planes		TrackingPlanePreTargetLogical
-    TrkPlnPreTargetLogical = ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()->GetUserDetectorConstruction())->GetPreTargetPlaneLogical();
-    G4StepPoint *postStep = theStep->GetPostStepPoint();
-    if(postStep->GetPhysicalVolume()){
-        G4LogicalVolume *postStepVolume = postStep->GetPhysicalVolume()->GetLogicalVolume();  // Use post step because it starts exactly at the surface-edge of the volume.
-        if(postStepVolume){
-          //  std::cout << postStepVolume->GetName() << std::endl;
-          if(postStepVolume == TrkPlnPreTargetLogical) CheckInTrackingDetectorPreTargetPlane(theStep);	// CheckInTrackingDetectorPreTargetPlane
-        }
-    }
-  }//end PreTarget backscattering & Be Wires
-
-
-// To stepping method to save the particle info that makes through the tracking plane at the end of Horn1 and horn 2. Amit Bashyal
-  if (pRunManager->GetCreateTrkPlaneH1Output()){
-    //---tracking planes
-    TrkPlnH1Logical = 
-	((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
-	->GetUserDetectorConstruction())->GetHorn1PlaneLogical();
-
-    G4StepPoint *postStep = theStep->GetPostStepPoint();
-    if(postStep->GetPhysicalVolume()){
-        G4LogicalVolume *postStepVolume =
-	  postStep->GetPhysicalVolume()->GetLogicalVolume();
-        if(postStepVolume){
-	 // std::cout << postStepVolume->GetName() << std::endl;	  
-          if(postStepVolume == TrkPlnH1Logical) CheckInTrackingDetectorH1Plane(theStep);
-        }
-    }
-  }// end if (pRunManager->GetCreateTrkPlaneH1Output())
-
-  if (pRunManager->GetCreateTrkPlaneH2Output()){
-    //---tracking planes
-    TrkPlnH2Logical =
-	 ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
-	  ->GetUserDetectorConstruction())->GetHorn2PlaneLogical();
-
-    G4StepPoint *postStep = theStep->GetPostStepPoint();
-    if(postStep->GetPhysicalVolume()){
-        G4LogicalVolume *postStepVolume =
-	  postStep->GetPhysicalVolume()->GetLogicalVolume();
-        if(postStepVolume){
-	  //  std::cout << postStepVolume->GetName() << std::endl;	  
-          if(postStepVolume == TrkPlnH2Logical) CheckInTrackingDetectorH2Plane(theStep);
-        }
-    }
-  }//end if (pRunManager->GetCreateTrkPlaneH2Output())
-
-  if (pRunManager->GetCreateTrkPlaneH3Output()){
-   //---tracking planes                                                                                                                  
-    TrkPlnH3Logical =
-      ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
-       ->GetUserDetectorConstruction())->GetHorn3PlaneLogical();
-
-    G4StepPoint *postStep = theStep->GetPostStepPoint();
-    if(postStep->GetPhysicalVolume()){
-        G4LogicalVolume *postStepVolume =
-          postStep->GetPhysicalVolume()->GetLogicalVolume();
-        if(postStepVolume){
-          //  std::cout << postStepVolume->GetName() << std::endl;                                                                        
-          if(postStepVolume == TrkPlnH3Logical) CheckInTrackingDetectorH3Plane(theStep);
-        }
-    }
-  }//end if (pRunManager->GetCreateTrkPlaneH3Output())
-
-  //Although the tracking plane at the end (or start) of Decay Pipe has been created and the method to save the particle info is set, the Hadron monitor is likely to be in this position.   << Amit?
- 	// -Pierce Weatherly: Adding a dedicated HaDeS (hadron monitor tracking plane) seperate (below this one) from the decay pipe one. Just so that the Decay pipe one is free to be used elsewise.
-  if (pRunManager->GetCreateTrkPlaneDPOutput()){
-    //---tracking planes
-    TrkPlnDPLogical =
-	 ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()
-	  ->GetUserDetectorConstruction())->GetDecayPipePlaneLogical();
-
-    G4StepPoint *postStep = theStep->GetPostStepPoint();
-    if((postStep != 0) && (postStep->GetPhysicalVolume() != 0)){
-        G4LogicalVolume *postStepVolume =
-	  postStep->GetPhysicalVolume()->GetLogicalVolume();
-        if(postStepVolume){
-	  //  std::cout << postStepVolume->GetName() << std::endl;	  
-          if(postStepVolume == TrkPlnDPLogical) CheckInTrackingDetectorDPPlane(theStep);
-        }
-    }
-  }// end if (pRunManager->GetCreateTrkPlaneDPOutput())
-
-  // 	20210803	-Pierce Weatherly	Add the dedciated HaDeS hadron monitor tracking plane here; based on horn tracking plane, so more info than Decay pipe tracking plane.
-  if (pRunManager->GetCreateTrkPlaneHaDeSOutput()){
-   //---tracking planes		TrackingPlaneHaDeSLogical
-    TrkPlnHaDeSLogical = ((LBNEDetectorConstruction*)G4RunManager::GetRunManager()->GetUserDetectorConstruction())->GetHaDeSPlaneLogical();
-    G4StepPoint *postStep = theStep->GetPostStepPoint();
-    if(postStep->GetPhysicalVolume()){
-        G4LogicalVolume *postStepVolume =
-          postStep->GetPhysicalVolume()->GetLogicalVolume();
-        if(postStepVolume){
-          //  std::cout << postStepVolume->GetName() << std::endl;
-          if(postStepVolume == TrkPlnHaDeSLogical) CheckInTrackingDetectorHaDeSPlane(theStep);	// CheckInTrackingDetectorHaDeSPlane
-        }
-    }
-  }//end HaDeS Hadron Monitor
-*/
+ 
    
   //Sculpted absorber alcove tracking plane Tyler Reyhak
   if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
-
-  G4VPhysicalVolume* preVolume = theStep->GetPreStepPoint()->GetPhysicalVolume();
-  G4String preName = preVolume ? preVolume->GetName() : "OutOfWorld";
-  if (fGeomBoundary && preName.find("Tracking")!=std::string::npos) {
-    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-    if (preName.find("HornA")!=std::string::npos) analysis->FillTrackingPlaneH1Data(*theStep);
-    else if (preName.find("HornB")!=std::string::npos) analysis->FillTrackingPlaneH2Data(*theStep);
-    else if (preName.find("HornC")!=std::string::npos) analysis->FillTrackingPlaneH3Data(*theStep);
-    else if (preName.find("DP")!=std::string::npos) analysis->FillTrackingPlaneDPData(*theStep);
-  }
 
   
 }// end function LBNESteppingAction::UserSteppingAction
@@ -662,44 +482,7 @@ void LBNESteppingAction::CheckDecay(const G4Step * theStep)
   }
 }
 
-//----------------------------------------------------------------------
-void LBNESteppingAction::CheckInHornEndPlane(const G4Step * theStep)
-{
 
-   G4Track * theTrack = theStep->GetTrack();
-   
-   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-   std::string preStepPointName  = 
-     theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
-   std::string postStepPointName  = 
-     theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
-
-   if (((preStepPointName == G4String("TargetHallAndHorn1")) && (postStepPointName == G4String("Tunnel"))) ||
-       ((preStepPointName == G4String("Horn2Hall")) && (postStepPointName == G4String("Tunnel"))) || ((preStepPointName == G4String("LBNFSimpleHorn3Container")) && (postStepPointName == G4String("Tunnel")))) 
-   {
-      theTrack->SetTrackStatus(fStopAndKill);
-      G4VTrajectory* currTrajectory = 0;
-      currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
-
-      if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
-
-      LBNETrajectory* currLBNETrajectory = 0;
-      currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
-
-      if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
-
-      LBNETrajectory* newtrajectory = 0;
-      newtrajectory = new LBNETrajectory(*currLBNETrajectory);
-      if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
-            
-      newtrajectory ->AppendStep(theStep);
-
-      delete newtrajectory;
-   }
-
-
-}
 
 //----------------------------------------------------------------------
 void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
@@ -734,43 +517,6 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
    
 }
 
-//----------------------------------------------------------------------
-void LBNESteppingAction::CheckInTgtEndPlane(const G4Step * theStep)
-{
-
-   G4Track * theTrack = theStep->GetTrack();
-   
-   if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-   std::string preStepPointName  = theStep->GetPreStepPoint()->GetPhysicalVolume()->GetName();
-
-   std::stringstream endName;
-   endName << "Horn1TopLevelDown";
-
-   if (preStepPointName.find(endName.str()) != std::string::npos)
-   {
-      theTrack->SetTrackStatus(fStopAndKill);
-      G4VTrajectory* currTrajectory = 0;
-      currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
-
-      if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
-
-      LBNETrajectory* currLBNETrajectory = 0;
-      currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
-
-      if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
-
-      LBNETrajectory* newtrajectory = 0;
-      newtrajectory = new LBNETrajectory(*currLBNETrajectory);
-      if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
-            
-      newtrajectory ->AppendStep(theStep);
-
-      delete newtrajectory;
-   }
-
-
-}
 void LBNESteppingAction::OpenAscii(const char *fname) {
 
    std::cerr << " LBNESteppingAction::OpenAscii Start with filename " << std::string(fname) << std::endl;
@@ -1346,46 +1092,6 @@ void LBNESteppingAction::StudyPionsThroughHorn2 (const G4Step* /* theStep */) {
   */
 }
 
-void LBNESteppingAction::CheckInTrackingDetectorPlane(const G4Step *theStep)
-{
-  //  std::cout << "I am here" << std::endl;
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
-    theStep->GetPostStepPoint()->GetPhysicalVolume()){
-    G4LogicalVolume *preStepVolume =
-    theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    G4LogicalVolume *postStepVolume =
-    theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    if(postStepVolume == TrkPlnLogical){
-      if(preStepVolume != TrkPlnLogical){
-        G4VTrajectory* currTrajectory = 0;
-        currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
-
-        if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
-
-        LBNETrajectory* currLBNETrajectory = 0;
-        currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
-  if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
-
-        LBNETrajectory* newtrajectory = 0;
-        newtrajectory = new LBNETrajectory(*currLBNETrajectory);
-        if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
-
-        newtrajectory ->AppendStep(theStep);
-
-        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-        //analysis->FillTrackingNtuple(*theTrack, newtrajectory);
-        analysis->FillTrackingPlaneData(*theStep);
-
-        delete newtrajectory;
-      }
-    }
-  }
-}
-
-
 void LBNESteppingAction::CheckInTargetOutput(const G4Step *theStep)
 {
 
@@ -1422,146 +1128,8 @@ G4VTrajectory* currTrajectory = 0;
       analysis->FillTargetOutputData(*theStep);
       
       delete newtrajectory;
-}
+ }
 }	
-
-
-// Amit Bashyal
-// Does this still work ? Paul Lebrun, May 26 2016. 
-void LBNESteppingAction::CheckInTrackingDetectorH1Plane(const G4Step *theStep)
-{
-  //  std::cout << "I am here" << std::endl;
-//  G4Track * theTrack = theStep->GetTrack();
-
-  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
-    theStep->GetPostStepPoint()->GetPhysicalVolume()){
-    G4LogicalVolume *preStepVolume =
-    theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    G4LogicalVolume *postStepVolume =
-   theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-   if(postStepVolume == TrkPlnH1Logical){
-      if(preStepVolume != TrkPlnH1Logical){
-        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      //  analysis->FillTrackingPlaneH1Data(*theTrack, newtrajectory);
-        // std::cout<<"Filling H1Trackingplane Ntuples"<<std::endl;
-        analysis->FillTrackingPlaneH1Data(*theStep);
-     }
-    }
-  }
-
-}
-//Amit Bashyal
-void LBNESteppingAction::CheckInTrackingDetectorH2Plane(const G4Step *theStep)
-{
-  //  std::cout << "I am here" << std::endl;
-  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
-    theStep->GetPostStepPoint()->GetPhysicalVolume()){
-    G4LogicalVolume *preStepVolume =
-    theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    G4LogicalVolume *postStepVolume =
-    theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    if(postStepVolume == TrkPlnH2Logical){
-      if(preStepVolume != TrkPlnH2Logical){
-        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-        analysis->FillTrackingPlaneH2Data(*theStep);
-      }
-    }
-  }
-}
-
-void LBNESteppingAction::CheckInTrackingDetectorH3Plane(const G4Step *theStep)	// Sudeshna Ganguly
-{
-  //  std::cout << "I am here" << std::endl;                                                                                              
-  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
-     theStep->GetPostStepPoint()->GetPhysicalVolume()){
-    G4LogicalVolume *preStepVolume =
-      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    G4LogicalVolume *postStepVolume =
-      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    if(postStepVolume == TrkPlnH3Logical){
-      if(preStepVolume != TrkPlnH3Logical){
-        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-        analysis->FillTrackingPlaneH3Data(*theStep);
-      }
-    }
-  }
-}
-
-
-
-//Amit Bashyal
-void LBNESteppingAction::CheckInTrackingDetectorDPPlane(const G4Step *theStep)
-{
-  //  std::cout << "I am here" << std::endl;
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
-    theStep->GetPostStepPoint()->GetPhysicalVolume()){
-    G4LogicalVolume *preStepVolume =
-    theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    G4LogicalVolume *postStepVolume =
-    theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    if(postStepVolume == TrkPlnDPLogical){
-      if(preStepVolume != TrkPlnDPLogical){
-        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-        analysis->FillTrackingPlaneDPData(*theStep);
-      }
-    }
-  }
-}
-
-void LBNESteppingAction::CheckInTrackingDetectorHaDeSPlane(const G4Step *theStep)	// 20210803 -Pierce Weatherly
-{
-  //  std::cout << "I am here" << std::endl;                                                                                              
-  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
-     theStep->GetPostStepPoint()->GetPhysicalVolume()){
-    G4LogicalVolume *preStepVolume =
-      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    G4LogicalVolume *postStepVolume =
-      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    if(postStepVolume == TrkPlnHaDeSLogical){
-      if(preStepVolume != TrkPlnHaDeSLogical){
-        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-        analysis->FillTrackingPlaneHaDeSData(*theStep);
-      }
-    }
-  }
-}// end LBNESteppingAction::CheckInTrackingDetectorHaDeSPlane
-
-void LBNESteppingAction::CheckInTrackingDetectorPreTargetPlane(const G4Step *theStep)	// 20210803 -Pierce Weatherly
-{
-  //  std::cout << "I am here" << std::endl;                                                                                              
-  if ((theStep->GetPreStepPoint() == 0) || (theStep->GetPostStepPoint() == 0)) return;
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() &&
-     theStep->GetPostStepPoint()->GetPhysicalVolume()){
-    G4LogicalVolume *preStepVolume =
-      theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    G4LogicalVolume *postStepVolume =
-      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume();
-    if(postStepVolume == TrkPlnPreTargetLogical){		// Going from outside
-      if(preStepVolume != TrkPlnPreTargetLogical){		// to inside (in inverse order). This is the actual logic
-        LBNEAnalysis* analysis = LBNEAnalysis::getInstance();	
-        analysis->FillTrackingPlanePreTargetData(*theStep);	// Probably need to put track selection logic in this function
-      }
-    }
-  }
-}// end LBNESteppingAction::CheckInTrackingDetectorPreTargetPlane
-
-
 
 void LBNESteppingAction::InitiateHadronFluxFromTargetASCII() const {
    doGenerateHadronFluxFromTargetASCII=true;

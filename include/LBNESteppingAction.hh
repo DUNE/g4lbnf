@@ -33,10 +33,6 @@ class LBNESteppingAction : public G4UserSteppingAction
    void KillNonNuThresholdParticles(const G4Step * theStep);
    void CheckDecay(const G4Step * theStep);
    void SetMomentumInfoForParticle(const G4Step * theStep);//A. Bashyal ...ppfx
-
-   void CheckInHornEndPlane(const G4Step * theStep);
-
-   void CheckInTgtEndPlane(const G4Step * theStep);
    
    void OpenAscii(const char *fname); // for Geantino studies. (Absorption studies..) 
    void OpenNtuple(const char *fname); // for Geantino studies. (Absorption studies..) 
@@ -137,14 +133,7 @@ private:
   
    
 public:
-   void CheckInTrackingDetectorPreTargetPlane(const G4Step *theStep);	// PreTarget Tracking Plane for backscatter & Be Wires --Pierce Weatherly 20210924
-   void CheckInTrackingDetectorH1Plane(const G4Step *theStep);
-   void CheckInTrackingDetectorH2Plane(const G4Step *theStep);
-   void CheckInTrackingDetectorH3Plane(const G4Step *theStep);
-   void CheckInTrackingDetectorDPPlane(const G4Step *theStep);
-   void CheckInTrackingDetectorHaDeSPlane(const G4Step *theStep);	// 20210803 -Pierce Weatherly HaDeS Hadron Monitor
    void CheckInTargetOutput(const G4Step *theStep);
-   void CheckInTrackingDetectorPlane(const G4Step *theStep);
    void CheckInAlcoveTrackingPlane(const G4Step *theStep);
    void  SetKillTrackingThreshold(double t) {fKillTrackingThreshold = t;} 
    double GetKillTrackingThreshold() const {return fKillTrackingThreshold;} 
