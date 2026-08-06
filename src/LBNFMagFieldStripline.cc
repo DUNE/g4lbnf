@@ -41,7 +41,7 @@ LBNFMagFieldStripline::LBNFMagFieldStripline(G4String instancename)
 
   fDownstream=PR.GetValue<G4bool>(fInstanceName,"IsDownstream");
   fCurrent=PR.GetValue<G4double>("Horn","Current");
-  LOG_INFO<<"Horn current set to "<<fCurrent/CLHEP::ampere/1000.<<" kA";
+  LOG_INFO<<"Setting field for "<<fInstanceName<<". Horn current set to "<<fCurrent/CLHEP::ampere/1000.<<" kA";
 
   // Check if we need to reverse the current direction
   if (fCurrent < 0.0) {fCurrentSign = -1.0;}
@@ -49,7 +49,7 @@ LBNFMagFieldStripline::LBNFMagFieldStripline(G4String instancename)
   //looks like that is the start of Horn volume
   G4double zStart=PR.GetValue<G4double>(PR.GetValue<G4String>(fInstanceName,"HornName"),"ZStartEngStripL");
   G4Transform3D g2l=PR.GetValue<G4Transform3D>(PR.GetValue<G4String>(fInstanceName,"HornName"),"Global2Local");
-  G4cout <<"my guess at glob "<<g2l.getTranslation()<<G4endl;
+
   fMaxR = PR.GetValue<G4double>(fInstanceName,"MaxR"); // container volume radius
   fL = PR.GetValue<G4double>(fInstanceName,"Length"); // container volume length
   fThick = PR.GetValue<G4double>(fInstanceName,"Thickness"); // common stripline thickness
@@ -57,8 +57,8 @@ LBNFMagFieldStripline::LBNFMagFieldStripline(G4String instancename)
   fOuterWidth = PR.GetValue<G4double>(fInstanceName,"OuterWidth");
   G4double mvLength=PR.GetValue<G4double>(fInstanceName,"MotherVolumeLength"); //I think this is containerInfo->fParams[2]
   if (fDownstream) {
-    G4cout<<"zStart = " <<zStart/CLHEP::cm<<" cm, mvLength = "<<mvLength/CLHEP::cm<<" cm"<<G4endl;
-    fZ0 = g2l.getTranslation()[2]+ zStart; // start z in global coords
+    LOG_DEBUG<<"zStart = " <<zStart/CLHEP::cm<<" cm, mvLength = "<<mvLength/CLHEP::cm<<" cm";
+    fZ0 = g2l.getTranslation()[2] + zStart; // start z in global coords
     fZMin = fZ0;
     fZMax = fZ0 + fL;
     
@@ -86,12 +86,12 @@ LBNFMagFieldStripline::LBNFMagFieldStripline(G4String instancename)
     fZ2Min = fZ2Max - PR.GetValue<G4double>(fInstanceName,"ConnBLength"); // subtract connBLength
   }
 		 
-  std::cout << "Stripline field boundary: maxR = " << fMaxR/CLHEP::cm << " cm, L = "
-	    << fL/CLHEP::cm << " cm, global z0 = " << fZ0/CLHEP::cm << " cm" << std::endl;
-  std::cout << "Stripline thickness = " << fThick << " mm, fZ1Min = " << fZ1Min/CLHEP::cm
+  LOG_DEBUG << "Stripline field boundary: maxR = " << fMaxR/CLHEP::cm << " cm, L = "
+	    << fL/CLHEP::cm << " cm, global z0 = " << fZ0/CLHEP::cm << " cm";
+  LOG_DEBUG << "Stripline thickness = " << fThick << " mm, fZ1Min = " << fZ1Min/CLHEP::cm
 	    << " cm, fZ1Max = " << fZ1Max/CLHEP::cm << " cm, fZ2Min = " << fZ2Min/CLHEP::cm
 	    << " cm, fZ2Max = " << fZ2Max/CLHEP::cm << " cm, xy width of 45 deg plates next to OC = "
-	    << fOuterWidth/CLHEP::cm << std::endl;
+	    << fOuterWidth/CLHEP::cm;
 
   //G4LogicalVolume* striplineContainer = containerInfo->fCurrent;
 

@@ -22,8 +22,8 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   //
   // /LBNF/rndm
   //
-  RndmDir = new G4UIdirectory("/LBNF/rndm/");
-  RndmDir->SetGuidance("Rndm status control.");
+  rndmDir = new G4UIdirectory("/LBNF/rndm/");
+  rndmDir->SetGuidance("Rndm status control.");
   
   readRndmCmd = new G4UIcmdWithAString("/LBNF/rndm/read",this);
   readRndmCmd->SetGuidance("get rndm status from an external file.");
@@ -44,32 +44,32 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   //
   // /LBNF/run
   //
-  LBNERunDir = new G4UIdirectory("/LBNF/run/");
-  LBNERunDir->SetGuidance("LBNF run management");
+  runDir = new G4UIdirectory("/LBNF/run/");
+  runDir->SetGuidance("LBNF run management");
 
-  PhysicsListName = new G4UIcmdWithAString("/LBNF/run/PhysicsList",this);
-  PhysicsListName->SetGuidance("set The physics List (QGSP_BERT, FTFP_BERT, etc ");
-  PhysicsListName->SetParameterName("PhysicsList",true);
-  PhysicsListName->AvailableForStates(G4State_Idle);
+  physicsListName = new G4UIcmdWithAString("/LBNF/run/PhysicsList",this);
+  physicsListName->SetGuidance("Set The physics List (QGSP_BERT, FTFP_BERT, etc ");
+  physicsListName->SetParameterName("PhysicsList",true);
+  physicsListName->AvailableForStates(G4State_Idle);
   
   //Data Card to enable and disable the Tracking plane outputs Amit Bashyal
-  ParticlefromTargetOutput = new G4UIcmdWithABool("/LBNF/run/ParticlefromTargetoutput",this);
-  ParticlefromTargetOutput->SetGuidance("set the tracking plane output on and off ");	// Where is this tracking plane??? Or is this for general tracking?
-  ParticlefromTargetOutput->SetParameterName("ParticlefromTargetoutput",true);
-  ParticlefromTargetOutput->SetDefaultValue (false);
-  ParticlefromTargetOutput->AvailableForStates(G4State_Idle);
+  particlefromTargetOutput = new G4UIcmdWithABool("/LBNF/run/ParticlefromTargetoutput",this);
+  particlefromTargetOutput->SetGuidance("Set the tracking plane output on and off ");	// Where is this tracking plane??? Or is this for general tracking?
+  particlefromTargetOutput->SetParameterName("ParticlefromTargetoutput",true);
+  particlefromTargetOutput->SetDefaultValue (false);
+  particlefromTargetOutput->AvailableForStates(G4State_Idle);
     
-  SetSelectionByImportanceWeight = new G4UIcmdWithABool("/LBNF/run/SetSelectionByImportanceWeight",this);
-  SetSelectionByImportanceWeight->SetGuidance("Turn off the pion selection by importance weight (driven solely by pion energy \n");
-  SetSelectionByImportanceWeight->SetParameterName("SetSelectionByImportanceWeight",true);
-  SetSelectionByImportanceWeight->SetDefaultValue (true); // G4numi legacy code , so, to keep tradition, set on. 
-  SetSelectionByImportanceWeight->AvailableForStates(G4State_Idle);
+  setSelectionByImportanceWeight = new G4UIcmdWithABool("/LBNF/run/SetSelectionByImportanceWeight",this);
+  setSelectionByImportanceWeight->SetGuidance("Turn off the pion selection by importance weight (driven solely by pios energy \n");
+  setSelectionByImportanceWeight->SetParameterName("SetSelectionByImportanceWeight",true);
+  setSelectionByImportanceWeight->SetDefaultValue (true); // G4numi legacy code , so, to keep tradition, set on. 
+  setSelectionByImportanceWeight->AvailableForStates(G4State_Idle);
   
-  InputNtpFileName = new G4UIcmdWithAString("/LBNF/run/InputNtpFileName",this);
-  InputNtpFileName->SetGuidance("set input (fluka/mars) ntuple file name");
-  InputNtpFileName->SetParameterName("extNtupleFileName",true);
-  InputNtpFileName->SetDefaultValue (G4String("none"));
-  InputNtpFileName->AvailableForStates(G4State_PreInit,G4State_Idle);
+  inputNtpFileName = new G4UIcmdWithAString("/LBNF/run/InputNtpFileName",this);
+  inputNtpFileName->SetGuidance("set input (fluka/mars) ntuple file name");
+  inputNtpFileName->SetParameterName("extNtupleFileName",true);
+  inputNtpFileName->SetDefaultValue (G4String("none"));
+  inputNtpFileName->AvailableForStates(G4State_PreInit,G4State_Idle);
   
   setDetectorPositionsFile = new G4UIcmdWithAString("/LBNF/run/DetectorPositionFileName",this);
   setDetectorPositionsFile->SetGuidance("User defined Detector Position file name");
@@ -89,11 +89,11 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   setRunID->SetDefaultValue (0);
   setRunID->AvailableForStates(G4State_PreInit,G4State_Idle); 
 
-  KillTrackingThreshold = new G4UIcmdWithADoubleAndUnit("/LBNF/run/KillTrackingThreshold",this);
-  KillTrackingThreshold->SetGuidance("Sets Kill Tracking on or off");
-  KillTrackingThreshold->SetParameterName("KillTrackingThreshold",true);
-  KillTrackingThreshold->SetDefaultValue(0.050*CLHEP::GeV);
-  KillTrackingThreshold->AvailableForStates(G4State_PreInit,G4State_Idle);
+  killTrackingThreshold = new G4UIcmdWithADoubleAndUnit("/LBNF/run/KillTrackingThreshold",this);
+  killTrackingThreshold->SetGuidance("Sets Kill Tracking on or off");
+  killTrackingThreshold->SetParameterName("KillTrackingThreshold",true);
+  killTrackingThreshold->SetDefaultValue(0.050*CLHEP::GeV);
+  killTrackingThreshold->AvailableForStates(G4State_PreInit,G4State_Idle);
 
   useFlukaInput = new G4UIcmdWithABool("/LBNF/run/useFlukaInput",this);
   useFlukaInput->SetGuidance("use fluka input ntuple");
@@ -110,227 +110,89 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   //
   // /LBNF/output/
   //
-  LBNEOutputDir = new G4UIdirectory("/LBNF/output/");
-  LBNEOutputDir->SetGuidance("LBNE output management");
+  outputDir = new G4UIdirectory("/LBNF/output/");
+  outputDir->SetGuidance("LBNE output management");
 
-  CreateDk2NuOutput = new G4UIcmdWithABool("/LBNF/output/CreateDk2NuOutput",this);
-  CreateDk2NuOutput->SetGuidance("Create Output Ntuple, full Ancestry list based on Dk2nu package (true/false)");
-  CreateDk2NuOutput->SetParameterName("CreateDk2NuOutput",true);
-  CreateDk2NuOutput->SetDefaultValue(false);
-  CreateDk2NuOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
+  createDk2NuOutput = new G4UIcmdWithABool("/LBNF/output/CreateDk2NuOutput",this);
+  createDk2NuOutput->SetGuidance("Create Output Ntuple, full Ancestry list based on Dk2nu package (true/false)");
+  createDk2NuOutput->SetParameterName("CreateDk2NuOutput",true);
+  createDk2NuOutput->SetDefaultValue(false);
+  createDk2NuOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
 
-  setDk2NuNtupleFile = new G4UIcmdWithAString("/LBNF/output/OutputDk2NuFileName",this);
-  setDk2NuNtupleFile->SetGuidance("set output ntuple, Dk2Nu (full ancestry) file name");
-  setDk2NuNtupleFile->SetParameterName("fileNameDk2Nu",true);
-  setDk2NuNtupleFile->SetDefaultValue (G4String(""));
-  setDk2NuNtupleFile->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-  //Dk2Nu Output Options
-  //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
-  MinimizeDk2NuOutputKeepingFlux = new G4UIcmdWithABool("/LBNF/output/MinimizeDk2NuOutputKeepingFlux",this);
-  MinimizeDk2NuOutputKeepingFlux->SetGuidance("True: Only produce Dk2Nu files with information used to perform Flux calculations.\n");
-  MinimizeDk2NuOutputKeepingFlux->SetGuidance("False: This command is ignored.\n");
-  MinimizeDk2NuOutputKeepingFlux->SetGuidance("Can be used simultaneously with /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu which includes info necessary for Nu2Mu calculations, which also needs information necessary for the Flux calculations.\n");
-  MinimizeDk2NuOutputKeepingFlux->SetGuidance("Keeps: Decay.\n");
-  MinimizeDk2NuOutputKeepingFlux->SetGuidance("Removes: Ancestor, Traj, vint, vdbl, flagbits by setting values to (-9999)\n");
-  MinimizeDk2NuOutputKeepingFlux->SetGuidance("Also Removes ppvx, ppvy, ppvz, NuRay, and TgtExit by setting values to (-9999) if /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu is not set to True\n");
-  MinimizeDk2NuOutputKeepingFlux->SetParameterName("MinimizeDk2NuOutputKeepingFlux",true);
-  MinimizeDk2NuOutputKeepingFlux->SetDefaultValue(false);
-  MinimizeDk2NuOutputKeepingFlux->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-  //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
-  MinimizeDk2NuOutputKeepingNu2Mu = new G4UIcmdWithABool("/LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu",this);
-  MinimizeDk2NuOutputKeepingNu2Mu->SetGuidance("True: Only produce Dk2Nu files with information used to perform Nu2Mu calculations.\n");
-  MinimizeDk2NuOutputKeepingNu2Mu->SetGuidance("False: This command is ignored.\n");
-  MinimizeDk2NuOutputKeepingNu2Mu->SetGuidance("Can be used simultaneously with /LBNF/output/MinimizeDk2NuOutputKeepingFlux which includes info necessary for Flux calculations.\n");
-  MinimizeDk2NuOutputKeepingNu2Mu->SetGuidance("Note: Even if /LBNF/output/MinimizeDk2NuOutputKeepingFlux is not declared as true in the macro, it will be treated as such \nif this option is set as true, and the decay structure will be included in the output.\n");
-  MinimizeDk2NuOutputKeepingNu2Mu->SetGuidance("Keeps: Decay, ppvx, ppvy, ppvz, NuRay, and TgtExit\n");
-  MinimizeDk2NuOutputKeepingNu2Mu->SetGuidance("Removes: Ancestor, Traj, vint, vdbl, flagbits by setting values to (-9999)\n");
-  MinimizeDk2NuOutputKeepingNu2Mu->SetParameterName("MinimizeDk2NuOutputKeepingNu2Mu",true);
-  MinimizeDk2NuOutputKeepingNu2Mu->SetDefaultValue(false);
-  MinimizeDk2NuOutputKeepingNu2Mu->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-  //20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the PPFX (& flux) calculations.
-  MinimizeDk2NuOutputKeepingPPFX = new G4UIcmdWithABool("/LBNF/output/MinimizeDk2NuOutputKeepingPPFX",this);
-  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("True: Only produce Dk2Nu files with information used to perform PPFX (& flux) calculations.\n");
-  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("False: This command is ignored.\n");
-  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("Can be used simultaneously with /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu which includes info necessary for Nu2Mu calculations, which also needs information necessary for the PPFX (& flux) calculations.\n");
-  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("Keeps: All Decay, NuRay (wgt & E), and most of TgtExit, & Ancestor info. PPFX info also saved in vdbl & vint.\n");
-  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("Removes: Traj, flagbits by setting values to (-9999)\n");
-  MinimizeDk2NuOutputKeepingPPFX->SetGuidance("Also Removes ppvx, ppvy, ppvz by setting values to (-9999) if /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu is not set to True\n");
-  MinimizeDk2NuOutputKeepingPPFX->SetParameterName("MinimizeDk2NuOutputKeepingPPFX",true);
-  MinimizeDk2NuOutputKeepingPPFX->SetDefaultValue(false);
-  MinimizeDk2NuOutputKeepingPPFX->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-
-  //20191122 -Pierce Weatherly: Add in additional options to selects which structs/objects in Dk2Nu to "turn off" for the output. Only dummy values will be stored in the output, so that additional code doesn't break.
-  	// Will Modify MinimizeDk2NuOutputKeepingFlux && MinimizeDk2NuOutputKeepingNu2Mu to use the following options in LBNEAnalysis.cc
-
-        // Remove Decay struct from output by setting to only dummy values
-  RemoveFromDk2NuOutputDecay = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputDecay",this);
-  RemoveFromDk2NuOutputDecay->SetGuidance("True:\tRemove Decay struct from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputDecay->SetGuidance("False:\tRetain Decay struct values in output file.\n");
-  RemoveFromDk2NuOutputDecay->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputDecay->SetParameterName("RemoveFromDk2NuOutputDecay",true);
-  RemoveFromDk2NuOutputDecay->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputDecay->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-        // Remove NuRay struct from output by setting to only dummy values
-  RemoveFromDk2NuOutputNuRay = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputNuRay",this);
-  RemoveFromDk2NuOutputNuRay->SetGuidance("True:\tRemove NuRay struct from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputNuRay->SetGuidance("False:\tRetain NuRay struct values in output file.\n");
-  RemoveFromDk2NuOutputNuRay->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputNuRay->SetParameterName("RemoveFromDk2NuOutputNuRay",true);
-  RemoveFromDk2NuOutputNuRay->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputNuRay->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-	// Remove Ancestor struct from output by setting to only dummy values
-  RemoveFromDk2NuOutputAncestor = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputAncestor",this);
-  RemoveFromDk2NuOutputAncestor->SetGuidance("True:\tRemove Ancestor struct from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputAncestor->SetGuidance("False:\tRetain Ancestor struct values in output file.\n");
-  RemoveFromDk2NuOutputAncestor->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputAncestor->SetParameterName("RemoveFromDk2NuOutputAncestor",true);
-  RemoveFromDk2NuOutputAncestor->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputAncestor->AvailableForStates(G4State_PreInit,G4State_Idle);
-  
-        // Remove PPVxyz values (ppvx, ppvy, and ppvz variables) from output by setting to only dummy values
-  RemoveFromDk2NuOutputPPVxyz = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputPPVxyz",this);
-  RemoveFromDk2NuOutputPPVxyz->SetGuidance("True:\tRemove PPVxyz (i.e. ppvx, ppvy, ppvz) from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputPPVxyz->SetGuidance("False:\tRetain PPVxyz (i.e. ppvx, ppvy, ppvz) values in output file.\n");
-  RemoveFromDk2NuOutputPPVxyz->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputPPVxyz->SetParameterName("RemoveFromDk2NuOutputPPVxyz",true);
-  RemoveFromDk2NuOutputPPVxyz->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputPPVxyz->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-        // Remove TgtExit struct from output by setting to only dummy values
-  RemoveFromDk2NuOutputTgtExit = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputTgtExit",this);
-  RemoveFromDk2NuOutputTgtExit->SetGuidance("True:\tRemove TgtExit struct from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputTgtExit->SetGuidance("False:\tRetain TgtExit struct values in output file.\n");
-  RemoveFromDk2NuOutputTgtExit->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputTgtExit->SetParameterName("RemoveFromDk2NuOutputTgtExit",true);
-  RemoveFromDk2NuOutputTgtExit->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputTgtExit->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-        // Remove Traj struct from output by setting to only dummy values
-  RemoveFromDk2NuOutputTraj = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputTraj",this);
-  RemoveFromDk2NuOutputTraj->SetGuidance("True:\tRemove Traj struct from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputTraj->SetGuidance("False:\tRetain Traj struct values in output file.\n");
-  RemoveFromDk2NuOutputTraj->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputTraj->SetParameterName("RemoveFromDk2NuOutputTraj",true);
-  RemoveFromDk2NuOutputTraj->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputTraj->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-        // Remove Flagbits struct from output by setting to only dummy values
-  RemoveFromDk2NuOutputFlagbits = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputFlagbits",this);
-  RemoveFromDk2NuOutputFlagbits->SetGuidance("True:\tRemove Bool Flagbits from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputFlagbits->SetGuidance("False:\tRetain Bool Flagbits values in output file.\n");
-  RemoveFromDk2NuOutputFlagbits->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputFlagbits->SetParameterName("RemoveFromDk2NuOutputFlagbits",true);
-  RemoveFromDk2NuOutputFlagbits->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputFlagbits->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-        // Remove Vint struct from output by setting to only dummy values
-  RemoveFromDk2NuOutputVint = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputVint",this);
-  RemoveFromDk2NuOutputVint->SetGuidance("True:\tRemove Vint Vector from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputVint->SetGuidance("False:\tRetain Vint Vector values in output file.\n");
-  RemoveFromDk2NuOutputVint->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputVint->SetParameterName("RemoveFromDk2NuOutputVint",true);
-  RemoveFromDk2NuOutputVint->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputVint->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-
-        // Remove Vdbl struct from output by setting to only dummy values
-  RemoveFromDk2NuOutputVdbl = new G4UIcmdWithABool("/LBNF/output/RemoveFromDk2NuOutputVdbl",this);
-  RemoveFromDk2NuOutputVdbl->SetGuidance("True:\tRemove Vdbl Vector from output by setting to only dummy values (-9999).\n");
-  RemoveFromDk2NuOutputVdbl->SetGuidance("False:\tRetain Vdbl Vector values in output file.\n");
-  RemoveFromDk2NuOutputVdbl->SetGuidance("\tIndependent of && Overrides /LBNF/output/MinimizeDk2NuOutputKeepingFlux and/or /LBNF/output/MinimizeDk2NuOutputKeepingNu2Mu options.\n");
-  RemoveFromDk2NuOutputVdbl->SetParameterName("RemoveFromDk2NuOutputVdbl",true);
-  RemoveFromDk2NuOutputVdbl->SetDefaultValue(false);  // Want this default as false.
-  RemoveFromDk2NuOutputVdbl->AvailableForStates(G4State_PreInit,G4State_Idle);
+  setOutputRootFile = new G4UIcmdWithAString("/LBNF/output/OutputRootFileName",this);
+  setOutputRootFile->SetGuidance("Set root output file name");
+  setOutputRootFile->SetParameterName("OutputRootFileName",true);
+  setOutputRootFile->SetDefaultValue (G4String(""));
+  setOutputRootFile->AvailableForStates(G4State_PreInit,G4State_Idle);
 
   //end Dk2Nu
-  UseRealisticNearDetectorVolume = new G4UIcmdWithABool("/LBNF/output/UseRealisticNearDetectorVolume",this);
-  UseRealisticNearDetectorVolume->SetGuidance("Calculate location weights spread over a near detector volume, rather than just at the center of the detector (default)");
-  UseRealisticNearDetectorVolume->SetParameterName("UseRealisticNearDetectorVolume",true);
-  UseRealisticNearDetectorVolume->SetDefaultValue(false);
-  UseRealisticNearDetectorVolume->AvailableForStates(G4State_PreInit,G4State_Idle);
+  useRealisticNearDetectorVolume = new G4UIcmdWithABool("/LBNF/output/UseRealisticNearDetectorVolume",this);
+  useRealisticNearDetectorVolume->SetGuidance("Calculate location weights spread over a near detector volume, rather than just at the center of the detector (default)");
+  useRealisticNearDetectorVolume->SetParameterName("UseRealisticNearDetectorVolume",true);
+  useRealisticNearDetectorVolume->SetDefaultValue(false);
+  useRealisticNearDetectorVolume->AvailableForStates(G4State_PreInit,G4State_Idle);
 
+  doComputeEDepInGraphite = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInGraphite",this);
+  doComputeEDepInGraphite->SetGuidance("All tracks kept in graphite, compute total energy deposition ");
+  doComputeEDepInGraphite->SetParameterName("DoComputeEDepInGraphite",true);
+  doComputeEDepInGraphite->SetDefaultValue(false);
+  doComputeEDepInGraphite->AvailableForStates(G4State_PreInit,G4State_Idle);
 
-  DoComputeEDepInGraphite = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInGraphite",this);
-  DoComputeEDepInGraphite->SetGuidance("All tracks kept in graphite, compute total energy deposition ");
-  DoComputeEDepInGraphite->SetParameterName("DoComputeEDepInGraphite",true);
-  DoComputeEDepInGraphite->SetDefaultValue(false);
-  DoComputeEDepInGraphite->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-  DoComputeEDepInArgonGasHorns = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInArgonGasHorns",this);
-  DoComputeEDepInArgonGasHorns->SetGuidance("All tracks kept in ArgonGasHorns, target to compute total energy deposition in Argon  ");
-  DoComputeEDepInArgonGasHorns->SetParameterName("DoComputeEDepInArgonGasHorns",true);
-  DoComputeEDepInArgonGasHorns->SetDefaultValue(false);
-  DoComputeEDepInArgonGasHorns->AvailableForStates(G4State_PreInit,G4State_Idle);
+  doComputeEDepInArgonGasHorns = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInArgonGasHorns",this);
+  doComputeEDepInArgonGasHorns->SetGuidance("All tracks kept in ArgonGasHorns, target to compute total energy deposition in Argon  ");
+  doComputeEDepInArgonGasHorns->SetParameterName("DoComputeEDepInArgonGasHorns",true);
+  doComputeEDepInArgonGasHorns->SetDefaultValue(false);
+  doComputeEDepInArgonGasHorns->AvailableForStates(G4State_PreInit,G4State_Idle);
 
   //----sculpted absorber alcove tracking plane
-  CreateAlcoveTrackingOutput = new G4UIcmdWithABool("/LBNF/output/CreateAlcoveTrackingOutput",this);
-  CreateAlcoveTrackingOutput->SetGuidance("Create Tracking Plane Output, stores particles passing through absorber muon alcove test plane (true/false)");
-  CreateAlcoveTrackingOutput->SetParameterName("CreateAlcoveTrackingOutput",true);
-  CreateAlcoveTrackingOutput->SetDefaultValue(false);
-  CreateAlcoveTrackingOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
+  createAlcoveTrackingOutput = new G4UIcmdWithABool("/LBNF/output/CreateAlcoveTrackingOutput",this);
+  createAlcoveTrackingOutput->SetGuidance("Create Tracking Plane Output, stores particles passing through absorber muon alcove test plane (true/false)");
+  createAlcoveTrackingOutput->SetParameterName("CreateAlcoveTrackingOutput",true);
+  createAlcoveTrackingOutput->SetDefaultValue(false);
+  createAlcoveTrackingOutput->AvailableForStates(G4State_PreInit,G4State_Idle);
  
   //
   // June 2017: MARS dedx comapre 
-  DoComputeEDepInHornsMARSCmp = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInHornsMARSCmp",this);
-  DoComputeEDepInHornsMARSCmp->SetGuidance("Tally energy deposition in Horns, to compare with MARS  ");
-  DoComputeEDepInHornsMARSCmp->SetParameterName("DoComputeEDepInHornsMARSCmp",true);
-  DoComputeEDepInHornsMARSCmp->SetDefaultValue(false);
-  DoComputeEDepInHornsMARSCmp->AvailableForStates(G4State_PreInit,G4State_Idle);
-
+  doComputeEDepInHornsMARSCmp = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInHornsMARSCmp",this);
+  doComputeEDepInHornsMARSCmp->SetGuidance("Tally energy deposition in Horns, to compare with MARS  ");
+  doComputeEDepInHornsMARSCmp->SetParameterName("DoComputeEDepInHornsMARSCmp",true);
+  doComputeEDepInHornsMARSCmp->SetDefaultValue(false);
+  doComputeEDepInHornsMARSCmp->AvailableForStates(G4State_PreInit,G4State_Idle);
 }
 
 LBNERunActionMessenger::~LBNERunActionMessenger()
 {
-   delete         RndmDir;
+   delete         rndmDir;
    delete         readRndmCmd;  
    delete         showRndmCmd;
    delete         setRndmSeedCmd;
    
-   delete         LBNERunDir;
-   delete         PhysicsListName;
-   delete         ParticlefromTargetOutput;
-   delete         SetSelectionByImportanceWeight;
+   delete         runDir;
+   delete         physicsListName;
+   delete         particlefromTargetOutput;
+   delete         setSelectionByImportanceWeight;
 
-   delete         InputNtpFileName;
+   delete         inputNtpFileName;
    delete         setNEvents;   
    delete         setRunID;
-   delete         KillTrackingThreshold;
+   delete         killTrackingThreshold;
    delete         useFlukaInput;
    delete         useMarsInput;
 
-   delete         LBNEOutputDir;
-   delete         setDk2NuNtupleFile;
-   delete 	  MinimizeDk2NuOutputKeepingFlux;  	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
-   delete 	  MinimizeDk2NuOutputKeepingNu2Mu;	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
-   delete 	  MinimizeDk2NuOutputKeepingPPFX;  	//20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the PPFX & flux calculations.
-   delete 	  RemoveFromDk2NuOutputDecay;
-   delete 	  RemoveFromDk2NuOutputNuRay;
-   delete  	  RemoveFromDk2NuOutputAncestor;
-   delete 	  RemoveFromDk2NuOutputPPVxyz;
-   delete 	  RemoveFromDk2NuOutputTgtExit;
-   delete 	  RemoveFromDk2NuOutputTraj;
-   delete 	  RemoveFromDk2NuOutputFlagbits;
-   delete 	  RemoveFromDk2NuOutputVint;
-   delete 	  RemoveFromDk2NuOutputVdbl;	//20191120 -Pierce Weatherly: Added as override options for MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   delete         CreateDk2NuOutput;
+   delete         outputDir;
+   delete         setOutputRootFile;
+   delete         createDk2NuOutput;
    delete         setDetectorPositionsFile;
-   delete         UseRealisticNearDetectorVolume;
-   delete         DoComputeEDepInGraphite;
-   delete         DoComputeEDepInArgonGasHorns;
-   delete         CreateAlcoveTrackingOutput;
-   delete         DoComputeEDepInHornsMARSCmp;
+   delete         useRealisticNearDetectorVolume;
+   delete         doComputeEDepInGraphite;
+   delete         doComputeEDepInArgonGasHorns;
+   delete         createAlcoveTrackingOutput;
+   delete         doComputeEDepInHornsMARSCmp;
 }
 
 void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues)
 {
-   LBNERunManager* runManager = dynamic_cast<LBNERunManager *>(G4RunManager::GetRunManager());
-   
+   LBNERunManager* runManager = dynamic_cast<LBNERunManager *>(G4RunManager::GetRunManager());   
    //
    // /LBNF/rndm
    //
@@ -355,7 +217,7 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    //
    // /LBNF/run
    //
-   if (command == PhysicsListName)
+   if (command == physicsListName)
    {
       std::cerr << " Physics List Name is now  " << newValues << std::endl;
       runManager->SetPhysicsListName(newValues);
@@ -363,22 +225,22 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
       std::cerr << " G4 Physics has been re-initialized .... " << std::endl;
    }
 
-   if (command == ParticlefromTargetOutput)
+   if (command == particlefromTargetOutput)
    {
-     runManager->SetCreateTargetOutput(ParticlefromTargetOutput->GetNewBoolValue(newValues));
+     runManager->SetCreateTargetOutput(particlefromTargetOutput->GetNewBoolValue(newValues));
    } 
 
-   if (command == SetSelectionByImportanceWeight) {
+   if (command == setSelectionByImportanceWeight) {
        const LBNEStackingAction *staAct = reinterpret_cast<const LBNEStackingAction *> (runManager->GetUserStackingAction());
-       staAct->SetDoImportanceWeightSelection(SetSelectionByImportanceWeight->GetNewBoolValue(newValues));
+       staAct->SetDoImportanceWeightSelection(setSelectionByImportanceWeight->GetNewBoolValue(newValues));
        if (staAct->GetDoImportanceWeightSelection()) 
            std::cout << " Selection following Inportance weight will be applied. Importance weight might be computed " << std::endl;
        else std::cout << " Selection following Inportance is turned off, importance weight set to 1 at stacking & tracking time " << std::endl;
        const LBNETrackingAction *traAct = reinterpret_cast<const LBNETrackingAction *> (runManager->GetUserTrackingAction());
-       traAct->SetDoImportanceWeightSelection(SetSelectionByImportanceWeight->GetNewBoolValue(newValues));
+       traAct->SetDoImportanceWeightSelection(setSelectionByImportanceWeight->GetNewBoolValue(newValues));
    }
   
-   if (command == InputNtpFileName)
+   if (command == inputNtpFileName)
    {
       runManager->SetNptInputFileName(newValues);
    }
@@ -391,11 +253,11 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    {
       runManager->SetRunIDCounter(setRunID->GetNewIntValue(newValues));
    }
-   if (command== KillTrackingThreshold)
+   if (command== killTrackingThreshold)
    {
-       runManager->GetLBNESteppingManager()->SetKillTrackingThreshold(KillTrackingThreshold->GetNewDoubleValue(newValues));
+       runManager->GetLBNESteppingManager()->SetKillTrackingThreshold(killTrackingThreshold->GetNewDoubleValue(newValues));
        const LBNEStackingAction *act = reinterpret_cast<const LBNEStackingAction *> (runManager->GetUserStackingAction());
-       act->SetStackingKillingThreshold(KillTrackingThreshold->GetNewDoubleValue(newValues));
+       act->SetStackingKillingThreshold(killTrackingThreshold->GetNewDoubleValue(newValues));
    }
    if (command == useFlukaInput)         
    { 
@@ -409,162 +271,45 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    {
       runManager->SetDetectorLocationFileName(newValues);
    }
-  //
    
    //
    //LBNE/output
    //
-
-   //dk2nu
-
-   if (command == setDk2NuNtupleFile)
+   if (command == setOutputRootFile)
    {
-      runManager->SetOutputDk2NuFileName(newValues);
+      runManager->SetOutputRootFileName(newValues);
    }
-   if (command == CreateDk2NuOutput)
+   
+   if (command == createDk2NuOutput)
    {
-      runManager->SetCreateDk2NuOutput(CreateDk2NuOutput->GetNewBoolValue(newValues));
+      runManager->SetCreateDk2NuOutput(createDk2NuOutput->GetNewBoolValue(newValues));
    }
 
-
-	//dk2nu output options
-   if (command == MinimizeDk2NuOutputKeepingFlux)	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
+   if (command == useRealisticNearDetectorVolume)
    {
-	runManager->SetMinimizeDk2NuOutputKeepingFlux(MinimizeDk2NuOutputKeepingFlux->GetNewBoolValue(newValues));
-	if(!runManager->GetMinimizeDk2NuOutputKeepingNu2Mu() && !runManager->GetMinimizeDk2NuOutputKeepingPPFX() ){ // if KeepNu2Mu is not true AND keep PPFX not true
-		// Set RemoveFromDk2NuOutput***** to false except for Decay
-		// The things that must be set, don't check if it has been set yet or not. Must have decay struct for flux calcs
-		//  if(!runManager->GetRemoveFromDk2NuOutputIsSetForDecay()) 
-			runManager->SetRemoveFromDk2NuOutputDecay(false);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForNuRay()) runManager->SetRemoveFromDk2NuOutputNuRay(true);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForAncestor()) runManager->SetRemoveFromDk2NuOutputAncestor(true);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForPPVxyz()) runManager->SetRemoveFromDk2NuOutputPPVxyz(true);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForTgtExit()) runManager->SetRemoveFromDk2NuOutputTgtExit(true);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForTraj()) runManager->SetRemoveFromDk2NuOutputTraj(true);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForFlagbits()) runManager->SetRemoveFromDk2NuOutputFlagbits(true);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint()) runManager->SetRemoveFromDk2NuOutputVint(true);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint()) runManager->SetRemoveFromDk2NuOutputVdbl(true);
-	}
-   }
-   if (command == MinimizeDk2NuOutputKeepingNu2Mu)	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
-   {
-	runManager->SetMinimizeDk2NuOutputKeepingNu2Mu(MinimizeDk2NuOutputKeepingNu2Mu->GetNewBoolValue(newValues));
-        // Set RemoveFromDk2NuOutput***** to false except for Decay, NuRay, PPVxyz, TgtExit
-		// The things that must be set, don't check if it has been set yet or not.
-                // if(!runManager->GetRemoveFromDk2NuOutputIsSetForDecay()) 
-			runManager->SetRemoveFromDk2NuOutputDecay(false);
-                // if(!runManager->GetRemoveFromDk2NuOutputIsSetForNuRay()) 
-			runManager->SetRemoveFromDk2NuOutputNuRay(false);
-                // if(!runManager->GetRemoveFromDk2NuOutputIsSetForPPVxyz()) 
-			runManager->SetRemoveFromDk2NuOutputPPVxyz(false);
-                // if(!runManager->GetRemoveFromDk2NuOutputIsSetForTgtExit()) 
-			runManager->SetRemoveFromDk2NuOutputTgtExit(false);
-
-	    	if(!runManager->GetMinimizeDk2NuOutputKeepingPPFX()){ // if ppfx is set (prior to Nu2Mu, keep ancestor)
-                	if(!runManager->GetRemoveFromDk2NuOutputIsSetForAncestor())	runManager->SetRemoveFromDk2NuOutputAncestor(true);
-                	if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint()) 	runManager->SetRemoveFromDk2NuOutputVdbl(true);			
-                	if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint()) 	runManager->SetRemoveFromDk2NuOutputVint(true);
-		}// ppfx or not
-
-                if(!runManager->GetRemoveFromDk2NuOutputIsSetForTraj()) runManager->SetRemoveFromDk2NuOutputTraj(true);
-                if(!runManager->GetRemoveFromDk2NuOutputIsSetForFlagbits()) runManager->SetRemoveFromDk2NuOutputFlagbits(true);
-
-   }
-   if (command == MinimizeDk2NuOutputKeepingPPFX)	//20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the PPFX & flux calculations.
-   {
-	runManager->SetMinimizeDk2NuOutputKeepingPPFX(MinimizeDk2NuOutputKeepingPPFX->GetNewBoolValue(newValues));
-		// Set RemoveFromDk2NuOutput***** to true except for nuray, decay, ancestor, and tgtexit
-		// if(!runManager->GetRemoveFromDk2NuOutputIsSetForDecay())
-		 	runManager->SetRemoveFromDk2NuOutputDecay(false);
-		// if(!runManager->GetRemoveFromDk2NuOutputIsSetForNuRay())
-		 	runManager->SetRemoveFromDk2NuOutputNuRay(false);
-		// if(!runManager->GetRemoveFromDk2NuOutputIsSetForAncestor())//
-		 	runManager->SetRemoveFromDk2NuOutputAncestor(false);
-		// if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint())
-		 	runManager->SetRemoveFromDk2NuOutputVdbl(false); // apparently something needed by ppfx is saved here. Some kind of weight or track info? It's track info
-		// if(!runManager->GetRemoveFromDk2NuOutputIsSetForVint()) 	
-			runManager->SetRemoveFromDk2NuOutputVint(false); // same as vdbl. Amit saved required info in these vector objects, so we must retain them. They are only ~1% total file size
-
-		if(!runManager->GetMinimizeDk2NuOutputKeepingNu2Mu()){ 	// be sure to keep PPVxyz if Nu2Mu is used
-			if(!runManager->GetRemoveFromDk2NuOutputIsSetForPPVxyz())	runManager->SetRemoveFromDk2NuOutputPPVxyz(true);
-			if(!runManager->GetRemoveFromDk2NuOutputIsSetForTgtExit()) 	runManager->SetRemoveFromDk2NuOutputTgtExit(true);
-		}// nu2mu
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForTraj()) 	runManager->SetRemoveFromDk2NuOutputTraj(true);
-		if(!runManager->GetRemoveFromDk2NuOutputIsSetForFlagbits()) 	runManager->SetRemoveFromDk2NuOutputFlagbits(true);
+      runManager->SetUseRealisticNearDetectorVolume(useRealisticNearDetectorVolume->GetNewBoolValue(newValues));
+      std::cout<<"Realistic Detector Volume: "<<useRealisticNearDetectorVolume->GetNewBoolValue(newValues)<<std::endl;
    }
 
-   if (command == RemoveFromDk2NuOutputDecay)      //20191122 -Pierce Weatherly: Decay Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputDecay(RemoveFromDk2NuOutputDecay->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForDecay(true); // So that order doesn't matter in the macro
-   }
-   if (command == RemoveFromDk2NuOutputNuRay)      //20191122 -Pierce Weatherly: NuRay Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputNuRay(RemoveFromDk2NuOutputNuRay->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForNuRay(true); // So that order doesn't matter in the macro
-   }
-   if (command == RemoveFromDk2NuOutputAncestor)      //20191122 -Pierce Weatherly: Ancestor Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputAncestor(RemoveFromDk2NuOutputAncestor->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForAncestor(true); // So that order doesn't matter in the macro
-   }
-   if (command == RemoveFromDk2NuOutputPPVxyz)      //20191122 -Pierce Weatherly: PPVxyz Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputPPVxyz(RemoveFromDk2NuOutputPPVxyz->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForPPVxyz(true); // So that order doesn't matter in the macro
-   }
-   if (command == RemoveFromDk2NuOutputTgtExit)      //20191122 -Pierce Weatherly: TgtExit Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputTgtExit(RemoveFromDk2NuOutputTgtExit->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForTgtExit(true); // So that order doesn't matter in the macro
-   }
-   if (command == RemoveFromDk2NuOutputTraj)      //20191122 -Pierce Weatherly: Traj Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputTraj(RemoveFromDk2NuOutputTraj->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForTraj(true); // So that order doesn't matter in the macro
-   }
-   if (command == RemoveFromDk2NuOutputFlagbits)      //20191122 -Pierce Weatherly: Flagbits Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputFlagbits(RemoveFromDk2NuOutputFlagbits->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForFlagbits(true); // So that order doesn't matter in the macro
-   }
-   if (command == RemoveFromDk2NuOutputVint)      //20191122 -Pierce Weatherly: Vint Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputVint(RemoveFromDk2NuOutputVint->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForVint(true); // So that order doesn't matter in the macro
-   }
-   if (command == RemoveFromDk2NuOutputVdbl)      //20191122 -Pierce Weatherly: Vdbl Output Option, Overrides MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu
-   {
-        runManager->SetRemoveFromDk2NuOutputVdbl(RemoveFromDk2NuOutputVdbl->GetNewBoolValue(newValues));
-	runManager->SetRemoveFromDk2NuOutputIsSetForVdbl(true); // So that order doesn't matter in the macro
-   }
-   // Done with Dk2Nu options
-
-   if (command == UseRealisticNearDetectorVolume)
-   {
-      runManager->SetUseRealisticNearDetectorVolume(UseRealisticNearDetectorVolume->GetNewBoolValue(newValues));
-      std::cout<<"Realistic Detector Volume: "<<UseRealisticNearDetectorVolume->GetNewBoolValue(newValues)<<std::endl;
-   }
-
-   if (command == DoComputeEDepInGraphite)
+   if (command == doComputeEDepInGraphite)
    {
       const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
-      ra->SetDoComputeEDepInGraphite(DoComputeEDepInGraphite->GetNewBoolValue(newValues));
+      ra->SetDoComputeEDepInGraphite(doComputeEDepInGraphite->GetNewBoolValue(newValues));
    }
-   if (command == DoComputeEDepInArgonGasHorns)
+   if (command == doComputeEDepInArgonGasHorns)
    {
       const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
-      ra->SetDoComputeEDepInArgonGas(DoComputeEDepInArgonGasHorns->GetNewBoolValue(newValues));
+      ra->SetDoComputeEDepInArgonGas(doComputeEDepInArgonGasHorns->GetNewBoolValue(newValues));
    }
   
-   if (command == CreateAlcoveTrackingOutput)
+   if (command == createAlcoveTrackingOutput)
    {
-     runManager->SetCreateAlcoveTrackingOutput(CreateAlcoveTrackingOutput->GetNewBoolValue(newValues));
+     runManager->SetCreateAlcoveTrackingOutput(createAlcoveTrackingOutput->GetNewBoolValue(newValues));
 
    }
-   if (command == DoComputeEDepInHornsMARSCmp) {
+   if (command == doComputeEDepInHornsMARSCmp) {
       const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
-     ra->SetDoComputeEDepInHorns(DoComputeEDepInHornsMARSCmp->GetNewBoolValue(newValues));
+     ra->SetDoComputeEDepInHorns(doComputeEDepInHornsMARSCmp->GetNewBoolValue(newValues));
    }
 
 }

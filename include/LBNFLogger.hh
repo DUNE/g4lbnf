@@ -111,7 +111,7 @@ class LogMessage
 };
 
 #define LOG_DEBUG LogMessage(LogLevel::kDebug, __FILE_NAME__, __LINE__)
-#define LOG_INFO LogMessage(LogLevel::kInfo, __FILE_NAME__, __LINE__)
+#define LOG_INFO LogMessage(LogLevel::kInfo, nullptr, __LINE__)
 #define LOG_WARN LogMessage(LogLevel::kWarn, __FILE_NAME__, __LINE__)
 #define LOG_ERROR LogMessage(LogLevel::kError, __FILE_NAME__, __LINE__)
 

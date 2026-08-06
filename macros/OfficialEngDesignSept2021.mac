@@ -92,6 +92,9 @@
 # to set the horn current
 /LBNF/parameters/setDouble Horn Current 300000 ampere # weirdly does not like kA
 
+# the default target hall here is much narrower than the one in the old setup which extended up to tunnel dimensions-2cm half height=25000 half width=9250
+/LBNF/parameters/setDouble TargetHall Width 18.48 m
+/LBNF/parameters/setDouble TargetHall Height 49.98 m
 /run/initialize
 
 # The rest can be setup as in past
@@ -108,15 +111,17 @@
 
 # Write the Dk2Nu file
 /LBNF/output/CreateDk2NuOutput True
-/LBNF/output/OutputDk2NuFileName AA_Dk2nu
+/LBNF/output/OutputRootFileName AA_Dk2nu
 
 # Generates AlcoveTracks tree in dk2nu.root file:
 /LBNF/output/CreateAlcoveTrackingOutput False
 
-# Control output in dk2nu tree (see g4lbnf/README_Dk2Nu_output_mac_options.txt)
-# Only write out the necessairy information for making flux predictions: /LBNE/output/MinimizeDk2NuOutputKeepingFlux True
-# Do not write out a bunch of extra ancestor information, only the information needed for Nu2Mu (also includes Flux info): /LBNE/output/MinimizeDk2NuOutputKeepingNu2Mu True
-# Keep all information needed for PPFX & Flux calculations: 		/LBNE/output/MinimizeDk2NuOutputKeepingPPFX True
+# Control output in dk2nu tree
+# /LBNF/parameters/setString Config KeepDk2nu WHAT
+# where WHAT can be any combination of: decay, nuray, ancestor, ppvxyz, tgtexit, trajbits, vint, vdbl
+# there are also couple of special keywords
+# /LBNF/parameters/setString Config KeepDk2Nu all  # this is default and keeps everything
+# /LBNF/parameters/setString Config KeepDk2Nu ppfx # keeps decay and stripped down ancestor and tgtexit information
 
 /run/beamOn
 # Print out all the parameters that were configured for the run

@@ -39,54 +39,24 @@ fLBNEStackingAction(0),
 fLBNETrackingAction(0),
 fLBNERunAction(0),
 fMarsOrFlukaInputFileName(""),
-fDk2NuOutputFileName(""),
+fOutputRootFileName(""),
 fDetectorLocationFileName("?"),
 fUseFluka(false),
 fUseMars(false),
 fCreateDk2NuOutput(true),
-fMinimizeDk2NuOutputKeepingFlux(false),	//20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
-fMinimizeDk2NuOutputKeepingNu2Mu(false), //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
-fMinimizeDk2NuOutputKeepingPPFX(false),  //20211223 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux & PPFX calculations.
-fRemoveFromDk2NuOutputDecay(false),
-fRemoveFromDk2NuOutputNuRay(false),
-fRemoveFromDk2NuOutputAncestor(false),
-fRemoveFromDk2NuOutputPPVxyz(false),
-fRemoveFromDk2NuOutputTgtExit(false),
-fRemoveFromDk2NuOutputTraj(false),
-fRemoveFromDk2NuOutputFlagbits(false),
-fRemoveFromDk2NuOutputVint(false),
-fRemoveFromDk2NuOutputVdbl(false),	//<< && ^^ 20191122 -Pierce Weatherly: Override Output Options MinimizeDk2NuOutputKeepingFlux && MinimizeDk2NuOutputKeepingNu2Mu
-fRemoveFromDk2NuOutputIsSetForDecay(false),
-fRemoveFromDk2NuOutputIsSetForNuRay(false),
-fRemoveFromDk2NuOutputIsSetForAncestor(false),
-fRemoveFromDk2NuOutputIsSetForPPVxyz(false),
-fRemoveFromDk2NuOutputIsSetForTgtExit(false),
-fRemoveFromDk2NuOutputIsSetForTraj(false),
-fRemoveFromDk2NuOutputIsSetForFlagbits(false),
-fRemoveFromDk2NuOutputIsSetForVint(false),
-fRemoveFromDk2NuOutputIsSetForVdbl(false),      //<< && ^^ 20191122 -Pierce Weatherly: Override OutputIsSetFor Options MinimizeDk2NuOutputIsSetForKeepingFlux && MinimizeDk2NuOutputIsSetForKeepingNu2Mu
 fCreateTargetOutput(false),  //Amit Bashyal To turn on and off the Target Output
+fCreateAlcoveTrackingOutput(false),
 fUseRealisticNearDetectorVolume(false),
 fVerboseLevel(1),
 fNExtraMuons(0) //Chinmay Murthy To add extra muons per pion/kaon decay
-
-//:primaryGeneratorAction(0)
 {
-     fCreateAlcoveTrackingOutput = false;
-     
-   if(fVerboseLevel > 0)
-   {
-      std::cout << "LBNERunManager Constructor Called." << std::endl;
-   }
+  LOG_DEBUG << "Constructor Called.";
 }
+
 //------------------------------------------------------------------------------------
 LBNERunManager::~LBNERunManager()
 {
-   if(fVerboseLevel > 0)
-   {
-      std::cout << "LBNERunManager Destructor Called." << std::endl;
-   }
-
+  LOG_DEBUG << "Destructor Called.";
 }
 //------------------------------------------------------------------------------------
 
@@ -105,6 +75,7 @@ void LBNERunManager::InitializeGeometry() {
       for ( auto spec : components) {
         if (spec.typeName=="TrackingVolume") {
           fVolsDEDX.push_back(spec.instanceName);
+	  fVolsTracking.push_back(spec.instanceName);
         }
       }
 
