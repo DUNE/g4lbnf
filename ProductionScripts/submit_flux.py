@@ -217,11 +217,11 @@ file_prefix = "g4lbne_"+version+"_"+args.physics_list+"_"+job_name+"_"+args.mode
 file_prefix = os.path.join("$LOCAL_OUTPUT_DIR",file_prefix)
 update_lines=args.replace
 update_lines.extend([
-                     ["/LBNE/output/OutputDk2NuFileName",file_prefix],
-                     ["/LBNE/run/NEvents",str(args.n_events)]
+                     ["/LBNF/output/OutputDk2NuFileName",file_prefix],
+                     ["/LBNF/run/NEvents",str(args.n_events)]
                     ])
 if (args.alcoves or args.aggregate_alcoves):
-    update_lines.extend([["/LBNE/output/CreateAlcoveTrackingOutput","True"]])
+    update_lines.extend([["/LBNF/output/CreateAlcoveTrackingOutput","True"]])
 
 lines_to_replace=len(update_lines)
 override=[el[0] for el in update_lines]

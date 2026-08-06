@@ -1,6 +1,7 @@
 #include "LBNFGeoStandardEngHornA.hh"
 #include "LBNFGeoComponentFactory.hh"
 #include "LBNFMagFieldHorn.hh"
+#include "LBNERunManager.hh"
 #include "G4Material.hh"
 #include "G4Tubs.hh"
 #include "G4Cons.hh"
@@ -623,6 +624,8 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
 
   //Parameter needed in LBNEAnalysis.cc for ppfx
   PR.Register(fInstanceName,"ICList","",fHorn1IC);
+  auto pRM=dynamic_cast<LBNERunManager*> (G4RunManager::GetRunManager());
+  pRM->InsertVolsDEDX(fHorn1IC);
 }
 
 void LBNFGeoStandardEngHornA::ConstructSDandField() {
