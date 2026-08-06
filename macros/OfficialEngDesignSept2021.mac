@@ -100,18 +100,18 @@
 /LBNE/generator/beamSigmaY 2.7 mm
 /LBNE/primary/protonMomentum 120.0 GeV
 
-/LBNE/run/SetSelectionByImportanceWeight True
-/LBNE/run/setRunID 11
-/LBNE/rndm/setRndmSeed 11
+/LBNF/run/SetSelectionByImportanceWeight True
+/LBNF/run/setRunID 11
+/LBNF/rndm/setRndmSeed 11
 
-/LBNE/run/NEvents 5000
+/LBNF/run/NEvents 5000
 
 # Write the Dk2Nu file
-/LBNE/output/CreateDk2NuOutput True
-/LBNE/output/OutputDk2NuFileName AA_Dk2nu
+/LBNF/output/CreateDk2NuOutput True
+/LBNF/output/OutputDk2NuFileName AA_Dk2nu
 
 # Generates AlcoveTracks tree in dk2nu.root file:
-/LBNE/output/CreateAlcoveTrackingOutput False
+/LBNF/output/CreateAlcoveTrackingOutput False
 
 # Control output in dk2nu tree (see g4lbnf/README_Dk2Nu_output_mac_options.txt)
 # Only write out the necessairy information for making flux predictions: /LBNE/output/MinimizeDk2NuOutputKeepingFlux True
