@@ -6,6 +6,7 @@
 #include "LBNEAnalysis.hh"
 #include "LBNETrajectory.hh"
 #include "LBNEQuickPiToNu.hh"
+#include "LBNFLogger.hh"
 
 #include "G4RunManager.hh"
 #include "G4Run.hh"
@@ -20,23 +21,14 @@
 //------------------------------------------------------------------------------------- 
 LBNEEventAction::LBNEEventAction()
 {
-   pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
-
-   if(pRunManager->GetVerboseLevel() > 0)
-   {
-      std::cout << "LBNEEventAction Constructor Called." << std::endl;
-   }
-   
+  LOG_DEBUG<< "Constructor Called.";
+  pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
 }
 
 //-------------------------------------------------------------------------------------
 LBNEEventAction::~LBNEEventAction()
 {
-
-   if(pRunManager->GetVerboseLevel() > 0)
-   {
-      std::cout << "LBNEEventAction Destructor Called." << std::endl;
-   }
+  LOG_DEBUG<< "Destructor Called.";
 }
 
 //-------------------------------------------------------------------------------------
@@ -58,13 +50,11 @@ void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
 //       std::cerr << " Ready to tally energy deposition in the graphite ... " << std::endl;
    }
 
-
   if (pRunManager->GetCreateAlcoveTrackingOutput()){
     //--for tracking planes
     LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
     analysis->ResetEvent();
   }
-
 }
 
 

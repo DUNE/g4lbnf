@@ -276,7 +276,7 @@ void LBNETrackingAction::AnalyzeIfNeutrino(const G4Track* aTrack)
             parentId = parentTraj->GetParentID();
         }
       LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->FillNeutrinoNtuple(*aTrack,nuHistory);
+      analysis->FillDk2Nu(*aTrack,nuHistory);
      } 
 }
 

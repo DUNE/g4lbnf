@@ -207,10 +207,8 @@ void LBNFMagFieldHorn::SplitGenericPolyconeCorners(const G4VSolid* solid,
  
   G4int n = poly->GetNumRZCorner();
   if (n < 4 || (n % 2) != 0) {
-    G4cout << "LBNFMagField: Warning - " << solid->GetName()
-           << " G4Genericpolycone has " << n << " corners; expected an "
-           << " even number split evenly between inner and outer walls. "
-           << " Skipping." << G4endl;
+    LOG_DEBUG << solid->GetName() << " G4Genericpolycone has " << n << " corners; expected "
+	      << "an even number split evenly between inner and outer walls.  Skipping.";
     return;
   }
  

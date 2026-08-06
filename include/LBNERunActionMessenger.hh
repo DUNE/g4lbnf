@@ -28,7 +28,7 @@ private:
    //
    // /LBNF/rndm
    //
-   G4UIdirectory*              RndmDir;
+   G4UIdirectory*              rndmDir;
    G4UIcmdWithAString*         readRndmCmd;  
    G4UIcmdWithoutParameter*    showRndmCmd;
    G4UIcmdWithAnInteger*       setRndmSeedCmd;
@@ -36,55 +36,43 @@ private:
    //
    // /LBNF/run
    //
-   G4UIdirectory*              LBNERunDir;
-   G4UIcmdWithAString*         PhysicsListName;
-   G4UIcmdWithAString*         InputNtpFileName;
+   G4UIdirectory*              runDir;
+   G4UIcmdWithAString*         physicsListName;
+   G4UIcmdWithAString*         inputNtpFileName;
    
    G4UIcmdWithAnInteger*       setNEvents;   
    G4UIcmdWithAnInteger*       setRunID;
    
-   G4UIcmdWithADoubleAndUnit*  KillTrackingThreshold;
+   G4UIcmdWithADoubleAndUnit*  killTrackingThreshold;
 
    G4UIcmdWithABool*           useFlukaInput;
    G4UIcmdWithABool*           useMarsInput;
-   G4UIcmdWithABool*           GenerateOutputNTuple;
-   G4UIcmdWithABool*           DoComputeEDepInGraphite;
-   G4UIcmdWithABool*           DoComputeEDepInArgonGasHorns;
+   G4UIcmdWithABool*           generateOutputNTuple;
+   G4UIcmdWithABool*           doComputeEDepInGraphite;
+   G4UIcmdWithABool*           doComputeEDepInArgonGasHorns;
 
-   G4UIcmdWithABool*           ParticlefromTargetOutput;
+   G4UIcmdWithABool*           particlefromTargetOutput;
    //
    // June 2017, P.Lebrun with input from Diane Reitzner
    //
-   G4UIcmdWithABool*           DoComputeEDepInHornsMARSCmp;
+   G4UIcmdWithABool*           doComputeEDepInHornsMARSCmp;
 
    // 
    // To compare unweighted fluxes of pions off the target.. 
    // And more precision on Neutrino fluxes. 
    // 
-   G4UIcmdWithABool*           SetSelectionByImportanceWeight;
+   G4UIcmdWithABool*           setSelectionByImportanceWeight;
    
    //
    // /LBNF/output/
    //
-   G4UIdirectory*              LBNEOutputDir;
+   G4UIdirectory*              outputDir;
 
-   G4UIcmdWithAString*         setDk2NuNtupleFile; 
+   G4UIcmdWithAString*         setOutputRootFile; 
    G4UIcmdWithAString*         setDetectorPositionsFile; 
-   G4UIcmdWithABool*           CreateDk2NuOutput;
-   G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingFlux; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the flux calculations.
-   G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingNu2Mu; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the Muon Monitor Tracking via Nu2Mu.
-   G4UIcmdWithABool*	       MinimizeDk2NuOutputKeepingPPFX; //20191120 -Pierce Weatherly: Keep the Dk2Nu information pertinent to the PPFX & flux calculations.
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputDecay;
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputNuRay;
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputAncestor;
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputPPVxyz;
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputTgtExit;
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputTraj;
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputFlagbits;
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputVint;
-   G4UIcmdWithABool*           RemoveFromDk2NuOutputVdbl; //<< && ^^ are added options for overriding MinimizeDk2NuOutputKeepingFlux & MinimizeDk2NuOutputKeepingNu2Mu  20191122 -Pierce Weatherly
-   G4UIcmdWithABool*           CreateAlcoveTrackingOutput;
-   G4UIcmdWithABool*           UseRealisticNearDetectorVolume;
+   G4UIcmdWithABool*           createDk2NuOutput;
+   G4UIcmdWithABool*           createAlcoveTrackingOutput;
+   G4UIcmdWithABool*           useRealisticNearDetectorVolume;
 };
 
 #endif
