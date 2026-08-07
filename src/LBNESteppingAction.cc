@@ -263,9 +263,8 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
     if (pdg == 12 || pdg == 14 || pdg == 16) return;//Don't save neutrino info
     LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
     analysis->FillTrackingPlaneData(preName, *theStep);
-  } 
+  }
 }
-
 
 //More PPFX stuff...yea!!! A. Bashyal
 //----------------------------------------------------------------------------------------------------------------

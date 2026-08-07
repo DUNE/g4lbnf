@@ -22,9 +22,10 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   auto& PR = LBNFParameterRegistry::Instance();
   if (!PR.GetValue<G4bool>(fInstanceName, "Enabled") )
     return;
-  
+
+  G4double offset=15*CLHEP::cm;
   G4double topVolLength=5656.88*CLHEP::mm;
-  G4ThreeVector topPos(0, 0, 5664.31* CLHEP::mm);
+  G4ThreeVector topPos(0, 0, 5664.31* CLHEP::mm-offset);
   G4RotationMatrix* topRot=new G4RotationMatrix();
   G4Transform3D nominalPos(*topRot,topPos);
   SetupMisalignmentTransform(topPos); // pivot point (here we misalign horn top vol)
@@ -100,12 +101,12 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   const double radOuterInner = radInnerOC + thickOuter;
   //fThickICDRevisedHornB = thickInner; // for the magnetic field accurate definition of fiducials.
 
-  const double zStartUpstrIOC = -0.5*lengthMother + 0.025*CLHEP::mm; // small clearance
+  const double zStartUpstrIOC = -0.5*lengthMother + 0.025*CLHEP::mm+offset; // small clearance
   const double deltaPhiUpstrIO = M_PI/(nSegUpstrIO*1.0);
   const double radOuterUpstIO = 0.5*(radOuterInner - radInnerInner) *CLHEP::mm; // Drawing F10071359.
   const double radInnerUpstIO = 0.5*(2.0*radOuterUpstIO - thickOuter - thickInner); // Drawing F10060435
   const double distUpstreamToBeginIC = radOuterUpstIO + 0.025*CLHEP::mm; // 25 microns clearance
-  const double zZeroLocalCoord = -0.5*lengthMother + distUpstreamToBeginIC;
+  const double zZeroLocalCoord = -0.5*lengthMother + distUpstreamToBeginIC+offset;
   // std::cerr << " .....Mother Volume name " << volMother->GetName() 
   //	    << "  zShiftMother " << zShiftMotherCoords << " distUpstreamToBeginIC " 
   //	    << distUpstreamToBeginIC << " zZeroLocalCoords " << zZeroLocalCoord << std::endl;
@@ -935,6 +936,41 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   for (size_t k=0; k != fZCoordCDRevisedHornB.size(); k++) {
     fZCoordCDRevisedHornB[k] += distUpstreamToBeginIC + 0.050*CLHEP::mm;
   }
+
+  //NuMI cross hairs are: offset 2.5mm to the side, 1mm wide in horizontal dir
+  //the nubs are 1mm wide in vertical and extend 3.5mm toward the center of beam
+  //6mm downstream and 18mm upstream
+  //make both 18mm 
+  //from Cory's Horn B&C Horn Cross Hair design
+  G4Box* aVerUp=new G4Box("HornBXHairUpstreamV",0.5*CLHEP::mm,400*CLHEP::mm,9*CLHEP::mm);
+  G4Box* aHorUp=new G4Box("HornBXHairUpstreamH",13./2.0*CLHEP::mm,0.5*CLHEP::mm,9*CLHEP::mm);
+  
+  G4Material *matXHairBe = G4Material::GetMaterial(std::string("Beryllium"));
+  G4Material *matXHairAl = G4Material::GetMaterial(fHorn2AllCondMat.c_str());
+  G4LogicalVolume *aVerUpL = new G4LogicalVolume(aVerUp, matXHairBe, "HornBXHairUpstreamV_L");
+  G4LogicalVolume *aHorUpL = new G4LogicalVolume(aHorUp, matXHairBe, "HornBXHairUpstreamH_L");
+  
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(-18*CLHEP::mm,0,-lengthMother/2.+70*CLHEP::mm),
+		    aVerUpL,"HornBXHairUpstreamV_P",volMother,
+		    false, 1, true);
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((-18+13./2.+0.5)*CLHEP::mm,18*CLHEP::mm,-lengthMother/2.+70*CLHEP::mm),
+		    aHorUpL,"HornBXHairUpstreamH_P",volMother,
+		    false, 1, true);
+       
+  //downstream
+  G4Box* aVerDown=new G4Box("HornBXHairDownstreamV",0.5*CLHEP::mm,470*CLHEP::mm,9*CLHEP::mm);
+  G4Box* aHorDown=new G4Box("HornBXHairDownstreamH",13./2.0*CLHEP::mm,0.5*CLHEP::mm,9*CLHEP::mm);
+  G4LogicalVolume *aVerDownL = new G4LogicalVolume(aVerDown, matXHairAl, "HornBXHairDownstreamV_L");
+  G4LogicalVolume *aHorDownL = new G4LogicalVolume(aHorDown, matXHairAl, "HornBXHairDownstreamH_L");
+      
+  //from OC conductor:
+  //measured 227mm in wired
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(18*CLHEP::mm,0,zZeroLocalCoord + spacerUstrFlange + lengthOC + 0.010*CLHEP::mm-10*CLHEP::mm+227*CLHEP::mm),
+		    aVerDownL,"HornBXHairDownstreamV_P",volMother,
+		    false, 1, true);
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((18-13./2.-0.5)*CLHEP::mm,-18*CLHEP::mm,zZeroLocalCoord + spacerUstrFlange + lengthOC + 0.010*CLHEP::mm-10*CLHEP::mm+227*CLHEP::mm),
+		    aHorDownL,"HornBXHairDownstreamH_P",volMother,
+		    false, 1, true);
   
   //
   // Check the exact R/Z coordinates...
