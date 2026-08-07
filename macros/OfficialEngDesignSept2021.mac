@@ -123,7 +123,7 @@
 # there are also couple of special keywords
 # /LBNF/parameters/setString Config KeepDk2Nu all  # this is default and keeps everything
 # /LBNF/parameters/setString Config KeepDk2Nu ppfx # keeps decay and stripped down ancestor and tgtexit information
-/LBNF/parameters/setString Config KeepDk2Nu decay
+
 
 /run/beamOn
 # Print out all the parameters that were configured for the run
