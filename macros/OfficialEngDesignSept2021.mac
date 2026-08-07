@@ -76,10 +76,10 @@
 # don't overlap with some other geometry. Dimensions can be changed with
 # usual /LBNF/parameters/setDouble commands
 #/LBNF/geo/addComponent TrackingVolume HornATrackingPlane TargetHall
-#/LBNF/parameters/setDouble HornATrackingPlane GlobalZ 2.7 m
+#/LBNF/parameters/setDouble HornATrackingPlane GlobalZ 2.65 m
 
 #/LBNF/geo/addComponent TrackingVolume HornBTrackingPlane TargetHall
-#/LBNF/parameters/setDouble HornBTrackingPlane GlobalZ 8.6 m
+#/LBNF/parameters/setDouble HornBTrackingPlane GlobalZ 8.5 m
 
 #/LBNF/geo/addComponent TrackingVolume HornCTrackingPlane TargetHall
 #/LBNF/parameters/setDouble HornCTrackingPlane GlobalZ 20.6 m
@@ -92,7 +92,8 @@
 # to set the horn current
 /LBNF/parameters/setDouble Horn Current 300000 ampere # weirdly does not like kA
 
-# the default target hall here is much narrower than the one in the old setup which extended up to tunnel dimensions-2cm half height=25000 half width=9250
+# the default target hall here is much narrower than the one in the old setup
+# which extended up to tunnel dimensions-2cm half height=25000 half width=9250
 /LBNF/parameters/setDouble TargetHall Width 18.48 m
 /LBNF/parameters/setDouble TargetHall Height 49.98 m
 /run/initialize
@@ -122,6 +123,7 @@
 # there are also couple of special keywords
 # /LBNF/parameters/setString Config KeepDk2Nu all  # this is default and keeps everything
 # /LBNF/parameters/setString Config KeepDk2Nu ppfx # keeps decay and stripped down ancestor and tgtexit information
+/LBNF/parameters/setString Config KeepDk2Nu decay
 
 /run/beamOn
 # Print out all the parameters that were configured for the run

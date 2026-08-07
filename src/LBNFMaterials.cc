@@ -21,7 +21,11 @@ void LBNFMaterials::DefineMaterials() {
   DefineMixture("Aluminum", 2.7*CLHEP::g/CLHEP::cm3, {
       {"Al", 1}
     });
-  
+
+  DefineMixture("Beryllium", 1.85*CLHEP::g/CLHEP::cm3, {
+      {"Be", 1}
+    });
+
   DefineMixture("Concrete", 2.03*CLHEP::g/CLHEP::cm3, {
       {"H",  0.01},
       {"O",  0.529},

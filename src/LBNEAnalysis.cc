@@ -94,7 +94,7 @@ std::vector<G4String> LBNEAnalysis::ParseDk2NuKeep(G4String dk2nukeep)
   std::ostringstream msg;
   for (auto t : tokens)
     msg<<t<<", ";
-  LOG_DEBUG<< "Keeping in dk2nu: " << msg.str();
+  LOG_INFO<< "Keeping in dk2nu: " << msg.str();
   
   return tokens;
 }
@@ -985,6 +985,8 @@ void LBNEAnalysis::FillTrackingPlaneData(G4String trackVolName, const G4Step& st
     fTrackVolData[trackVolName]->processID   = fTrackVolData[trackVolName]->GetProcessID(procName);    
   }
   fTrackingTreeMap[trackVolName]->Fill();
+  
+  fTrackVolData[trackVolName]->Reset();  
 }
 
 // I tried to write the ntuples for the particles coming out of the target without implementing any target plane. However, because the LBNE target is made up of

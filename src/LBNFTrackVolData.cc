@@ -11,7 +11,7 @@ LBNFTrackVolData::LBNFTrackVolData()
     prodPx(0.), prodPy(0.), prodPz(0.),
     prodDX(0.), prodDY(0.), prodDZ(0.),
     pdg(0), impWeight(1),
-    edep(0), dL(0),
+    edep(0), dL(0), dedx(0),
     processID(0), processName("NA")
 {}
 
@@ -32,7 +32,7 @@ void LBNFTrackVolData::Reset()
   prodDX = prodDY = prodDZ = 0;
   pdg = processID = 0;
   impWeight = 1;
-  edep = dL = 0;
+  edep = dL = dedx = 0;
   processName = "NA";
 }
 

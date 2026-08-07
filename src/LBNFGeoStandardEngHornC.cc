@@ -1352,7 +1352,36 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
 	
   } // End standardized sections connecting to upstream striplines
 
-   
+  // Install cross hairs
+  G4Material *matXHair = G4Material::GetMaterial(fHorn3AllCondMat.c_str());
+  G4Box* aVerUp=new G4Box(fInstanceName+"XHairUpstreamV",0.5*CLHEP::mm,500*CLHEP::mm,9*CLHEP::mm);
+  G4Box* aHorUp=new G4Box(fInstanceName+"XHairUpstreamH",4/2.0*CLHEP::mm,0.5*CLHEP::mm,9*CLHEP::mm);
+  G4LogicalVolume *aVerUpL = new G4LogicalVolume(aVerUp, matXHair, fInstanceName+"XHairUpstreamV_L");
+  G4LogicalVolume *aHorUpL = new G4LogicalVolume(aHorUp, matXHair, fInstanceName+"XHairUpstreamH_L");
+  
+  //overlap with LBNFHorn3StriplineContainer when placed at -topVolLength/2.+10*CLHEP::mm+570*CLHEP::mm
+  //move 3cm downstream
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(-9*CLHEP::mm,0,-topVolLength/2.+10*CLHEP::mm+600*CLHEP::mm),
+		    aVerUpL,fInstanceName+"XHairUpstreamV_P",fTopLV,
+		    false, 1, true);
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((-9+4.0/2.+0.5)*CLHEP::mm,9*CLHEP::mm,-topVolLength/2.+10*CLHEP::mm+600*CLHEP::mm),
+		    aHorUpL,fInstanceName+"XHairUpstreamH_P",fTopLV,
+		    false, 1, true);
+     
+  //downstream
+  G4Box* aVerDown=new G4Box(fInstanceName+"XHairDownstreamV",0.5*CLHEP::mm,500*CLHEP::mm,9*CLHEP::mm);
+  G4Box* aHorDown=new G4Box(fInstanceName+"XHairDownstreamH",4.0/2.0*CLHEP::mm,0.5*CLHEP::mm,9*CLHEP::mm);
+  G4LogicalVolume *aVerDownL = new G4LogicalVolume(aVerDown, matXHair, fInstanceName+"XHairDownstreamV_L");
+  G4LogicalVolume *aHorDownL = new G4LogicalVolume(aHorDown, matXHair, fInstanceName+"XHairDownstreamH_L");
+  
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(9*CLHEP::mm,0,topVolLength/2.-10*CLHEP::mm-650*CLHEP::mm),
+		    aVerDownL,fInstanceName+"XHairDownstreamV_P",fTopLV,
+		    false, 1, true);
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((9-4/2.-0.5)*CLHEP::mm,-9*CLHEP::mm,topVolLength/2.-10*CLHEP::mm-650*CLHEP::mm),
+		    aHorDownL,fInstanceName+"XHairDownstreamH_P",fTopLV,
+		    false, 1, true);
+  
+  
   for (size_t k=0; k != fZCoordCDRevisedHornC.size(); k++) {
     fZCoordCDRevisedHornC[k] += distUpstrCurrEQToBeginIC+ 0.050*CLHEP::mm; // From the beginning of the mother volume.
     if (sC) {fZCoordCDRevisedHornC[k] += zMotherShift;} // Extra correction for standardized horn from extending mother volume for striplines
@@ -1364,6 +1393,7 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
   //for (size_t k=0; k != fZCoordCDRevisedHornC.size(); k++) {
   //  std::cerr << "  " << k << " " << fRInCoordCDRevisedHornC[k] << " " << fZCoordCDRevisedHornC[k] << std::endl;
   //}
+
   
   //Parameter needed in LBNEAnalysis.cc for ppfx
   PR.Register(fInstanceName,"ICList","",fHorn3IC);
