@@ -55,7 +55,8 @@ int main(int argc, char* argv[]) {
   detector_location_vector_cm[2] = nd_z_location_cm;
   bool aggregateHistosToOneFile = false;
 
-  bool doDiagnosticsPlots = true; // for nuclide/isotope plot, "prod_xy", "prod_xz", "prod_yz", "prod_zrho" or E vs x, y, z, roh
+  //bool doDiagnosticsPlots = true; // for nuclide/isotope plot, "prod_xy", "prod_xz", "prod_yz", "prod_zrho" or E vs x, y, z, roh
+  bool doDiagnosticsPlots = false;
   bool doOnlyFvsX = true;
 
   for (int i = 1; i < argc; i++) { 

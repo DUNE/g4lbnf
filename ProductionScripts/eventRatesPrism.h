@@ -704,8 +704,8 @@ eventRatesPrism::eventRatesPrism(std::string input_user, std::string version, st
 
 eventRatesPrism::~eventRatesPrism()
 {
-   if (!fChain) return;
-   delete fChain->GetCurrentFile();
+   //if (!fChain) return;
+   //delete fChain->GetCurrentFile();
 }
 
 Int_t eventRatesPrism::GetEntry(Long64_t entry)

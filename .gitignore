@@ -4,6 +4,9 @@ VersionAndContext.cc
 stage/
 g4lbnfCint.cxx
 
+#Production tarball
+PrismFluxProduction_exec.tar.gz
+
 #CMake build
 bin/
 build/

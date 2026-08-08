@@ -91,7 +91,7 @@ parser_g4lbnf.add_argument("-e","--extramuons",type=int,default=0,help="Number o
 parser_g4lbnf.add_argument("-x","--replace", action='append',nargs='*',default=[],
                            help="Replace a command in a macro with one given here. Note that if replacing horn current you need to make sure the mode is set consistently.")
 
-parser_histo=parser.add_argument_group("Histogram configuration","Optionally make histograms for mumon studies.")
+parser_histo=parser.add_argument_group("Histogram configuration","Optionally make histograms for muon studies.")
 parser_histo.add_argument("-c","--alcoves",action="store_true",
                           help="Option for generating nu flux histos restricted to muon alcoves.")
 parser_histo.add_argument("-C","--aggregate-alcoves",action="store_true",
