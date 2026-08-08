@@ -49,12 +49,6 @@ void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
        stepAction->ResetEnergyDepInArgonGas();
 //       std::cerr << " Ready to tally energy deposition in the graphite ... " << std::endl;
    }
-
-  if (pRunManager->GetCreateAlcoveTrackingOutput()){
-    //--for tracking planes
-    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-    analysis->ResetEvent();
-  }
 }
 
 

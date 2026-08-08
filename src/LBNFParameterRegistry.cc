@@ -26,7 +26,7 @@ void LBNFParameterRegistry::Missing(const G4String& folder, const G4String& name
 void LBNFParameterRegistry::TypeMismatch(const G4String& /*folder*/, const G4String& /*name*/) const {
   //G4Exception("LBNFParameterRegistry", "ParamReg002", FatalException,
   //	      ("Type mismatch accessing parameter: " + folder + "/" + name).c_str());
-  throw std::runtime_error("unreachable");
+  throw std::runtime_error("LBNFParameterRegistry::Type mismatch accessing parameter.");
 }
 
 G4bool LBNFParameterRegistry::HasParameter(const G4String& folder, const G4String& name) const {

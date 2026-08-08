@@ -1,6 +1,8 @@
 #ifndef LBNERunManager_h
 #define LBNERunManager_h 1
 
+#include <unordered_set>
+
 #include "G4RunManager.hh"
 
 #include "LBNERunAction.hh"
@@ -25,18 +27,18 @@ public:
    
   G4int nEvents;
 
-  const std::vector<G4String>& GetVolsDEDX() const {return fVolsDEDX;}
-  void InsertVolsDEDX(std::vector<G4String> volList) {
-    fVolsDEDX.insert(fVolsDEDX.end(),volList.begin(),volList.end());
+  const std::unordered_set<std::string>& GetVolsDEDX() const {return fVolsDEDX;}
+  void InsertVolsDEDX(std::vector<std::string> volList) {
+    fVolsDEDX.insert(volList.begin(),volList.end());
   }
-  const std::vector<G4String>& GetVolsTracking() const {return fVolsTracking;}
-  void InsertVolsTracking(std::vector<G4String> volList) {
-    fVolsDEDX.insert(fVolsDEDX.end(),volList.begin(),volList.end());
+  const std::map<std::string, std::unordered_set<std::string> >& GetVolsTracking() const {return fVolsTracking;}
+  void InsertVolsTracking(std::string trackName, std::vector<std::string> volList) {
+    fVolsTracking[trackName].insert(volList.begin(),volList.end());
   }
 
 private:
-  std::vector<G4String> fVolsDEDX;
-  std::vector<G4String> fVolsTracking;
+  std::unordered_set<std::string> fVolsDEDX;
+  std::map<std::string, std::unordered_set<std::string> > fVolsTracking;
   
   bool fGeometryIntializedHere;
   bool fPhysicsInitializedHere;
@@ -54,7 +56,6 @@ private:
    bool fUseFluka;
    bool fUseMars;
    bool fCreateDk2NuOutput;
-   bool fCreateTargetOutput;  //Amit Bashyal
    bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
    bool fUseRealisticNearDetectorVolume;// Laura Fields
    int fVerboseLevel;
@@ -89,8 +90,6 @@ public:
    inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
    inline G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
    inline void SetDetectorLocationFileName(G4String &sDetLocName) { fDetectorLocationFileName = sDetLocName;}
-   inline bool GetCreateTargetOutput() const {return fCreateTargetOutput;}
-   inline void SetCreateTargetOutput(bool t) {fCreateTargetOutput = t;}
 
    inline bool GetCreateAlcoveTrackingOutput() const {return fCreateAlcoveTrackingOutput;}
    inline void SetCreateAlcoveTrackingOutput (bool t) {fCreateAlcoveTrackingOutput = t;}     

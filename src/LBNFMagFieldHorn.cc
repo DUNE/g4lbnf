@@ -22,9 +22,9 @@
 LBNFMagFieldHorn::LBNFMagFieldHorn(G4String instancename)
   : fInstanceName(instancename), fBoundariesCollected(false) {
     auto& PR=LBNFParameterRegistry::Instance();
-    G4Transform3D misTrans = PR.GetValue<G4Transform3D>(fInstanceName,"MisalignTransform");
+    G4Transform3D misTrans = PR.GetValue<G4Transform3D>(fInstanceName,"MisalignTransform"); //defined in geometry which attaches this field
     fToLocal               = G4AffineTransform(misTrans.getRotation(),misTrans.getTranslation());    
-    fCurrent               = PR.GetValue<G4double>("Horn","Current");//will crash if current was not already set in macro
+    fCurrent               = PR.GetValue<G4double>("Config","HornCurrent");//will crash if current was not already set in macro
     fSkinDepth             = PR.Register<G4double>(fInstanceName, "SkinDepth","mm",1.0e10*CLHEP::mm); 
     fDeltaEccentricity     = PR.Register<G4double>(fInstanceName, "Eccentricity","mm", 0.);
     fDeltaEllipticity      = PR.Register<G4double>(fInstanceName, "Ellipticity", "mm", 0.);

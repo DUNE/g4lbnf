@@ -62,7 +62,7 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   std::vector<G4double> fZCoordCDRevisedHornB;
   std::vector<G4double> fRInCoordCDRevisedHornB;
   std::vector<G4double> fRMaxHornB;
-  std::vector<G4String> fHorn2IC;
+  std::vector<std::string> fHorn2IC;
   G4double fWaterLayerThickInHorns=1*CLHEP::mm;
   bool fCheckVolumeOverLapWC=true;
   G4String fHorn2InnerCondMat = G4String("Aluminum");

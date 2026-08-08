@@ -14,6 +14,7 @@
 #include "LBNEEventAction.hh"
 #include "LBNEQuickPiToNu.hh"
 #include "LBNESteppingAction.hh"
+#include "LBNFLogger.hh"
 
 //--------------------------------------------------------------------------------------
 LBNETrackingAction::LBNETrackingAction()
@@ -107,47 +108,24 @@ void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
       fpTrackingManager->SetTrajectory(new LBNETrajectory(aTrack));
       
       if(fpTrackingManager->GetVerboseLevel() > 2)  std::cerr << " .... ..... did store trajectory " << std::endl;
+
       LBNETrackingAction::AnalyzeIfNeutrino(aTrack);
       if(fpTrackingManager->GetVerboseLevel() > 2)  std::cerr << " .... ..... did Analyze if neutrino " << std::endl;
-   
-   
    
   if(fpTrackingManager->GetVerboseLevel() > 1)
   {
      std::cout << "         LBNETrackingAction::PreUserTrackingAction() - done." << std::endl;
   }
-
 }
 //--------------------------------------------------------------------------------------
 void LBNETrackingAction::PostUserTrackingAction(const G4Track* aTrack)
 {
-   if(fpTrackingManager->GetVerboseLevel() > 1)
-   {
-      G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
-      std::cout << "Event " << evtno << ": LBNETrackingAction::PostUserTrackingAction() Called." << std::endl;
-      if(fpTrackingManager->GetVerboseLevel() > 2)
-      {
-	 LBNETrackInformation* trackinfo=new LBNETrackInformation(); 
-	 trackinfo -> Print();
-	 delete trackinfo;
-      }
-   }
-
    LBNETrackingAction::SetPostLBNETrackInformation(aTrack);
-
-
-    if(fpTrackingManager->GetVerboseLevel() > 1)
-    {
-       std::cout << "         LBNETrackingAction::PostUserTrackingAction() - done." << std::endl;
-    }
-
-
+   LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+   for (const auto& [tv, vols] : pRunManager->GetVolsTracking() )
+     analysis->FillTrack(tv);
 }
 
-//--------------------------------------------------------------------------------------
-//--------------------------------------------------------------------------------------
-//--------------------------------------------------------------------------------------
-//--------------------------------------------------------------------------------------
 //--------------------------------------------------------------------------------------
 void LBNETrackingAction::SetPreLBNETrackInformation(const G4Track* aTrack)
 {

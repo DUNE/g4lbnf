@@ -17,8 +17,6 @@
 LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   :runAction (RA)
 {
-//  LBNEData=LBNEDataInput::GetLBNEDataInput();
-
   //
   // /LBNF/rndm
   //
@@ -51,14 +49,7 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   physicsListName->SetGuidance("Set The physics List (QGSP_BERT, FTFP_BERT, etc ");
   physicsListName->SetParameterName("PhysicsList",true);
   physicsListName->AvailableForStates(G4State_Idle);
-  
-  //Data Card to enable and disable the Tracking plane outputs Amit Bashyal
-  particlefromTargetOutput = new G4UIcmdWithABool("/LBNF/run/ParticlefromTargetoutput",this);
-  particlefromTargetOutput->SetGuidance("Set the tracking plane output on and off ");	// Where is this tracking plane??? Or is this for general tracking?
-  particlefromTargetOutput->SetParameterName("ParticlefromTargetoutput",true);
-  particlefromTargetOutput->SetDefaultValue (false);
-  particlefromTargetOutput->AvailableForStates(G4State_Idle);
-    
+      
   setSelectionByImportanceWeight = new G4UIcmdWithABool("/LBNF/run/SetSelectionByImportanceWeight",this);
   setSelectionByImportanceWeight->SetGuidance("Turn off the pion selection by importance weight (driven solely by pios energy \n");
   setSelectionByImportanceWeight->SetParameterName("SetSelectionByImportanceWeight",true);
@@ -169,7 +160,6 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    
    delete         runDir;
    delete         physicsListName;
-   delete         particlefromTargetOutput;
    delete         setSelectionByImportanceWeight;
 
    delete         inputNtpFileName;
@@ -224,11 +214,6 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
       runManager->InitializePhysics();
       std::cerr << " G4 Physics has been re-initialized .... " << std::endl;
    }
-
-   if (command == particlefromTargetOutput)
-   {
-     runManager->SetCreateTargetOutput(particlefromTargetOutput->GetNewBoolValue(newValues));
-   } 
 
    if (command == setSelectionByImportanceWeight) {
        const LBNEStackingAction *staAct = reinterpret_cast<const LBNEStackingAction *> (runManager->GetUserStackingAction());
