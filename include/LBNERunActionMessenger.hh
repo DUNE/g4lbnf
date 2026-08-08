@@ -51,7 +51,6 @@ private:
    G4UIcmdWithABool*           doComputeEDepInGraphite;
    G4UIcmdWithABool*           doComputeEDepInArgonGasHorns;
 
-   G4UIcmdWithABool*           particlefromTargetOutput;
    //
    // June 2017, P.Lebrun with input from Diane Reitzner
    //

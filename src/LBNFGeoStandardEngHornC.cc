@@ -56,7 +56,7 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
   std::vector<G4double> fZCoordCDRevisedHornC;
   std::vector<G4double> fRInCoordCDRevisedHornC;
   std::vector<G4double> fRMaxHornC;
-  std::vector<G4String> fHorn3IC;
+  std::vector<std::string> fHorn3IC;
   G4double fWaterLayerThickInHorns=1*CLHEP::mm;
   bool fCheckVolumeOverLapWC=true;
   //G4double fThickICDRevisedHornC=4.0*CLHEP::mm;

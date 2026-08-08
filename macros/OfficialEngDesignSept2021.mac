@@ -11,13 +11,13 @@
 # the horn current and issue /run/initialize command. Here we
 # redefine the full geometry as an example
 
-/LBNF/parameters/setString Log Level INFO # DEBUG, INFO, WARN, ERROR
+/LBNF/parameters/setString Config LogLevel INFO # DEBUG, INFO, WARN, ERROR
 
 # To rebuild beamline we need to clear the existing setup first
 /LBNF/geo/clearComponents
 
 # One can run /LBNF/geo/listAvailable in interactive session to see
-# all options available and instances configured for the current run.
+# all components available and instances configured for the current run.
 # Right now only the most recent geometry has been implemented,
 # so not many alternatives available.
 
@@ -25,7 +25,7 @@
 # to install any of it.
 # It is also possible to just disable the component with
 # /LBNF/parameters/setBool Instance_Name Enabled false
-# it was already added or if one just modifies the default setup.
+# if it was already added or if one just modifies the default setup.
 
 #                      Component Type         Instance Name   Mother Volume 
 #                                                             (defaults to world)
@@ -56,7 +56,7 @@
 # see what can be changed. Look for PR.Register (where PR is instance
 # of LBNFParameterRegistry) in any of the LBNFGeo* files. Also at the
 # end of this macro /LBNF/parameters/printAll prints all parameters in
-# registry. Most of them can be chaned from macro using these commands.
+# registry. Most of them can be changed from macro using these commands.
 # Few examples:
 # /LBNF/parameters/setDouble DecayPipe Length 200 m
 # /LBNF/parameters/setDouble DecayPipe Radius 1 m
@@ -69,12 +69,10 @@
 # Removed material fraction for the support fins (0.0 = solid, 1.0 = edge only)
 # /LBNF/parameters/setDouble CantileverFinHoleFrac 0.5
 
-# This is how one can add tracking planes.
-# Note that this is work in progress, so right now instance name needs
-# to contain HornA, HornB, HornC, or DP (although you could put them
-# to any GlobalZ position in TargetHall or Absorber). Just make sure they
-# don't overlap with some other geometry. Dimensions can be changed with
-# usual /LBNF/parameters/setDouble commands
+# To add a tracking planes one can add TrackingVolume component to geometry.
+# One needs to provide the global z position and the mother volume.
+# Also make sure the volume will not overlap with some other geometry.
+# Dimensions can be changed with usual /LBNF/parameters/setDouble commands
 #/LBNF/geo/addComponent TrackingVolume HornATrackingPlane TargetHall
 #/LBNF/parameters/setDouble HornATrackingPlane GlobalZ 2.65 m
 
@@ -88,9 +86,22 @@
 #/LBNF/parameters/setDouble DPEndTrackingPlane RotX -101 mrad
 #/LBNF/parameters/setDouble DPEndTrackingPlane GlobalZ 224.5 m
 
+# It is also possible to make a tracking volume out of any existing
+# volume, or set of volumes
+# There is a dedicated mumon ntuple, but this would also work to track
+# particles in muon alcoves
+#/LBNF/parameters/setString TrackingVolume MM1 smc0_alc_1
+#/LBNF/parameters/setString TrackingVolume MM2 smc1_alc_1
+#/LBNF/parameters/setString TrackingVolume MM3 smc2_alc_1
+
+# One can also provide set of volumes, for example to track particles
+# coming out of target just list all target pieces. ntuple stores last 
+# crossing of any of those volumes for each track
+#/LBNF/parameters/setString TrackingVolume Target tCore0_P tCore1_P tCore2_P tCore3_P tCore4_P
+
 # The only command necessary if using default beamline geometry is
 # to set the horn current
-/LBNF/parameters/setDouble Horn Current 300000 ampere # weirdly does not like kA
+/LBNF/parameters/setDouble Config HornCurrent 300000 ampere # weirdly does not like kA
 
 # the default target hall here is much narrower than the one in the old setup
 # which extended up to tunnel dimensions-2cm half height=25000 half width=9250
@@ -115,13 +126,13 @@
 /LBNF/output/OutputRootFileName AA_Dk2nu
 
 # Generates AlcoveTracks tree in dk2nu.root file:
-/LBNF/output/CreateAlcoveTrackingOutput False
+/LBNF/output/CreateAlcoveTrackingOutput false
 
 # Control output in dk2nu tree
 # /LBNF/parameters/setString Config KeepDk2nu WHAT
 # where WHAT can be any combination of: decay, nuray, ancestor, ppvxyz, tgtexit, trajbits, vint, vdbl
 # there are also couple of special keywords
-# /LBNF/parameters/setString Config KeepDk2Nu all  # this is default and keeps everything
+# /LBNF/parameters/setString Config KeepDk2Nu all # this is default and keeps everything
 # /LBNF/parameters/setString Config KeepDk2Nu ppfx # keeps decay and stripped down ancestor and tgtexit information
 
 

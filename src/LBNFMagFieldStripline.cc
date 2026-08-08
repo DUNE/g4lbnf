@@ -40,7 +40,7 @@ LBNFMagFieldStripline::LBNFMagFieldStripline(G4String instancename)
   fToLocal=G4AffineTransform(misTrans.getRotation(),misTrans.getTranslation());    
 
   fDownstream=PR.GetValue<G4bool>(fInstanceName,"IsDownstream");
-  fCurrent=PR.GetValue<G4double>("Horn","Current");
+  fCurrent=PR.GetValue<G4double>("Config","HornCurrent");
   LOG_INFO<<"Setting field for "<<fInstanceName<<". Horn current set to "<<fCurrent/CLHEP::ampere/1000.<<" kA";
 
   // Check if we need to reverse the current direction

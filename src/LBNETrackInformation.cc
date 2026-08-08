@@ -22,5 +22,5 @@ void LBNETrackInformation::Print() const
   LOG_INFO << "\tnimpwt                         = " << fNimpwt;
   LOG_INFO << "\tPerfect Focusing flag          = " << fPerfectFocusingFlag;
   LOG_INFO << "\tMultiple muon decay flag       = " << fExtraMuProcessFlag;
-  LOG_INFO << "\tParentMomentumAtThisProduction = " << fParentMomentumAtThisProduction<<G4endl;
+  LOG_INFO << "\tParentMomentumAtThisProduction = " << fParentMomentumAtThisProduction;
 }

@@ -23,28 +23,31 @@
 #include "G4Tokenizer.hh"
 
 #include <algorithm>
+#include <filesystem>
 
 using namespace std;
 
-LBNEAnalysis* LBNEAnalysis::instance = 0;
-
 //------------------------------------------------------------------------------------
 LBNEAnalysis::LBNEAnalysis() :
-  fDk2NuDetectorFileRead(false),
-  fOutRootFile(0),
-  fOutTreeDk2Nu(0),
-  fOutTreeDk2NuMeta(0),
-  fDk2Nu(0),
-  fDkMeta(0),
-  fAlcoveTrackingTree(0),
-  fMuMonData(0),
-  fTargetOutputTree(0)
+  fOutRootFile(nullptr),
+  fOutTreeDk2Nu(nullptr),
+  fOutTreeDk2NuMeta(nullptr),
+  fDk2Nu(nullptr),
+  fDkMeta(nullptr),
+  fAlcoveTrackingTree(nullptr),
+  fMuMonData(nullptr),
+  fMuNParticles(0)
 {
   LOG_DEBUG << "LBNEAnalysis Constructor Called.";
-  //setup dk2nu
+  // setup dk2nu
   auto& PR=LBNFParameterRegistry::Instance();
   G4String dk2nukeep=PR.Register<G4String>("Config","KeepDk2Nu","","all");
   fDk2NuKeep=ParseDk2NuKeep(dk2nukeep);
+ 
+  char *G4WORKDIRC = getenv("G4LBNE_DIR");
+  G4String fpath= G4WORKDIRC ? G4WORKDIRC : "";
+  fpath+="/locations/etc/LBNElocations.txt";
+  PR.Register<G4String>("Config","DetectorLocationsFile","",fpath);
 }
                       
 //------------------------------------------------------------------------------------
@@ -53,17 +56,10 @@ LBNEAnalysis::~LBNEAnalysis()
   LOG_DEBUG << "LBNEAnalysis Destructor Called.";
 }
 
-//------------------------------------------------------------------------------------
-LBNEAnalysis* LBNEAnalysis::getInstance()
-{
-  if (instance == 0) instance = new LBNEAnalysis;
-  return instance;
-}
-
 std::vector<G4String> LBNEAnalysis::ParseDk2NuKeep(G4String dk2nukeep)
 {
   std::vector<G4String> allowedTokens({"decay", "nuray", "ancestor", "ppvxyz","tgtexit","traj","flagbits","vint","vdbl", "ppfx", "all"});
-  std::vector<G4String> all({"decay", "nuray", "ancestor", "ppvxyz","tgtexit","traj","flagbits","vint","vdbl"}); //allowedTokens-(ppfx, all)
+  std::vector<G4String> all({"decay", "nuray", "ancestor", "ppvxyz","tgtexit","traj","flagbits","vint","vdbl"}); //allowedTokens-ppfx-all
   G4Tokenizer next(dk2nukeep);
   std::vector<G4String> tokens;
   const char* delimiters = ",;: ";
@@ -76,19 +72,19 @@ std::vector<G4String> LBNEAnalysis::ParseDk2NuKeep(G4String dk2nukeep)
       for (auto t : allowedTokens)
 	msg<<t<<", ";
       LOG_ERROR << "Allowed options: "<<msg.str();
-      G4Exception("LBNFAnalysis", "Output001", FatalException, "Incorrect settings for dk2nu output.");
+      G4Exception("LBNFAnalysis", "Output001", FatalException, "Incorrect KeepDk2Nu settings.");
     }
     tokens.push_back(token);
   }
   
   if (std::find(tokens.begin(),tokens.end(),"all")!=tokens.end()) {
     if (tokens.size()!=1)
-      G4Exception("LBNFAnalysis", "Output002", FatalException, "If all selected for dk2nu, then no other option is allowed.");
+      G4Exception("LBNFAnalysis", "Output002", FatalException, "If all is selected for Config/KeepDk2Nu, then no other option is allowed.");
     tokens.insert(tokens.end(),all.begin(),all.end());
   } else if (std::find(tokens.begin(),tokens.end(),"ppfx")!=tokens.end()) {
     if (tokens.size()>2 || (tokens.size()==2 && std::find(tokens.begin(),tokens.end(),"nuray")==tokens.end())) {
-      LOG_ERROR<< "ppxf can only be set alone or with nuray.";
-      G4Exception("LBNFAnalysis", "Output001", FatalException, "Incorrect settings for dk2nu output.");
+      LOG_ERROR<< "Config/KeepDk2Nu ppxf option can only be set alone or with nuray.";
+      G4Exception("LBNFAnalysis", "Output003", FatalException, "Incorrect settings for Config/KeepDk2Nu.");
     }
   }
   std::ostringstream msg;
@@ -125,20 +121,14 @@ G4bool LBNEAnalysis::OpenRootOutput()
     fOutTreeDk2NuMeta->Branch("dkmeta", "bsim::DkMeta", &fDkMeta, 32000,99);
     FillDkMeta();
   }
-
-  //output any tracking plane
-  std::vector<ComponentSpec> components=dynamic_cast<const LBNFDetectorConstruction*>
-    (pRunManager->GetUserDetectorConstruction())->GetComponentSpecs();
-  for ( auto spec : components) {
-    if (spec.typeName=="TrackingVolume") {
-      LOG_INFO<<"Creating tracking data trees: " << spec.instanceName;
-      fTrackingTreeMap[spec.instanceName] = new TTree(spec.instanceName, "Tracking data");
-      fTrackVolData[spec.instanceName] = new LBNFTrackVolData();
-      fTrackingTreeMap[spec.instanceName]->Branch("LBNFTrackVolData",
-						  fTrackVolData[spec.instanceName], 32000, 99);
-    }
+  // tracking planes
+  for (const auto& [trackPlane, vols] : pRunManager->GetVolsTracking()) {
+    LOG_INFO<<"Creating tracking data trees: " << trackPlane;
+    fTrackingTreeMap[trackPlane] = new TTree(trackPlane.c_str(), "Tracking data");
+    fTrackVolData[trackPlane] = new LBNFTrackVolData();
+    fTrackingTreeMap[trackPlane]->Branch("LBNFTrackVolData",
+					 fTrackVolData[trackPlane], 32000, 99);
   }
-  
   //output muon alcove data in separate tree - T. Rehak Dec 2019
   if (pRunManager->GetCreateAlcoveTrackingOutput()){
     LOG_INFO<< "Creating Muon Monitor tracking trees.";
@@ -155,7 +145,6 @@ void LBNEAnalysis::FillDkMeta() {
   VersionAndContext* versionContext = VersionAndContext::Instance();
   auto& PR=LBNFParameterRegistry::Instance();
   LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-  if (!theRunManager->GetCreateDk2NuOutput()) return;
 
   fDkMeta->clear();
     
@@ -174,7 +163,7 @@ void LBNEAnalysis::FillDkMeta() {
 	  << "CLHEP::GeV";
   fDkMeta->physcuts += oStrStr.str();
   fDkMeta->tgtcfg = "le00zdu";//versionContext->GetMacroFileName();
-  fDkMeta->horncfg = PR.GetValue<G4double>("Horn","Current")/(CLHEP::ampere*1000.);
+  fDkMeta->horncfg = PR.GetValue<G4double>("Config","HornCurrent")/(CLHEP::ampere*1000.);
   fDkMeta->dkvolcfg = std::string("helium");
   //
   // Beam parameters 
@@ -212,35 +201,17 @@ void LBNEAnalysis::FillDkMeta() {
   }
    
   // Detector positions
-  LOG_DEBUG<<"Filling meta data ";
-  if (!fDk2NuDetectorFileRead) {
-    fDk2NuDetectorFileRead=true;
-    std::string aFileName(theRunManager->GetDetectorLocationFileName());
-    if (aFileName == G4String("?")) {
-      char *G4WORKDIRC = getenv("G4LBNE_DIR");
-      if (G4WORKDIRC == 0) {
-	G4WORKDIRC = getenv("G4LBNE_DIR");
-	if (G4WORKDIRC == 0) {
-          G4Exception("LBNEAnalysis::LBNEAnalysis::fillDkMeta", "InvalidSetup", 
-		      FatalErrorInArgument, 
-		      "Environmental variable G4LBNE_DIR or G4LBNE not set, can't find default Det. loc. file ");
-	}
-      }
-      aFileName = std::string(G4WORKDIRC) + std::string("/locations/etc/LBNElocations.txt");
-      std::cerr << "  ... And this file name is  ... " << aFileName << std::endl;
+  static bool locFileRead = false;
+  std::string locFile=PR.GetValue<G4String>("Config","DetectorLocationsFile");
+  if (!locFileRead) {
+    locFileRead=true;
+    if (!std::filesystem::is_regular_file(locFile)) {
+      LOG_ERROR<<"Can't open detector locations file: "<<locFile;
+      G4Exception("LBNEAnalysis::fillDkMeta", "InvalidSetup", 
+		  FatalErrorInArgument, "Invalid Detector Locations file name "
+		  "(not found or corrupted) or G4LBNE_DIR not set");
     }
-    // Is this open? 
-    std::ifstream fStr;
-    fStr.open(aFileName.c_str());
-    if (!fStr.is_open()) {
-      std::cerr << " LBNEAnalysis::LBNEAnalysis::fillDkMeta, with DK2NU set to " << std::string(getenv("G4LBNE_DIR")) << std::endl;
-      std::cerr << "  can't open detector location file ... " << aFileName << std::endl;
-      G4Exception("LBNEAnalysis::LBNEAnalysis::fillDkMeta", "InvalidSetup", 
-		  FatalErrorInArgument, "Invalid Detector FileName (not found or corrupted)");
-    } else {
-      fStr.close();
-    }
-    bsim::readWeightLocations(aFileName, fDkMeta);
+    bsim::readWeightLocations(locFile, fDkMeta);
   }
   fOutTreeDk2NuMeta->Fill();
 }
@@ -300,7 +271,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   G4double z = pos.z();
   G4ThreeVector NuMomentum = track.GetMomentum();
   G4int parentID           = track.GetParentID();
-   
+
   if (parentID == 0) {
     LOG_WARN << "Event no: " << evtno << "PROBLEM: Direct Nu Parent has track ID = 0.";
     return; //I have to make some changes so that neutrinos in fluka/mars ntuples don't crash
@@ -335,7 +306,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   // 
   //
   fDk2Nu->clear();
-  
+
   LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
   fDk2Nu->job = theRunManager->GetCurrentRun()->GetRunID();
   fDk2Nu->potnum = G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();
@@ -401,7 +372,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       
   G4ThreeVector TParticleMomentum = G4ThreeVector(-999999,-999999,-999999);
   G4ThreeVector TParticlePosition = G4ThreeVector(-999999,-999999,-999999);
-    
+
   //Trying to use an alternative method to find the target exit location for neutrino parents and see if it works:
   size_t ntraj = history.size();
   std::vector<G4VTrajectory*> TempHistory(history);
@@ -445,17 +416,17 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   tgt.tptype = Tptype;
 
   fDk2Nu->tgtexit = tgt;
-	
+  
   // ancestry info. 
   // start by counting the depth of the tree.
   size_t numAncestors = 0; 
   G4int trackIDTmp = track.GetParentID();
   LBNETrajectory *tmpTraj = GetTrajectory(trackIDTmp);
-
+  
   auto& PR=LBNFParameterRegistry::Instance();
-  std::vector<G4String> Horn1ICList = PR.GetValue<std::vector<G4String> >("HornA","ICList");
-  std::vector<G4String> Horn2ICList = PR.GetValue<std::vector<G4String> >("HornB","ICList");
-  std::vector<G4String> Horn3ICList = PR.GetValue<std::vector<G4String> >("HornC","ICList");
+  std::vector<std::string> Horn1ICList = PR.GetValue<std::vector<std::string> >("HornA","ICList");
+  std::vector<std::string> Horn2ICList = PR.GetValue<std::vector<std::string> >("HornB","ICList");
+  std::vector<std::string> Horn3ICList = PR.GetValue<std::vector<std::string> >("HornC","ICList");
 
   while (trackIDTmp > 0) {
     numAncestors++;
@@ -473,7 +444,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     trackIDTmp = tmpTraj->GetParentID();
     if(trackIDTmp > 0) tmpTraj = GetTrajectory(trackIDTmp);
   }
-
+  
   // Now fill.. 
   //A. Bashyal...few more additions for ppfx.
   int idx_tar_in_chain = -1;
@@ -524,7 +495,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     a.nucleus = t->GetPDGNucleus();
     a.proc = t->GetProcessName();
     //a.ivol = t->GetVolName1rst();
-    G4String volname = t->GetVolName1rst();
+    std::string volname = t->GetVolName1rst();
     for(size_t j = 0;j != Horn1ICList.size();j++) {
       if(volname==Horn1ICList.at(j)) volname="Horn1IC";
     }
@@ -557,7 +528,12 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   //const double fact_water = (18.01/1.0);
   //const double fact_iron = (207.19/11.35);
   const double fact_helium = (4.003/0.000145);//This from G4numi
-   
+
+  G4double dist_IC1[Nanc];
+  G4double dist_IC2[Nanc];
+  G4double dist_IC3[Nanc];
+  G4double dist_DPIP[Nanc];
+  G4double dist_DVOL[Nanc];
   for(int ii = 0;ii<Nanc;ii++){
     dist_IC1[ii] = -1*fact_Al;
     dist_IC2[ii] = -1*fact_Al;
@@ -790,7 +766,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     //20191120 -Pierce Weatherly: if user only wants the flux-related info, it is in decay.
     //          The Nu2Mu-related info is in  tgtexit, ppvx, ppvy, ppvz, nuray
     if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"ppfx")!=fDk2NuKeep.end()) {	// reduce_ppfx
-      LOG_DEBUG<<"Dropping for ppfx config";
       // Retain Decay Info: nimpwt, ntype, vz. Just keep all the decay info for the flux calcs anyway		
       // Retain NuRay information wgt and E. Don't need px, py, pz
       // Must retain vdbl and vint since A. Bashal saves ppfx stuff in those vector objects
@@ -798,7 +773,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"nuray")==fDk2NuKeep.end()){ 	
 	//  Need all Nuray?
 	for(int kk=0; kk < (int) fDk2Nu->nuray.size(); kk++){
-	  LOG_DEBUG<<"Strip nuray";
 	  fDk2Nu->nuray[kk].px = dummy_dbl;  
 	  fDk2Nu->nuray[kk].py = dummy_dbl;  
 	  fDk2Nu->nuray[kk].pz = dummy_dbl;  
@@ -808,7 +782,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       }
       // ancestor
       for(int kk=0; kk < (int) fDk2Nu->ancestor.size(); kk++) {
-	LOG_DEBUG<<"Strip ancestor";
 	// fDk2Nu->ancestor[kk].nucleus = dummy_int;  	// Do we actually need this one? Yes, Antoni Aduszkiewicz needs it
 	fDk2Nu->ancestor[kk].startt = -dummy_dbl;
 	fDk2Nu->ancestor[kk].polx = dummy_dbl; 
@@ -819,7 +792,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     } else { 
       // decay not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"decay")==fDk2NuKeep.end()) {
-	LOG_DEBUG<<"Dropping decay";
 	fDk2Nu->decay.norig = dummy_int;
 	fDk2Nu->decay.ndecay = dummy_int;
 	fDk2Nu->decay.ntype= dummy_int;
@@ -844,7 +816,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       }
       // nuray not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"nuray")==fDk2NuKeep.end()) { 
-	LOG_DEBUG<<"Dropping nuray";
 	fDk2Nu->nuray.clear();
 	//Probably need to put some dummy info here so that it doesn't break during future read in. By just clearing, the actual structs are not written to the Dk2Nu tree.
 	bsim::NuRay nuray0(dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl,dummy_dbl);		// nuray.px, py, pz, E, wgt		
@@ -852,14 +823,12 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       }
       // ppvxyz vars not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"ppvxyz")==fDk2NuKeep.end()) {
-	LOG_DEBUG<<"Dropping ppvxyz";
 	fDk2Nu->ppvx = dummy_dbl;
 	fDk2Nu->ppvy = dummy_dbl;
 	fDk2Nu->ppvz = dummy_dbl;
       }
       // tgtexit not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"tgtexit")==fDk2NuKeep.end()) { 
-	LOG_DEBUG<<"Dropping tgtexit";
 	bsim::TgtExit tgt0; 	
 	tgt0.tvx = tgt0.tvy = tgt0.tvz = tgt0.tpx = tgt0.tpy = tgt0.tpz = dummy_dbl;
 	tgt0.tptype = tgt0.tgen = dummy_int; 
@@ -867,7 +836,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       }
       // ancestor not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"ancestor")==fDk2NuKeep.end()) {
-	LOG_DEBUG<<"Dropping ancestor";
 	fDk2Nu->ancestor.clear();
 	// Probably need to put some dummy info here so that it doesn't break during future read in. By just clearing, the actual structs are not written to the Dk2Nu tree.
 	bsim::Ancestor anc0;
@@ -884,7 +852,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       }
       // traj not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"traj")==fDk2NuKeep.end()) {
-	LOG_DEBUG<<"Dropping traj";
 	fDk2Nu->traj.clear();
 	bsim::Traj traj0;	
 	traj0.trkx = traj0.trky = traj0.trkz = traj0.trkpx = traj0.trkpy = traj0.trkpz = dummy_dbl;
@@ -892,18 +859,15 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       }
       // flagbits not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"flagbits")==fDk2NuKeep.end()) {
-	LOG_DEBUG<<"Dropping flagbits";
 	fDk2Nu->flagbits = 0;
       }
       // vint not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"vint")==fDk2NuKeep.end()) {
-	LOG_DEBUG<<"Dropping vint";
 	fDk2Nu->vint.clear();
 	fDk2Nu->vint.push_back(dummy_int);
       }
       // vdbl not selected to keep 
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"vdbl")==fDk2NuKeep.end()) {
-	LOG_DEBUG<<"Dropping vdbl";
 	fDk2Nu->vdbl.clear();
 	fDk2Nu->vdbl.push_back(dummy_dbl);
       }
@@ -941,92 +905,59 @@ void LBNEAnalysis::FillTrackingPlaneData(G4String trackVolName, const G4Step& st
 
   G4Track *track = step.GetTrack();
      
-  fTrackVolData[trackVolName]->runID = pRunManager->GetCurrentRun()->GetRunID();
+  fTrackVolData[trackVolName]->runID   = pRunManager->GetCurrentRun()->GetRunID();
   fTrackVolData[trackVolName]->eventID = G4EventManager::GetEventManager()->GetConstCurrentEvent()->GetEventID();
   fTrackVolData[trackVolName]->trackID = track->GetTrackID();
-  fTrackVolData[trackVolName]->pdg  = track->GetDefinition()->GetPDGEncoding();
-  fTrackVolData[trackVolName]->mass = track->GetDefinition()->GetPDGMass();
+  fTrackVolData[trackVolName]->pdg     = track->GetDefinition()->GetPDGEncoding();
+  fTrackVolData[trackVolName]->mass    = track->GetDefinition()->GetPDGMass();
   
   G4StepPoint *point = step.GetPostStepPoint();
   const G4ThreeVector pos = point->GetPosition();
   const G4ThreeVector mom = point->GetMomentum();
   const G4ThreeVector dir = point->GetMomentumDirection();
-  fTrackVolData[trackVolName]->E = point->GetTotalEnergy()/CLHEP::GeV;
-  fTrackVolData[trackVolName]->x  = pos.x()/CLHEP::cm;
-  fTrackVolData[trackVolName]->y  = pos.y()/CLHEP::cm;;
-  fTrackVolData[trackVolName]->z  = pos.z()/CLHEP::cm;;
-  fTrackVolData[trackVolName]->px = mom.x()/CLHEP::GeV;
-  fTrackVolData[trackVolName]->py = mom.y()/CLHEP::GeV;
-  fTrackVolData[trackVolName]->pz = mom.z()/CLHEP::GeV;
-  fTrackVolData[trackVolName]->dx = dir.x();
-  fTrackVolData[trackVolName]->dy = dir.y();
-  fTrackVolData[trackVolName]->dz = dir.z();
+  fTrackVolData[trackVolName]->E    = point->GetTotalEnergy()/CLHEP::GeV;
+  fTrackVolData[trackVolName]->x    = pos.x()/CLHEP::cm;
+  fTrackVolData[trackVolName]->y    = pos.y()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->z    = pos.z()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->px   = mom.x()/CLHEP::GeV;
+  fTrackVolData[trackVolName]->py   = mom.y()/CLHEP::GeV;
+  fTrackVolData[trackVolName]->pz   = mom.z()/CLHEP::GeV;
+  fTrackVolData[trackVolName]->dx   = dir.x();
+  fTrackVolData[trackVolName]->dy   = dir.y();
+  fTrackVolData[trackVolName]->dz   = dir.z();
   fTrackVolData[trackVolName]->pxpz = mom.x()/mom.z();
   fTrackVolData[trackVolName]->pypz = mom.y()/mom.z();
   
   const G4ThreeVector prodpoint = track->GetVertexPosition();
   const G4ThreeVector proddir   = track->GetVertexMomentumDirection();
-  fTrackVolData[trackVolName]->prodX = prodpoint.x()/CLHEP::cm;;
-  fTrackVolData[trackVolName]->prodY = prodpoint.y()/CLHEP::cm;;
-  fTrackVolData[trackVolName]->prodZ = prodpoint.z()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->prodX  = prodpoint.x()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->prodY  = prodpoint.y()/CLHEP::cm;;
+  fTrackVolData[trackVolName]->prodZ  = prodpoint.z()/CLHEP::cm;;
   fTrackVolData[trackVolName]->prodDX = proddir.x();
   fTrackVolData[trackVolName]->prodDY = proddir.y();
   fTrackVolData[trackVolName]->prodDZ = proddir.z();
   LBNETrackInformation* info = dynamic_cast<LBNETrackInformation*> (track->GetUserInformation());
   if (info) {
     fTrackVolData[trackVolName]->impWeight = info->GetNImpWt();
-    fTrackVolData[trackVolName]->edep = info->GetEdep(trackVolName)/CLHEP::GeV;
-    fTrackVolData[trackVolName]->dL   = info->GetPathLength(trackVolName)/CLHEP::cm;;
-    fTrackVolData[trackVolName]->dedx = fTrackVolData[trackVolName]->edep/fTrackVolData[trackVolName]->dL;
+    // dE and dL accumulate for track if it goes through assembly of volumes like Target
+    // get the volumes associated with this trackVol
+    auto& vols = pRunManager->GetVolsTracking().at(trackVolName);
+    G4double edep=0;
+    G4double dL=0;
+    for (auto v : vols) {
+      edep += info->GetEdep(v)/CLHEP::GeV;
+      dL   += info->GetPathLength(v)/CLHEP::cm;
+    }
+    fTrackVolData[trackVolName]->edep        = edep;
+    fTrackVolData[trackVolName]->dL          = dL;
+    if (dL>0)
+      fTrackVolData[trackVolName]->dedx      = edep/dL;
   }
   if(track->GetCreatorProcess()!=0){
     G4String procName=track->GetCreatorProcess()->GetProcessName();
     fTrackVolData[trackVolName]->processName = procName;
     fTrackVolData[trackVolName]->processID   = fTrackVolData[trackVolName]->GetProcessID(procName);    
   }
-  fTrackingTreeMap[trackVolName]->Fill();
-  
-  fTrackVolData[trackVolName]->Reset();  
-}
-
-// I tried to write the ntuples for the particles coming out of the target without implementing any target plane. However, because the LBNE target is made up of
-// small segments, the info of same particle is stored multiple times as it enters from one segment of the target to the another segment.
-// At this point, it is unreliable. Amit Bashyal
-void LBNEAnalysis::FillTargetOutputData(const G4Step& step){
-  LBNERunManager *pRunManager=
-    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-  if (pRunManager->GetCreateTargetOutput()){
-
-    if(fTNParticles < HkMaxP){
-      G4Track *track = step.GetTrack();
-      // We are ignoring the Importance weight here... Why.. ?  Paul L. G. Lebrun. 
-      // LBNETrajectory *ptrack = (LBNETrajectory*)(track->GetTrajectory());
-      //    LBNETrackInformation *info =
-      //    (LBNETrackInformation*)(track->GetUserInformation());
-      //    if(info != 0){
-      //    fTNImpWt = info->GetNImpWt();
-      // }
-      G4String prematerial = step.GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetMaterial()->GetName();
-      G4String posmaterial = step.GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetMaterial()->GetName();  
-      G4StepPoint *point = step.GetPostStepPoint();
-      G4ThreeVector pos = point->GetPosition();
-      G4ThreeVector mom = point->GetMomentum();
-      fTParticlePX = mom.x()/CLHEP::GeV;
-      fTParticlePY = mom.y()/CLHEP::GeV;
-      fTParticlePZ = mom.z()/CLHEP::GeV;
-      fTParticleX = pos.x()/CLHEP::cm;
-      fTParticleY = pos.y()/CLHEP::cm;
-      fTParticleZ = pos.z()/CLHEP::cm;
-      G4ParticleDefinition *def = track->GetDefinition();
-      fTParticlePDG = def->GetPDGEncoding();
-      fTParticleEnergy = point->GetTotalEnergy()/CLHEP::GeV;
-      fTTrackID = track->GetTrackID();
-      fTParentID = track->GetParentID();
-      fTNParticles++;
-    }
-    // fTargetOutputTree->Fill();
-  }// end if track planes is on
-
 }
 
 void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
@@ -1211,25 +1142,20 @@ G4double LBNEAnalysis::GetDistanceInVolume(LBNETrajectory* wanted_traj, G4String
   return dist_vol;
 }
 
-void LBNEAnalysis::ResetEvent()
+void LBNEAnalysis::FillTrack(G4String trackVolName)
 {
-  fTNParticles = 0;
-  fMuNParticles = 0;
-  //reset muon alcove arrays
-  LBNERunManager *pRunManager=
-    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-  if (pRunManager->GetCreateAlcoveTrackingOutput())
-    fMuMonData->Reset();
+  if (fTrackVolData[trackVolName]->trackID == -1)
+    return;
+  fTrackingTreeMap[trackVolName]->Fill();
+  fTrackVolData[trackVolName]->Reset();
 }
 
 void LBNEAnalysis::FillEvent()
 {
-  if(fTNParticles>0){
-    fTargetOutputTree->Fill();
-  }
-
   if(fMuNParticles>0){
     fAlcoveTrackingTree->Fill();
+    fMuMonData->Reset();
+    fMuNParticles = 0;
   }
 }
 

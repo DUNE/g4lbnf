@@ -23,6 +23,7 @@
 #include "G4VEnergyLossProcess.hh"
 #include "G4VModularPhysicsList.hh"
 #include "G4PhysListFactory.hh"
+#include "G4Tokenizer.hh"
 
 #include "TStopwatch.h"
 #include "TTime.h"
@@ -44,7 +45,6 @@ fDetectorLocationFileName("?"),
 fUseFluka(false),
 fUseMars(false),
 fCreateDk2NuOutput(true),
-fCreateTargetOutput(false),  //Amit Bashyal To turn on and off the Target Output
 fCreateAlcoveTrackingOutput(false),
 fUseRealisticNearDetectorVolume(false),
 fVerboseLevel(1),
@@ -74,26 +74,39 @@ void LBNERunManager::InitializeGeometry() {
       std::vector<ComponentSpec> components=dynamic_cast<const LBNFDetectorConstruction*>(GetUserDetectorConstruction())->GetComponentSpecs();
       for ( auto spec : components) {
         if (spec.typeName=="TrackingVolume") {
-          fVolsDEDX.push_back(spec.instanceName);
-	  fVolsTracking.push_back(spec.instanceName);
+          fVolsDEDX.insert(spec.instanceName);
+	  fVolsTracking[spec.instanceName].insert(spec.instanceName);
         }
       }
-
+      auto& PR=LBNFParameterRegistry::Instance();
+      std::vector<G4String> trackVolList=PR.GetParameterNames("TrackingVolume");
+      for (auto tv : trackVolList) {
+	G4String vols=PR.GetValue<G4String>("TrackingVolume",tv);
+	// insert the defined tracking volumes
+	G4Tokenizer next(vols);
+	std::unordered_set<std::string> volsset;
+	const char* delimiters = ",;: ";
+	G4String token;
+	while (!(token = next(delimiters)).empty()) {
+	  volsset.insert(token);
+	  LOG_DEBUG<<"Adding "<<token<<" to "<<tv;
+	}
+	fVolsDEDX.insert(volsset.begin(),volsset.end());
+	fVolsTracking[tv].insert(volsset.begin(),volsset.end());
+      }
       fGeometryIntializedHere = true;
 }
 
 void LBNERunManager::InitializePhysics() {
-  std::cout<<G4State_PreInit<<"\t"<<G4State_Init<<"\t"<<G4State_Idle<<G4endl;
-  std::cout << " InitPhys::Geant4 is at stage " << G4StateManager::GetStateManager()->GetCurrentState() << std::endl;
   if (fPhysicsInitializedHere) return;
-
+  
   //in g4.10.3 new state was introduced (see release notes: http://geant4-data.web.cern.ch/geant4-data/ReleaseNotes/ReleaseNotes4.10.3.html
   //code crashes here with g4.10.3
   //with previous version of geant4 stage was PreInit (0) here, while now it is Init
   std::cout << " Before::Geant4 is at stage " << G4StateManager::GetStateManager()->GetCurrentState() << std::endl;
   G4StateManager* stateManager = G4StateManager::GetStateManager();
   stateManager->SetNewState(G4State_PreInit);
-
+  
   G4PhysListFactory factory;
   G4VModularPhysicsList *phys = 0;
   if(factory.IsReferencePhysList(fPhysicsListName)){

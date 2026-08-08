@@ -16,13 +16,8 @@ class LBNERunManager;
 class TFile;
 class TTree;
 
-//
-// Investigating why fixing the Ring Hanger diameter gave no change at 3GeV. 
-// We will try to correlate the pion that crosses the 
-
 class LBNESteppingAction : public G4UserSteppingAction
-{
-  
+{  
  public:
   LBNESteppingAction();
   virtual ~LBNESteppingAction();
@@ -36,16 +31,10 @@ class LBNESteppingAction : public G4UserSteppingAction
    void OpenAscii(const char *fname); // for Geantino studies. (Absorption studies..) 
    void OpenNtuple(const char *fname); // for Geantino studies. (Absorption studies..) 
                                       // Extended to Particle flux with PoT at exit of Horn1, entrance of Horn2, exit of Horn2 
-
-  
- 
-private:
-   
-   LBNERunManager *pRunManager;
-   G4EventManager *EvtManager;
+private:   
+   LBNERunManager  *pRunManager;
+   G4EventManager  *EvtManager;
    LBNEEventAction *LBNEEvtAct;
-
-   std::unordered_set<std::string> fVolsDEDX;
   
 // This partly "private code" from P. Lebrun, but could be used as template for other studies. 
 //  Should not hurt if not activated..
@@ -126,7 +115,6 @@ private:
   
    
 public:
-   void CheckInTargetOutput(const G4Step *theStep);
    void CheckInAlcoveTrackingPlane(const G4Step *theStep);
    void  SetKillTrackingThreshold(double t) {fKillTrackingThreshold = t;} 
    double GetKillTrackingThreshold() const {return fKillTrackingThreshold;} 

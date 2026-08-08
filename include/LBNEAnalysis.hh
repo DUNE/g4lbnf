@@ -11,7 +11,7 @@
 #include "G4TrajectoryPoint.hh"
 
 //root
-#include "TSystem.h"
+//#include "TSystem.h"
 
 #include "dk2nu/tree/dk2nu.h"
 #include "dk2nu/tree/dkmeta.h"
@@ -31,79 +31,53 @@ const int HkMaxP = 100000000;
 class LBNEAnalysis
 {
 public:
+  LBNEAnalysis(const LBNEAnalysis&) = delete;
+  LBNEAnalysis& operator=(const LBNEAnalysis&) = delete;
 
-  LBNEAnalysis();
-  ~LBNEAnalysis();
-
-  static LBNEAnalysis* getInstance();
+  static LBNEAnalysis* getInstance() {
+    static LBNEAnalysis instance;
+    return &instance;
+  }
   
   G4bool OpenRootOutput();
   void CloseRootOutput();
+
+  // fill neutrino dk2nu tree
   void FillDk2Nu(const G4Track& track,const std::vector<G4VTrajectory*>& nuHistory);
   void FillDkMeta(); // From runAction, with input from PrimaryGenerator Action
-
-  void FillAlcoveTrackingPlaneData(const G4Step& aStep);
+  // fill tracking plane(s)
   void FillTrackingPlaneData(G4String trackVolName, const G4Step& aStep);
-  
-  void FillTargetOutputData(const G4Step& aStep);
-
-  LBNETrajectory* GetTrajectory(G4int trackID);
-
-  void CalcLocationWeights(const bsim::DkMeta* dkmeta, bsim::Dk2Nu* dk2nu, bool useRealisticNearDetectorVolume); 
-  void ResetEvent();  //---needed for tracking planes
+  void FillTrack(G4String trackVolName); 
+  // fill muon monitors
+  void FillAlcoveTrackingPlaneData(const G4Step& aStep);
   void FillEvent();
-
-  G4double GetDistanceInVolume(LBNETrajectory* wanted_traj,G4String wanted_vol); //For ppfx ...A. Bashyal
-   
+  
 private:
-  static LBNEAnalysis* instance;
+  LBNEAnalysis();
+  ~LBNEAnalysis();
+  
   std::vector<G4String> ParseDk2NuKeep(G4String dk2nukeep);
+  void CalcLocationWeights(const bsim::DkMeta* dkmeta,
+			   bsim::Dk2Nu* dk2nu,
+			   bool useRealisticNearDetectorVolume); 
+  G4double GetDistanceInVolume(LBNETrajectory* wanted_traj,
+			       G4String wanted_vol); //For ppfx ...A. Bashyal
+  LBNETrajectory* GetTrajectory(G4int trackID);
    
-  bool fDk2NuDetectorFileRead; 
-  TFile* fOutRootFile; 
+  TFile* fOutRootFile;
+  // dk2nu ntuple
   TTree* fOutTreeDk2Nu;
   TTree* fOutTreeDk2NuMeta;   
-  bsim::Dk2Nu*  fDk2Nu;
-  bsim::DkMeta*  fDkMeta;
+  bsim::Dk2Nu* fDk2Nu;
+  bsim::DkMeta* fDkMeta;
   std::vector<G4String> fDk2NuKeep;
-  
+  // tracking volume ntuple(s)
   std::map<G4String, TTree* > fTrackingTreeMap;
   std::map<G4String, LBNFTrackVolData*> fTrackVolData;
-
+  // muon monitor ntuple
   TTree* fAlcoveTrackingTree; 
   LBNFMuMonData* fMuMonData;  
   G4double fMuNParticles;
-  
-  TTree* fTargetOutputTree; //Tree for Horn2 Tracking Plane Data
-  //Variables to Study the Particles coming out of Target Amit Bashyal  
-  int fTTrackID;
-  int fTParentID;
-  double fTParticleX;
-  double fTParticleY;
-  double fTParticleZ;
-  int fTParticlePDG;
-  double fTParticleEnergy;
-  double fTParticlePX;
-  double fTParticlePY;
-  double fTParticlePZ;
-  int fTNParticles;
-
-  G4double noProtons;
-               
-  std::vector<bsim::Traj>vec_traj; //A. Bashyal
-  int tar_trackID=-1;
-  int dk_trackID;
-  G4double dist_IC1[3];
-  G4double dist_IC2[3];
-  G4double dist_IC3[3];
-  G4double dist_DPIP[3];
-  G4double dist_DVOL[3];
-  bool doPPFx;
-  std::ofstream fOutDBGDk2nu_; // Backdoor ASCII Ntuple to understand relative rates
-  // Missing pion in the Revisited NuMI Small Tgt. 
-  int numEntFillNTu_;
-  int numEntFillNTuPzR_;
-  int numEntFillNTuDk2nuPzR_;
 
 };
 #endif 

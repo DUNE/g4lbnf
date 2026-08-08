@@ -7,7 +7,7 @@
 LBNFLogger& LBNFLogger::Instance()
 {
   auto& PR=LBNFParameterRegistry::Instance();
-  PR.Register<G4String>("Log","Level","","DEBUG"); //assume lowest level otherwise no debug messages until parameter is set in macro
+  PR.Register<G4String>("Config","LogLevel","","DEBUG"); //assume lowest level otherwise no debug messages until parameter is set in macro
     static LBNFLogger instance;
     return instance;
 }
@@ -45,7 +45,7 @@ bool LBNFLogger::IsEnabled(LogLevel level) const
     std::lock_guard<std::mutex> lock(mutex_);
     if (mode_ == Mode::kThreshold) {
       auto& PR=LBNFParameterRegistry::Instance();
-      G4String minL=PR.GetValue<G4String>("Log","Level");
+      G4String minL=PR.GetValue<G4String>("Config","LogLevel");
       
       return static_cast<int>(level) >= static_cast<int>(LevelEnum(minL));
     }

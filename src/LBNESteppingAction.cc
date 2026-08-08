@@ -82,8 +82,6 @@ LBNESteppingAction::LBNESteppingAction()
      (*fOutPtrsForMarsCmpApr2017[k]) << " evt trId pdg x y z px py pz ek " << std::endl;
    }
  }
- 
- fVolsDEDX.insert(pRunManager->GetVolsDEDX().begin(), pRunManager->GetVolsDEDX().end());
 }
 //----------------------------------------------------------------------
 LBNESteppingAction::~LBNESteppingAction()
@@ -156,8 +154,6 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       std::cerr << " LBNESteppingAction... Anomalously large number of steps.. kill this event.. " << std::endl;
       G4Exception("LBNESteppingAction", " ", EventMustBeAborted, " Too many steps.. ");
       return; 
-//    const LBNERunAction * runAct = dynamic_cast<const LBNERunAction*>(pRunManager->GetUserRunAction());
-//    runAct->CheckMemoryUsage(1000000);
   }
   //
   // June 2017: we were asked to provide dedx in the horns. 
@@ -177,13 +173,6 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
   if (fOutPtrsForMarsCmpApr2017.size() > 0) this->CheckHadronsMarsCmpApr2017(theStep);
 
 
-   int verboseLevel = 
-   G4EventManager::GetEventManager()->GetTrackingManager()->GetSteppingManager()->GetverboseLevel();
-   if(verboseLevel > 3)
-   {
-      G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
-      std::cout << "Event " << evtno << ": LBNESteppingAction::UserSteppingAction() Called." << std::endl;
-   }
    if((fStudyGeantinoMode.find("Mag") != std::string::npos) 
        && (pRunManager->GetCurrentEvent()->GetEventID() < 5)) 
         this->dumpStepCheckVolumeAndFields(theStep); 
@@ -240,10 +229,10 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
       }
    }// end if (runUserAction->GetDoComputeEDepInArgonGas()) 
 
-
    //keep track of dE, dx for selected volumes (tracking planes, horn IC)
    G4String volName=theStep->GetPreStepPoint()->GetTouchableHandle()->GetVolume()->GetLogicalVolume()->GetName();
-   if (fVolsDEDX.find(volName) != fVolsDEDX.end()) {
+   auto& dedxvols=pRunManager->GetVolsDEDX();
+   if (dedxvols.find(volName) != dedxvols.end()) {
      G4double edep  = theStep->GetTotalEnergyDeposit();
      G4double dx    = theStep->GetStepLength();
      G4Track* track = theStep->GetTrack();
@@ -251,19 +240,22 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
      if (info) 
        info->AddStep(volName, edep, dx);
    }
-   
-  //Sculpted absorber alcove tracking plane Tyler Reyhak
-  if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
 
-  //Fill tracking volume/plane ntuples
-  G4VPhysicalVolume* preVolume = theStep->GetPreStepPoint()->GetPhysicalVolume();
-  G4String preName = preVolume ? preVolume->GetName() : "OutOfWorld";
-  if (fGeomBoundary && preName.find("Tracking")!=std::string::npos) {
-    G4int pdg = abs(theStep->GetTrack()->GetDefinition()->GetPDGEncoding());
-    if (pdg == 12 || pdg == 14 || pdg == 16) return;//Don't save neutrino info
-    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-    analysis->FillTrackingPlaneData(preName, *theStep);
-  }
+   //Fill tracking volume/plane ntuples
+   if (theStep->GetPostStepPoint()->GetStepStatus() == fGeomBoundary) {
+     G4int pdg = abs(theStep->GetTrack()->GetDefinition()->GetPDGEncoding());
+     if (pdg != 12 && pdg != 14 && pdg != 16) { //ignore neutrinos
+       for (const auto& [trackPlane, vols] : pRunManager->GetVolsTracking()) {
+	 if (vols.find(volName)!=vols.end()) {
+	   LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
+	   analysis->FillTrackingPlaneData(trackPlane, *theStep);
+	 }
+       }
+     }
+   }
+
+   //Sculpted absorber alcove tracking plane Tyler Reyhak
+   if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
 }
 
 //More PPFX stuff...yea!!! A. Bashyal
@@ -324,7 +316,6 @@ void LBNESteppingAction::SetMomentumInfoForParticle(const G4Step * theStep)
   
 }
 
-//----------------------------------------------------------------------
 //----------------------------------------------------------------------
 void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
 {
@@ -388,7 +379,6 @@ void LBNESteppingAction::CheckDecay(const G4Step * theStep)
    G4Track * theTrack = theStep->GetTrack();
    G4ParticleDefinition * particleDefinition = theTrack->GetDefinition();
   
-
   // Check if the Pi+, Pi-, K+, K-, K0L, mu+ or mu- decayed and set Ndecay code:
   // 1  K0L -> nu_e pi- e+
   // 2  K0L -> anti_nu_e pi+ e-
@@ -501,8 +491,6 @@ void LBNESteppingAction::CheckDecay(const G4Step * theStep)
   }
 }
 
-
-
 //----------------------------------------------------------------------
 void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
 {
@@ -530,10 +518,8 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
       if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
 
       LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->FillAlcoveTrackingPlaneData(*theStep);
-      
-   }
-   
+      analysis->FillAlcoveTrackingPlaneData(*theStep);  
+   }  
 }
 
 void LBNESteppingAction::OpenAscii(const char *fname) {
@@ -592,9 +578,6 @@ void LBNESteppingAction::StudyAbsorption(const G4Step * theStep) {
    G4Track * theTrack = theStep->GetTrack();
    if (((theTrack->GetParticleDefinition()->GetParticleName()).find("geantino") == std::string::npos) && (
         ((theTrack->GetParticleDefinition()->GetParticleName()).find("mu+") == std::string::npos ))) return;
-
-   
-
 	
    G4StepPoint* prePtr = theStep->GetPreStepPoint();
    if (prePtr == 0) return;
@@ -1110,45 +1093,6 @@ void LBNESteppingAction::StudyPionsThroughHorn2 (const G4Step* /* theStep */) {
    }
   */
 }
-
-void LBNESteppingAction::CheckInTargetOutput(const G4Step *theStep)
-{
-
-  if(theStep->GetPreStepPoint()->GetPhysicalVolume() == NULL) return;
-std::string preStepPointName =
-theStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetMaterial()->GetName();
-//std::string postStepPointName = 
-//theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
-std::stringstream endName, posvolname;
-endName<<"Target";
-posvolname<<"TargetHallandHorn1";
-if(preStepPointName.find(endName.str())!=std::string::npos)
-//if(preStepPointName==postStepPointName) return;
-//if(preStepPointName!=postStepPointName)
-{
-//theTrack->SetTrackStatus(fStopAndKill);
-G4VTrajectory* currTrajectory = 0;
-      currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
-
-      if(!currTrajectory) std::cout << "Current trajectory is invalid" << std::endl;
-
-      LBNETrajectory* currLBNETrajectory = 0;
-      currLBNETrajectory = dynamic_cast<LBNETrajectory*>(currTrajectory);
-
-      if(!currLBNETrajectory) std::cout << "Cast failed"<< std::endl;
-
-      LBNETrajectory* newtrajectory = 0;
-      newtrajectory = new LBNETrajectory(*currLBNETrajectory);
-      if(!newtrajectory) std::cout << "new trajectory is invalid" << std::endl;
-            
-      newtrajectory ->AppendStep(theStep);
-
-      LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-      analysis->FillTargetOutputData(*theStep);
-      
-      delete newtrajectory;
- }
-}	
 
 void LBNESteppingAction::InitiateHadronFluxFromTargetASCII() const {
    doGenerateHadronFluxFromTargetASCII=true;
