@@ -47,7 +47,7 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   if (!PR.GetValue<G4bool>(fInstanceName, "Enabled") )
     return;
   
-  G4double zOffset=1.049*CLHEP::m;//topVolHalfLength-162*CLHEP::mm;//44.75*CLHEP::cm; //offset horn beginning from the mother volume edge
+  G4double zOffset=1048.8962*CLHEP::mm;//topVolHalfLength-162*CLHEP::mm;//44.75*CLHEP::cm; //offset horn beginning from the mother volume edge
 
   //////////////////////////////////////////////////////////////////////////////
   // Code below copy pasted from old g4lbnf setup. It was consolidated
