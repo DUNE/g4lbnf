@@ -39,9 +39,9 @@ void LBNFGeoCantileverTarget::Construct(G4LogicalVolume* motherLV) {
   G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");
   
   //  const double MCZero = -PR.GetValue<G4double>(motherLV->GetName(),"OriginZ");
-  const double MCZero = -motherTrans.getTranslation()[2];
+  const double MCZero = -motherTrans.getTranslation()[2]+0.4967*CLHEP::mm; //fine tuned to match the old g4lbnf setup
   SetupMisalignmentTransform(G4ThreeVector(0,0,MCZero+fLength/2.)); //pivot around center of target
-  G4ThreeVector topPos(0,0,0);
+  G4ThreeVector topPos(0,0,0); 
   G4RotationMatrix* topRot=new G4RotationMatrix();
   G4Transform3D nominalPos(*topRot, topPos);
   PR.Register<G4Transform3D>(fInstanceName,"Global2Local","",ApplyMisalignment(nominalPos)*motherTrans);

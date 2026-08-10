@@ -67,8 +67,8 @@ void LBNFGeoAbsorberHall::Construct(G4LogicalVolume* motherLV) {
   auto beamRot   = G4Transform3D(G4RotationMatrix(0,101*CLHEP::mrad,0),G4ThreeVector(0,0,0));
   auto toAbsPos  = G4Transform3D(G4RotationMatrix(), absPos);
   auto toAlcPos  = G4Transform3D(G4RotationMatrix(), alcPos);
-  // magic offset to get it positioned; used muon monitors to center on beam
-  auto finalOffset  = G4Transform3D(G4RotationMatrix(), G4ThreeVector(0, -536.48*CLHEP::mm,-fLength/2+0.8*CLHEP::m));
+  // magic offset to get it positioned; used muon monitors to center on beam and old g4lbnf setup to get z
+  auto finalOffset  = G4Transform3D(G4RotationMatrix(), G4ThreeVector(0, -536.48*CLHEP::mm,-fLength/2+0.82286*CLHEP::m));
   // y offset found by shooting geantinos and finding the edge of smc0_alc volume
   LOG_DEBUG<<"Magic offset to align MARS absorber "<<finalOffset.getTranslation()/CLHEP::m<<" m";
   // ApplyMisalignment applies any additional misalignment (or none if none given with Offset* and Rot* parameters)

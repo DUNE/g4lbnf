@@ -256,7 +256,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 
    //Sculpted absorber alcove tracking plane Tyler Reyhak
    if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
-
+   
 }
 
 //More PPFX stuff...yea!!! A. Bashyal

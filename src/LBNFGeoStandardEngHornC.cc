@@ -23,7 +23,7 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
     return;
 
   G4double topVolLength = 4283.82*CLHEP::mm;
-  G4ThreeVector topPos(0, 0, 18358.5*CLHEP::mm);
+  G4ThreeVector topPos(0, 0, 18358.512*CLHEP::mm); //fine tune to match old g4lbnf setup
   G4RotationMatrix* topRot=new G4RotationMatrix();
   G4Transform3D nominalPos(*topRot, topPos);
   SetupMisalignmentTransform(topPos); // pivot point (here we misalign horn top vol)
