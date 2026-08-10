@@ -44,11 +44,6 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   //
   runDir = new G4UIdirectory("/LBNF/run/");
   runDir->SetGuidance("LBNF run management");
-
-  physicsListName = new G4UIcmdWithAString("/LBNF/run/PhysicsList",this);
-  physicsListName->SetGuidance("Set The physics List (QGSP_BERT, FTFP_BERT, etc ");
-  physicsListName->SetParameterName("PhysicsList",true);
-  physicsListName->AvailableForStates(G4State_Idle);
       
   setSelectionByImportanceWeight = new G4UIcmdWithABool("/LBNF/run/SetSelectionByImportanceWeight",this);
   setSelectionByImportanceWeight->SetGuidance("Turn off the pion selection by importance weight (driven solely by pios energy \n");
@@ -159,7 +154,6 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         setRndmSeedCmd;
    
    delete         runDir;
-   delete         physicsListName;
    delete         setSelectionByImportanceWeight;
 
    delete         inputNtpFileName;
@@ -207,14 +201,6 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    //
    // /LBNF/run
    //
-   if (command == physicsListName)
-   {
-      std::cerr << " Physics List Name is now  " << newValues << std::endl;
-      runManager->SetPhysicsListName(newValues);
-      runManager->InitializePhysics();
-      std::cerr << " G4 Physics has been re-initialized .... " << std::endl;
-   }
-
    if (command == setSelectionByImportanceWeight) {
        const LBNEStackingAction *staAct = reinterpret_cast<const LBNEStackingAction *> (runManager->GetUserStackingAction());
        staAct->SetDoImportanceWeightSelection(setSelectionByImportanceWeight->GetNewBoolValue(newValues));

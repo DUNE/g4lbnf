@@ -7,6 +7,7 @@
 #include "LBNFTrackVolData.hh"
 #include "LBNFMuMonData.hh"
 #include "LBNFParameterRegistry.hh"
+#include "LBNFPhysicsList.hh"
 #include "LBNFLogger.hh"
 
 #include "VersionAndContext.hh"
@@ -38,7 +39,7 @@ LBNEAnalysis::LBNEAnalysis() :
   fMuMonData(nullptr),
   fMuNParticles(0)
 {
-  LOG_DEBUG << "LBNEAnalysis Constructor Called.";
+  LOG_DEBUG << "Constructor called";
   // setup dk2nu
   auto& PR=LBNFParameterRegistry::Instance();
   G4String dk2nukeep=PR.Register<G4String>("Config","KeepDk2Nu","","all");
@@ -53,7 +54,7 @@ LBNEAnalysis::LBNEAnalysis() :
 //------------------------------------------------------------------------------------
 LBNEAnalysis::~LBNEAnalysis()
 { 
-  LOG_DEBUG << "LBNEAnalysis Destructor Called.";
+  LOG_DEBUG << "Destructor called";
 }
 
 std::vector<G4String> LBNEAnalysis::ParseDk2NuKeep(G4String dk2nukeep)
@@ -155,7 +156,8 @@ void LBNEAnalysis::FillDkMeta() {
   fDkMeta->beamsim += std::string (", builddir=") + versionContext->GetG4lbnfDir();
   fDkMeta->beamsim += std::string (", on") + versionContext->GetBuildTimeStamp();   
   fDkMeta->physics = G4Version;
-  fDkMeta->physcuts = theRunManager->GetPhysicsListName();
+  fDkMeta->physcuts = dynamic_cast<const LBNFPhysicsList*>
+    (theRunManager->GetUserPhysicsList())->GetPhysListName();
   fDkMeta->tgtcfg = "le00zdu";   
   std::ostringstream oStrStr; 
   oStrStr << " --Kine Cut "

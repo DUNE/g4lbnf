@@ -21,14 +21,14 @@
 //------------------------------------------------------------------------------------- 
 LBNEEventAction::LBNEEventAction()
 {
-  LOG_DEBUG<< "Constructor Called.";
+  LOG_DEBUG<< "Constructor called";
   pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
 }
 
 //-------------------------------------------------------------------------------------
 LBNEEventAction::~LBNEEventAction()
 {
-  LOG_DEBUG<< "Destructor Called.";
+  LOG_DEBUG<< "Destructor called";
 }
 
 //-------------------------------------------------------------------------------------

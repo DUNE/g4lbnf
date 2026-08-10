@@ -19,7 +19,6 @@ public:
    virtual ~LBNERunManager();
    
    virtual void InitializeGeometry();
-   virtual void InitializePhysics();
    virtual void BeamOn(G4int n_event,const char* macroFile=0,G4int n_select=-1);
    inline G4int GetNumberOfEvents(){
       return numberOfEventToBeProcessed;
@@ -39,16 +38,7 @@ public:
 private:
   std::unordered_set<std::string> fVolsDEDX;
   std::map<std::string, std::unordered_set<std::string> > fVolsTracking;
-  
-  bool fGeometryIntializedHere;
-  bool fPhysicsInitializedHere;
-   G4String fPhysicsListName; // such that we can write it onto the Dk2Nu Meta tree at a later point. 
-   LBNEEventAction *fLBNEEventAction;
-   LBNESteppingAction *fLBNESteppingAction;
-   LBNEStackingAction *fLBNEStackingAction ;
-   LBNETrackingAction *fLBNETrackingAction;
-   LBNERunAction *fLBNERunAction;
-   
+     
    G4String fMarsOrFlukaInputFileName;
 
    G4String fOutputRootFileName;
@@ -86,8 +76,6 @@ public:
    inline bool GetUseRealisticNearDetectorVolume() const { return fUseRealisticNearDetectorVolume; }
    inline void SetUseRealisticNearDetectorVolume(bool t) { fUseRealisticNearDetectorVolume = t;}
 
-   inline G4String GetPhysicsListName() const {return fPhysicsListName; }
-   inline void SetPhysicsListName(G4String &t) {fPhysicsListName = t;}
    inline G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
    inline void SetDetectorLocationFileName(G4String &sDetLocName) { fDetectorLocationFileName = sDetLocName;}
 

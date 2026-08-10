@@ -33,9 +33,8 @@ LBNESteppingAction::LBNESteppingAction()
 {
   pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
  fKillTrackingThreshold = 0.050*CLHEP::GeV;
- if (pRunManager->GetVerboseLevel() > 0) {
-   std::cerr << " LBNESteppingAction::LBNESteppingAction called ... " << std::endl;
- }
+ LOG_DEBUG<< "Constructor called";
+
  pMessenger = new LBNESteppingActionMessenger(this); 
  fEvtIdPrevious = -1;
  doGenerateHadronFluxFromTargetASCII = false;
@@ -86,6 +85,7 @@ LBNESteppingAction::LBNESteppingAction()
 //----------------------------------------------------------------------
 LBNESteppingAction::~LBNESteppingAction()
 {
+  LOG_DEBUG<<"Destructor called";
  if (fOutStudy.is_open()) {
     if (fStudyGeantinoMode.find("RZVoxels") != std::string::npos) {
      std::cerr << " Dumping in for RZVoxels, num Voxels = " << fRZVoxelsData.size() << std::endl;
@@ -256,6 +256,7 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 
    //Sculpted absorber alcove tracking plane Tyler Reyhak
    if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
+
 }
 
 //More PPFX stuff...yea!!! A. Bashyal

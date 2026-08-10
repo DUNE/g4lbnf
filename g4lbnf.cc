@@ -1,25 +1,26 @@
 #include "LBNERunManager.hh"
 #include "LBNFDetectorConstruction.hh"
+#include "LBNFActionInitialization.hh"
+#include "LBNFPhysicsList.hh"
 #include "LBNFLoggerSession.hh"
 #include "VersionAndContext.hh"
 
 #include "G4UImanager.hh"
 #include "G4UIExecutive.hh"
-#ifdef G4VIS_USE
+#include "G4VModularPhysicsList.hh"
+#include "G4PhysListFactory.hh"
 #include "G4VisManager.hh"
 #include "G4VisExecutive.hh"
 #include "LBNFWormPlot.hh"
-#endif
 
 #include <boost/program_options.hpp>
 namespace po=boost::program_options;
 
 int main(int argc,char** argv)
 {
-  G4String macroFileName = "";
-  G4String inputFileName = "";
-  G4String physListName = "QGSP_BERT"; // default
-  G4int numExtraMuons = 0; //default  
+  G4String macroFileName;
+  G4String physListName;
+  G4int numExtraMuons;
   VersionAndContext* versionContext = VersionAndContext::Instance();
 
   po::options_description opt("Options");
@@ -57,22 +58,23 @@ int main(int argc,char** argv)
 
   versionContext->SetMacroFileName(macroFileName);
   versionContext->SetPhysicsList(physListName);
-   
-  // get the pointer to the UI manager and set verbosities
-  G4UImanager* UI = G4UImanager::GetUIpointer();
+
+  G4UImanager* uiManager = G4UImanager::GetUIpointer();
   
-  // Construct the default run manager
   LBNERunManager* runManager = new LBNERunManager();
 
-  runManager->SetPhysicsListName(physListName);
-  runManager->SetNExtraMuons(numExtraMuons);
+  LBNFPhysicsList* phys=new LBNFPhysicsList();
+  phys->SetPhysicsList(physListName);
+  phys->SetNExtraMuons(numExtraMuons);
+  
+  runManager->SetUserInitialization(phys);
   runManager->SetUserInitialization(new LBNFDetectorConstruction());
-    
-#ifdef G4VIS_USE
+
+  runManager->SetUserInitialization(new LBNFActionInitialization());
+
   G4VisManager* visManager = new G4VisExecutive("Quiet");
   visManager->RegisterGraphicsSystem (new LBNFWormPlot);
   visManager->Initialize();
-#endif
 
   if(macroFileName=="") {   // Define (G)UI terminal for interactive mode  
     G4UIExecutive* ui = new G4UIExecutive(argc,argv);
@@ -80,14 +82,15 @@ int main(int argc,char** argv)
     delete ui;
   } else  { // Batch mode
     static LBNFLoggerSession lbnfSession;
-    UI->SetCoutDestination(&lbnfSession);
+    uiManager->SetCoutDestination(&lbnfSession);
     static StdRedirector coutRedirect(std::cout, LogLevel::kInfo);
     static StdRedirector cerrRedirect(std::cerr, LogLevel::kDebug);
     G4String command = "/control/execute ";
-    G4cout << "Executing " << command+macroFileName << G4endl;
-    UI->ApplyCommand(command+macroFileName);
+    LOG_INFO << "Executing " << command+macroFileName;
+    uiManager->ApplyCommand(command+macroFileName);
   }
 
+  delete visManager;
   delete runManager;
   return 0;
 }
