@@ -1,9 +1,12 @@
-//----------------------------------------------------------------------
-// LBNEStackingAction.cc
-// $Id: LBNEStackingAction.cc,v 1.2.2.2 2013/09/05 12:32:50 lebrun Exp $
-//----------------------------------------------------------------------
-
 #include "LBNEStackingAction.hh"
+#include "LBNEImpWeight.hh"
+#include "LBNETrackInformation.hh"
+#include "LBNETrajectory.hh"
+#include "LBNEAnalysis.hh"
+#include "LBNERunManager.hh"
+#include "LBNEQuickPiToNu.hh"
+#include "LBNFLogger.hh"
+
 #include "G4SDManager.hh"
 #include "G4RunManager.hh"
 #include "G4Event.hh"
@@ -13,19 +16,13 @@
 #include "G4ParticleDefinition.hh"
 #include "G4ParticleTypes.hh"
 #include "G4ios.hh"
-#include "LBNEImpWeight.hh"
-#include "LBNETrackInformation.hh"
-#include "LBNETrajectory.hh"
-#include "LBNEAnalysis.hh"
-#include "LBNERunManager.hh"
-#include "LBNEQuickPiToNu.hh"
 #include "G4TransportationManager.hh"
 
 //----------------------------------------------------------------------------------
 LBNEStackingAction::LBNEStackingAction()
-{ 
+{
+  LOG_DEBUG<<"Constructor called";
   pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
-  std::cout << "LBNEStackingAction Constructor Called." << std::endl;
   doImportanceWeightSelection = true; // Per G4Numi tradition.. 
   fStackingKillingThreshold = 0.050*CLHEP::GeV;
 }
@@ -33,11 +30,7 @@ LBNEStackingAction::LBNEStackingAction()
 //----------------------------------------------------------------------------------
 LBNEStackingAction::~LBNEStackingAction()
 {
-   int verboseLevel = G4EventManager::GetEventManager()->GetTrackingManager()->GetVerboseLevel();
-   if(verboseLevel > 0)
-   {
-      std::cout << "LBNEStackingAction Destructor Called." << std::endl;
-   }
+  LOG_DEBUG<<"Destructor called";
 }
 
 void LBNEStackingAction::OpenHadronAtVertex() const { // Pseudo const.. 

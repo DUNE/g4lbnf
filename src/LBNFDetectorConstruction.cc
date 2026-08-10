@@ -25,6 +25,7 @@ namespace {
 
 LBNFDetectorConstruction::LBNFDetectorConstruction() {
 
+  LOG_DEBUG<<"Constructor called";
   LBNFMaterials::DefineMaterials();
 
   //Default set of components {GeoClass, VolumeName, MotherVolume}

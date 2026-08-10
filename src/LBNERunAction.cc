@@ -40,14 +40,14 @@ LBNERunAction::LBNERunAction():
   fDoComputeEDepInHorns(false),
   fG4MARSDeDxMap(0)
 {
-  LOG_DEBUG << "LBNERunAction Constructor Called.";
+  LOG_DEBUG << "Constructor called";
   runMessenger = new LBNERunActionMessenger(this);
 }
 
 //------------------------------------------------------------------------------
 LBNERunAction::~LBNERunAction()
 { 
-  LOG_DEBUG << "LBNERunAction Destructor Called.";
+  LOG_DEBUG << "Destructor called";
   delete runMessenger;
 }
 
@@ -76,8 +76,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
   fMeanEDepInArgonGasHorn2 = 0.;
   fRMSEDepInArgonGasHorn2 = 0.;
 
-  LBNEPrimaryGeneratorAction* primaryGeneratorAction = 
-    (theRunManager->GetLBNEPrimaryGeneratorAction());
+  LBNEPrimaryGeneratorAction* primaryGeneratorAction = (theRunManager->GetLBNEPrimaryGeneratorAction());
    
   if (theRunManager->GetUseFlukaInput() || theRunManager->GetUseMarsInput()) {
     G4bool ntpOpen = primaryGeneratorAction->OpenNtuple(theRunManager->GetNptInputFileName());

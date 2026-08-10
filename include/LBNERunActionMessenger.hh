@@ -37,7 +37,6 @@ private:
    // /LBNF/run
    //
    G4UIdirectory*              runDir;
-   G4UIcmdWithAString*         physicsListName;
    G4UIcmdWithAString*         inputNtpFileName;
    
    G4UIcmdWithAnInteger*       setNEvents;   
