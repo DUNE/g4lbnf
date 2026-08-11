@@ -543,11 +543,19 @@ void eventRatesPrism::eventRatesPrism_original(std::string input_user, std::stri
   std::string input_flux_dir =  rootxdstr+disk+"/users/"+input_user+"/fluxfiles/g4lbne/"+version+"/"+physics_list+"/"+macro+"/"+current+"/flux/";
   std::cout<<"\n\t Using input directory: "<<input_flux_dir<<std::endl;
 
+  //if(on_grid) {
+  //  input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
+  //  input_flux_dir += "/";
   if(on_grid) {
-    input_flux_dir = getenv("_CONDOR_SCRATCH_DIR");
+    const char* condor_scratch = getenv("_CONDOR_SCRATCH_DIR");
+    if(!condor_scratch) {
+      std::cout<<"ERROR: on_grid=true but _CONDOR_SCRATCH_DIR is not set."<<std::endl;
+      std::cout<<"       For interactive runs: export _CONDOR_SCRATCH_DIR=<dir with staged flux files>"<<std::endl;
+      exit(2);
+    }
+    input_flux_dir = condor_scratch;
     input_flux_dir += "/";
     std::cout<<"Running on grid, so getting flux files from local disk: "<<input_flux_dir<<std::endl;
-
   }
 
   std::vector<std::string> fFileVec;

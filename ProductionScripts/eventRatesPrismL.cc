@@ -2603,8 +2603,17 @@ double eventRatesPrism::GetOscillatedNeutrinoType(double E) {
   const int    numubar =  55;
   const int    nutau    =  59; 
   const int    nutaubar =  58;
-  if(isDk2nu)
+  //if(isDk2nu)
+  //  Ntype = dk2nu->decay.ntype;
+  //else if (Ntype == nuebar) flavbefore = -12;
+  if(isDk2nu) {
     Ntype = dk2nu->decay.ntype;
+    flavbefore = Ntype;
+    if(abs(flavbefore) != 12 && abs(flavbefore) != 14 && abs(flavbefore) != 16) {
+      std::cout<<"WARNING: unrecognized neutrino type: "<<Ntype<<std::endl;
+      flavbefore = 0;
+    }
+  }
   else if (Ntype == nuebar) flavbefore = -12;
   else if (Ntype == numubar) flavbefore = -14;
   else if (Ntype == nutaubar) flavbefore = -16;

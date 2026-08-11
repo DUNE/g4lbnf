@@ -185,6 +185,14 @@ int main(int argc, char* argv[]) {
       			
   // Add PrintOut-logging for DUNEPRISM location info
   if(location.find("DUNEFD")==0) detector_location_vector_cm[2] = fd_z_location_cm;
+
+  // --DUNEPRISM with an FD location would overwrite the FD position with ND
+  // geometry below (z -> ~562 m) and silently produce garbage; refuse it.
+  if(h2_DUNEPRISM_histos && location.find("DUNEFD")==0){
+    std::cout << " ERROR: --DUNEPRISM is not valid with --location=DUNEFD"
+              << " (it would place the FD at the ND hall z). Fatal, exit here!" << std::endl;
+    exit(2);
+  }
   
   if(is_duneprism){
     shift_detectors=true;
