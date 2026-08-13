@@ -109,17 +109,17 @@
 /LBNF/parameters/setDouble TargetHall Height 49.98 m
 /run/initialize
 
-# The rest can be setup as in past
+# commands to set the beam parameters
+/LBNF/parameters/setDouble Config BeamSigmaX 2.7 mm
+/LBNF/parameters/setDouble Config BeamSigmaY 2.7 mm
+/LBNF/parameters/setDouble Config BeamMomentum 120 GeV
+/LBNF/parameters/setString Config BeamParticle proton
 
-/LBNE/generator/beamSigmaX 2.7 mm
-/LBNE/generator/beamSigmaY 2.7 mm
-/LBNE/primary/protonMomentum 120.0 GeV
+# The rest can be setup as in past
 
 /LBNF/run/SetSelectionByImportanceWeight True
 /LBNF/run/setRunID 11
 /LBNF/rndm/setRndmSeed 11
-
-/LBNF/run/NEvents 5000
 
 # Write the Dk2Nu file
 /LBNF/output/CreateDk2NuOutput True
@@ -136,7 +136,8 @@
 # /LBNF/parameters/setString Config KeepDk2Nu ppfx # keeps decay and stripped down ancestor and tgtexit information
 
 
-/run/beamOn
+/run/beamOn 5000
+
 # Print out all the parameters that were configured for the run
 /LBNF/parameters/printAll
 

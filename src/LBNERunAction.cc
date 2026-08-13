@@ -54,7 +54,7 @@ LBNERunAction::~LBNERunAction()
 //------------------------------------------------------------------------------
 void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
 {
-  LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+  G4cout<<G4endl; //flushes buffer otherwise bunch of stuff printed end of log file
   //
   //Random number generator
   //
@@ -67,7 +67,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
   LOG_INFO << "Intializing Random Number generator named  " 
 	   << CLHEP::HepRandom::getTheEngine()->name();
   LOG_INFO << "Seed = " << CLHEP::HepRandom::getTheSeed();
-  LOG_INFO << "Saving Random engine status in "<< randomFile;
+  LOG_INFO << "Random engine status saved in "<< randomFile;
 
   fMeanEDepInGraphite = 0.;
   fRMSEDepInGraphite = 0.;
@@ -75,27 +75,7 @@ void LBNERunAction::BeginOfRunAction(const G4Run* aRun)
   fRMSEDepInArgonGasHorn1 = 0.;
   fMeanEDepInArgonGasHorn2 = 0.;
   fRMSEDepInArgonGasHorn2 = 0.;
-
-  LBNEPrimaryGeneratorAction* primaryGeneratorAction = (theRunManager->GetLBNEPrimaryGeneratorAction());
-   
-  if (theRunManager->GetUseFlukaInput() || theRunManager->GetUseMarsInput()) {
-    G4bool ntpOpen = primaryGeneratorAction->OpenNtuple(theRunManager->GetNptInputFileName());
-    if(!ntpOpen) {
-      std::ostringstream mStrStr;
-      mStrStr << "PROBLEM: FAILED TO OPEN INPUT NTUPLE. Fatal " << std::endl;
-      G4String mStr(mStrStr.str());
-      G4Exception("LBNERunAction::BeginOfRunAction", " ", RunMustBeAborted, mStr.c_str()); 
-       
-      return;
-    } 
-    std::cout << "Successfully opened input ntuple \"" 
-	      << theRunManager->GetNptInputFileName() << "\"" << std::endl;
-     
-    theRunManager->SetNumberOfEventsLBNE(primaryGeneratorAction->GetNoOfPrimaries());
-  } else {
-    primaryGeneratorAction->SetProtonBeam();  
-  }
-
+  
   LBNEAnalysis* analysis=LBNEAnalysis::getInstance();    
   if(!(analysis->OpenRootOutput())) {
     G4Exception("LBNERunAction::BeginOfRunAction", " ", RunMustBeAborted,
@@ -131,12 +111,6 @@ void LBNERunAction::EndOfRunAction(const G4Run* aRun)
   LOG_INFO << "   Seed = " << CLHEP::HepRandom::getTheSeed();
   LOG_INFO << "   Random engine status saved in "<< randomFile;
    
-  //
-  //Close Input and Output Ntuple
-  //
-  LBNEPrimaryGeneratorAction* primaryGeneratorAction = (theRunManager->GetLBNEPrimaryGeneratorAction());
-  primaryGeneratorAction->CloseNtuple();
-
   LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
   analysis->CloseRootOutput();
       

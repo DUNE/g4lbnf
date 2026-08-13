@@ -5,27 +5,32 @@
 
 #include "G4RunManager.hh"
 
-#include "LBNERunAction.hh"
-#include "LBNEEventAction.hh"
-#include "LBNETrackingAction.hh"
 #include "LBNESteppingAction.hh"
-#include "LBNEStackingAction.hh"
 #include "LBNEPrimaryGeneratorAction.hh"
 
 class LBNERunManager : public G4RunManager
 {
 public:
-   LBNERunManager();
-   virtual ~LBNERunManager();
+  LBNERunManager();
+  virtual ~LBNERunManager();
    
-   virtual void InitializeGeometry();
-   virtual void BeamOn(G4int n_event,const char* macroFile=0,G4int n_select=-1);
-   inline G4int GetNumberOfEvents(){
-      return numberOfEventToBeProcessed;
-   }
-   
-  G4int nEvents;
+  virtual void InitializeGeometry() override;
+  virtual void BeamOn(G4int n_event,const char* macroFile=0,G4int n_select=-1) override;
 
+  G4int GetVerboseLevel() const {return fVerboseLevel; }
+  G4int GetPOT() {return fPOT;}
+  G4String GetOutputRootFileName() const {return fOutputRootFileName;} 
+  void SetOutputRootFileName(G4String &aName) {fOutputRootFileName = aName;} 
+  G4bool GetCreateDk2NuOutput() const { return fCreateDk2NuOutput; }
+  void SetCreateDk2NuOutput(bool t) { fCreateDk2NuOutput = t;}
+  G4bool GetUseRealisticNearDetectorVolume() const { return fUseRealisticNearDetectorVolume; }
+  void SetUseRealisticNearDetectorVolume(bool t) { fUseRealisticNearDetectorVolume = t;}
+  G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
+  void SetDetectorLocationFileName(G4String &sDetLocName) { fDetectorLocationFileName = sDetLocName;}
+  G4bool GetCreateAlcoveTrackingOutput() const {return fCreateAlcoveTrackingOutput;}
+  void SetCreateAlcoveTrackingOutput (bool t) {fCreateAlcoveTrackingOutput = t;}     
+  G4int GetNExtraMuons() {return fNExtraMuons; }
+  void SetNExtraMuons(int n) {fNExtraMuons = n; } // 20250626 Chinmay Murthy  Set number of extra mu^+\-
   const std::unordered_set<std::string>& GetVolsDEDX() const {return fVolsDEDX;}
   void InsertVolsDEDX(std::vector<std::string> volList) {
     fVolsDEDX.insert(volList.begin(),volList.end());
@@ -34,62 +39,19 @@ public:
   void InsertVolsTracking(std::string trackName, std::vector<std::string> volList) {
     fVolsTracking[trackName].insert(volList.begin(),volList.end());
   }
-
+  
 private:
+  G4int fPOT;
   std::unordered_set<std::string> fVolsDEDX;
   std::map<std::string, std::unordered_set<std::string> > fVolsTracking;
      
-   G4String fMarsOrFlukaInputFileName;
-
-   G4String fOutputRootFileName;
-   G4String fDetectorLocationFileName;
-   bool fUseFluka;
-   bool fUseMars;
-   bool fCreateDk2NuOutput;
-   bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
-   bool fUseRealisticNearDetectorVolume;// Laura Fields
-   int fVerboseLevel;
-   int fNExtraMuons;   
-  
-public:
-   inline void SetNptInputFileName(G4String &aName) { fMarsOrFlukaInputFileName = aName; }
-   
-   inline LBNEPrimaryGeneratorAction* GetLBNEPrimaryGeneratorAction()
-      { return dynamic_cast<LBNEPrimaryGeneratorAction*>(userPrimaryGeneratorAction); }
-   
-   inline LBNESteppingAction* GetLBNESteppingManager() 
-      { return dynamic_cast<LBNESteppingAction*> (userSteppingAction); }
-      
-   inline void SetUseFlukaInput(bool t) {  fUseFluka = t; }
-   inline void SetUseMarsInput(bool t) {  fUseMars = t; }
-   
-   inline bool GetUseFlukaInput() const {return  fUseFluka;} 
-   inline bool GetUseMarsInput() const {return  fUseMars;} 
-   inline G4String GetNptInputFileName() const {return fMarsOrFlukaInputFileName;}
-   
-  inline void SetOutputRootFileName(G4String &aName) {fOutputRootFileName = aName;} 
-  inline G4String  GetOutputRootFileName() const {return fOutputRootFileName;} 
-
-   inline bool GetCreateDk2NuOutput() const { return fCreateDk2NuOutput; }
-   inline void SetCreateDk2NuOutput(bool t) { fCreateDk2NuOutput = t;}
-  
-   inline bool GetUseRealisticNearDetectorVolume() const { return fUseRealisticNearDetectorVolume; }
-   inline void SetUseRealisticNearDetectorVolume(bool t) { fUseRealisticNearDetectorVolume = t;}
-
-   inline G4String GetDetectorLocationFileName() const { return fDetectorLocationFileName; }
-   inline void SetDetectorLocationFileName(G4String &sDetLocName) { fDetectorLocationFileName = sDetLocName;}
-
-   inline bool GetCreateAlcoveTrackingOutput() const {return fCreateAlcoveTrackingOutput;}
-   inline void SetCreateAlcoveTrackingOutput (bool t) {fCreateAlcoveTrackingOutput = t;}     
-// Why keeping two event counters ? One in the Base class (numberOfEventToProcessed) and nEvent here...  
-//  Note available in v4.9.3...   
-   inline void SetNumberOfEventsLBNE( int n ) {nEvents = n;}
-   inline int GetNumberOfEventsLBNE() { return nEvents;}
-      
-   inline int GetVerboseLevel() const {return fVerboseLevel; }
-
-   inline void SetNExtraMuons(int n) {fNExtraMuons = n; } // 20250626 Chinmay Murthy  Set number of extra mu^+\-
-   inline int GetNExtraMuons() {return fNExtraMuons; }
+  G4String fOutputRootFileName;
+  G4String fDetectorLocationFileName;
+  bool fCreateDk2NuOutput;
+  bool fCreateAlcoveTrackingOutput;//Jeremy Lopez
+  bool fUseRealisticNearDetectorVolume;// Laura Fields
+  int fVerboseLevel;
+  int fNExtraMuons;   
    
 };
 

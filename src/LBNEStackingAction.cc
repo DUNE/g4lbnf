@@ -1,4 +1,5 @@
 #include "LBNEStackingAction.hh"
+#include "LBNERunAction.hh"
 #include "LBNEImpWeight.hh"
 #include "LBNETrackInformation.hh"
 #include "LBNETrajectory.hh"

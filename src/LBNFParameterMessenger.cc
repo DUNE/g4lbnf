@@ -22,11 +22,8 @@ namespace {
     return tokens;
   }
  
-  // Malformed macro input is a user-input mistake, not a programming
-  // error - warn and skip rather than aborting the whole run (unlike
-  // LBNFParameterRegistry's fatal exceptions for genuine type mismatches).
   void UsageWarning(const G4String& command, const G4String& usage, const G4String& got) {
-    G4Exception(command.c_str(), "ParamMsg001", JustWarning,
+    G4Exception(command.c_str(), "ParamMsg001", FatalException,
 		("Usage: " + usage + " - got: \"" + got + "\"").c_str());
   }
 }
@@ -167,7 +164,7 @@ void LBNFParameterMessenger::SetStringParameter(const G4String& args) {
 void LBNFParameterMessenger::PrintFolder(const G4String& folder) {
   auto& registry = LBNFParameterRegistry::Instance();
 
-  //since values in registry are templated and not know it is not
+  //since values in registry are templated and not known it is not
   //trivial to print them all. using try/catch to cheat
   for (const auto& name : registry.GetParameterNames(folder)) {
     G4cout << std::left << std::setw(25) <<folder

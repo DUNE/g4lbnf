@@ -23,7 +23,6 @@ public:
   void SetNewValue(G4UIcommand* ,G4String );
  
 private:
-
    LBNERunAction*              runAction;
    //
    // /LBNF/rndm
@@ -37,40 +36,28 @@ private:
    // /LBNF/run
    //
    G4UIdirectory*              runDir;
-   G4UIcmdWithAString*         inputNtpFileName;
    
-   G4UIcmdWithAnInteger*       setNEvents;   
    G4UIcmdWithAnInteger*       setRunID;
-   
-   G4UIcmdWithADoubleAndUnit*  killTrackingThreshold;
-
-   G4UIcmdWithABool*           useFlukaInput;
-   G4UIcmdWithABool*           useMarsInput;
-   G4UIcmdWithABool*           generateOutputNTuple;
-   G4UIcmdWithABool*           doComputeEDepInGraphite;
-   G4UIcmdWithABool*           doComputeEDepInArgonGasHorns;
-
-   //
-   // June 2017, P.Lebrun with input from Diane Reitzner
-   //
-   G4UIcmdWithABool*           doComputeEDepInHornsMARSCmp;
-
-   // 
-   // To compare unweighted fluxes of pions off the target.. 
-   // And more precision on Neutrino fluxes. 
-   // 
+   G4UIcmdWithAString*         setDetectorPositionsFile;
    G4UIcmdWithABool*           setSelectionByImportanceWeight;
-   
+   G4UIcmdWithADoubleAndUnit*  killTrackingThreshold;
+  
    //
    // /LBNF/output/
    //
    G4UIdirectory*              outputDir;
 
    G4UIcmdWithAString*         setOutputRootFile; 
-   G4UIcmdWithAString*         setDetectorPositionsFile; 
    G4UIcmdWithABool*           createDk2NuOutput;
-   G4UIcmdWithABool*           createAlcoveTrackingOutput;
+   G4UIcmdWithABool*           createAlcoveTrackingOutput;  
    G4UIcmdWithABool*           useRealisticNearDetectorVolume;
+   //
+   // June 2017, P.Lebrun with input from Diane Reitzner
+   //
+   G4UIcmdWithABool*           doComputeEDepInHornsMARSCmp;
+   G4UIcmdWithABool*           doComputeEDepInGraphite;
+   G4UIcmdWithABool*           doComputeEDepInArgonGasHorns;
+
 };
 
 #endif

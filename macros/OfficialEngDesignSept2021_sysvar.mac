@@ -1,0 +1,73 @@
+/LBNF/parameters/setString Config LogLevel INFO
+/LBNF/parameters/setDouble Config HornCurrent 300000 ampere
+
+# Target
+/LBNF/parameters/setDouble Target Length 1500 mm
+/LBNF/parameters/setDouble Target OffsetX 0 mm
+/LBNF/parameters/setDouble Target OffsetY 0 mm
+/LBNF/parameters/setDouble Target OffsetZ 0 mm
+/LBNF/parameters/setDouble Target RotX 0 mrad
+/LBNF/parameters/setDouble Target RotY 0 mrad
+/LBNF/parameters/setDouble Target RotZ 0 mrad
+
+# HornA
+/LBNF/parameters/setDouble HornA OffsetX 0 mm
+/LBNF/parameters/setDouble HornA OffsetY 0 mm
+/LBNF/parameters/setDouble HornA OffsetZ 0 mm
+/LBNF/parameters/setDouble HornA RotX 0 mrad
+/LBNF/parameters/setDouble HornA RotY 0 mrad
+/LBNF/parameters/setDouble HornA RotZ 0 mrad
+/LBNF/parameters/setDouble HornA Eccentricity 0 mm
+/LBNF/parameters/setDouble HornA Ellipticity 0 mm
+
+# HornB
+/LBNF/parameters/setDouble HornB OffsetX 0 mm
+/LBNF/parameters/setDouble HornB OffsetY 0 mm
+/LBNF/parameters/setDouble HornB OffsetZ 0 mm
+/LBNF/parameters/setDouble HornB RotX 0 mrad
+/LBNF/parameters/setDouble HornB RotY 0 mrad
+/LBNF/parameters/setDouble HornB RotZ 0 mrad
+/LBNF/parameters/setDouble HornB Eccentricity 0 mm
+/LBNF/parameters/setDouble HornB Ellipticity 0 mm
+
+# HornC
+/LBNF/parameters/setDouble HornC OffsetX 0 mm
+/LBNF/parameters/setDouble HornC OffsetY 0 mm
+/LBNF/parameters/setDouble HornC OffsetZ 0 mm
+/LBNF/parameters/setDouble HornC RotX 0 mrad
+/LBNF/parameters/setDouble HornC RotY 0 mrad
+/LBNF/parameters/setDouble HornC RotZ 0 mrad
+/LBNF/parameters/setDouble HornC Eccentricity 0 mm
+/LBNF/parameters/setDouble HornC Ellipticity 0 mm
+
+# DecayPipe
+/LBNF/parameters/setDouble DecayPipe Radius 2 m
+/LBNF/parameters/setDouble DecayPipe OffsetX 0 mm
+/LBNF/parameters/setDouble DecayPipe OffsetY 0 mm
+/LBNF/parameters/setDouble DecayPipe OffsetZ 0 mm
+/LBNF/parameters/setDouble DecayPipe RotX 0 mrad
+/LBNF/parameters/setDouble DecayPipe RotY 0 mrad
+/LBNF/parameters/setDouble DecayPipe RotZ 0 mrad
+/LBNF/parameters/setBool DecayPipe MagneticFieldEnabled false
+/LBNF/parameters/setDouble DecayPipe MagneticFieldScaleFactor 0
+
+/run/initialize
+
+/LBNF/run/setRunID 11
+/LBNF/rndm/setRndmSeed 11
+/LBNF/output/CreateDk2NuOutput True
+/LBNF/output/OutputRootFileName AA_Dk2nu
+
+# Beam
+/LBNF/parameters/setDouble Config BeamX 0 mm
+/LBNF/parameters/setDouble Config BeamY 0 mm
+/LBNF/parameters/setDouble Config BeamZ -3.6 m
+
+/LBNF/parameters/setDouble Config BeamSigmaX 2.7 mm
+/LBNF/parameters/setDouble Config BeamSigmaY 2.7 mm
+
+/LBNF/parameters/setDouble Config BeamAngleTheta 0 rad
+/LBNF/parameters/setDouble Config BeamAnglePhi 0 rad
+/LBNF/parameters/setBool Config BeamCorrectForAngle false
+
+/run/beamOn 100000

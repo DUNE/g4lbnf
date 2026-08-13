@@ -93,17 +93,25 @@ if args.list_sys:
 
     sys.exit()
 
-#parse the template macro file (skip if just listing systematics from yaml file)
+#parse the template macro file 
 templatecmds={}
 with open(args.macro_file) as file:
     for i,l in enumerate(file):
         rcl=l.split("#")[0].strip().split() #remove comments
         if len(rcl)==0:
             continue
-        if rcl[0] in templatecmds:
-            print(f"Line {i+1}: {rcl[0]} already present in {args.macro_file}. Each command should be present only once.")
+        cmd=rcl[0]
+        arg=rcl[1:]
+        if "parameters" in cmd or "addComponent" in cmd: #for commands that look like /LBNF/parameters/setXXX FOLDER VAR VALUE [UNIT]
+            cmd=" ".join(rcl[:3])
+            arg=rcl[3:]
+        if cmd in templatecmds:
+            print(f"Line {i+1}: {cmd} already present in {args.macro_file}. Each command should be present only once.")
             sys.exit()
-        templatecmds[rcl[0]]=[] if len(rcl)==1 else rcl[1:]
+        templatecmds[cmd]=[] if len(rcl)==1 else arg
+
+for key,value in templatecmds.items():
+    print(key,"\t",value)
 
 #generate submit_flux commands from yaml file
 with open(yamlfile, 'r') as file:
@@ -121,25 +129,33 @@ with open(yamlfile, 'r') as file:
         sigmacmd=""
         if "config" in bsconf:
             for cmd in bsconf["config"]:
-                if cmd.split()[0] not in templatecmds:
+                cond1 = "parameters" in cmd or "addComponent" in cmd
+                cond2 = " ".join(cmd.split()[:3]) in templatecmds
+                cond3 = cmd.split()[0] in templatecmds
+                if (cond1 and cond2) or (not cond1 and cond3):
+                    configcmd+=f"-x {cmd} "
+                else:
                     print(f"Command {cmd.split()[0]} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
                     sys.exit()
-                configcmd+=f"-x {cmd} "
         if "command" in bsconf:
             for cmd in bsconf["command"]:
+                cond1 = "parameters" in cmd or "addComponent" in cmd
                 cmd=cmd.split()
                 syscmd=cmd[0]
                 syscmdargs=cmd[1:]
+                if cond1:
+                    syscmd=" ".join(cmd[:3])
+                    syscmdargs=cmd[3:]
                 if syscmd not in templatecmds:
                     print(f"Command {syscmd} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
                     sys.exit()
                 if len(syscmdargs)!=len(templatecmds[syscmd]):
-                    print(f"Mismatch in format between commands {syscmd} for {bsys} systematic.")
+                    print(f"Mismatch in format between commands {syscmd} for {beamsys} systematic.")
                     print(f"Template file command: {templatecmds[syscmd]}")
                     print(f"Systematic variation: {syscmdargs}")
                     sys.exit()
                 if not is_number(syscmdargs[-1]) and syscmdargs[-1]!=templatecmds[syscmd][-1]: #last one is unit, not number
-                    print(f"Mismatch in units between commands {syscmd} for {bsys} systematic.")
+                    print(f"Mismatch in units between commands {syscmd} for {beamsys} systematic.")
                     print(f"Template file: {templatecmds[syscmd][-1]}")
                     print(f"Systematic variation: {syscmdargs[-1]}")
                     sys.exit()                
