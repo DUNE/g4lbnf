@@ -166,23 +166,23 @@ Dk2nu output files generally contain two ntuples -- a metadata ntuple and the ne
     - <a name="decaycodes"></a>Decay codes
 
         | Code     | Process  |
-    	| -------- | -------- |
-    	| 0        | Unknown  |
-	| 1        | $`K^0_L \rightarrow \nu_e + \pi^- + e^+`$           |
-	| 2        | $`K^0_L \rightarrow \bar{\nu}_e + \pi^+ + e^-`$     |
-	| 3        | $`K^0_L \rightarrow \nu_\mu + \pi^- + \mu^+`$       |
-		| 4        | $`K^0_L \rightarrow \bar{\nu}_\mu + \pi^+ + \mu^-`$ |
-		| 5        | $`K^+   \rightarrow \nu_\mu + \mu^+`$               |
-		| 6        | $`K^+   \rightarrow \nu_e + \pi^0 + e^+`$           |
-		| 7        | $`K^+   \rightarrow \nu_\mu + \pi^0 + \mu^+`$       |
-		| 8        | $`K^-   \rightarrow \bar{\nu}_\mu + \mu^-`$         |
-		| 9        | $`K^-   \rightarrow \bar{\nu}_e + \pi^0 + e^-`$     |
-		| 10       | $`K^-   \rightarrow \bar{\nu}_\mu + \pi^0 + \mu^-`$ |
-		| 11       | $`\mu^+ \rightarrow \bar{\nu}_\mu + \nu_e + e^+`$   |
-		| 12       | $`\mu^- \rightarrow \nu_\mu + \bar{\nu}_e + e^-`$   |
-		| 13       | $`\pi^+ \rightarrow \nu_\mu + \mu^+`$               |
-		| 14       | $`\pi^- \rightarrow \bar{\nu}_\mu + \mu^-`$         |
-		| 15       | $`\mu^- + (A,Z) \rightarrow \nu`$                   |
+        | -------- | -------- |
+        | 0        | Unknown  |
+        | 1        | $`K^0_L \rightarrow \nu_e + \pi^- + e^+`$           |
+        | 2        | $`K^0_L \rightarrow \bar{\nu}_e + \pi^+ + e^-`$     |
+        | 3        | $`K^0_L \rightarrow \nu_\mu + \pi^- + \mu^+`$       |
+        | 4        | $`K^0_L \rightarrow \bar{\nu}_\mu + \pi^+ + \mu^-`$ |
+        | 5        | $`K^+   \rightarrow \nu_\mu + \mu^+`$               |
+        | 6        | $`K^+   \rightarrow \nu_e + \pi^0 + e^+`$           |
+        | 7        | $`K^+   \rightarrow \nu_\mu + \pi^0 + \mu^+`$       |
+        | 8        | $`K^-   \rightarrow \bar{\nu}_\mu + \mu^-`$         |
+        | 9        | $`K^-   \rightarrow \bar{\nu}_e + \pi^0 + e^-`$     |
+        | 10       | $`K^-   \rightarrow \bar{\nu}_\mu + \pi^0 + \mu^-`$ |
+        | 11       | $`\mu^+ \rightarrow \bar{\nu}_\mu + \nu_e + e^+`$   |
+        | 12       | $`\mu^- \rightarrow \nu_\mu + \bar{\nu}_e + e^-`$   |
+        | 13       | $`\pi^+ \rightarrow \nu_\mu + \mu^+`$               |
+        | 14       | $`\pi^- \rightarrow \bar{\nu}_\mu + \mu^-`$         |
+        | 15       | $`\mu^- + (A,Z) \rightarrow \nu`$                   |
 
 ## Tracking planes
 
