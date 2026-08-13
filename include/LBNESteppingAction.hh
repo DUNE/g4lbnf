@@ -50,8 +50,7 @@ private:
   double steppingTuple_z;
   double steppingTuple_density;
 
-   double fKillTrackingThreshold;
-   
+  mutable double fKillTrackingThreshold;
 
    // Study Geantino and absorption length patterns in the target/horn . 
    
@@ -116,7 +115,7 @@ private:
    
 public:
    void CheckInAlcoveTrackingPlane(const G4Step *theStep);
-   void  SetKillTrackingThreshold(double t) {fKillTrackingThreshold = t;} 
+  void  SetKillTrackingThreshold(double t) const {fKillTrackingThreshold = t;} 
    double GetKillTrackingThreshold() const {return fKillTrackingThreshold;} 
    G4String GetStudyGeantinoMode() const { return fStudyGeantinoMode; } 
    void SetStudyGeantinoMode(G4String v) {fStudyGeantinoMode = v; }

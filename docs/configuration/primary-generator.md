@@ -1,27 +1,42 @@
 # Primary Generator
 
 ## Beam position
-The X and Y offset of the proton beam.
+Beam initial X, Y, Z position:
 ```
-/LBNE/generator/beamOffsetX 0. mm
-/LBNE/generator/beamOffsetY 0. mm
+/LBNF/parameters/setDouble BeamX 0. mm
+/LBNF/parameters/setDouble BeamY 0. mm
+/LBNF/parameters/setDouble BeamZ -3.6 m
 ```
 
 ## Beam width
 ```
-/LBNE/generator/beamSigmaX 2.7 mm
-/LBNE/generator/beamSigmaY 2.7 mm
+/LBNF/parameters/setDouble BeamX 2.7 mm
+/LBNF/parameters/setDouble BeamY 2.7 mm
 ```
 
 ## Beam direction
-The angle theta and phi of the proton beam.
+Direction is specified by giving angle theta and phi of the primary beam.
+Angle theta tilts in xz plane when phi=0. 
 ```
-/LBNE/generator/beamTheta 0 mrad
-/LBNE/generator/beamPhi 0 mrad
+/LBNF/parameters/setDouble BeamAngleTheta 0 mrad
+/LBNF/parameters/setDouble BeamAnglePhi 0 mrad
 ```
+Beam is tilted from its origin point. If only angle is provided it will not hit
+the target at the center. If it is desired that beam stays on target, the initial position
+should be correcte. Providing:
+```
+/LBNF/parameters/setBool Config BeamCorrectForAngle true
+```
+will automatically adjust the initial position to hit where beam without angle would hit.
 
 ## Primary momentum
-Primary proton momentum delivered by the Fermilab Main Injector. 
+Setting primary momentum: 
 ```
-/LBNE/primary/protonMomentum 120.0 GeV
+/LBNF/parameters/setDouble BeamMomentum 120.0 GeV
+```
+
+## Primary type
+Use geant4 particle name to select the primary:
+```
+/LBNF/parameters/setString BeamParticle geantino
 ```

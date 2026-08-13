@@ -1,28 +1,19 @@
 #include <string>
 #include <stdlib.h>
 
-#include "LBNEEventAction.hh"
 #include "LBNERunManager.hh"
+#include "LBNEEventAction.hh"
+#include "LBNERunAction.hh"
 #include "LBNEAnalysis.hh"
-#include "LBNETrajectory.hh"
 #include "LBNEQuickPiToNu.hh"
 #include "LBNFLogger.hh"
 
-#include "G4RunManager.hh"
-#include "G4Run.hh"
-#include "G4Event.hh"
-#include "G4Track.hh"
-#include "G4EventManager.hh"
-#include "G4TrajectoryContainer.hh"
-#include "G4Trajectory.hh"
 #include "G4ios.hh"
-
 
 //------------------------------------------------------------------------------------- 
 LBNEEventAction::LBNEEventAction()
 {
   LOG_DEBUG<< "Constructor called";
-  pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
 }
 
 //-------------------------------------------------------------------------------------
@@ -34,6 +25,7 @@ LBNEEventAction::~LBNEEventAction()
 //-------------------------------------------------------------------------------------
 void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
 {
+  auto* pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
    if(pRunManager->GetVerboseLevel() > 1) 
    { 
       G4cout << "LBNEEventAction::BeginOfEventAction called...Beginning Event #" << evt->GetEventID() << G4endl;
@@ -42,19 +34,17 @@ void LBNEEventAction::BeginOfEventAction(const G4Event* evt)
    if (runUserAction->GetDoComputeEDepInGraphite()) {
        LBNESteppingAction *stepAction = (LBNESteppingAction *) G4RunManager::GetRunManager()->GetUserSteppingAction();
        stepAction->ResetEnergyDepInGraphite();
-//       std::cerr << " Ready to tally energy deposition in the graphite ... " << std::endl;
    }
    if (runUserAction->GetDoComputeEDepInArgonGas()) {
        LBNESteppingAction *stepAction = (LBNESteppingAction *) G4RunManager::GetRunManager()->GetUserSteppingAction();
        stepAction->ResetEnergyDepInArgonGas();
-//       std::cerr << " Ready to tally energy deposition in the graphite ... " << std::endl;
    }
 }
-
 
 //-------------------------------------------------------------------------------------
 void LBNEEventAction::EndOfEventAction(const G4Event* evt)
 {
+  auto* pRunManager=(LBNERunManager*)LBNERunManager::GetRunManager();
   if(pRunManager->GetVerboseLevel() > 1) 
     { 
       G4cout << "LBNEEventAction::EndOfEventAction called...Ending Event # " << evt-> GetEventID() << G4endl;
@@ -82,6 +72,4 @@ void LBNEEventAction::EndOfEventAction(const G4Event* evt)
     LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
     analysis->FillEvent();
    }
-
 }
-

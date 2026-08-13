@@ -52,7 +52,7 @@ from datetime import datetime
 examples='''Examples:
 %(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10
 %(prog)s -m macros/OfficialEngDesignSept2021.mac -f 1 -l 10 -M antineutrino
-%(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNE/generator/beamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
+%(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNF/parameters/setDouble Config BeamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
 '''
 parser = argparse.ArgumentParser(description='Script to submit g4lbnf jobs.',epilog=examples,formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("-d","--debug", action="store_true",
@@ -218,7 +218,7 @@ file_prefix = os.path.join("$LOCAL_OUTPUT_DIR",file_prefix)
 update_lines=args.replace
 update_lines.extend([
                      ["/LBNF/output/OutputRootFileName",file_prefix],
-                     ["/LBNF/run/NEvents",str(args.n_events)]
+                     ["/run/beamOn",str(args.n_events)]
                     ])
 if (args.alcoves or args.aggregate_alcoves):
     update_lines.extend([["/LBNF/output/CreateAlcoveTrackingOutput","True"]])
@@ -235,17 +235,19 @@ with open(job_macro_input,'r') as macro_in:
                 continue
             elif any(el[0] in l for el in update_lines):
                 for r in args.replace:
-                    if r[0] == l.split()[0]:
+                    conds = [r[0] == l.split()[0] and "/LBNF/parameters" not in r[0],
+                             "/LBNF/parameters" in r[0] and r[:3] == l.split()[:3]]
+                    if any(conds):
                         if args.debug: print("\t"+" ".join(r))
                         found_lines+=1
                         outl=" ".join(r)+"\n"
-            if "/LBNE/det/seHornCurrent" in outl:
+            if "/LBNF/parameters/setDouble Config HornCurrent" in outl:
                 splitline = outl.split()
                 if args.mode=="neutrino":
-                    splitline[1]=str(abs(float(splitline[1])))
+                    splitline[3]=str(abs(float(splitline[3])))
                     outl=" ".join(splitline)+"\n"
                 elif args.mode=="antineutrino":
-                    splitline[1]=str(-abs(float(splitline[1])))
+                    splitline[3]=str(-abs(float(splitline[3])))
                     outl=" ".join(splitline)+"\n"
             macro_out.write(outl)
 

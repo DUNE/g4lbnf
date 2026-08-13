@@ -1,6 +1,8 @@
 #include "LBNEAnalysis.hh"
 #include "LBNERunManager.hh"
 #include "LBNETrackInformation.hh"
+#include "LBNETrajectory.hh"
+#include "LBNERunAction.hh"
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNFDetectorConstruction.hh"
 #include "LBNEQuickPiToNu.hh"
@@ -150,7 +152,7 @@ void LBNEAnalysis::FillDkMeta() {
   fDkMeta->clear();
     
   fDkMeta->job = theRunManager->GetCurrentRun()->GetRunID();
-  fDkMeta->pots = theRunManager->GetNumberOfEventsLBNE();
+  fDkMeta->pots = theRunManager->GetPOT();
   fDkMeta->beamsim = std::string("g4lbnf-");
   fDkMeta->beamsim += versionContext->GetGitDescription();
   fDkMeta->beamsim += std::string (", builddir=") + versionContext->GetG4lbnfDir();
@@ -159,9 +161,10 @@ void LBNEAnalysis::FillDkMeta() {
   fDkMeta->physcuts = dynamic_cast<const LBNFPhysicsList*>
     (theRunManager->GetUserPhysicsList())->GetPhysListName();
   fDkMeta->tgtcfg = "le00zdu";   
-  std::ostringstream oStrStr; 
+  std::ostringstream oStrStr;
+  auto* stepact=dynamic_cast<const LBNESteppingAction* > (theRunManager->GetUserSteppingAction());
   oStrStr << " --Kine Cut "
-	  << theRunManager->GetLBNESteppingManager()->GetKillTrackingThreshold()/CLHEP::GeV
+	  << stepact->GetKillTrackingThreshold()/CLHEP::GeV
 	  << "CLHEP::GeV";
   fDkMeta->physcuts += oStrStr.str();
   fDkMeta->tgtcfg = "le00zdu";//versionContext->GetMacroFileName();
@@ -260,7 +263,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   if (!pRunManager->GetCreateDk2NuOutput())  return;
    
   G4int evtno                      = pRunManager->GetCurrentEvent()->GetEventID();
-    
+
   //Neutrino vertex position and momentum
   G4ThreeVector pos = track.GetPosition()/CLHEP::mm; 
   if (std::isnan(pos.x()) || std::isnan(pos.y()) || std::isnan(pos.z())) {
@@ -371,7 +374,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   //So here  we write down the tgtexit ntuples for dk2nu. A. Bashyal 12/22/2015
   bsim::TgtExit tgt;
   int Tptype = 99;
-      
+
   G4ThreeVector TParticleMomentum = G4ThreeVector(-999999,-999999,-999999);
   G4ThreeVector TParticlePosition = G4ThreeVector(-999999,-999999,-999999);
 
@@ -446,7 +449,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     trackIDTmp = tmpTraj->GetParentID();
     if(trackIDTmp > 0) tmpTraj = GetTrajectory(trackIDTmp);
   }
-  
+
   // Now fill.. 
   //A. Bashyal...few more additions for ppfx.
   int idx_tar_in_chain = -1;
@@ -553,7 +556,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       dist_DVOL[ii] = 0;
     }	
   }
-  
+
   LBNETrajectory* temp_traj;
   for(int ii = 1; ii<4;ii++){
     if(history.size()-ii<1)continue;
@@ -574,7 +577,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     dist_DPIP[ii] = GetDistanceInVolume(temp_traj,"DecayPipeWall")/fact_steel316;
     dist_DVOL[ii] = GetDistanceInVolume(temp_traj,"DecayPipeVolume")/fact_helium;
   }// end for loop
-  
+
   //##################################################################################################
   //############################ IDK's VDBL ORDERING FIX -4/13/22 ####################################
   //##################################################################################################
@@ -969,7 +972,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
 
   if (!pRunManager->GetCreateAlcoveTrackingOutput())
     return;
-
+  
   G4Track *track = aStep.GetTrack();
   LBNETrackInformation *info =
     (LBNETrackInformation*)(track->GetUserInformation());
@@ -999,7 +1002,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
   G4StepPoint *point = aStep.GetPostStepPoint();
   G4ThreeVector mom = point->GetMomentum();
   G4ThreeVector pos = point->GetPosition();
-  
+ 
   if (index > -1) { //Found track
     fMuMonData->nsteps[index][alcNo]++;
     fMuMonData->edep[index][alcNo] += aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
@@ -1041,7 +1044,7 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
     fMuMonData->startPyDir[index][alcNo]= (vmom.y());
     fMuMonData->startPzDir[index][alcNo]= (vmom.z());
     fMuMonData->startE[index][alcNo]    = (track->GetVertexKineticEnergy()/CLHEP::GeV);
-    
+
     G4double edep = aStep.GetTotalEnergyDeposit()/CLHEP::MeV;
     G4double edep_ion = aStep.GetTotalEnergyDeposit()/CLHEP::MeV - aStep.GetNonIonizingEnergyDeposit()/CLHEP::MeV;
     fMuMonData->edep[index][alcNo]     =  (edep);
@@ -1051,9 +1054,11 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
 
     fMuMonData->nsteps[index][alcNo] = 1;
     int isExtra = -1;
-    if (track->GetCreatorProcess()->GetProcessName().contains("pMultipleMuonCreation")) isExtra = 1;
+
+    auto* proc=track->GetCreatorProcess();
+    if (proc && proc->GetProcessName().contains("pMultipleMuonCreation")) isExtra = 1;
     fMuMonData->isExtra[index][alcNo]=isExtra;
-  
+
     //Parent info
     LBNETrajectory* parTraj = GetTrajectory(fMuMonData->ParID[index][alcNo]);
     //Setting parent trajectory to be that of the parent pion for muons produced by multiple muon decay

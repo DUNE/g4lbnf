@@ -16,6 +16,7 @@
 #include "G4TrackingManager.hh"
 
 #include "LBNESteppingAction.hh"
+#include "LBNERunAction.hh"
 #include "LBNETrackInformation.hh"
 #include "LBNETrajectory.hh"
 #include "LBNETrackInformation.hh"

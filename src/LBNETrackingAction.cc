@@ -142,23 +142,11 @@ void LBNETrackingAction::SetPreLBNETrackInformation(const G4Track* aTrack)
    if (aTrack->GetTrackID()==1) 
    {   
       LBNETrackInformation* info = new LBNETrackInformation();
-      LBNERunManager* theRunManager=dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-      if (theRunManager->GetUseFlukaInput() || theRunManager->GetUseMarsInput())
-      {
-	 info->SetTgen(NPGA->GetTgen());
-	 info->SetNImpWt(NPGA->GetWeight());
-	 if (doImportanceWeightSelection) info->SetNImpWt(NPGA->GetWeight()); // set weight of the new track equal to parent weight
-	 else info->SetNImpWt(1.0);
-//         std::cerr << " LBNETrackingAction::SetPreLBNETrackInformation, setting imp weight " << NPGA->GetWeight() << std::endl;
-      }
-      else
-      {
-	 info->SetTgen(1);
-	 info->SetNImpWt(1.);
-//         std::cerr << " LBNETrackingAction::SetPreLBNETrackInformation, setting imp weight to 1 " << std::endl;
-      }
-      G4Track* theTrack = (G4Track*)aTrack;
-      theTrack->SetUserInformation(info);
+      info->SetTgen(NPGA->GetTgen());
+      info->SetNImpWt(NPGA->GetWeight());
+	 
+      //G4Track* theTrack = (G4Track*)aTrack;
+      aTrack->SetUserInformation(info);
    }
    
 
