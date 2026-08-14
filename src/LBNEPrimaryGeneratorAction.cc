@@ -70,7 +70,7 @@ void LBNEPrimaryGeneratorAction::Configure()
     fBeamPrimaryDefinition =  G4ParticleTable::GetParticleTable()->FindParticle(fBeamParticle);
     G4double mass = fBeamPrimaryDefinition->GetPDGMass();
     G4double eBeam = std::sqrt(fBeamMomentum*fBeamMomentum + mass*mass);
-    fBeamKinEnergy = eBeam - 0.938272*CLHEP::GeV;
+    fBeamKinEnergy = eBeam - mass;
   
     if(fBeamCorrectForAngle) {
       fBeamX = fBeamX + fBeamDirection.x()/fBeamDirection.z()*fBeamZ;
@@ -153,36 +153,37 @@ void LBNEPrimaryGeneratorAction::ConfigureStandard()
 void LBNEPrimaryGeneratorAction::ConfigureCourantSnyder()
 {
   auto& PR=LBNFParameterRegistry::Instance();
+  // assuming waist is at z=0 where alpha=0
+  // propagate twiss parameters to BeamZ
+  // beta at s=-711.6319cm is 27370.9587cm, adjusted parameter to get fBeamBetaFuncGen
+  // equal that
 
-  G4double mass = G4ParticleTable::GetParticleTable()->FindParticle(fBeamParticle)->GetPDGMass();
-  G4double ekin = fBeamKinEnergy;
-  G4double gammaLorentz = (ekin+mass)/mass;
-  G4double betaLorentz = std::sqrt(1.0 - 1.0/(gammaLorentz*gammaLorentz));
-  G4double betaGammaLorentz = gammaLorentz*betaLorentz;
-     
-  fBeamEmittanceX=PR.Register("Config","BeamEmittanceX","",0.0204244); 
-  fBeamEmittanceY=PR.Register("Config","BeamEmittanceY","",0.0204244); 
-  fBeamBetaFunctionX=PR.Register("Config","BeamBetaFunctionX","m",273.709587*CLHEP::m);
-  fBeamBetaFunctionY=PR.Register("Config","BeamBetaFunctionY","m",273.709587*CLHEP::m);    
+  fBeamBetaFunctionX=PR.Register("Config","BeamBetaFunctionX","m",273.52444*CLHEP::m);
+  fBeamBetaFunctionY=PR.Register("Config","BeamBetaFunctionY","m",273.52444*CLHEP::m);  
   
-  fBeamAlphaFunctionX = -(fBeamZ/CLHEP::m)/fBeamBetaFunctionX;
-  fBeamAlphaFunctionY = -(fBeamZ/CLHEP::m)/fBeamBetaFunctionY;
-  
-  fBeamBetaFuncGenX = fBeamBetaFunctionX + ((fBeamZ/CLHEP::m)*(fBeamZ/CLHEP::m))/fBeamBetaFunctionX;// in meters
-  fBeamBetaFuncGenY = fBeamBetaFunctionY + ((fBeamZ/CLHEP::m)*(fBeamZ/CLHEP::m))/fBeamBetaFunctionY;
+  fBeamBetaFuncGenX = fBeamBetaFunctionX + (fBeamZ*fBeamZ)/fBeamBetaFunctionX;
+  fBeamBetaFuncGenY = fBeamBetaFunctionY + (fBeamZ*fBeamZ)/fBeamBetaFunctionY;
 
-  fBeamSigmaX = std::sqrt( 1.0e3 * fBeamBetaFuncGenX/CLHEP::m * fBeamEmittanceX/ (6.0*betaGammaLorentz)); // in mm 
-  fBeamSigmaY = std::sqrt( 1.0e3 * fBeamBetaFuncGenY/CLHEP::m * fBeamEmittanceY/ (6.0*betaGammaLorentz));
+  fBeamAlphaFunctionX = -fBeamZ/fBeamBetaFunctionX;
+  fBeamAlphaFunctionY = -fBeamZ/fBeamBetaFunctionY;
+
+  LOG_INFO << std::setw(20)<<std::left<<" BeamSigmaX(z=0):" << fBeamSigmaX/CLHEP::mm <<" mm ";
+  LOG_INFO << std::setw(20)<<std::left<<" BeamSigmaY(z=0):" << fBeamSigmaY/CLHEP::mm <<" mm ";
+  
+  //now recalculate beam width 
+  fBeamSigmaX = fBeamSigmaX*std::sqrt(1+(fBeamZ/fBeamBetaFunctionX)*(fBeamZ/fBeamBetaFunctionX));
+  fBeamSigmaY = fBeamSigmaY*std::sqrt(1+(fBeamZ/fBeamBetaFunctionY)*(fBeamZ/fBeamBetaFunctionY));
+
   PR.SetValue<G4double>("Config","BeamSigmaX",fBeamSigmaX);
   PR.SetValue<G4double>("Config","BeamSigmaY",fBeamSigmaY);
-  LOG_INFO << std::setw(20)<<std::left<<" BeamEmittanceX:" << fBeamEmittanceX;
-  LOG_INFO << std::setw(20)<<std::left<<" BeamEmittanceY:" << fBeamEmittanceY;
-  LOG_INFO << std::setw(20)<<std::left<<" BeamAlphaFunctionX:" << fBeamAlphaFunctionX;
-  LOG_INFO << std::setw(20)<<std::left<<" BeamAlphaFunctionY:" << fBeamAlphaFunctionY;
-  LOG_INFO << std::setw(20)<<std::left<<" BeamBetaFunctionX:" << fBeamBetaFunctionX/CLHEP::m<<" m";
-  LOG_INFO << std::setw(20)<<std::left<<" BeamBetaFunctionY:" << fBeamBetaFunctionY/CLHEP::m<<" m";
-  LOG_INFO << std::setw(20)<<std::left<<" BeamSigmaX:" << fBeamSigmaX/CLHEP::mm <<" mm ";
-  LOG_INFO << std::setw(20)<<std::left<<" BeamSigmaY:" << fBeamSigmaY/CLHEP::mm <<" mm ";
+  LOG_INFO << std::setw(20)<<std::left<<" BeamBetaFunctionX(z=0):" << fBeamBetaFunctionX/CLHEP::m<<" m";
+  LOG_INFO << std::setw(20)<<std::left<<" BeamBetaFunctionY(z=0):" << fBeamBetaFunctionY/CLHEP::m<<" m";
+  LOG_INFO << std::setw(20)<<std::left<<" BeamAlphaFunctionX(BeamZ):" << fBeamAlphaFunctionX;
+  LOG_INFO << std::setw(20)<<std::left<<" BeamAlphaFunctionY(BeamZ):" << fBeamAlphaFunctionY;
+  LOG_INFO << std::setw(20)<<std::left<<" BeamBetaFunctionX(BeamZ):" << fBeamBetaFuncGenX/CLHEP::m<<" m";
+  LOG_INFO << std::setw(20)<<std::left<<" BeamBetaFunctionY(BeamZ):" << fBeamBetaFuncGenY/CLHEP::m<<" m";
+  LOG_INFO << std::setw(20)<<std::left<<" BeamSigmaX(BeamZ):" << fBeamSigmaX/CLHEP::mm <<" mm ";
+  LOG_INFO << std::setw(20)<<std::left<<" BeamSigmaY(BeamZ):" << fBeamSigmaY/CLHEP::mm <<" mm ";
 }
 
 void LBNEPrimaryGeneratorAction::ConfigureAnnular()
@@ -264,25 +265,29 @@ PrimaryParticle LBNEPrimaryGeneratorAction::GenerateStdPrimary()
 
 PrimaryParticle LBNEPrimaryGeneratorAction::GenerateCourantSnyderPrimary()
 {
-  G4ThreeVector pos=RndPosition(); //at fBeamX, fBeamY with FBeamSigmaX and fBeamSigmaY profile
-  G4ThreeVector dir=fBeamDirection;
+  G4ThreeVector pos=RndPosition(); //at fBeamX, fBeamY with fBeamSigmaX and fBeamSigmaY profile
 
-  G4double xFromEmitt = pos.x() - fBeamX;
-  G4double yFromEmitt = pos.y() - fBeamY;
-  
-  double phaseX = 2.0*M_PI*G4RandFlat::shoot();
-  double amplX = xFromEmitt/std::cos(phaseX);
-  dir.setX(dir.x() + (std::sin(phaseX)*amplX - fBeamAlphaFunctionX*xFromEmitt)/(fBeamBetaFuncGenX*CLHEP::m)); // in radian (mm/mm) 
-  double phaseY = 2.0*M_PI*G4RandFlat::shoot();
-  double amplY = yFromEmitt/std::cos(phaseY);
-  dir.setY(dir.y() + (std::sin(phaseY)*amplY - fBeamAlphaFunctionY*yFromEmitt)/(fBeamBetaFuncGenY*CLHEP::m));
-  dir.setZ(std::sqrt(1.0 - (dir.x()*dir.x() + dir.y()*dir.y())));
+  G4double rndx1 = (pos.x() - fBeamX)/fBeamSigmaX;
+  G4double rndy1 = (pos.y() - fBeamY)/fBeamSigmaY;
+
+  G4double sxp = fBeamSigmaX * std::sqrt(1.0 + fBeamAlphaFunctionX*fBeamAlphaFunctionX) / fBeamBetaFuncGenX;
+  G4double rhox = -fBeamAlphaFunctionX / std::sqrt(1.0 + fBeamAlphaFunctionX * fBeamAlphaFunctionX);
+
+  G4double syp = fBeamSigmaY * std::sqrt(1.0 + fBeamAlphaFunctionY*fBeamAlphaFunctionY) / fBeamBetaFuncGenY;
+  G4double rhoy = -fBeamAlphaFunctionY / std::sqrt(1.0 + fBeamAlphaFunctionY * fBeamAlphaFunctionY);
+
+  G4double rndx2 = G4RandGauss::shoot();
+  G4double rndy2 = G4RandGauss::shoot(); 
+  G4double xp = sxp * (rhox * rndx1 + std::sqrt(1.0 - rhox * rhox) * rndx2);
+  G4double yp = syp * (rhoy * rndy1 + std::sqrt(1.0 - rhoy * rhoy) * rndy2);
+  G4double zpsqr = 1-xp*xp-yp*yp;
+  G4double zp = zpsqr>0 ? sqrt(zpsqr) : 1;
 
   PrimaryParticle p;
   p.weight = 1;
   p.tgen   = 1;
   p.pos    = pos;
-  p.dir    = dir;
+  p.dir    = G4ThreeVector(xp, yp, zp);
   p.ekin   = fBeamKinEnergy;
   p.pdef   = fBeamPrimaryDefinition;
   return p;
@@ -292,8 +297,8 @@ PrimaryParticle LBNEPrimaryGeneratorAction::GenerateAnnularPrimary()
 {
   G4double r   = fHistAnnularRadial->GetRandom();
   G4double phi = 2.0*M_PI*G4RandFlat::shoot();
-  G4double x0  = r*std::cos(phi);
-  G4double y0  = r*std::sin(phi);
+  G4double x0  = r*std::cos(phi)+fBeamX;
+  G4double y0  = r*std::sin(phi)+fBeamY;
   G4double z0  = fBeamZ;
   
   PrimaryParticle p;
