@@ -89,9 +89,8 @@ Bafflet Scraping Y:
 #
 ###########################################################
 Target Density:
-  enabled: False
   command:
-    - /LBNE/det/TargetDensity 1.8156 g/cm3
+    - /LBNF/parameters/setDouble Target Density 1.8156 g/cm3
 
 Target Degradation: # minus sigma will not make sense for this systematic
   enabled: False

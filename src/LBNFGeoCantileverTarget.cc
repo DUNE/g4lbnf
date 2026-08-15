@@ -10,6 +10,7 @@
 #include "G4SubtractionSolid.hh"
 #include "G4LogicalVolume.hh"
 #include "G4PVPlacement.hh"
+#include "G4NistManager.hh"
 
 LBNFGeoCantileverTarget::LBNFGeoCantileverTarget(const G4String& instanceName)
   : LBNFGeoComponent(instanceName) {
@@ -35,11 +36,14 @@ void LBNFGeoCantileverTarget::Construct(G4LogicalVolume* motherLV) {
   if (!fEnabled)
     return;
   auto& PR=LBNFParameterRegistry::Instance();
-				  
-  G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");
-  
-  //  const double MCZero = -PR.GetValue<G4double>(motherLV->GetName(),"OriginZ");
+  // construct target material here since density is free parameter (and not yet loaded when other materials are defined)
+  G4double tgtDensity = PR.Register<G4double>(fInstanceName,"Density",  "g/cm3", 1.78*CLHEP::g/CLHEP::cm3);
+  G4NistManager::Instance()->BuildMaterialWithNewDensity("Target", "Graphite", tgtDensity);
+    
+  //find MCZero
+  G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");  
   const double MCZero = -motherTrans.getTranslation()[2]+0.4967*CLHEP::mm; //fine tuned to match the old g4lbnf setup
+  
   SetupMisalignmentTransform(G4ThreeVector(0,0,MCZero+fLength/2.)); //pivot around center of target
   G4ThreeVector topPos(0,0,0); 
   G4RotationMatrix* topRot=new G4RotationMatrix();

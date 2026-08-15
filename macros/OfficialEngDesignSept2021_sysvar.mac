@@ -9,6 +9,7 @@
 /LBNF/parameters/setDouble Target RotX 0 mrad
 /LBNF/parameters/setDouble Target RotY 0 mrad
 /LBNF/parameters/setDouble Target RotZ 0 mrad
+/LBNF/parameters/setDouble Target Density 1.78 g/cm3
 
 # HornA
 /LBNF/parameters/setDouble HornA OffsetX 0 mm
