@@ -110,8 +110,10 @@ with open(args.macro_file) as file:
             sys.exit()
         templatecmds[cmd]=[] if len(rcl)==1 else arg
 
-for key,value in templatecmds.items():
-    print(key,"\t",value)
+if args.debug:
+    print("Parsed template macro:")
+    for key,value in templatecmds.items():
+        print(key,"\t",value)
 
 #generate submit_flux commands from yaml file
 with open(yamlfile, 'r') as file:
@@ -135,7 +137,7 @@ with open(yamlfile, 'r') as file:
                 if (cond1 and cond2) or (not cond1 and cond3):
                     configcmd+=f"-x {cmd} "
                 else:
-                    print(f"Command {cmd.split()[0]} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
+                    print(f"Command {cmd} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
                     sys.exit()
         if "command" in bsconf:
             for cmd in bsconf["command"]:
@@ -167,7 +169,7 @@ with open(yamlfile, 'r') as file:
                     unit=cmd[-1]
                 sysv=[float(x)+args.sigma*float(y) for (x,y) in zip(nomv, shiftv)]
                 sysv=" ".join(str(x) for x in sysv)
-                sigmacmd+=f"-x {cmd[0]} {sysv} {unit} "
+                sigmacmd+=f"-x {syscmd} {sysv} {unit} "
         if args.systematic is None or beamsys in args.systematic:
             jobname=beamsys
             if "command" in bsconf: # if no command scales with sigma (like baffle scraping), then skip in jobname

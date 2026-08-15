@@ -77,12 +77,6 @@ void LBNFMaterials::DefineMaterials() {
       {"Fe", 0.6716},
     });
   
-  DefineMixture("Target", 1.85*CLHEP::g/CLHEP::cm3, { 
-      {"C",  0.99},
-      {"N",  0.007}, 
-      {"O",  0.003},
-    });
-  
   DefineMixture("TitaniumG5", 4.42*CLHEP::g/CLHEP::cm3, {
       {"Al", 0.06},
       {"V", 0.04},
