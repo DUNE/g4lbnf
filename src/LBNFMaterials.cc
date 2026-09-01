@@ -26,6 +26,10 @@ void LBNFMaterials::DefineMaterials() {
       {"Be", 1}
     });
 
+  DefineMixture("BluStl", 7.25*CLHEP::g/CLHEP::cm3, {
+      {"Fe", 1}
+    });
+
   DefineMixture("Concrete", 2.03*CLHEP::g/CLHEP::cm3, {
       {"H",  0.01},
       {"O",  0.529},

@@ -13,6 +13,11 @@ private:
   G4double fHeight; 
   G4double fLength;
   G4String fGDMLFile;
+
+  G4bool fRebuildMuMSShielding;
+  G4int fAlc1ShieldingLayers;
+  G4int fAlc2ShieldingLayers;
+  
   G4LogicalVolume* fLogicalVolume = nullptr;
 };
 
