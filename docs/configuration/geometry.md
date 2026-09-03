@@ -63,4 +63,15 @@ Each component can be offset or rotated when simulating misalignments. Couple ex
 
 ## Muon shielding
 
-This has not been reimplemented yet.
+Component AbsorberHall which loads geometry from MARS gdml file by default rebuilds muon shielding to reflect recent changes. The default setup now has 4 layers of blue blocks in front of 2nd muon monitor and 6 layers in front of 3rd monitor. This can be modified with following commands:  
+```
+/LBNF/parameters/setInt Absorber Alc1ShieldingLayers 4
+/LBNF/parameters/setInt Absorber Alc2ShieldingLayers 6
+```
+This can be disabled with:
+```
+/LBNF/parameters/setBool Absorber RebuildMuMSShielding false
+```
+The original shielding within the gdml file corresponds to approximately 6 layers in alcove 1 followed by 4 layers in alcove 2.
+Note that muon monitor positions are adjusted when shielding is rebuilt.
+

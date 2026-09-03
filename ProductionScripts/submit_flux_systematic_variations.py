@@ -16,12 +16,12 @@ def is_number(s):
 examples='''Examples:
 \tList available systematics yaml file
 \t\t%(prog)s -L
-\tSubmit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sys_template.mac macro
-\t\t%(prog)s -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sys_template.mac -S "Beam Offset X"
-\tSubmit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sys_template.mac macro with -2 sigma deviation
-\t\t%(prog)s -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sys_template.mac -S "Beam Offset X" -s 2
-\tSubmit 100 jobs for all systematics defined in yaml file, based on OfficialEngDesignSept2021_sys_template.mac
-\t\t%(prog)s -f 1 -l 100 -m macros/OfficialEngDesignSept2021_sys_template.mac
+\tSubmit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro
+\t\t%(prog)s -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X"
+\tSubmit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro with -2 sigma deviation
+\t\t%(prog)s -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X" -s 2
+\tSubmit 100 jobs for all systematics defined in yaml file, based on OfficialEngDesignSept2021_sysvar.mac
+\t\t%(prog)s -f 1 -l 100 -m macros/OfficialEngDesignSept2021_sysvar.mac
 '''
 parser = argparse.ArgumentParser(description='Script to submit g4lbnf systematic runs.',epilog=examples,formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("-d","--debug", action="store_true",

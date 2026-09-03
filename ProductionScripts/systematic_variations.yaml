@@ -251,22 +251,16 @@ Decay Pipe Radius:
     - /LBNF/parameters/setDouble DecayPipe Radius 2.02 m
 
 Decay Pipe 3 Segments X:
-  enabled: False # not implemented yet
   config:
-    - /LBNE/det/UseSegmentedDecayPipe True
+    - /LBNF/parameters/setInt DecayPipe NSegments 3
   command:
-    - /LBNE/det/DecayPipeSegment1_XOffset -2.5 cm
-    - /LBNE/det/DecayPipeSegment2_XOffset 2.5 cm
-    - /LBNE/det/DecayPipeSegment3_XOffset -2.5 cm
+    - /LBNF/parameters/setDouble DecayPipe StaggerX 5 cm
 
 Decay Pipe 3 Segments Y:
-  enabled: False # not implemented yet
   config:
-    - /LBNE/det/UseSegmentedDecayPipe True
+    - /LBNF/parameters/setInt DecayPipe NSegments 3
   command:
-    - /LBNE/det/DecayPipeSegment1_YOffset -2.5 cm
-    - /LBNE/det/DecayPipeSegment2_YOffset 2.5 cm
-    - /LBNE/det/DecayPipeSegment3_YOffset -2.5 cm
+    - /LBNF/parameters/setDouble DecayPipe StaggerX 5 cm
 
 # Shift/Tilt Decay Pipe similar to horns. Some simulations will be more complicated.
 # Keep the downstream pipe on-axis as per Johnathan Lewis' suggestions
@@ -288,18 +282,12 @@ Decay Pipe Tilt Y:
 
 #Changing either X (A) or Y (B) axis of the ellipse
 Decay Pipe Elliptical X:
-  enabled: False # not implemented yet
-  config:
-    - /LBNE/det/UseEllipticalDecayPipe true
   command:
-    - /LBNE/det/DecayPipeEllipticalDeviationXA 2.5 cm
+    - /LBNF/parameters/setDouble DecayPipe SemiAxisX 2.025 m
 
 Decay Pipe Elliptical Y:
-  enabled: False # not implemented yet
-  config:
-    - /LBNE/det/UseEllipticalDecayPipe true
   command:
-    - /LBNE/det/DecayPipeEllipticalDeviationYB 2.5 cm
+    - /LBNF/parameters/setDouble DecayPipe SemiAxisY 2.025 m
 
 Decay Pipe Magnetic Field:
   config:
