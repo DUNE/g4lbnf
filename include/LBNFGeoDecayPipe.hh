@@ -13,7 +13,13 @@ public:
     
 private:
   G4double fRadius;
+  G4double fSemiAxisX;
+  G4double fSemiAxisY;
   G4double fLength;
+  G4int    fNSegments;
+  G4double fStaggerX;
+  G4double fStaggerY;
+  
   G4double fSteelWallThick;
   G4double fAirGap;
   G4double fConcreteShieldThick;

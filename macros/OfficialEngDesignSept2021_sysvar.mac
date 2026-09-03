@@ -43,6 +43,11 @@
 
 # DecayPipe
 /LBNF/parameters/setDouble DecayPipe Radius 2 m
+/LBNF/parameters/setDouble DecayPipe SemiAxisX 2 m
+/LBNF/parameters/setDouble DecayPipe SemiAxisY 2 m
+/LBNF/parameters/setInt DecayPipe NSegments 1
+/LBNF/parameters/setDouble DecayPipe StaggerX 0 cm
+/LBNF/parameters/setDouble DecayPipe StaggerY 0 cm
 /LBNF/parameters/setDouble DecayPipe OffsetX 0 mm
 /LBNF/parameters/setDouble DecayPipe OffsetY 0 mm
 /LBNF/parameters/setDouble DecayPipe OffsetZ 0 mm
