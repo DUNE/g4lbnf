@@ -39,7 +39,17 @@ void LBNFGeoCantileverTarget::Construct(G4LogicalVolume* motherLV) {
   // construct target material here since density is free parameter (and not yet loaded when other materials are defined)
   G4double tgtDensity = PR.Register<G4double>(fInstanceName,"Density",  "g/cm3", 1.78*CLHEP::g/CLHEP::cm3);
   G4NistManager::Instance()->BuildMaterialWithNewDensity("Target", "Graphite", tgtDensity);
-    
+  for (int iseg=0;iseg<5;iseg++) {
+    // target made of 5 segments (see TARGET CORE below)
+    // this allows changing density of each segment independently for target degradation studies
+    if (PR.HasParameter(fInstanceName,"DensitySegment"+std::to_string(iseg))) {
+      G4double segDensity = PR.GetValue<G4double>(fInstanceName,"DensitySegment"+std::to_string(iseg));
+      if (segDensity <= 0) segDensity=0.001*CLHEP::g/CLHEP::cm3; // 0 would fail quietly
+      LOG_INFO<<"Changing density of target segment "<<iseg<<" from "<<tgtDensity/(CLHEP::g/CLHEP::cm3)
+	      <<" to "<<segDensity/(CLHEP::g/CLHEP::cm3)<<" g/cm3";
+      G4NistManager::Instance()->BuildMaterialWithNewDensity("TargetSeg"+std::to_string(iseg), "Graphite", segDensity);
+    }
+  }
   //find MCZero
   G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");  
   const double MCZero = -motherTrans.getTranslation()[2]+0.4967*CLHEP::mm; //fine tuned to match the old g4lbnf setup
@@ -280,7 +290,10 @@ void LBNFGeoCantileverTarget::Construct(G4LogicalVolume* motherLV) {
     G4Tubs* tCoreSec = new G4Tubs(tCoreName, 0.0, fRadius, 0.5*coreSecL, 0.0, 360.0*CLHEP::degree);
 
     G4String tCoreLogName(tCoreName); tCoreLogName += "Log";
-    G4LogicalVolume* tCoreSecLog = new G4LogicalVolume(tCoreSec, tgtGraphite, tCoreLogName);
+    G4Material* tgtMat=tgtGraphite;
+    if (PR.HasParameter(fInstanceName,"DensitySegment"+std::to_string(gk)))
+      tgtMat=G4Material::GetMaterial("TargetSeg"+std::to_string(gk));
+    G4LogicalVolume* tCoreSecLog = new G4LogicalVolume(tCoreSec, tgtMat, tCoreLogName);
 
     double coreSecMidZ = z1b + (gk - 1)*fTargetLengthGap + (gk*1.0 - 1.5)*dL - dzMotherTgtHe;
     if (gk == 0) {
