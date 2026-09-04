@@ -92,12 +92,14 @@ Target Density:
   command:
     - /LBNF/parameters/setDouble Target Density 1.8156 g/cm3
 
-Target Degradation: # minus sigma will not make sense for this systematic
-  enabled: False
+Target Degradation:
+  # minus sigma will not make sense for this systematic
   min_sigma: 0
   command:
-    - /LBNF/parameters/setDouble Target Length 1495.000 mm
-    - /LBNE/det/TargetLengthOutsideHorn 445.0 mm #-5mm is likely wrong (used in the past); 450 mm is default. this does not work as intended with LBNFCantileverTarget; also this parameter not available right now
+    # this reduces density of the first segment that is 4cm long
+    # in the past 1 sigma was supposed to remove 5mm of target
+    # here we reduce density of the first segment by (1-5mm/40mm)
+    - /LBNF/parameters/setDouble Target DensitySegment0 1.5575 g/cm3
 
 Target Length:
   command:
