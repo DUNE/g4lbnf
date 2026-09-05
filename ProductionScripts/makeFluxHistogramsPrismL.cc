@@ -261,10 +261,11 @@ int main(int argc, char* argv[]) {
   }else{
     int maxVars = 8; // 4 or 12
     if(DPrism_Index > -1){ // Only do 1 detector at a time
-      for(int oscornot=0; oscornot<2; oscornot++){
+      //for(int oscornot=0; oscornot<2; oscornot++){
+      for(int oscornot=0; oscornot<1; oscornot++){   // Unosc only at the ND
          DPrism_isUnosc = oscornot == 0 ? true : false;
-         //for(DPrism_PlotType = 0;  DPrism_PlotType < 3; DPrism_PlotType++){  /// (flux, cceventrate, nceventrate)
-         for(DPrism_PlotType = 0;  DPrism_PlotType < 1; DPrism_PlotType++){	/// (flux, cceventrate, nceventrate)
+         for(DPrism_PlotType = 0;  DPrism_PlotType < 3; DPrism_PlotType++){  /// (flux, cceventrate, nceventrate)
+         //for(DPrism_PlotType = 0;  DPrism_PlotType < 1; DPrism_PlotType++){	/// (flux, cceventrate, nceventrate)
              //for(DPrism_VarType = 0; DPrism_VarType < 5; DPrism_VarType++){ /// ("vsOffAxisX", "vsTheta", "prod_zloc", "prod_theta", "prod_zloc_vs_theta", "prod_xloc", "prod_yloc", "prod_rho") 
             for(DPrism_VarType = 0; DPrism_VarType < maxVars; DPrism_VarType++){
 		if(DPrism_PlotType > 0 && DPrism_VarType > 0) continue;  // "vsTheta", prod_zloc, prod_theta, prod_zloc_vs_theta don't plot for cc, nc event rates; if anyone wants these, change here

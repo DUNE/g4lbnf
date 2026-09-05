@@ -58,7 +58,7 @@ void eventRatesPrism::Loop()
    double xmax = 20.0;
 
    // Set up pot/file readin from MetaData
-//   double pot_per_file_read=0; potinfile is defined in the header
+   // double pot_per_file_read=0; potinfile is defined in the header
 
 
    if(startFresh){
@@ -102,7 +102,8 @@ void eventRatesPrism::Loop()
 	     sprintf(htitle,"%s %s %s fine mc binning; %s Energy [GeV] ; %s %ss %s",  // "#nu_{#mu} Energy (GeV) ", "Unosc #nu_{#mu}s / m^{2} / POT"
 		oscornot.c_str(), flavor_tex[iflav].c_str(), flavstr.c_str(), flavor_tex[iflav].c_str(), flavstr.c_str(), flavor_tex[iflav].c_str(), dummystr.c_str() );
 	   }else{
-	     sprintf(hname,"%s_%s_%s_finemc_%s_center", oscornot.c_str(), flavstr.c_str(), flavor_str[iflav].c_str(),  which_dprism_plot_type.c_str());
+	     //sprintf(hname,"%s_%s_%s_finemc_%s_center", oscornot.c_str(), flavstr.c_str(), flavor_str[iflav].c_str(),  which_dprism_plot_type.c_str());
+       sprintf(hname,"%s_%s_%s_finemc_%s_%s_center", oscornot.c_str(), flavstr.c_str(), flavor_str[iflav].c_str(), which_nd_detector.c_str(), which_dprism_plot_type.c_str());
 	     sprintf(htitle,"%s %s %s fine mc binning for %s central z-window, full xy-area; %s Energy [GeV] ; %s %ss %s",  // "#nu_{#mu} Energy (GeV) ", "Unosc #nu_{#mu}s / m^{2} / POT"
 		oscornot.c_str(), flavor_tex[iflav].c_str(), flavstr.c_str(), which_dprism_plot_type.c_str(), flavor_tex[iflav].c_str(), flavstr.c_str(), flavor_tex[iflav].c_str(), dummystr.c_str() );
 	   }
@@ -734,7 +735,7 @@ void eventRatesPrism::Loop()
    std::string fluxtitle      = "Neutrinos / GeV / m^{2} / POT";
    std::string oscfluxtitle      = "Oscillated Neutrinos / GeV / m^{2} / POT";
    std::string cceventratetitle      = "CC Events / POT";
-   std::string nceventratetitle      = "CC Events / POT";
+   std::string nceventratetitle      = "NC Events / POT";
 
    SetTitles(fhNuMuFlux,         "#nu_{#mu} Energy (GeV) ", "Unosc #nu_{#mu}s / GeV / m^{2} / POT");
    SetTitles(fhNuMuBarFlux,      "#bar{#nu}_{#mu} Energy (GeV)", "Unosc #bar{#nu}_{#mu}s / GeV / m^{2} / POT");
@@ -952,7 +953,7 @@ void eventRatesPrism::Loop()
       }// done with diagnostics plots
    //-----------------------------------------------------------------------------------
 
-      if(isDk2nu) 	Ntype = dk2nu->decay.ntype; // SHouldn't this get called much earlier, before cross-sections????
+      if(isDk2nu) 	Ntype = dk2nu->decay.ntype; // Shouldn't this get called much earlier, before cross-sections????
 
       std::string current_string = "CC";	// L. Fields Fixed 20201105
       double cceventratewghtsomedet       = fluxwghtsomedet * GetXSec(Ntype,nuenergyatsomedet,current_string);
@@ -1405,6 +1406,7 @@ void eventRatesPrism::Loop()
    TParameter<int> n_files("nfiles",nfiles);   // number of files in list
 
    TTree *metaTree = new TTree("MetaTree","Detector Location, and PoT/file, # file info");
+   metaTree->SetDirectory(0);
    metaTree->Branch("detx",&detx,"detx/D");
    metaTree->Branch("dety",&dety,"dety/D");
    metaTree->Branch("detz",&detz,"detz/D");
@@ -1413,6 +1415,14 @@ void eventRatesPrism::Loop()
    metaTree->Branch("potperfile",&potperfile_l,"potperfile/L");
    metaTree->Branch("totalpot",&totalpot,"totalpot/L");
    metaTree->Branch("nfiles",&nfiles,"nfiles/I");
+   char detector_label[64]; snprintf(detector_label, sizeof(detector_label), "%s", makeDUNEPRISMhistos ? (which_nd_detector+"_center").c_str() : detectorname.c_str());
+   double det_y_height = makeDUNEPRISMhistos ? 2*NearDetector_y_HalfWidth[ih2det] : -1.;   // cm, full height of the off-axis strips
+   double det_x_width  = makeDUNEPRISMhistos ? x_bin_width_cm : -1.;                        // cm, strip width
+   double det_area_m2  = makeDUNEPRISMhistos ? det_subArea_m2[ih2det] : pi;                 // m^2 used for the flux normalisation (pi = 1 m radius point detector)
+   metaTree->Branch("detector_label", detector_label, "detector_label/C");
+   metaTree->Branch("det_y_height", &det_y_height, "det_y_height/D");
+   metaTree->Branch("det_x_width",  &det_x_width,  "det_x_width/D");
+   metaTree->Branch("det_area_m2",  &det_area_m2,  "det_area_m2/D");
    metaTree->Fill();   
 
    // Save histograms to a root file
@@ -1428,7 +1438,7 @@ void eventRatesPrism::Loop()
    	potperfile.Write();
    	n_files.Write();
    	total_pots.Write();
-//   	metaTree->Write();
+   	metaTree->Write();
 
 	   fhNuMuFlux->Write();
 	   fhNuMuBarFlux->Write();
@@ -1475,7 +1485,7 @@ void eventRatesPrism::Loop()
      	potperfile.Write();
      	n_files.Write();
      	total_pots.Write();
-//   	metaTree->Write();
+    	metaTree->Write();
 	   fhNuMuFlux_FastMC->Write();
 	   fhNuMuBarFlux_FastMC->Write();
 	   fhNuEFlux_FastMC->Write();
@@ -1571,7 +1581,7 @@ void eventRatesPrism::Loop()
      	  potperfile.Write();
      	  n_files.Write();
      	  total_pots.Write();
-//   	  metaTree->Write();
+    	  metaTree->Write();
 
 
 #  ifndef DO_ALL_DUNEPRISM_HISTS // too much memory to do all, so if not defined...
@@ -1629,7 +1639,7 @@ void eventRatesPrism::Loop()
      	potperfile.Write();
      	n_files.Write();
      	total_pots.Write();
-//   	metaTree->Write();
+    	metaTree->Write();
 
 	   fhNuMuFlux->Write();
 	   fhNuMuBarFlux->Write();
@@ -1935,13 +1945,13 @@ double eventRatesPrism::GetWeight(const std::vector<double> xdet,
 //      std::cout << "start iread = " << iread;
 
    //assumes units are GeV and cm
-
+   // PDG 2024
    const double rdet    =    100.0; //in cm
-   const double pimass  =    0.13957; //in GeV
-   const double kmass   =    0.49368;
-   const double k0mass  =    0.49767;
-   const double mumass  =    0.105658389;
-   const double taumass =    1.77682;
+   const double pimass  =    0.13957039; //0.13957; //in GeV
+   const double kmass   =    0.493677; //0.49368;
+   const double k0mass  =    0.497611; //0.49767;
+   const double mumass  =    0.1056583755; //0.105658389;
+   const double taumass =    1.77693; //1.77682;
 
    //these are geant codes not PDG
    int    nue     =  53;
@@ -2196,13 +2206,13 @@ double eventRatesPrism::GetWeightNDOffAxis(const std::vector<double> xdet, doubl
 //      std::cout << "start iread = " << iread;
 
    //assumes units are GeV and cm
-
+   // PDG 2024
    //const double rdet    =    100.0; //in cm //not used here for solid angle calculation
-   const double pimass  =    0.13957; //in GeV
-   const double kmass   =    0.49368;
-   const double k0mass  =    0.49767;
-   const double mumass  =    0.105658389;
-   const double taumass =    1.77682;
+   const double pimass  =    0.13957039; //0.13957; //in GeV
+   const double kmass   =    0.493677; //0.49368;
+   const double k0mass  =    0.497611; //0.49767;
+   const double mumass  =    0.1056583755; //0.105658389;
+   const double taumass =    1.77693; //1.77682;
 
    double y_window =    y_half_height*2; // in cm
 
@@ -2483,7 +2493,7 @@ double eventRatesPrism::GetXSec( int nu_type, // changed nu_type from double to 
   double thexsec = 0.;
 
   // scale factor
-  double scale_factor = 6.026e-10;
+  double scale_factor = 6.0221e-10; //6.026e-10;
   //      xseccc = xseccc * 4.09e9
   //     10**-38 cm2 * 10**6 kg/kton * 3.8e20 POT/year *1iron/56/1.66e-27kg
   //     * 10**-4 m2/cm2 = 4.09e9 conversion factor
@@ -2509,12 +2519,17 @@ double eventRatesPrism::GetXSec( int nu_type, // changed nu_type from double to 
     // if not, find the xsections for energy values immendiately above and 
     // below the requested energy
     int energy_index = 0;
-    for(int i = 0; i< fnlines-1; i++) {
-      if( nu_energy > f_e_arr[i][file_index][current_index] && 
-	  nu_energy < f_e_arr[i+1][file_index][current_index]) {
-	energy_index = i;
-	break;
-      }
+    //for(int i = 0; i< fnlines-1; i++) {
+      //if( nu_energy > f_e_arr[i][file_index][current_index] && 
+        //nu_energy < f_e_arr[i+1][file_index][current_index]) {
+          //energy_index = i;
+          //break;
+        //}
+      //}
+    { // binary search for the table interval e[lo] <= nu_energy < e[lo+1]  (the table is sorted; replaces the 1000-step linear scan)
+      int lo = 0, hi = fnlines-1;
+      while(hi - lo > 1){ int mid = (lo + hi)/2; if( nu_energy >= f_e_arr[mid][file_index][current_index] ) lo = mid; else hi = mid; }
+      energy_index = lo;
     }
 
     double sig1 = f_xsec_arr[energy_index][file_index][current_index];
@@ -2758,4 +2773,3 @@ int eventRatesPrism::h2_fill_var_iswitch(int iplot, int ivariable){
 
     return 0;
 }// h2_fill_var_iswitch
-
