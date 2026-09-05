@@ -31,7 +31,7 @@ Beam Width X:
 
 Beam Width Y:
   command:
-    - /LBNF/parameters/setDouble Config BeamSigmaX 2.97 mm
+    - /LBNF/parameters/setDouble Config BeamSigmaY 2.97 mm
 
 Beam Angle X:
   config:
@@ -115,7 +115,7 @@ Target Offset Y:
 
 Target Offset Z:
   command:
-    - /LBNF/parameters/setDouble Target OffsetY 2.0 mm
+    - /LBNF/parameters/setDouble Target OffsetZ 2.0 mm
 
 Target Tilt X:
   command:
@@ -262,7 +262,7 @@ Decay Pipe 3 Segments Y:
   config:
     - /LBNF/parameters/setInt DecayPipe NSegments 3
   command:
-    - /LBNF/parameters/setDouble DecayPipe StaggerX 5 cm
+    - /LBNF/parameters/setDouble DecayPipe StaggerY 5 cm
 
 # Shift/Tilt Decay Pipe similar to horns. Some simulations will be more complicated.
 # Keep the downstream pipe on-axis as per Johnathan Lewis' suggestions
