@@ -150,7 +150,8 @@ void eventRatesPrism::Loop()
    double x_bin_width_cm = 5.0; // cm
 
    double det_subArea_m2[3]; // sub-area in meters^2 to divide by for flux normalization
-   for(int iii=0; iii<3; iii++) det_subArea_m2[iii] =  x_bin_width_cm*NearDetector_y_HalfWidth[iii]/500; // 1/500 = 2/100/100 to get from cm^2 to m^2 and adjust for y half-height
+   //for(int iii=0; iii<3; iii++) det_subArea_m2[iii] =  x_bin_width_cm*NearDetector_y_HalfWidth[iii]/500; // 1/500 = 2/100/100 to get from cm^2 to m^2 and adjust for y half-height
+   for(int iii=0; iii<3; iii++) det_subArea_m2[iii] =  x_bin_width_cm*NearDetector_y_HalfWidth[iii]/5000;
    for(int iii=-1; iii<=1; iii++){
 	   NearDetector_z_WindowLocations[iii+1] = ND_Z_CTR[0] + NearDetector_z_HalfWidth[0]*iii;
 	   NearDetector_z_WindowLocations[iii+4] = ND_Z_CTR[1] + NearDetector_z_HalfWidth[1]*iii;
@@ -979,7 +980,8 @@ void eventRatesPrism::Loop()
 #  ifndef DO_ALL_DUNEPRISM_HISTS
         Ntype_atND = h2_fill_var_iswitch(ih2plt, ih2var); // steal Ntype_atND for a second
         if( Ntype_atND == 0 || Ntype_atND == 5 || Ntype_atND == 7 ){ // only do "standard" flux 1-D histo for central window, for comparison to integral
-	    detvec_dprism[1] = detx;
+	    //detvec_dprism[1] = detx;
+      detvec_dprism[0] = detx;
             detvec_dprism[2] = NearDetector_z_WindowLocations[ih2det*3 + 1]; // just do the center for cc, nc
 	    detectorArea = NearDetector_x_HalfWidth[ih2det]*y_window_half_width/2500; // scale from half to full (2*2), convert from cm^2 to m^2 => 4/10000 = 1/2500
 	    detector_to_flux_scalefactor = (Nimpwt/detectorArea)*(refpot/fTotalPOT);
@@ -2357,9 +2359,11 @@ double eventRatesPrism::GetWeightNDOffAxis(const std::vector<double> xdet, doubl
   // https://en.wikipedia.org/wiki/Solid_angle#Pyramid  
   // This is an approximation, as this assumes the peak is at the center of the sphere, the normal of the face & sphere line up
   //   Need to rotate the surface eventually to be co-planer with x-y, which will make solid angle smaller at larger off-axis bins 
-  double omega_atan_arg = (y_window * x_bin_width) / sqrt(4*rad*rad + x_bin_width*x_bin_width + y_window*y_window) / (4*rad); //   double omega = 4.*atan(omega_atan_arg);
+  //double omega_atan_arg = (y_window * x_bin_width) / sqrt(4*rad*rad + x_bin_width*x_bin_width + y_window*y_window) / (4*rad); //   double omega = 4.*atan(omega_atan_arg);
   //	OLD:  solid angle for a detector of radius r at the surface of the sphere with radius dist: pi*r^2 / 4*pi*dist^2 
-  double sangdet = 4.*atan(omega_atan_arg);	//	(rdet*rdet /(rad*rad)/ 4.); // pi divides out here.
+  //double sangdet = 4.*atan(omega_atan_arg);	//	(rdet*rdet /(rad*rad)/ 4.); // pi divides out here.
+  double omega_atan_arg = (y_window * x_bin_width) / sqrt(4*rad*rad + x_bin_width*x_bin_width + y_window*y_window) / (2*rad);
+  double sangdet = 4.*atan(omega_atan_arg) / (4.*pi);
 
   nu_wght = sangdet * emrat * emrat;
 
