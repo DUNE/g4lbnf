@@ -12,6 +12,7 @@
 
 #include "G4RunManager.hh"
 #include "G4ios.hh"
+#include "G4GDMLParser.hh"
 
 namespace {
   std::vector<G4String> Tokenize(const G4String& text) {
@@ -79,6 +80,13 @@ G4VPhysicalVolume* LBNFDetectorConstruction::Construct() {
     }
  
     fComponents.emplace_back(spec.instanceName, std::move(component));
+  }
+  auto& PR=LBNFParameterRegistry::Instance();
+  if (PR.HasParameter("Config","OutputGDMLFile")) { 
+    G4GDMLParser parser;
+    G4String outGDMLFile=PR.GetValue<G4String>("Config","OutputGDMLFile");
+    parser.Write(outGDMLFile, worldPV);
+    LOG_DEBUG<<"Created geometry gdml file "<<outGDMLFile;
   }
   LOG_DEBUG<<"Geometry constructed.";
   return worldPV;

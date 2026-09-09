@@ -15,13 +15,20 @@ To list the parameters that were used in the simulation add:
 at the end of your macro file.
 
 All of the parameters are sorted into FOLDERs. For geoemtry components FOLDER is the instance name for that component. Most other parameters, like beam configuration or horn current are in Config folder.
-For example to change the verbosity level set:
+
+## Set log verbosity level
 ```
 /LBNF/parameters/setString Config LogLevel INFO # DEBUG, INFO, WARN, ERROR
 ```
-Or to set horn current use:
+
+## Set horn current
 ```
 /LBNF/parameters/setDouble Config HornCurrent 300000 ampere
+```
+
+## Output GDML file
+```
+/LBNF/parameters/setDouble Config OutputGDMLFile FILENAME.gdml
 ```
 
 - [Primary Generator](configuration/primary-generator.md)
