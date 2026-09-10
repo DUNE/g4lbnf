@@ -24,8 +24,8 @@ LBNFGeoCantileverTarget::LBNFGeoCantileverTarget(const G4String& instanceName)
   fTargetContainerDSThick = PR.Register<G4double>(instanceName, "TargetContainerDSThick" , "mm", 1.0*CLHEP::mm);
   fTargetContainerMidThick= PR.Register<G4double>(instanceName, "TargetContainerMidThick", "mm", 1.0*CLHEP::mm);
   fTargetLengthGap        = PR.Register<G4double>(instanceName, "TargetLengthGap",         "mm", 1.0*CLHEP::mm);
-  fCantileverFinHoleFrac  = PR.Register<G4double>(instanceName, "CantileverFinHoleFrac",   "",   0.0);
-  fUseCantileverFins      = PR.Register<G4bool>(instanceName  , "UseCantileverFins",       "",   false);
+  fCantileverFinHoleFrac  = PR.Register<G4double>(instanceName, "CantileverFinHoleFrac",   "",   1.0);
+  fUseCantileverFins      = PR.Register<G4bool>(instanceName  , "UseCantileverFins",       "",   true);
   fNumCantileverFins      = PR.Register<G4int>(instanceName   , "NumCantileverFins",       "",   3);
 
   PR.Register<G4double>(instanceName, "LengthIntoHorn", "", -10*CLHEP::cm); //filled it so it is same as in old g4lbnf, but should be removed all together
