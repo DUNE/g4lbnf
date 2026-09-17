@@ -1,7 +1,7 @@
 # Geometry
 
 ## Building geometry
-The full geometry is built by default. No special command is neccessary. However it is possible to individually select all components. Adding these commands to the macro rebuilds the default setup. First clear what was constructed by default:
+The full geometry is built by default. No special command is necessary. However it is possible to individually select all components. Adding these commands to the macro rebuilds the default setup. First clear what was constructed by default:
 ```
 /LBNF/geo/clearComponents
 ```
@@ -26,7 +26,8 @@ One can omit any part or use a different model for a component type if there is 
 ```
 Note that HornA is a special case where disabling it would still create HornA mother volume so Target can still be placed in it. The horn itself will not be constructed.
 
-Currently available components are listed below
+Currently available components are listed below.
+
 ### World volume
 Always built. By default it is 60x60x600m^3 box made out of rock material. Should be big enough to contain all other beamline components.
 
@@ -37,11 +38,12 @@ Air filled box that can contain baffle, target, horns. By default it is 22.2m lo
 Constructs simple 2.5m long baffle with inner bore radius of 13.5mm. It has outer cooling fins and upstream and downstream cross hairs on the bottom side.
 
 ### CantileverTarget
-Detailed description of 1.8m long cantilevered target.
+Detailed description of 1.5m long cantilevered target.
 
 ### StandardEngHornA
 ### StandardEngHornB
 ### StandardEngHornC
+
 ### StandardHornStriplines
 Striplines can be included with Horn B and Horn C. StandardEngHornB and StandardEngHornC define in their construction define the boolean parameter IsDownstream (in InstanceNameStripline folder) that is used in construction to determine the orientation of the built stripline.
 
