@@ -51,13 +51,6 @@ private:
    G4UIcmdWithABool*           createDk2NuOutput;
    G4UIcmdWithABool*           createAlcoveTrackingOutput;  
    G4UIcmdWithABool*           useRealisticNearDetectorVolume;
-   //
-   // June 2017, P.Lebrun with input from Diane Reitzner
-   //
-   G4UIcmdWithABool*           doComputeEDepInHornsMARSCmp;
-   G4UIcmdWithABool*           doComputeEDepInGraphite;
-   G4UIcmdWithABool*           doComputeEDepInArgonGasHorns;
-
 };
 
 #endif

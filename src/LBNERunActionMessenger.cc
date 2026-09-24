@@ -99,26 +99,6 @@ LBNERunActionMessenger::LBNERunActionMessenger(LBNERunAction* RA)
   useRealisticNearDetectorVolume->SetParameterName("UseRealisticNearDetectorVolume",true);
   useRealisticNearDetectorVolume->SetDefaultValue(false);
   useRealisticNearDetectorVolume->AvailableForStates(G4State_PreInit,G4State_Idle);
- 
-  //
-  // June 2017: MARS dedx comapre 
-  doComputeEDepInHornsMARSCmp = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInHornsMARSCmp",this);
-  doComputeEDepInHornsMARSCmp->SetGuidance("Tally energy deposition in Horns, to compare with MARS  ");
-  doComputeEDepInHornsMARSCmp->SetParameterName("DoComputeEDepInHornsMARSCmp",true);
-  doComputeEDepInHornsMARSCmp->SetDefaultValue(false);
-  doComputeEDepInHornsMARSCmp->AvailableForStates(G4State_PreInit,G4State_Idle);
-  
-  doComputeEDepInGraphite = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInGraphite",this);
-  doComputeEDepInGraphite->SetGuidance("All tracks kept in graphite, compute total energy deposition ");
-  doComputeEDepInGraphite->SetParameterName("DoComputeEDepInGraphite",true);
-  doComputeEDepInGraphite->SetDefaultValue(false);
-  doComputeEDepInGraphite->AvailableForStates(G4State_PreInit,G4State_Idle);
-
-  doComputeEDepInArgonGasHorns = new G4UIcmdWithABool("/LBNF/output/DoComputeEDepInArgonGasHorns",this);
-  doComputeEDepInArgonGasHorns->SetGuidance("All tracks kept in ArgonGasHorns, target to compute total energy deposition in Argon  ");
-  doComputeEDepInArgonGasHorns->SetParameterName("DoComputeEDepInArgonGasHorns",true);
-  doComputeEDepInArgonGasHorns->SetDefaultValue(false);
-  doComputeEDepInArgonGasHorns->AvailableForStates(G4State_PreInit,G4State_Idle);
 }
 
 LBNERunActionMessenger::~LBNERunActionMessenger()
@@ -139,9 +119,6 @@ LBNERunActionMessenger::~LBNERunActionMessenger()
    delete         createDk2NuOutput;
    delete         createAlcoveTrackingOutput;
    delete         useRealisticNearDetectorVolume;
-   delete         doComputeEDepInHornsMARSCmp;
-   delete         doComputeEDepInGraphite;
-   delete         doComputeEDepInArgonGasHorns;
 }
 
 void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues)
@@ -197,7 +174,7 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
    }
    
    //
-   //LBNE/output
+   //LBNF/output
    //
    if (command == setOutputRootFile)
    {
@@ -221,21 +198,5 @@ void LBNERunActionMessenger::SetNewValue(G4UIcommand* command,G4String newValues
       std::cout<<"Realistic Detector Volume: "<<useRealisticNearDetectorVolume->GetNewBoolValue(newValues)<<std::endl;
    }
 
-   if (command == doComputeEDepInHornsMARSCmp) {
-      const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
-     ra->SetDoComputeEDepInHorns(doComputeEDepInHornsMARSCmp->GetNewBoolValue(newValues));
-   }
-      
-   if (command == doComputeEDepInGraphite)
-   {
-      const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
-      ra->SetDoComputeEDepInGraphite(doComputeEDepInGraphite->GetNewBoolValue(newValues));
-   }
-   
-   if (command == doComputeEDepInArgonGasHorns)
-   {
-      const LBNERunAction *ra = reinterpret_cast<const LBNERunAction *> (runManager->GetUserRunAction());
-      ra->SetDoComputeEDepInArgonGas(doComputeEDepInArgonGasHorns->GetNewBoolValue(newValues));
-   }
 }
 
