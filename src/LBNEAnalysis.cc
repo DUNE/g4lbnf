@@ -5,7 +5,6 @@
 #include "LBNERunAction.hh"
 #include "LBNEPrimaryGeneratorAction.hh"
 #include "LBNFDetectorConstruction.hh"
-#include "LBNEQuickPiToNu.hh"
 #include "LBNFTrackVolData.hh"
 #include "LBNFMuMonData.hh"
 #include "LBNFParameterRegistry.hh"
@@ -253,9 +252,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
 {
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
-  const LBNERunAction *runUserAction =  reinterpret_cast<const LBNERunAction *>(pRunManager->GetUserRunAction());
-   
-  if (runUserAction->GetDoComputeEDepInHorns()) return;
  
   if (pRunManager->GetVerboseLevel() > 3) 
     { G4cout << "LBNEAnalysis::FillNeutrinoNtuple() called." << G4endl;}
@@ -282,11 +278,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     return; //I have to make some changes so that neutrinos in fluka/mars ntuples don't crash
   }
    
-  // Debugging anomalous abosrption here... 
-  if(LBNEQuickPiToNuVect::Instance()->doIt()) {
-    LBNEQuickPiToNuVect::Instance()->blessPion(parentID, track.GetTotalEnergy(), track.GetMomentum());
-  }
-
   LBNETrajectory* NuParentTrack     = GetTrajectory(parentID);
   G4int point_no                    = NuParentTrack->GetPointEntries();
   G4ThreeVector ParentMomentumFinal = NuParentTrack->GetMomentum(point_no-1);
@@ -309,7 +300,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   //
   // Dk2Nu filling
   // 
-  //
   fDk2Nu->clear();
 
   LBNERunManager* theRunManager = dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());

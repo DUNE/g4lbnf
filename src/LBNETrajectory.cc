@@ -192,8 +192,6 @@ LBNETrajectory::LBNETrajectory(const LBNETrajectory* right)
   fTrackInformation   = right -> fTrackInformation;
   fParentMomentumAtThisProduction = right->fParentMomentumAtThisProduction;
   fMaterialName       = new LBNETrajectoryMaterialName();
-  
-
   fPositionRecord     = new LBNETrajectoryPointContainer();
   for(size_t i=0; i < (right->fPositionRecord)->size(); ++i)
     {
