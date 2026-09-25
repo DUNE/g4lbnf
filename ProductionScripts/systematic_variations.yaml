@@ -245,24 +245,24 @@ Horn C Ellipticity:
     
 ###########################################################
 #
-# Decay pipe  variations
+# Decay pipe variations
 #
 ###########################################################
 Decay Pipe Radius:
   command:
     - /LBNF/parameters/setDouble DecayPipe Radius 2.02 m
 
-Decay Pipe 3 Segments X:
+Decay Pipe Bow X:
   config:
     - /LBNF/parameters/setInt DecayPipe NSegments 3
   command:
-    - /LBNF/parameters/setDouble DecayPipe StaggerX 5 cm
+    - /LBNF/parameters/setDouble DecayPipe BowX 5 cm
 
-Decay Pipe 3 Segments Y:
+Decay Pipe Bow Y:
   config:
     - /LBNF/parameters/setInt DecayPipe NSegments 3
   command:
-    - /LBNF/parameters/setDouble DecayPipe StaggerY 5 cm
+    - /LBNF/parameters/setDouble DecayPipe BowY 5 cm
 
 # Shift/Tilt Decay Pipe similar to horns. Some simulations will be more complicated.
 # Keep the downstream pipe on-axis as per Johnathan Lewis' suggestions
