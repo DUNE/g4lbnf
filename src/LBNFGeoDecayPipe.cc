@@ -24,8 +24,8 @@ LBNFGeoDecayPipe::LBNFGeoDecayPipe(const G4String& instanceName)
   fAirGap  = PR.Register<G4double>(instanceName, "AirGap",  "cm",  20. * CLHEP::cm);
   fLength  = PR.Register<G4double>(instanceName, "Length", "m", 201.744* CLHEP::m);
   fNSegments = PR.Register<G4int>(instanceName, "NSegments","", 1);
-  fStaggerX = PR.Register<G4double>(instanceName, "StaggerX", "cm", 0*CLHEP::cm);
-  fStaggerY = PR.Register<G4double>(instanceName, "StaggerY", "cm", 0*CLHEP::cm);
+  fBowX = PR.Register<G4double>(instanceName, "BowX", "cm", 0*CLHEP::cm);
+  fBowY = PR.Register<G4double>(instanceName, "BowY", "cm", 0*CLHEP::cm);
   
   fMagneticFieldEnabled = PR.Register<G4bool>(instanceName, "MagneticFieldEnabled", "", false);
   fMagneticFieldScaleFactor = PR.Register<G4double>(instanceName, "MagneticFieldScaleFactor", "", 1.0);
@@ -67,7 +67,9 @@ void LBNFGeoDecayPipe::Construct(G4LogicalVolume* motherLV) {
     G4double rY = fSemiAxisY + fSteelWallThick +fAirGap + fSteelWallThick + fConcreteShieldThick;
     auto concreteS  = new G4EllipticalTube(volName, rX, rY, segLength/2.);
     auto concreteLV = new G4LogicalVolume(concreteS, G4Material::GetMaterial("Concrete"), volName+"LV");
-    G4ThreeVector pos(fStaggerX/2.*pow(-1,iseg),fStaggerY/2.*pow(-1,iseg),-subVolLength/2.+(2*iseg+1)*segLength/2.);
+    
+    double scale = 0.5 - std::abs(2.0 * double(iseg)/double(fNSegments-1) - 1.0);
+    G4ThreeVector pos(fBowX*scale,fBowY*scale,-subVolLength/2.+(2*iseg+1)*segLength/2.);
     new G4PVPlacement(ApplyMisalignment(nullptr, pos), concreteLV, volName, fTopLV, false, 0, true);
     
     // steel wall
