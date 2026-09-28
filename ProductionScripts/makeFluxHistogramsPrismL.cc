@@ -55,7 +55,8 @@ int main(int argc, char* argv[]) {
   detector_location_vector_cm[2] = nd_z_location_cm;
   bool aggregateHistosToOneFile = false;
 
-  bool doDiagnosticsPlots = true; // for nuclide/isotope plot, "prod_xy", "prod_xz", "prod_yz", "prod_zrho" or E vs x, y, z, roh
+  //bool doDiagnosticsPlots = true; // for nuclide/isotope plot, "prod_xy", "prod_xz", "prod_yz", "prod_zrho" or E vs x, y, z, roh
+  bool doDiagnosticsPlots = false;
   bool doOnlyFvsX = true;
 
   for (int i = 1; i < argc; i++) { 
@@ -184,6 +185,14 @@ int main(int argc, char* argv[]) {
       			
   // Add PrintOut-logging for DUNEPRISM location info
   if(location.find("DUNEFD")==0) detector_location_vector_cm[2] = fd_z_location_cm;
+
+  // --DUNEPRISM with an FD location would overwrite the FD position with ND
+  // geometry below (z -> ~562 m) and silently produce garbage; refuse it.
+  if(h2_DUNEPRISM_histos && location.find("DUNEFD")==0){
+    std::cout << " ERROR: --DUNEPRISM is not valid with --location=DUNEFD"
+              << " (it would place the FD at the ND hall z). Fatal, exit here!" << std::endl;
+    exit(2);
+  }
   
   if(is_duneprism){
     shift_detectors=true;
@@ -252,10 +261,11 @@ int main(int argc, char* argv[]) {
   }else{
     int maxVars = 8; // 4 or 12
     if(DPrism_Index > -1){ // Only do 1 detector at a time
-      for(int oscornot=0; oscornot<2; oscornot++){
+      //for(int oscornot=0; oscornot<2; oscornot++){
+      for(int oscornot=0; oscornot<1; oscornot++){   // Unosc only at the ND
          DPrism_isUnosc = oscornot == 0 ? true : false;
-         //for(DPrism_PlotType = 0;  DPrism_PlotType < 3; DPrism_PlotType++){  /// (flux, cceventrate, nceventrate)
-         for(DPrism_PlotType = 0;  DPrism_PlotType < 1; DPrism_PlotType++){	/// (flux, cceventrate, nceventrate)
+         for(DPrism_PlotType = 0;  DPrism_PlotType < 3; DPrism_PlotType++){  /// (flux, cceventrate, nceventrate)
+         //for(DPrism_PlotType = 0;  DPrism_PlotType < 1; DPrism_PlotType++){	/// (flux, cceventrate, nceventrate)
              //for(DPrism_VarType = 0; DPrism_VarType < 5; DPrism_VarType++){ /// ("vsOffAxisX", "vsTheta", "prod_zloc", "prod_theta", "prod_zloc_vs_theta", "prod_xloc", "prod_yloc", "prod_rho") 
             for(DPrism_VarType = 0; DPrism_VarType < maxVars; DPrism_VarType++){
 		if(DPrism_PlotType > 0 && DPrism_VarType > 0) continue;  // "vsTheta", prod_zloc, prod_theta, prod_zloc_vs_theta don't plot for cc, nc event rates; if anyone wants these, change here

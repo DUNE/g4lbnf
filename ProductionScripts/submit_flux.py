@@ -91,7 +91,7 @@ parser_g4lbnf.add_argument("-e","--extramuons",type=int,default=0,help="Number o
 parser_g4lbnf.add_argument("-x","--replace", action='append',nargs='*',default=[],
                            help="Replace a command in a macro with one given here. Note that if replacing horn current you need to make sure the mode is set consistently.")
 
-parser_histo=parser.add_argument_group("Histogram configuration","Optionally make histograms for mumon studies.")
+parser_histo=parser.add_argument_group("Histogram configuration","Optionally make histograms for muon studies.")
 parser_histo.add_argument("-c","--alcoves",action="store_true",
                           help="Option for generating nu flux histos restricted to muon alcoves.")
 parser_histo.add_argument("-C","--aggregate-alcoves",action="store_true",
@@ -439,7 +439,7 @@ with open(os.path.join(job_output_dir,"wrappers",job_tstamp,job_script),'w') as 
 jobsub_command = "jobsub_submit"
 if (OS=="SL7"):
     jobsub_command += " --singularity-image /cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-sl7:latest"
-jobsub_command += " -N %i --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --group=dune -L \"%s\" --tar_file_name=dropbox://%s file://%s"%(args.last_job-args.first_job+1,os.path.join(dir["log"],job_logfile), os.path.join(dir["stage"],job_tar_file), os.path.join(dir["wrapper"],job_script))
+jobsub_command += " -N %i --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 12h --group=dune -L \"%s\" --tar_file_name=dropbox://%s file://%s"%(args.last_job-args.first_job+1,os.path.join(dir["log"],job_logfile), os.path.join(dir["stage"],job_tar_file), os.path.join(dir["wrapper"],job_script))
     
 ###################################################
 #

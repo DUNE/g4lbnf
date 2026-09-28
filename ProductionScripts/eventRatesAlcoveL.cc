@@ -348,7 +348,7 @@ void eventRatesAlcove::Loop()
    std::string fluxtitle      = "Neutrinos / GeV / m^{2} / POT";
    std::string oscfluxtitle      = "Oscillated Neutrinos / GeV / m^{2} / POT";
    std::string cceventratetitle      = "CC Events / POT";
-   std::string nceventratetitle      = "CC Events / POT";
+   std::string nceventratetitle      = "NC Events / POT";
 
    SetTitles(fhNuMuFlux,         "#nu_{#mu} Energy (GeV) ", "Unosc #nu_{#mu}s / GeV / m^{2} / POT");
    SetTitles(fhNuMuBarFlux,      "#bar{#nu}_{#mu} Energy (GeV)", "Unosc #bar{#nu}_{#mu}s / GeV / m^{2} / POT");
@@ -509,7 +509,8 @@ void eventRatesAlcove::Loop()
       double fluxwghtsomedet = (detectorwghtatsomedet*Nimpwt/3.1415)*(refpot/fTotalPOT);
       // Multiply flux weights by cross sections to get event rate weights
 
-      std::string current_string = "NC";
+      if(isDk2nu) Ntype = dk2nu->decay.ntype;
+      std::string current_string = "CC";
       double cceventratewghtsomedet       = fluxwghtsomedet * GetXSec((double)Ntype,nuenergyatsomedet,current_string);
 
       current_string = "NC";
@@ -585,7 +586,7 @@ void eventRatesAlcove::Loop()
 	 // fhNuTauNCEventRate_FastMC -> Fill(nuenergyatsomedet, nceventratewghtsomedet);
 	 // fhNuTauFlux_Globes-> Fill(nuenergyatsomedet, fluxwghtsomedet);
       }
-      if(Ntype == 59 || Ntype==-16)
+      if(Ntype == 58 || Ntype==-16)
       {
 	 fhNuTauBarFlux -> Fill(nuenergyatsomedet, fluxwghtsomedet);
 	 fhNuTauBarCCEventRate -> Fill(nuenergyatsomedet, cceventratewghtsomedet);
@@ -1009,13 +1010,13 @@ double eventRatesAlcove::GetWeight(const std::vector<double> xdet,
 //      std::cout << "start iread = " << iread;
 
    //assumes units are GeV and cm
-
+   // PDG 2024
    const double rdet    = 100.0; //in cm
-   const double pimass  =    0.13957; //in GeV
-   const double kmass   =    0.49368;
-   const double k0mass  =    0.49767;
-   const double mumass  =    0.105658389;
-   const double taumass =    1.77682;
+   const double pimass  =    0.13957039; //0.13957; //in GeV
+   const double kmass   =    0.493677; //0.49368;
+   const double k0mass  =    0.497611; //0.49767;
+   const double mumass  =    0.1056583755; //0.105658389;
+   const double taumass =    1.77693; //1.77682;
 
    //these are geant codes not PDG
    int    nue     =  53;
@@ -1268,12 +1269,18 @@ double eventRatesAlcove::GetXSec( double nu_type,
   }
 
   int file_index=0;
-  if (nu_type == 52) file_index = 0; // nuebar
-  if (nu_type == 53) file_index = 1; // nue
-  if (nu_type == 55) file_index = 2; // numubar
-  if (nu_type == 56) file_index = 3; // numu
-  if (nu_type == 58) file_index = 4; // nutaubar
-  if (nu_type == 59) file_index = 5; // nutau
+  //if (nu_type == 52) file_index = 0; // nuebar
+  //if (nu_type == 53) file_index = 1; // nue
+  //if (nu_type == 55) file_index = 2; // numubar
+  //if (nu_type == 56) file_index = 3; // numu
+  //if (nu_type == 58) file_index = 4; // nutaubar
+  //if (nu_type == 59) file_index = 5; // nutau
+  if (nu_type == 52 || nu_type == -12) file_index = 0; // nuebar
+  if (nu_type == 53 || nu_type ==  12) file_index = 1; // nue
+  if (nu_type == 55 || nu_type == -14) file_index = 2; // numubar
+  if (nu_type == 56 || nu_type ==  14) file_index = 3; // numu
+  if (nu_type == 58 || nu_type == -16) file_index = 4; // nutaubar
+  if (nu_type == 59 || nu_type ==  16) file_index = 5; // nutau
 
   int current_index = 0;
   if( current == "NC")
@@ -1283,7 +1290,7 @@ double eventRatesAlcove::GetXSec( double nu_type,
   double thexsec = 0.;
 
   // scale factor
-  double scale_factor = 6.026e-10;
+  double scale_factor = 6.0221e-10; //6.026e-10;
   //      xseccc = xseccc * 4.09e9
   //     10**-38 cm2 * 10**6 kg/kton * 3.8e20 POT/year *1iron/56/1.66e-27kg
   //     * 10**-4 m2/cm2 = 4.09e9 conversion factor
@@ -1407,8 +1414,16 @@ double eventRatesAlcove::GetOscillatedNeutrinoType(double E) {
   const int    numubar =  55;
   const int    nutau    =  59; 
   const int    nutaubar =  58;
-  if(isDk2nu)
+  //if(isDk2nu)
+    //Ntype = dk2nu->decay.ntype;
+  if(isDk2nu) {
     Ntype = dk2nu->decay.ntype;
+    flavbefore = Ntype;
+    if(abs(flavbefore) != 12 && abs(flavbefore) != 14 && abs(flavbefore) != 16) {
+      std::cout<<"WARNING: unrecognized neutrino type: "<<Ntype<<std::endl;
+      flavbefore = 0;
+    }
+  }
   else if (Ntype == nuebar) flavbefore = -12;
   else if (Ntype == numubar) flavbefore = -14;
   else if (Ntype == nutaubar) flavbefore = -16;
@@ -1468,4 +1483,3 @@ double eventRatesAlcove::GetOscillatedNeutrinoType(double E) {
   return ntype_oscillated;
 
 }
-
