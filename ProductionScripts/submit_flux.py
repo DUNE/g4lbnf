@@ -439,7 +439,7 @@ with open(os.path.join(job_output_dir,"wrappers",job_tstamp,job_script),'w') as 
 jobsub_command = "jobsub_submit"
 if (OS=="SL7"):
     jobsub_command += " --singularity-image /cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-sl7:latest"
-jobsub_command += " -N %i --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --group=dune -L \"%s\" --tar_file_name=dropbox://%s file://%s"%(args.last_job-args.first_job+1,os.path.join(dir["log"],job_logfile), os.path.join(dir["stage"],job_tar_file), os.path.join(dir["wrapper"],job_script))
+jobsub_command += " -N %i --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 12h --group=dune -L \"%s\" --tar_file_name=dropbox://%s file://%s"%(args.last_job-args.first_job+1,os.path.join(dir["log"],job_logfile), os.path.join(dir["stage"],job_tar_file), os.path.join(dir["wrapper"],job_script))
     
 ###################################################
 #
