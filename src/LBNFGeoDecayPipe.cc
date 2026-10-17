@@ -68,7 +68,9 @@ void LBNFGeoDecayPipe::Construct(G4LogicalVolume* motherLV) {
     auto concreteS  = new G4EllipticalTube(volName, rX, rY, segLength/2.);
     auto concreteLV = new G4LogicalVolume(concreteS, G4Material::GetMaterial("Concrete"), volName+"LV");
     
-    double scale = 0.5 - std::abs(2.0 * double(iseg)/double(fNSegments-1) - 1.0);
+    double scale = 0;
+    if (fNSegments>1)
+      scale = 0.5 - std::abs(2.0 * double(iseg)/double(fNSegments-1) - 1.0);
     G4ThreeVector pos(fBowX*scale,fBowY*scale,-subVolLength/2.+(2*iseg+1)*segLength/2.);
     new G4PVPlacement(ApplyMisalignment(nullptr, pos), concreteLV, volName, fTopLV, false, 0, true);
     
