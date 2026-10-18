@@ -22,6 +22,8 @@ find_package(Boost CONFIG REQUIRED COMPONENTS program_options)
 include_directories(${PROJECT_SOURCE_DIR}/include
 		    $ENV{CMAKE_PREFIX_PATH}/include
 		  )
+# Geant4 11 adds its headers as SYSTEM includes, which rootcling does not see; name them explicitly
+include_directories(${Geant4_INCLUDE_DIRS})
 		  
 # On SL7 have to add dk2nu include dir 
 if (DEFINED ENV{DK2NU_FQ_DIR})
@@ -29,6 +31,10 @@ if (DEFINED ENV{DK2NU_FQ_DIR})
 endif()
 
 file(GLOB sources  ${PROJECT_SOURCE_DIR}/src/*.cc)
+# The worm-plot graphics system uses vis classes removed in Geant4 11; build it only for 10.x
+if(Geant4_VERSION VERSION_GREATER_EQUAL 11.0)
+  list(FILTER sources EXCLUDE REGEX "LBNFWormPlot")
+endif()
 file(GLOB hheaders ${PROJECT_SOURCE_DIR}/include/*.hh)
 file(GLOB headers  ${PROJECT_SOURCE_DIR}/include/*.h)
 

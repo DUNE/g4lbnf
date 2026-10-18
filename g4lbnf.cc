@@ -11,7 +11,10 @@
 #include "G4PhysListFactory.hh"
 #include "G4VisManager.hh"
 #include "G4VisExecutive.hh"
-#include "LBNFWormPlot.hh"
+#include "G4Version.hh"
+#if G4VERSION_NUMBER < 1100
+#include "LBNFWormPlot.hh"   // uses vis classes removed in Geant4 11 (G4Scale, G4VFigureFileMaker)
+#endif
 
 #include <boost/program_options.hpp>
 namespace po=boost::program_options;
@@ -73,7 +76,9 @@ int main(int argc,char** argv)
   runManager->SetUserInitialization(new LBNFActionInitialization());
 
   G4VisManager* visManager = new G4VisExecutive("Quiet");
+#if G4VERSION_NUMBER < 1100
   visManager->RegisterGraphicsSystem (new LBNFWormPlot);
+#endif
   visManager->Initialize();
 
   if(macroFileName=="") {   // Define (G)UI terminal for interactive mode  
