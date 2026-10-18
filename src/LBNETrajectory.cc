@@ -98,7 +98,9 @@ LBNETrajectory::LBNETrajectory(const G4Track* aTrack)
     fProcessName = aTrack->GetCreatorProcess()->GetProcessName();
     auto hadronic = dynamic_cast<const G4HadronicProcess*>( aTrack->GetCreatorProcess() );
     auto decay = dynamic_cast<const G4Decay*>( aTrack->GetCreatorProcess() );
-    if (hadronic) {
+    if (hadronic && info!=0 && info->GetPDGNucleus()!=0) {
+      fPDGNucleus=info->GetPDGNucleus(); // recorded at stacking, see LBNEStackingAction
+    } else if (hadronic) {
       const G4Nucleus* nucleus = hadronic->GetTargetNucleus();
       char isoPDG[11];
       sprintf(isoPDG,"100%03d%03d0", nucleus->GetZ_asInt(), nucleus->GetA_asInt());

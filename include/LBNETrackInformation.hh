@@ -26,6 +26,8 @@ public:
   void          SetPFFlag(int f) { fPerfectFocusingFlag = f; }
   int           GetExtraMuProcessFlag() const { return fExtraMuProcessFlag; }
   void          SetExtraMuProcessFlag(int f) {fExtraMuProcessFlag = f; }
+  G4int         GetPDGNucleus() const {return fPDGNucleus;}
+  void          SetPDGNucleus(G4int pdg) {fPDGNucleus=pdg;}
   G4ThreeVector GetParentMomentumAtThisProduction() const {
     return fParentMomentumAtThisProduction;
   }
@@ -56,6 +58,7 @@ private:
   G4int              fPerfectFocusingFlag;
   G4ThreeVector      fParentMomentumAtThisProduction;
   G4int              fExtraMuProcessFlag;
+  G4int              fPDGNucleus; // target nucleus of the interaction that created this track, set at stacking
   std::map<G4String, G4double> fEdep; // keep track of deposited energy in given volume
   std::map<G4String, G4double> fPathLength; // keep track of path length in given volume
 

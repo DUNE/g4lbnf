@@ -10,7 +10,8 @@ LBNETrackInformation::LBNETrackInformation()
    fNimpwt(1.0),
    fPerfectFocusingFlag(0),
    fParentMomentumAtThisProduction(0.0,0.0,0.0),
-   fExtraMuProcessFlag(0)
+   fExtraMuProcessFlag(0),
+   fPDGNucleus(0)
 {
 }
 
