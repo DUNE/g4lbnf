@@ -17,6 +17,8 @@
 #include "G4ParticleTypes.hh"
 #include "G4ios.hh"
 #include "G4TransportationManager.hh"
+#include "G4HadronicProcess.hh"
+#include "G4Nucleus.hh"
 
 //----------------------------------------------------------------------------------
 LBNEStackingAction::LBNEStackingAction()
@@ -57,6 +59,15 @@ G4ClassificationOfNewTrack LBNEStackingAction::ClassifyNewTrack(const G4Track * 
    }
 
    LBNETrackInformation* info = reinterpret_cast<LBNETrackInformation*>(aTrack->GetUserInformation());
+
+   // Record the target nucleus now. The hadronic process object is shared by all tracks of this
+   // particle type, so by the time this track is tracked another interaction may have reset it.
+   auto hadronic = dynamic_cast<const G4HadronicProcess*>(aTrack->GetCreatorProcess());
+   if (info!=0 && hadronic) {
+     const G4Nucleus* nucleus = hadronic->GetTargetNucleus();
+     info->SetPDGNucleus(1000000000 + nucleus->GetZ_asInt()*10000 + nucleus->GetA_asInt()*10);
+   }
+
    if (info!=0 && aTrack->GetCreatorProcess()->GetProcessName()=="pMultipleMuonCreation") {
     info->SetDecayCode(-9999);
     info->SetExtraMuProcessFlag(1);
