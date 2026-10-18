@@ -974,11 +974,11 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
 
   G4int alcNo=0;
   //get which alcove this particle just interacted with
-  if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")))
+  if ((preStepPointName == "smc0_alc") || (postStepPointName == "smc0_alc"))
     alcNo=0;
-  if ((preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")))
+  if ((preStepPointName == "smc1_alc") || (postStepPointName == "smc1_alc"))
     alcNo=1;
-  if ((preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))
+  if ((preStepPointName == "smc2_alc") || (postStepPointName == "smc2_alc"))
     alcNo=2;
   
   int index = -1;

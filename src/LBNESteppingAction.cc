@@ -322,7 +322,7 @@ void LBNESteppingAction::CheckInAlcoveTrackingPlane(const G4Step * theStep)
      theStep->GetPostStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
    //   if (preStepPointName.find("alc")!=std::string::npos || postStepPointName.find("alc") != std::string::npos)
      
-   if ((preStepPointName == G4String("smc0_alc")) || (postStepPointName == G4String("smc0_alc")) || (preStepPointName == G4String("smc1_alc")) || (postStepPointName == G4String("smc1_alc")) || (preStepPointName == G4String("smc2_alc")) || (postStepPointName == G4String("smc2_alc")))//replaced MuonTrackingVol      
+   if ((preStepPointName == "smc0_alc") || (postStepPointName == "smc0_alc") || (preStepPointName == "smc1_alc") || (postStepPointName == "smc1_alc") || (preStepPointName == "smc2_alc") || (postStepPointName == "smc2_alc"))//replaced MuonTrackingVol      
    {
      G4VTrajectory* currTrajectory = 0;
       currTrajectory = (G4EventManager::GetEventManager()->GetTrackingManager()->GimmeTrajectory());
