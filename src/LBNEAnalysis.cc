@@ -470,19 +470,24 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     a.polx = pol[0];
     a.poly = pol[1];
     a.polz = pol[2];
-    // We do not fill pprodpx, y,z, duplicate info 
+    // We do not fill pprodpx, y,z, duplicate info
     //a.pprodpx = 0.; a.pprodpy = 0.; a.pprodpz = 0.;
     // prodpxyz ntuples are filled as per the requirement in ppfx.....A. Bashyal
-    //As per the NumiAnalysis, the prodpx saves the momentum of the 
-    //particle before it produces the secondaries. I am assuming this is 
-    //equilavent to the particle momentum before the particle decays into 
+    //As per the NumiAnalysis, the prodpx saves the momentum of the
+    //particle before it produces the secondaries. I am assuming this is
+    //equilavent to the particle momentum before the particle decays into
     //whatever it has to.
+    // Convention: ancestor[i].pprod is the momentum of ancestor i itself just before the step in which it made
+    // ancestor i+1 (its interaction or decay), as ppfx's InteractionChainData reads it. The dk2nu header describes
+    // pprod as the parent's momentum when this particle was produced, i.e. shifted by one; the files follow ppfx.
     G4ThreeVector momatProd = t->GetTrackInformation().GetParentMomentumAtThisProduction();
     // fix the pprodp issue in the ancestory -Amit Bashyal 20211117
-    if(momatProd[2]==0){
-      if(t->GetMomentum(np-2)[2]>1e-100) momatProd = t->GetMomentum(np-2);
+    // Test the magnitude, not pz: a backward-going track (pz < 0) otherwise fell through to pLast, which is zero
+    // for a track killed in an inelastic interaction.
+    if(momatProd.mag2()==0){
+      if(t->GetMomentum(np-2).mag2()>0) momatProd = t->GetMomentum(np-2);
       else momatProd = pLast;
-    }// end fix    
+    }// end fix
 
     a.pprodpx = momatProd[0]/CLHEP::GeV;
     a.pprodpy = momatProd[1]/CLHEP::GeV;
