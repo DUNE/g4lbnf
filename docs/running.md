@@ -10,6 +10,14 @@ source /cvmfs/dune.opensciencegrid.org/dune-spack/spack-v0.23.0-fermi/BIWG/setup
 spacktivate g4lbnf-geant4-10-4-3-gcc-12-2-0-cxx17-prof-almalinux9-x86_64_v2
 export G4LBNE_DIR=`pwd`
 ```
+## Macros
+The official macro is macros/OfficialEngDesignSept2021.mac. That macro shows how many of the parameters can be set. Most of it is set by default. Here is a minimal macro configuration that will still give you the same results:
+```
+/LBNF/parameters/setDouble Config HornCurrent 300000 ampere
+/run/initialize
+/run/beamOn 1000
+```
+The only 3 commands that are needed are setting horn current, initializing the geometry/setup, and providing number of POTs to simulate.
 
 ## Running interactively
 ```bash
@@ -80,7 +88,7 @@ ppfx configuration:
 Examples:
 submit_flux.py -m OfficialEngDesignSept2021 -f 1 -l 10
 submit_flux.py -m macros/OfficialEngDesignSept2021.mac -f 1 -l 10 -M antineutrino
-submit_flux.py -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNE/generator/beamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
+submit_flux.py -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNF/parameters/setDouble Config BeamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
 ```
 
 ## Generating systematic variations

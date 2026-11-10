@@ -16,12 +16,12 @@ def is_number(s):
 examples='''Examples:
 \tList available systematics yaml file
 \t\t%(prog)s -L
-\tSubmit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sys_template.mac macro
-\t\t%(prog)s -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sys_template.mac -S "Beam Offset X"
-\tSubmit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sys_template.mac macro with -2 sigma deviation
-\t\t%(prog)s -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sys_template.mac -S "Beam Offset X" -s 2
-\tSubmit 100 jobs for all systematics defined in yaml file, based on OfficialEngDesignSept2021_sys_template.mac
-\t\t%(prog)s -f 1 -l 100 -m macros/OfficialEngDesignSept2021_sys_template.mac
+\tSubmit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro
+\t\t%(prog)s -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X"
+\tSubmit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro with -2 sigma deviation
+\t\t%(prog)s -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X" -s 2
+\tSubmit 100 jobs for all systematics defined in yaml file, based on OfficialEngDesignSept2021_sysvar.mac
+\t\t%(prog)s -f 1 -l 100 -m macros/OfficialEngDesignSept2021_sysvar.mac
 '''
 parser = argparse.ArgumentParser(description='Script to submit g4lbnf systematic runs.',epilog=examples,formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("-d","--debug", action="store_true",
@@ -93,17 +93,27 @@ if args.list_sys:
 
     sys.exit()
 
-#parse the template macro file (skip if just listing systematics from yaml file)
+#parse the template macro file 
 templatecmds={}
 with open(args.macro_file) as file:
     for i,l in enumerate(file):
         rcl=l.split("#")[0].strip().split() #remove comments
         if len(rcl)==0:
             continue
-        if rcl[0] in templatecmds:
-            print(f"Line {i+1}: {rcl[0]} already present in {args.macro_file}. Each command should be present only once.")
+        cmd=rcl[0]
+        arg=rcl[1:]
+        if "parameters" in cmd or "addComponent" in cmd: #for commands that look like /LBNF/parameters/setXXX FOLDER VAR VALUE [UNIT]
+            cmd=" ".join(rcl[:3])
+            arg=rcl[3:]
+        if cmd in templatecmds:
+            print(f"Line {i+1}: {cmd} already present in {args.macro_file}. Each command should be present only once.")
             sys.exit()
-        templatecmds[rcl[0]]=[] if len(rcl)==1 else rcl[1:]
+        templatecmds[cmd]=[] if len(rcl)==1 else arg
+
+if args.debug:
+    print("Parsed template macro:")
+    for key,value in templatecmds.items():
+        print(key,"\t",value)
 
 #generate submit_flux commands from yaml file
 with open(yamlfile, 'r') as file:
@@ -121,25 +131,33 @@ with open(yamlfile, 'r') as file:
         sigmacmd=""
         if "config" in bsconf:
             for cmd in bsconf["config"]:
-                if cmd.split()[0] not in templatecmds:
-                    print(f"Command {cmd.split()[0]} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
+                cond1 = "parameters" in cmd or "addComponent" in cmd
+                cond2 = " ".join(cmd.split()[:3]) in templatecmds
+                cond3 = cmd.split()[0] in templatecmds
+                if (cond1 and cond2) or (not cond1 and cond3):
+                    configcmd+=f"-x {cmd} "
+                else:
+                    print(f"Command {cmd} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
                     sys.exit()
-                configcmd+=f"-x {cmd} "
         if "command" in bsconf:
             for cmd in bsconf["command"]:
+                cond1 = "parameters" in cmd or "addComponent" in cmd
                 cmd=cmd.split()
                 syscmd=cmd[0]
                 syscmdargs=cmd[1:]
+                if cond1:
+                    syscmd=" ".join(cmd[:3])
+                    syscmdargs=cmd[3:]
                 if syscmd not in templatecmds:
                     print(f"Command {syscmd} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
                     sys.exit()
                 if len(syscmdargs)!=len(templatecmds[syscmd]):
-                    print(f"Mismatch in format between commands {syscmd} for {bsys} systematic.")
+                    print(f"Mismatch in format between commands {syscmd} for {beamsys} systematic.")
                     print(f"Template file command: {templatecmds[syscmd]}")
                     print(f"Systematic variation: {syscmdargs}")
                     sys.exit()
                 if not is_number(syscmdargs[-1]) and syscmdargs[-1]!=templatecmds[syscmd][-1]: #last one is unit, not number
-                    print(f"Mismatch in units between commands {syscmd} for {bsys} systematic.")
+                    print(f"Mismatch in units between commands {syscmd} for {beamsys} systematic.")
                     print(f"Template file: {templatecmds[syscmd][-1]}")
                     print(f"Systematic variation: {syscmdargs[-1]}")
                     sys.exit()                
@@ -151,7 +169,7 @@ with open(yamlfile, 'r') as file:
                     unit=cmd[-1]
                 sysv=[float(x)+args.sigma*float(y) for (x,y) in zip(nomv, shiftv)]
                 sysv=" ".join(str(x) for x in sysv)
-                sigmacmd+=f"-x {cmd[0]} {sysv} {unit} "
+                sigmacmd+=f"-x {syscmd} {sysv} {unit} "
         if args.systematic is None or beamsys in args.systematic:
             jobname=beamsys
             if "command" in bsconf: # if no command scales with sigma (like baffle scraping), then skip in jobname

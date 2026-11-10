@@ -166,49 +166,50 @@ Dk2nu output files generally contain two ntuples -- a metadata ntuple and the ne
     - <a name="decaycodes"></a>Decay codes
 
         | Code     | Process  |
-    	| -------- | -------- |
-    	| 0        | Unknown  |
-		| 1        | $`K^0_L \rightarrow \nu_e + \pi^- + e^+`$           |
-		| 2        | $`K^0_L \rightarrow \bar{\nu}_e + \pi^+ + e^-`$     |
-		| 3        | $`K^0_L \rightarrow \nu_\mu + \pi^- + \mu^+`$       |
-		| 4        | $`K^0_L \rightarrow \bar{\nu}_\mu + \pi^+ + \mu^-`$ |
-		| 5        | $`K^+   \rightarrow \nu_\mu + \mu^+`$               |
-		| 6        | $`K^+   \rightarrow \nu_e + \pi^0 + e^+`$           |
-		| 7        | $`K^+   \rightarrow \nu_\mu + \pi^0 + \mu^+`$       |
-		| 8        | $`K^-   \rightarrow \bar{\nu}_\mu + \mu^-`$         |
-		| 9        | $`K^-   \rightarrow \bar{\nu}_e + \pi^0 + e^-`$     |
-		| 10       | $`K^-   \rightarrow \bar{\nu}_\mu + \pi^0 + \mu^-`$ |
-		| 11       | $`\mu^+ \rightarrow \bar{\nu}_\mu + \nu_e + e^+`$   |
-		| 12       | $`\mu^- \rightarrow \nu_\mu + \bar{\nu}_e + e^-`$   |
-		| 13       | $`\pi^+ \rightarrow \nu_\mu + \mu^+`$               |
-		| 14       | $`\pi^- \rightarrow \bar{\nu}_\mu + \mu^-`$         |
-		| 15       | $`\mu^- + (A,Z) \rightarrow \nu`$                   |
+        | -------- | -------- |
+        | 0        | Unknown  |
+        | 1        | $`K^0_L \rightarrow \nu_e + \pi^- + e^+`$           |
+        | 2        | $`K^0_L \rightarrow \bar{\nu}_e + \pi^+ + e^-`$     |
+        | 3        | $`K^0_L \rightarrow \nu_\mu + \pi^- + \mu^+`$       |
+        | 4        | $`K^0_L \rightarrow \bar{\nu}_\mu + \pi^+ + \mu^-`$ |
+        | 5        | $`K^+   \rightarrow \nu_\mu + \mu^+`$               |
+        | 6        | $`K^+   \rightarrow \nu_e + \pi^0 + e^+`$           |
+        | 7        | $`K^+   \rightarrow \nu_\mu + \pi^0 + \mu^+`$       |
+        | 8        | $`K^-   \rightarrow \bar{\nu}_\mu + \mu^-`$         |
+        | 9        | $`K^-   \rightarrow \bar{\nu}_e + \pi^0 + e^-`$     |
+        | 10       | $`K^-   \rightarrow \bar{\nu}_\mu + \pi^0 + \mu^-`$ |
+        | 11       | $`\mu^+ \rightarrow \bar{\nu}_\mu + \nu_e + e^+`$   |
+        | 12       | $`\mu^- \rightarrow \nu_\mu + \bar{\nu}_e + e^-`$   |
+        | 13       | $`\pi^+ \rightarrow \nu_\mu + \mu^+`$               |
+        | 14       | $`\pi^- \rightarrow \bar{\nu}_\mu + \mu^-`$         |
+        | 15       | $`\mu^- + (A,Z) \rightarrow \nu`$                   |
 
 ## Tracking planes
 
-Tracking planes can be added at PreTarget, past Horn A/B/C, upstream of Decay pipe, and at HADeS.
-If any of the tracking planes are enabled an ntuple with the following structure is added to the output file:
+If any of the tracking planes/volumes were created the tree with the following structure is added to the output file:
 
 | Variable | Description |
 | -------- | ----------- |
-| run                                         | Run (job) number, which is the same as the seed number; this is the same as the job number in the dk2nu tree.
-| potnum                                      | the unique ID number of the simulated proton from the beam, same as in the dk2nu tree.
-| trackID                                     | geant4 track id of the particle passing through
-| nP                                          | order in which the particle in question was added to the ntuple
-| pdgCode                                     | pdg ID of the particle in question
-| ImpWeight                                   | importance weight of event (all distributions must be weighted with this value)
-| positionX, positionY, positionZ             | position where particle entered tracking plane, in centimeters. MCZero is origin and z axis runs along beamline
-| momentumdirX, momentumdirY, momentumdirZ    | direction of particle's momentum when it entered the tracking plane
-| mass                                        | mass of particle in MeV
-| energy                                      | energy of particle in GeV
-| momentumX, momentumY, momentumZ             | momentum in GeV
-| PXPZ                                        | x momentum / z momentum
-| PYPZ                                        | y momentum / z momentum
-| PProductionX, PProductionY, PProductionZ    | parent production location in cm.
-| PmomentumdirX, PmomentumdirY, PmomentumdirZ | parent momentum direction at production
-| CProcessIDNum                               | ID number of creation process, defined in LBNEAnalysis.cc (see below)
-| CProcessName                                | Creation process name. Only available for PreTarget tracking plane. 
-| IsIncidentBeamProton                        | True if incident beam proton. Only available for PreTarget tracking plane.
+| runID                   | run (job) number, which is the same as the seed number; this is the same as the job number in the dk2nu tree.
+| eventID                 | the unique ID number of the simulated proton from the beam, same as in the dk2nu tree.
+| trackID                 | geant4 track id of the particle passing through
+| x, y, z                 | position where particle entered tracking plane, in centimeters. MCZero is origin and z axis runs along beamline
+| px, py, pz              | momentum in GeV
+| dx, dy, dz              | direction of particle's momentum when it entered the tracking plane
+| pxpz                    | x momentum / z momentum
+| pypz                    | y momentum / z momentum
+| E                       | energy of particle in GeV
+| mass                    | mass of particle in MeV
+| prodX, prodY, prodZ     | production location in cm.
+| prodPX, prodPY, prodPZ  | production location in cm.
+| prodDX, prodDY, prodDZ  | momentum direction at production
+| pdg                     | pdg ID of the particle in question
+| impWeight               | importance weight of event (all distributions must be weighted with this value)
+| edep                    | energy deposited in the tracking volume 
+| dL                      | path length within tracking volume
+| dedx                    | edep/dL
+| processID               | ID number of creation process, defined in LBNEAnalysis.cc (see below)
+| processName             | Creation process name. Only available for PreTarget tracking plane. 
 
 
 The parent particle name & the creation process for the daughter particle are retained as a string ("parent"+"CreationProcessName") in G4LBNF via track->GetCreatorProcess()->GetProcessName(). 

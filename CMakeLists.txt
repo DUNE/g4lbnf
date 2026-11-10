@@ -8,12 +8,13 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 set(CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -g -O3 -std=c++17 -DNDEBUG -fno-omit-frame-pointer" )
 
 #----------------------------------------------------------------------------
-# Setup geant4 and root
+# Setup geant4, root and boost
 #
 find_package(Geant4 REQUIRED)
 include(${Geant4_USE_FILE})
 find_package(ROOT REQUIRED)
 include(${ROOT_USE_FILE})
+find_package(Boost CONFIG REQUIRED COMPONENTS program_options)
 
 #----------------------------------------------------------------------------
 # Locate sources and headers for this project
@@ -36,11 +37,11 @@ find_library(DK2NU_LIB
 
 #----------------------------------------------------------------------------
 # g4lbnfCint
-root_generate_dictionary(g4lbnfCint ${PROJECT_SOURCE_DIR}/include/TrackPoint_t.hh ${PROJECT_SOURCE_DIR}/include/LBNEDataNtp_t.hh LINKDEF ${PROJECT_SOURCE_DIR}/Linkdef.h NOINSTALL)
+root_generate_dictionary(g4lbnfCint ${PROJECT_SOURCE_DIR}/include/LBNFTrackVolData.hh ${PROJECT_SOURCE_DIR}/include/LBNFMuMonData.hh LINKDEF ${PROJECT_SOURCE_DIR}/Linkdef.h NOINSTALL)
 add_library(g4lbnfDict SHARED g4lbnfCint.cxx
-            ${PROJECT_SOURCE_DIR}/src/TrackPoint_t.cc 
-	    ${PROJECT_SOURCE_DIR}/src/LBNEDataNtp_t.cc
-	  )
+            ${PROJECT_SOURCE_DIR}/src/LBNFTrackVolData.cc
+            ${PROJECT_SOURCE_DIR}/src/LBNFMuMonData.cc 
+  	   )
 add_custom_command(TARGET g4lbnfDict POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE_DIR:g4lbnfDict>/libg4lbnfCint_rdict.pcm" "$<TARGET_FILE_DIR:g4lbnf>/")
 
@@ -60,7 +61,7 @@ add_library(myVersion SHARED ${PROJECT_SOURCE_DIR}/VersionAndContext.cc )
 #
 link_directories($ENV{CLHEP_LIB_DIR} ${CMAKE_BINARY_DIR})
 add_executable(g4lbnf g4lbnf.cc ${sources} ${headers} ${hheaders} g4lbnfCint.cxx)
-target_link_libraries(g4lbnf myVersion ${Geant4_LIBRARIES} ${DK2NU_LIB} ${ROOT_LIBRARIES})
+target_link_libraries(g4lbnf myVersion ${Geant4_LIBRARIES} ${DK2NU_LIB} ${ROOT_LIBRARIES} ${Boost_LIBRARIES})
 
 #----------------------------------------------------------------------------
 # build tools

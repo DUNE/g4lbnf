@@ -52,7 +52,7 @@ from datetime import datetime
 examples='''Examples:
 %(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10
 %(prog)s -m macros/OfficialEngDesignSept2021.mac -f 1 -l 10 -M antineutrino
-%(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNE/generator/beamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
+%(prog)s -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNF/parameters/setDouble Config BeamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
 '''
 parser = argparse.ArgumentParser(description='Script to submit g4lbnf jobs.',epilog=examples,formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("-d","--debug", action="store_true",
@@ -217,11 +217,11 @@ file_prefix = "g4lbne_"+version+"_"+args.physics_list+"_"+job_name+"_"+args.mode
 file_prefix = os.path.join("$LOCAL_OUTPUT_DIR",file_prefix)
 update_lines=args.replace
 update_lines.extend([
-                     ["/LBNE/output/OutputDk2NuFileName",file_prefix],
-                     ["/LBNE/run/NEvents",str(args.n_events)]
+                     ["/LBNF/output/OutputRootFileName",file_prefix],
+                     ["/run/beamOn",str(args.n_events)]
                     ])
 if (args.alcoves or args.aggregate_alcoves):
-    update_lines.extend([["/LBNE/output/CreateAlcoveTrackingOutput","True"]])
+    update_lines.extend([["/LBNF/output/CreateAlcoveTrackingOutput","True"]])
 
 lines_to_replace=len(update_lines)
 override=[el[0] for el in update_lines]
@@ -235,17 +235,19 @@ with open(job_macro_input,'r') as macro_in:
                 continue
             elif any(el[0] in l for el in update_lines):
                 for r in args.replace:
-                    if r[0] == l.split()[0]:
+                    conds = [r[0] == l.split()[0] and "/LBNF/parameters" not in r[0],
+                             "/LBNF/parameters" in r[0] and r[:3] == l.split()[:3]]
+                    if any(conds):
                         if args.debug: print("\t"+" ".join(r))
                         found_lines+=1
                         outl=" ".join(r)+"\n"
-            if "/LBNE/det/seHornCurrent" in outl:
+            if "/LBNF/parameters/setDouble Config HornCurrent" in outl:
                 splitline = outl.split()
                 if args.mode=="neutrino":
-                    splitline[1]=str(abs(float(splitline[1])))
+                    splitline[3]=str(abs(float(splitline[3])))
                     outl=" ".join(splitline)+"\n"
                 elif args.mode=="antineutrino":
-                    splitline[1]=str(-abs(float(splitline[1])))
+                    splitline[3]=str(-abs(float(splitline[3])))
                     outl=" ".join(splitline)+"\n"
             macro_out.write(outl)
 
@@ -437,7 +439,7 @@ with open(os.path.join(job_output_dir,"wrappers",job_tstamp,job_script),'w') as 
 jobsub_command = "jobsub_submit"
 if (OS=="SL7"):
     jobsub_command += " --singularity-image /cvmfs/singularity.opensciencegrid.org/fermilab/fnal-wn-sl7:latest"
-jobsub_command += " -N %i --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 5h --group=dune -L \"%s\" --tar_file_name=dropbox://%s file://%s"%(args.last_job-args.first_job+1,os.path.join(dir["log"],job_logfile), os.path.join(dir["stage"],job_tar_file), os.path.join(dir["wrapper"],job_script))
+jobsub_command += " -N %i --resource-provides=usage_model=OPPORTUNISTIC --expected-lifetime 12h --group=dune -L \"%s\" --tar_file_name=dropbox://%s file://%s"%(args.last_job-args.first_job+1,os.path.join(dir["log"],job_logfile), os.path.join(dir["stage"],job_tar_file), os.path.join(dir["wrapper"],job_script))
     
 ###################################################
 #

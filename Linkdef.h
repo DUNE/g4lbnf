@@ -3,11 +3,10 @@
 #pragma link off all classes;
 #pragma link off all functions;
 
+#pragma link C++ namespace     LBNFTrackVolData;
+#pragma link C++ namespace     LBNFMuMonData;
 
-#pragma link C++ namespace     TrkPoint;
-#pragma link C++ enum          TrkPoint::ETrkPoint;
-
-#pragma link C++ class TrackPoint_t+;
-#pragma link C++ class LBNEDataNtp_t+;
+#pragma link C++ class LBNFTrackVolData+;
+#pragma link C++ class LBNFMuMonData+;
 
 #endif
