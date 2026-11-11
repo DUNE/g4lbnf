@@ -60,7 +60,7 @@ LBNEAnalysis::~LBNEAnalysis()
 
 std::vector<G4String> LBNEAnalysis::ParseDk2NuKeep(G4String dk2nukeep)
 {
-  std::vector<G4String> allowedTokens({"decay", "nuray", "ancestor", "ppvxyz","tgtexit","traj","flagbits","vint","vdbl", "ppfx", "all"});
+  std::vector<G4String> allowedTokens({"decay", "nuray", "ancestor", "ancnutime", "ppvxyz","tgtexit","traj","flagbits","vint","vdbl", "ppfx", "all"});
   std::vector<G4String> all({"decay", "nuray", "ancestor", "ppvxyz","tgtexit","traj","flagbits","vint","vdbl"}); //allowedTokens-ppfx-all
   G4Tokenizer next(dk2nukeep);
   std::vector<G4String> tokens;
@@ -834,6 +834,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
 	tgt0.tptype = tgt0.tgen = dummy_int; 
 	fDk2Nu->tgtexit = tgt0;
       }
+      bsim::Ancestor lastanc=fDk2Nu->ancestor.back();
       // ancestor not selected to keep
       if (std::find(fDk2NuKeep.begin(),fDk2NuKeep.end(),"ancestor")==fDk2NuKeep.end()) {
 	fDk2Nu->ancestor.clear();
@@ -848,6 +849,9 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
 	anc0.proc = dummy_str;
 	anc0.ivol = dummy_str;
 	anc0.imat = dummy_str;
+	if (std::find(fDk2NuKeep.begin(), fDk2NuKeep.end(),"ancnutime")!=fDk2NuKeep.end()) {
+	  anc0.startt=lastanc.startt;
+	}
 	fDk2Nu->ancestor.push_back(anc0);
       }
       // traj not selected to keep
