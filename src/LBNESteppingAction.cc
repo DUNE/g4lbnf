@@ -67,7 +67,8 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
   LBNESteppingAction::SetMomentumInfoForParticle(theStep);
 
    //keep track of dE, dx for selected volumes (tracking planes, horn IC)
-   G4String volName=theStep->GetPreStepPoint()->GetTouchableHandle()->GetVolume()->GetLogicalVolume()->GetName();
+   //using physical volume names for dedx and tracking plane volume lists
+   G4String volName=theStep->GetPreStepPoint()->GetTouchableHandle()->GetVolume()->GetName();
    auto& dedxvols=pRunManager->GetVolsDEDX();
    if (dedxvols.find(volName) != dedxvols.end()) {
      G4double edep  = theStep->GetTotalEnergyDeposit();
