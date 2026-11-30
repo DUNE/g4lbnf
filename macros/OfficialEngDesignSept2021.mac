@@ -130,11 +130,10 @@
 
 # Control output in dk2nu tree
 # /LBNF/parameters/setString Config KeepDk2nu WHAT
-# where WHAT can be any combination of: decay, nuray, ancestor, ppvxyz, tgtexit, trajbits, vint, vdbl
+# where WHAT can be any combination of: decay, nuray, ancestor, ancnutime, ppvxyz, tgtexit, trajbits, vint, vdbl (ancnutime keeps only the neutrino time in ancestor branch and can't be combined with ancestor)
 # there are also couple of special keywords
 # /LBNF/parameters/setString Config KeepDk2Nu all # this is default and keeps everything
 # /LBNF/parameters/setString Config KeepDk2Nu ppfx # keeps decay and stripped down ancestor and tgtexit information
-
 
 /run/beamOn 5000
 
