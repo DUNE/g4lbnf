@@ -15,9 +15,9 @@ This method was chosen in order to minimize risk of downstream code looking for 
 The dummy values are filled right before calling the Root TTree->Fill() command in src/LBNEAnalysis.cc, so not to disrupt any calculations in the simulation.
 To list explicitly which parts to save use the following command:
 ```
-/LBNF/parameters/setString Config KeepDk2Nu decay nuray ancestor ppvxyz tgtexit trajbits vint vdbl
+/LBNF/parameters/setString Config KeepDk2Nu decay nuray ancestor ancnutime ppvxyz tgtexit trajbits vint vdbl
 ```
-Any combination can be provided, however decay is the minimum needed to produce the flux prediction. Running with just decay reduces the file size to about 20% or less.
+Any combination can be provided, except ancnutime and ancestor. Either one or the other can be chosen. Decay is the minimum needed to produce the flux prediction. Running with just decay reduces the file size to about 20% or less. When ancestor is not selected the ancestor vector is cleared, and only one element with dummy values is stored. If ancnutime is selected then instead of the dummy value, the single object in ancestor tree has neutrino time stored in ancestor.startt variable.
 There are also couple of special keywords: all and ppfx. Where all is default and keeps all the data.
 ppfx keeps as much as is needed to calculate flux and do ppfx reweighting.
 ```
