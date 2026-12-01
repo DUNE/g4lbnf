@@ -49,7 +49,7 @@ int main(int ac, char* av[])
     store(parse_command_line(ac,av,opt),vm);
     if (vm.count("help")) {
       cerr<<opt<<endl;
-      return 1;
+      return 0;
     }
     notify(vm);
     cfg.Init();

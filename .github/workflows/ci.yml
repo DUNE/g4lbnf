@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    name: Discover environments
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: set
+        run: echo "matrix=$(bash ci/list-envs.sh)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.env }}${{ matrix.optional && ' (optional)' || '' }}
+    needs: discover
+    runs-on: ubuntu-latest
+    # Optional envs may fail without failing the workflow.
+    continue-on-error: ${{ matrix.optional }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    env:
+      # Minimal CI image with everything baked in (no Geant4 data, <10 GB).
+      IMAGE: ghcr.io/zarko1/g4lbnf-env:${{ matrix.env }}
+    steps:
+      # The images are large; free space the runner doesn't need.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost \
+            /usr/local/.ghcup /usr/share/swift
+          sudo docker image prune --all --force
+          df -h /
+
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull CI image
+        run: |
+          docker pull "$IMAGE"
+          df -h /
+
+      - name: Build and run tests
+        run: |
+          docker run --rm \
+            -v "$PWD":/workspace -w /workspace \
+            "$IMAGE" \
+            bash ci/build.sh

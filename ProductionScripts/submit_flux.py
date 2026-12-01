@@ -39,7 +39,7 @@ def getOS(exefile):
         OS="AL9"
     else:
         print("Failed to extract OS info from %s."%exefile)
-        sys.exit()
+        sys.exit(1)
     return OS
 
 import argparse
@@ -151,7 +151,7 @@ if (args.ppfx):
         print("Mismatch in how g4lbnf and ppfx were compiled. Both should be compiled on SL7 or AL9.")
         print("g4lbnf: "+OS)
         print("ppfx: "+ppfxOS)
-        sys.exit()
+        sys.exit(1)
 
 print("Using g4lbne version %s"%version)
 print("Code compiled on %s. Will setup grid jobs accordingly."%OS)

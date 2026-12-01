@@ -1,0 +1,40 @@
+// Pick the environment on your machine with:  export DEVCONTAINER_ENV=<name of a dir in envs/>
+// then "Dev Containers: Rebuild Container". Falls back to the default below.
+{
+  "name": "g4lbnf dev (${localEnv:DEVCONTAINER_ENV:g4-10-4-3})",
+  "image": "ghcr.io/zarko1/g4lbnf-env:${localEnv:DEVCONTAINER_ENV:g4-10-4-3}",
+  "runArgs": ["--shm-size=2g"],
+  "updateRemoteUserUID": false,
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "containerEnv": {
+    "G4LBNE_DIR": "${containerWorkspaceFolder}"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ms-vscode.cpp-devtools"
+      ],
+      "settings": {
+        "cmake.useCMakePresets": "always",
+        "cmake.configureOnOpen": true,
+        "cmake.parallelJobs": 0,
+        "cmake.copyCompileCommands": "${workspaceFolder}/build/compile_commands.json",
+        "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+        "cmake.ctest.allowParallelJobs": true,
+        "cmake.ctest.parallelJobs": 2,
+        "cmake.options.advanced": {
+          "cpack": {
+            "projectStatusVisibility": "hidden",
+            "statusBarVisibility": "hidden"
+          },
+          "workflow": {
+            "projectStatusVisibility": "hidden",
+            "statusBarVisibility": "hidden"
+          }
+        }
+      }
+    }
+  }
+}

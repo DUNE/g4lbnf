@@ -150,17 +150,17 @@ with open(yamlfile, 'r') as file:
                     syscmdargs=cmd[3:]
                 if syscmd not in templatecmds:
                     print(f"Command {syscmd} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
-                    sys.exit()
+                    sys.exit(1)
                 if len(syscmdargs)!=len(templatecmds[syscmd]):
                     print(f"Mismatch in format between commands {syscmd} for {beamsys} systematic.")
                     print(f"Template file command: {templatecmds[syscmd]}")
                     print(f"Systematic variation: {syscmdargs}")
-                    sys.exit()
+                    sys.exit(1)
                 if not is_number(syscmdargs[-1]) and syscmdargs[-1]!=templatecmds[syscmd][-1]: #last one is unit, not number
                     print(f"Mismatch in units between commands {syscmd} for {beamsys} systematic.")
                     print(f"Template file: {templatecmds[syscmd][-1]}")
                     print(f"Systematic variation: {syscmdargs[-1]}")
-                    sys.exit()                
+                    sys.exit(1)                
                 nomv=[x for x in templatecmds[syscmd]]
                 shiftv=[float(x)-float(y) for (x,y) in zip(syscmdargs,nomv) if is_number(x)]
                 unit=""

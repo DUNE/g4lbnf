@@ -71,7 +71,7 @@ namespace osc {
 
   TF1* OscCalculator::GetTF1(int flavBefore, int flavAfter) {
     TF1 *theTF1 = new TF1(Form("OscCalculatorFunction_%d_%d_%p",flavBefore,flavAfter,(void*)this),
-                          this,&osc::OscCalculator::P_wrapper,0,120,2,"OscCalculator","P_wrapper");
+                          this,&osc::OscCalculator::P_wrapper,0,120,2);
     theTF1->SetParameters(flavBefore,flavAfter);
     theTF1->SetNpx(1000);
     return theTF1;

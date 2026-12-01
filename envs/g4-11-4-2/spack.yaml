@@ -1,0 +1,49 @@
+spack:
+  view:
+    default:
+      root: .spack-env/view
+      projections:
+        all: '{compiler.version}'
+  concretizer:
+    unify: true
+    reuse: true
+  config:
+    deprecated: true
+  packages:
+    python:
+      externals:
+      - spec: python@3.9.25+bz2+crypt+ctypes+dbm+lzma+pyexpat+pythoncmd+readline+sqlite3+ssl+tix+tkinter+uuid+zlib
+        prefix: /usr
+    all:
+      target: [x86_64_v2]
+
+  specs:
+  - group: compiler
+    specs:
+    - gcc@12.2.0
+    override:
+      concretizer:
+        unify: false
+
+  - group: stack
+    needs: [compiler]
+    specs:
+    - geant4@11.4.2+opengl
+    - root@6.40.04+x+xrootd ^python@3.9.25
+    - dk2nudata@01.12.00
+    - boost@1.90.0+program_options
+    - ifdhc@2.8.1
+    - doxygen@1.17.0
+    override:
+      packages:
+        gcc:
+          require: ['@12.2.0']
+        all:
+          providers:
+            c: [gcc@12.2.0]
+            cxx: [gcc@12.2.0]
+            fortran: [gcc@12.2.0]
+          variants: [cxxstd=17]
+          prefer:
+          - cflags="-g -O3 -DNDEBUG -fno-omit-frame-pointer"
+          - cxxflags="-g -O3 -DNDEBUG -fno-omit-frame-pointer"
