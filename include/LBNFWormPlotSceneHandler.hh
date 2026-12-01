@@ -47,7 +47,6 @@ public:
     void AddPrimitive(const G4Square&){}
     void AddPrimitive(const G4Polyhedron&){}
     void AddPrimitive(const G4Polymarker&){}
-    void AddPrimitive(const G4Scale&){}
     
     void AddSolid(const G4Box&){}
     void AddSolid(const G4Cons&){}

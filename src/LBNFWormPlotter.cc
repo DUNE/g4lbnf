@@ -6,7 +6,6 @@
 #include "G4EventManager.hh"
 
 #include "G4UnitsTable.hh"
-#include "G4VFigureFileMaker.hh"
 
 #include "G4GeometryManager.hh"
 #include "G4SDManager.hh"
