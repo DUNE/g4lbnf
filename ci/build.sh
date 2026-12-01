@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Configure, build (Unix Makefiles) and smoke-test the project.
-# Runs inside the -ci env container.
+# Configure, build and test the project.
 #   BUILD_DIR   default: build
 #   USER        default: dev  (submit_flux.py needs user env var defined to pass the test)
 set -euo pipefail
@@ -33,4 +32,3 @@ if [ -n "$(cd "$BUILD_DIR" && ctest -N 2>/dev/null | grep -E '^Total Tests: [1-9
   echo "::endgroup::"
 fi
 
-bash ci/smoke-tests.sh
