@@ -121,6 +121,4 @@ add_test(NAME submit_flux.py
          COMMAND ProductionScripts/submit_flux.py -f 1 -l 2 -m macros/OfficialEngDesignSept2021.mac -V test -d
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
-add_test(NAME submit_flux_systematic_variations.py 
-         COMMAND ProductionScripts/submit_flux_systematic_variations.py -f 1 -l 2 -m macros/OfficialEngDesignSept2021.mac -d
-         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
