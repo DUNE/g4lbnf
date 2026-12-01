@@ -1,0 +1,7 @@
+/LBNF/parameters/setString Config LogLevel WARN
+/LBNF/parameters/setDouble Config HornCurrent 300000 ampere
+
+/run/initialize
+
+/LBNF/output/OutputRootFileName test_1000
+/run/beamOn 1000

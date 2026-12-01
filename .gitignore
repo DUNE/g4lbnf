@@ -16,7 +16,7 @@ CMakeUserPresets.json
 bin/
 build/
 lib/
-tests/
+/tests
 
 #CMake generated files
 CMakeCache.txt

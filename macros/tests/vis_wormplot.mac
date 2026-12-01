@@ -1,0 +1,18 @@
+/LBNF/parameters/setString Config LogLevel WARN
+/LBNF/parameters/setDouble Config HornCurrent 300000 ampere
+
+/run/initialize
+
+/vis/wormPlot/xAxis 0.0 0.0 1.0
+/vis/wormPlot/yAxis 0.0 1.0 0.0
+/vis/wormPlot/xName "z(cm)"
+/vis/wormPlot/yName "y(cm)"
+/vis/wormPlot/xMin -60.0 cm
+/vis/wormPlot/xMax 250.0 cm
+/vis/wormPlot/yMin -30.0 cm
+/vis/wormPlot/yMax 30.0 cm
+/vis/wormPlot/createPlot target_and_hornA.png
+
+/LBNF/output/OutputRootFileName test_vis
+
+/run/beamOn 1

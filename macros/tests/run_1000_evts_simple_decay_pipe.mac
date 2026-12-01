@@ -1,0 +1,20 @@
+/LBNF/parameters/setString Config LogLevel WARN
+/LBNF/parameters/setDouble Config HornCurrent 300000 ampere
+/LBNF/geo/clearComponents
+#                      Component Type         Instance Name   Mother Volume 
+#                                                             (defaults to world)
+/LBNF/geo/addComponent TargetHall             TargetHall
+/LBNF/geo/addComponent Baffle                 Baffle           TargetHall                     
+/LBNF/geo/addComponent StandardEngHornA       HornA            TargetHall
+/LBNF/geo/addComponent CantileverTarget       Target           HornA
+/LBNF/geo/addComponent StandardEngHornB       HornB            TargetHall
+/LBNF/geo/addComponent StandardHornStriplines HornBStripline   HornB
+/LBNF/geo/addComponent StandardEngHornC       HornC            TargetHall
+/LBNF/geo/addComponent StandardHornStriplines HornCStripline   HornC
+/LBNF/geo/addComponent DecayPipeSimple        DecayPipe
+/LBNF/geo/addComponent AbsorberHall           AbsorberHall
+
+/run/initialize
+
+/LBNF/output/OutputRootFileName test_1000_simple_decay_pipe
+/run/beamOn 1000
