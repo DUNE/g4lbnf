@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 
 export BUILD_DIR=${BUILD_DIR:-build}
 export USER=${USER:-dev}
+export G4LBNE_DIR=`pwd`
 
 git config --global --add safe.directory "$PWD" 2>/dev/null || true
 
