@@ -3,14 +3,20 @@
 VersionAndContext.cc
 stage/
 g4lbnfCint.cxx
+.vscode 
+*.root
+*.png
+*.pdf
 
 #Production tarball
 PrismFluxProduction_exec.tar.gz
 
 #CMake build
+CMakeUserPresets.json
 bin/
 build/
 lib/
+tests/
 
 #CMake generated files
 CMakeCache.txt
