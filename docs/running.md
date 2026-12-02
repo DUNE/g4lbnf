@@ -8,7 +8,6 @@ and setup the environment.
 ```bash
 source /cvmfs/dune.opensciencegrid.org/dune-spack/spack-v0.23.0-fermi/BIWG/setup-env.sh 
 spacktivate g4lbnf-geant4-10-4-3-gcc-12-2-0-cxx17-prof-almalinux9-x86_64_v2
-export G4LBNE_DIR=`pwd`
 ```
 ## Macros
 The official macro is macros/OfficialEngDesignSept2021.mac. That macro shows how many of the parameters can be set. Most of it is set by default. Here is a minimal macro configuration that will still give you the same results:
@@ -35,8 +34,8 @@ To see all the available options run
 python ProductionScripts/submit_flux.py -h
 ```
 ```
-usage: submit_flux.py [-h] [-d] [-J JOB_NAME] [-o OUTPUT_DIR] [--overwrite-all] [--reuse-dk2nu] [-g G4LBNE_DIR] [-V SET_VERSION] [-p PHYSICS_LIST] -m MACRO [-M MODE]
-                      -f FIRST_JOB -l LAST_JOB [-n N_EVENTS] [-e EXTRAMUONS] [-x [REPLACE ...]] [-c] [-C] [-P] [-X PPFX_DIR]
+usage: submit_flux.py [-h] [-d] [-J JOB_NAME] [-o OUTPUT_DIR] [--overwrite-all] [--reuse-dk2nu] [-g G4LBNF_DIR] [-V SET_VERSION] [-p PHYSICS_LIST] -m MACRO [-M MODE] -f FIRST_JOB -l LAST_JOB
+                      [-n N_EVENTS] [-e EXTRAMUONS] [-x [REPLACE ...]] [-c] [-C] [-P] [-X PPFX_DIR]
 
 Script to submit g4lbnf jobs.
 
@@ -46,14 +45,14 @@ optional arguments:
   -J JOB_NAME, --job-name JOB_NAME
                         By default is set to macro name.
   -o OUTPUT_DIR, --output-dir OUTPUT_DIR
-                        Output directory (default /pnfs/dune/scratch/users/zarko/fluxfiles/g4lbne).
+                        Output directory (default /pnfs/dune/scratch/users/root/fluxfiles/g4lbne).
   --overwrite-all       Overwrite all existing files in output directory.
   --reuse-dk2nu         Reuse any dk2nu files if they exist in output directory. Any downstream products will still be overwritten.
 
 g4lbnf configuration:
 
-  -g G4LBNE_DIR, --g4lbne-dir G4LBNE_DIR
-                        Top g4lbne directory (default /exp/dune/app/users/zarko/work/github_repo/g4lbnf).
+  -g G4LBNF_DIR, --g4lbnf-dir G4LBNF_DIR
+                        Top g4lbne directory (default /workspaces/g4lbnf).
   -V SET_VERSION, --set-version SET_VERSION
                         Override the version tag (default is set to git describe). Has to be set if top dir is not git repository.
   -p PHYSICS_LIST, --physics-list PHYSICS_LIST
@@ -66,13 +65,12 @@ g4lbnf configuration:
   -n N_EVENTS, --n-events N_EVENTS
                         Number of events per job (POT) (default 100000)
   -e EXTRAMUONS, --extramuons EXTRAMUONS
-                        Number of additional muons to generate for every hadronic decay with a muon decay product. Default 0. If 2 is selected, then the number of
-                        muons is tripled for instance.
+                        Number of additional muons to generate for every hadronic decay with a muon decay product. Default 0. If 2 is selected, then the number of muons is tripled for instance.
   -x [REPLACE ...], --replace [REPLACE ...]
                         Replace a command in a macro with one given here. Note that if replacing horn current you need to make sure the mode is set consistently.
 
 Histogram configuration:
-  Optionally make histograms for mumon studies.
+  Optionally make histograms for muon studies.
 
   -c, --alcoves         Option for generating nu flux histos restricted to muon alcoves.
   -C, --aggregate-alcoves
@@ -83,7 +81,7 @@ ppfx configuration:
 
   -P, --ppfx            Run ppfx.
   -X PPFX_DIR, --ppfx-dir PPFX_DIR
-                        Top ppfx directory (default /exp/dune/app/users/zarko/work/github_repo/ppfx).
+                        Top ppfx directory (default /workspaces/ppfx).
 
 Examples:
 submit_flux.py -m OfficialEngDesignSept2021 -f 1 -l 10

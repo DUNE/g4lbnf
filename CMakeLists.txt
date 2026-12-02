@@ -50,9 +50,7 @@ add_custom_command(TARGET g4lbnfDict POST_BUILD
 #
 add_executable(generateVersionAndContext generateVersionAndContext.cc )
 add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/VersionAndContext.cc
-                   COMMAND ${CMAKE_COMMAND} -E env
-                   G4LBNE_DIR="${PROJECT_SOURCE_DIR}"
-                   $<TARGET_FILE_DIR:generateVersionAndContext>/generateVersionAndContext ${PROJECT_SOURCE_DIR}
+                   COMMAND $<TARGET_FILE:generateVersionAndContext> "${PROJECT_SOURCE_DIR}"
 		   DEPENDS generateVersionAndContext ${sources} ${headers} ${hheaders} )
 add_library(myVersion SHARED ${PROJECT_SOURCE_DIR}/VersionAndContext.cc )
 

@@ -24,7 +24,7 @@ cat > CMakeUserPresets.json <<EOF
     {
       "name": "spack",
       "displayName": "Spack GCC",
-      "generator": "Unix Makefiles",
+      "generator": "Ninja",
       "binaryDir": "\${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "$CC_PATH",

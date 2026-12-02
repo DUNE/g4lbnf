@@ -8,7 +8,6 @@ cd "$(dirname "$0")/.."
 
 export BUILD_DIR=${BUILD_DIR:-build}
 export USER=${USER:-dev}
-export G4LBNE_DIR=`pwd`
 
 git config --global --add safe.directory "$PWD" 2>/dev/null || true
 
@@ -19,7 +18,7 @@ make --version | sed -n '1p'
 echo "::endgroup::"
 
 echo "::group::Configure"
-cmake -S . -B "$BUILD_DIR" -G "Unix Makefiles" 
+cmake -S . -B "$BUILD_DIR" -G "Ninja" 
 echo "::endgroup::"
 
 echo "::group::Build"
