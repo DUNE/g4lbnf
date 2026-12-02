@@ -6,6 +6,8 @@ import os
 import sys
 import subprocess
 
+script_dir = os.path.dirname(os.path.realpath(__file__))
+
 def is_number(s):
     try:
         float(s)
@@ -28,7 +30,7 @@ parser.add_argument("-d","--debug", action="store_true",
                     help="Debug mode. Just print out the commands without submitting the job.")
 parser.add_argument("-L","--list-sys", action="store_true",
                     help="List all systematics contained in the yaml file.")
-parser.add_argument("-y","--yaml-file", default=os.environ.get("G4LBNE_DIR", ".")+"/ProductionScripts/systematic_variations.yaml",
+parser.add_argument("-y","--yaml-file", default=os.path.join(script_dir, "systematic_variations.yaml"),
                     help="Yaml file with systematics definitions (default %(default)s).")
 parser.add_argument("-S","--systematic", action="append",
                     help="Run jobs for specified systematic. Otherwise submits jobs for all systematics defined in the yaml file. Option can be given multiple times to run multiple systematics.")
@@ -64,7 +66,7 @@ parser_sf.add_argument("-C","--aggregate-alcoves", action="store_true",
 		       help="Aggregate the 6 histo files for alcoves into a single file. Implies -c.");
 
 args = parser.parse_args()
-basecmd="python "+os.environ.get("G4LBNE_DIR",".")+"/ProductionScripts/submit_flux.py "
+basecmd="python "+os.path.join(script_dir, "submit_flux.py")+" "
 #pass all submit_flux.py arguments
 for action in parser_sf._group_actions:
     if getattr(args,action.dest):

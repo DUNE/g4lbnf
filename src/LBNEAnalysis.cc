@@ -46,10 +46,10 @@ LBNEAnalysis::LBNEAnalysis() :
   G4String dk2nukeep=PR.Register<G4String>("Config","KeepDk2Nu","","all");
   fDk2NuKeep=ParseDk2NuKeep(dk2nukeep);
  
-  char *G4WORKDIRC = getenv("G4LBNE_DIR");
-  G4String fpath= G4WORKDIRC ? G4WORKDIRC : "";
-  fpath+="/locations/etc/LBNElocations.txt";
-  PR.Register<G4String>("Config","DetectorLocationsFile","",fpath);
+  std::filesystem::path locationsFile =
+    std::filesystem::path(VersionAndContext::Instance()->GetG4lbnfDir()) /
+    "locations/etc/LBNElocations.txt";
+  PR.Register<G4String>("Config","DetectorLocationsFile","",locationsFile.string());
 }
                       
 //------------------------------------------------------------------------------------
@@ -212,8 +212,7 @@ void LBNEAnalysis::FillDkMeta() {
     if (!std::filesystem::is_regular_file(locFile)) {
       LOG_ERROR<<"Can't open detector locations file: "<<locFile;
       G4Exception("LBNEAnalysis::fillDkMeta", "InvalidSetup", 
-		  FatalErrorInArgument, "Invalid Detector Locations file name "
-		  "(not found or corrupted) or G4LBNE_DIR not set");
+		  FatalErrorInArgument, "Invalid Detector Locations file; check Config/DetectorLocationsFile.");
     }
     bsim::readWeightLocations(locFile, fDkMeta);
   }

@@ -149,7 +149,6 @@ fi
 echo "========== [PROCESSING] Setting up environment.... =========="
 source /cvmfs/dune.opensciencegrid.org/dune-spack/spack-v0.23.0-fermi/BIWG/setup-env.sh
 spack env activate g4lbnf-geant4-10-4-3-gcc-12-2-0-cxx17-prof-almalinux9-x86_64_v2
-export G4LBNE_DIR=${WORK_DIR}
 export G4LBNEWORKDIR=${WORK_DIR}
 
 ##################################################

@@ -31,7 +31,7 @@
 ###################################################
 def getOS(exefile):
     #return OS used to compile the exe (guessing based on compiler/spack usage)
-    elf=subprocess.run(['objcopy','--dump-section','.comment=/dev/stdout', exefile], cwd=args.g4lbne_dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    elf=subprocess.run(['objcopy','--dump-section','.comment=/dev/stdout', exefile], cwd=args.g4lbnf_dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     OS="Undefined"
     if ("GCC: (GNU) 6.4.0" in elf.stdout.decode()):
         OS="SL7"
@@ -67,8 +67,8 @@ parser.add_argument("--reuse-dk2nu",action="store_true",
                     help="Reuse any dk2nu files if they exist in output directory. Any downstream products will still be overwritten.")
 
 parser_g4lbnf=parser.add_argument_group("g4lbnf configuration","")
-parser_g4lbnf.add_argument("-g", "--g4lbne-dir",
-                           help="Top g4lbne directory (default %(default)s).", default=os.getcwd())
+parser_g4lbnf.add_argument("-g", "--g4lbnf-dir",
+                           help="Top g4lbne directory (default %(default)s).", default=os.getcwd())          
 parser_g4lbnf.add_argument("-V","--set-version",
                            help="Override the version tag (default is set to git describe). Has to be set if top dir is not git repository.")
 parser_g4lbnf.add_argument("-p", "--physics-list",
@@ -119,7 +119,7 @@ if args.first_job>args.last_job:
     sys.exit(1)
 
 version="unknown"
-res=subprocess.run(['git','describe'], cwd=args.g4lbne_dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+res=subprocess.run(['git','describe'], cwd=args.g4lbnf_dir, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 if args.set_version:
     version=args.set_version
 elif res.returncode==0:
@@ -144,7 +144,7 @@ job_logfile=job_name+"_\$PROCESS.log"
 job_output_dir=os.path.join(args.output_dir,version,args.physics_list,job_name,args.mode)
 
 #Check how g4lbnf (and ppfx if used) were compiled
-OS=getOS(os.path.join(args.g4lbne_dir,"bin","g4lbnf"))
+OS=getOS(os.path.join(args.g4lbnf_dir,"bin","g4lbnf"))
 if (args.ppfx):
     ppfxOS=getOS(os.path.join(args.ppfx_dir,"bin","doReweight_dk2nu"))
     if (ppfxOS != OS):
@@ -175,7 +175,7 @@ dir={"flux":    os.path.join(job_output_dir,"flux"),
      "log":     os.path.join(job_output_dir,"logfiles",job_tstamp),
      "wrapper": os.path.join(job_output_dir,"wrappers",job_tstamp),
      "ppfx":    os.path.join(job_output_dir,"ppfx"),
-     "stage":   os.path.join(args.g4lbne_dir,"stage")
+     "stage":   os.path.join(args.g4lbnf_dir,"stage")
      }
 
 for outdir in dir.values():
@@ -277,7 +277,7 @@ ppfx_list=["setup.sh",
 
 with tarfile.open(os.path.join(dir["stage"],job_tar_file), mode='w') as outtar:
     for f in g4lbnf_list:
-        outtar.add(os.path.join(args.g4lbne_dir,f),arcname=f)
+        outtar.add(os.path.join(args.g4lbnf_dir,f),arcname=f)
     for f in stage_list:
         outtar.add(os.path.join(dir["stage"],f),arcname=f)
     if args.ppfx:
@@ -303,7 +303,6 @@ export WORKDIR=${INPUT_TAR_DIR_LOCAL:-./}
 echo "Run number: " $RUN_NUMBER
 echo "Output directory: " $LOCAL_OUTPUT_DIR
 
-export G4LBNE_DIR=${WORKDIR}
 export G4LBNEWORKDIR=${WORKDIR}
 export LD_LIBRARY_PATH=${LD_LIBRARY_PATH}:${WORKDIR}/lib
 if [ "%(OS)s" == "AL9" ]; then
@@ -330,6 +329,7 @@ LOCAL_MACRO_FILE=%(macro_template)s
 PADDED_RUN_NUMBER=$(printf "%%05d" ${RUN_NUMBER})
 LOCAL_MACRO_FILE=${LOCAL_MACRO_FILE//_template./_${PADDED_RUN_NUMBER}.}
 cp %(macro_template)s ${LOCAL_OUTPUT_DIR}/${LOCAL_MACRO_FILE}
+sed -i "1i /LBNF/parameters/setString Config DetectorLocationsFile ${WORKDIR}/locations/etc/LBNElocations.txt" ${LOCAL_OUTPUT_DIR}/${LOCAL_MACRO_FILE}
 
 sed -i "s/setRunID.*/setRunID ${RUN_NUMBER}/g" ${LOCAL_OUTPUT_DIR}/${LOCAL_MACRO_FILE}
 sed -i "s/setRndmSeed.*/setRndmSeed ${RUN_NUMBER}/g" ${LOCAL_OUTPUT_DIR}/${LOCAL_MACRO_FILE}

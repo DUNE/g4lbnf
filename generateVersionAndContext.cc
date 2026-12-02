@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <fstream>
 #include <ctime>
+#include <filesystem>
 
 int main(int argc, char *argv[])
 {
@@ -15,19 +16,12 @@ int main(int argc, char *argv[])
 
   FILE *fp;
   char gitRes[1035];
-  std::string cMakeDirectoryStr(argv[1]);
-  char *g4lbneDirChr = getenv("G4LBNE_DIR");
-  if (g4lbneDirChr == 0) {
-    std::cerr <<  " Environment variable G4LBNE_DIR not set.... " << std::endl;
+  std::filesystem::path sourceDirectory = std::filesystem::absolute(argv[1]);
+  if (chdir(sourceDirectory.c_str()) != 0) {
+    perror("Failed to change to the CMake source directory");
     return 1;
   }
-//  std::string g4lbneDirStr(g4lbneDirChr);
-  chdir(g4lbneDirChr);
-  std::string g4lbneDirStr(g4lbneDirChr);
-  if (cMakeDirectoryStr != g4lbneDirStr) {
-    std::cerr << " Possible confusion on where the source was installed, CMake src  " << 
-      cMakeDirectoryStr << " env. var. from setup " << g4lbneDirStr << std::endl;
-  }
+  std::string g4lbnfDirStr = sourceDirectory.string();
   /* Open the command for reading. */
   fp = popen("git describe --all", "r");
   if (fp == 0) {
@@ -49,7 +43,7 @@ int main(int argc, char *argv[])
   fOutCC << "#include \"VersionAndContext.hh\" " << std::endl << std::endl;
   fOutCC <<  "VersionAndContext::VersionAndContext():" << std::endl;
   fOutCC <<  "  gitDescription(\""<< gitResStr << "\")," << std::endl;
-  fOutCC <<  "  g4lbnfDir(\""<< g4lbneDirStr << "\")," << std::endl;
+  fOutCC <<  "  g4lbnfDir(\""<< g4lbnfDirStr << "\")," << std::endl;
   time_t t = time(0);   // get time now
   struct tm * now = localtime( & t );
   char       bufTime[80];

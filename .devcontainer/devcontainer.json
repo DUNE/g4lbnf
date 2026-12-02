@@ -6,9 +6,6 @@
   "runArgs": ["--shm-size=2g"],
   "updateRemoteUserUID": false,
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "containerEnv": {
-    "G4LBNE_DIR": "${containerWorkspaceFolder}"
-  },
   "customizations": {
     "vscode": {
       "extensions": [
