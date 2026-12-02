@@ -24,9 +24,8 @@
 
 3.  Build the simulation
     ```bash
-    cmake -B build
-    cd build
-    make
+    cmake -B build -G Ninja
+    cmake --build build
     ```
 
    This will create bin and lib subdirectories in your g4lbnf directory. The g4lbnf executable will be placed in bin directory along with other useful utilities.

@@ -31,6 +31,3 @@ All of the parameters are sorted into FOLDERs. For geoemtry components FOLDER is
 /LBNF/parameters/setDouble Config OutputGDMLFile FILENAME.gdml
 ```
 
-- [Primary Generator](configuration/primary-generator.md)
-- [Geometry](configuration/geometry.md)
-- [Output](configuration/output.md)

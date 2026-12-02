@@ -8,9 +8,8 @@ To install follow the instructions for g4lbnf setup. After compiling g4lbnf, the
 
 If setting up independently from g4lbnf, the code links against root, boost and dk2nu. These need to be setup first. Then to build the code as usual:
 ```bash
-cmake -B build
-cd build
-make
+cmake -B build -G Ninja
+cmake --build build
 ```
 
 ## Running
