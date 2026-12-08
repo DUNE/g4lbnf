@@ -1,0 +1,60 @@
+[project]
+site_name = "g4lbnf Manual"
+site_url = "https://dune.github.io/g4lbnf/"
+repo_url = "https://github.com/DUNE/g4lbnf"
+repo_name = "DUNE/g4lbnf"
+extra_javascript = [
+  "javascripts/mathjax.js",
+  "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+  "https://cdn.jsdelivr.net/npm/x_ite@16.8.1/dist/x_ite.min.js",
+]
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+    "index.md",
+    "installation.md",
+    "running.md",
+    "output-format.md",
+    "analysis.md",
+    { "Configuration" = [
+      "configuration/configuration.md",
+      { "Primary Generator" = "configuration/primary-generator.md" },
+      { "Geometry" = "configuration/geometry.md" },
+      { "Output" = "configuration/output.md" },
+      ] },
+    { "Utils" = [
+       "utils/beamHist.md",
+       "utils/visualization.md",
+    ] },
+]
+
+[project.theme]
+logo = "images/g4lbnf-logo.svg"
+favicon = "images/g4lbnf-logo.svg"
+features = [
+  "navigation.footer", 
+  "navigation.indexes",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+pymdownx.arithmatex.generic = true
+
+[project.markdown_extensions.admonition]
+
+[project.markdown_extensions.pymdownx.quotes]
+callouts = true

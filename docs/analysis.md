@@ -6,4 +6,4 @@ Various neutrino histograms at DUNE Near and Far Detectors are alwasy made, whil
 
 The content of any histogram within the histogram files should be self explanatory given the name of the histogram and axis titles. Note that these premade histograms do not average flux over detector volume, they provide flux at the exact location.
 
-Alternatively, to produce neutrino fluxes at any given location and/or smeared over a detector volume, or broken down by parentage one can use [beamHist](utils/beamHist.md) tool. 
+Alternatively, to produce neutrino fluxes at any given location and/or smeared over a detector volume, or broken down by parentage one can use [beamHist](utils/beamHist.md) tool.
