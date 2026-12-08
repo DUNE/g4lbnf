@@ -2,6 +2,7 @@
 \#*\#
 VersionAndContext.cc
 stage/
+site/
 g4lbnfCint.cxx
 .vscode 
 *.root

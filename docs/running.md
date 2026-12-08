@@ -1,39 +1,51 @@
 # Running
 
 If setting for the first time follow [installation instructions](installation.md). Otherwise go to your g4lbnf directory:
+
 ```bash
 cd PATH_TO_YOUR_G4LBNF_WORKDIR
 ```
+
 and setup the environment.
+
 ```bash
 source /cvmfs/dune.opensciencegrid.org/dune-spack/spack-v0.23.0-fermi/BIWG/setup-env.sh 
 spacktivate g4lbnf-geant4-10-4-3-gcc-12-2-0-cxx17-prof-almalinux9-x86_64_v2
 ```
+
 ## Macros
+
 The official macro is macros/OfficialEngDesignSept2021.mac. That macro shows how many of the parameters can be set. Most of it is set by default. Here is a minimal macro configuration that will still give you the same results:
-```
+
+```text
 /LBNF/parameters/setDouble Config HornCurrent 300000 ampere
 /run/initialize
 /run/beamOn 1000
 ```
+
 The only 3 commands that are needed are setting horn current, initializing the geometry/setup, and providing number of POTs to simulate.
 
 ## Running interactively
+
 ```bash
 bin/g4lbnf macros/OfficialEngDesignSept2021.mac
 ```
 
-## Running on grid
-Use submit_flux.py script. Example of submitting 10 jobs (runs 1 through 10) using OfficialEngDesignSept2021 macro as template. 
+## Running on Grid
+
+Use submit_flux.py script. Example of submitting 10 jobs (runs 1 through 10) using OfficialEngDesignSept2021 macro as template.
+
 ```bash
 python ProductionScripts/submit_flux.py -m OfficialEngDesignSept2021 -f 1 -l 10
 ```
 
 To see all the available options run
+
 ```bash
 python ProductionScripts/submit_flux.py -h
 ```
-```
+
+```text
 usage: submit_flux.py [-h] [-d] [-J JOB_NAME] [-o OUTPUT_DIR] [--overwrite-all] [--reuse-dk2nu] [-g G4LBNF_DIR] [-V SET_VERSION] [-p PHYSICS_LIST] -m MACRO [-M MODE] -f FIRST_JOB -l LAST_JOB
                       [-n N_EVENTS] [-e EXTRAMUONS] [-x [REPLACE ...]] [-c] [-C] [-P] [-X PPFX_DIR]
 
@@ -89,12 +101,18 @@ submit_flux.py -m macros/OfficialEngDesignSept2021.mac -f 1 -l 10 -M antineutrin
 submit_flux.py -m OfficialEngDesignSept2021 -f 1 -l 10 -x /LBNF/parameters/setDouble Config BeamSigmaX 1 mm -J OfficialEngDesignSept2021_beam_width_1mm
 ```
 
+> [!TIP]
+> Take note of the output directory. This is where all the logs, macros, and output ntuples will be.
+
 ## Generating systematic variations
+
 Use [submit_flux_systematic_variations.py](/ProductionScripts/submit_flux_systematic_variations.py) script to generate and submit jobs for various systematic variations. The script uses a template macro that should be exactly the same as the as the macro used for central value MC, but it should include all the commands that will be used for systematic variations with their default values. Additionally the script uses a [yaml file](/ProductionScripts/systematic_variations.yaml) which specifies which commands need to be changed for a given systematic. 1 sigma value is calculated by comparing the value given in the yaml file and the value in the template macro.
+
 ```bash
 ProductionScripts/submit_flux_systematic_variations.py -h
 ```
-```
+
+```text
 usage: submit_flux_systematic_variations.py [-h] [-d] [-L] [-y YAML_FILE] [-S SYSTEMATIC] [-s SIGMA] [-o OUTPUT_DIR] [--overwrite-all] [--reuse-dk2nu]
                                             [-p PHYSICS_LIST] -m MACRO_FILE [-M MODE] -f FIRST_JOB -l LAST_JOB [-n N_EVENTS] [-e EXTRAMUONS] [-c] [-C]
 

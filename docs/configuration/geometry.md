@@ -1,12 +1,16 @@
 # Geometry
 
 ## Building geometry
+
 The full geometry is built by default. No special command is necessary. However it is possible to individually select all components. Adding these commands to the macro rebuilds the default setup. First clear what was constructed by default:
-```
+
+```text
 /LBNF/geo/clearComponents
 ```
+
 Then add back all of the components:
-```
+
+```text
 #                      Component Type         Instance Name   Mother Volume 
 #                                                             (defaults to world)
 /LBNF/geo/addComponent TargetHall             TargetHall
@@ -20,36 +24,48 @@ Then add back all of the components:
 /LBNF/geo/addComponent DecayPipe              DecayPipe
 /LBNF/geo/addComponent AbsorberHall           AbsorberHall
 ```
+
 One can omit any part or use a different model for a component type if there is alternative LBNFGeoCOMPONENTTYPE. Alternatively if one just wants to remove a component from existing setup it can be disabled. As an example this would disable Target and it wouldn't get built.
-```
+
+```text
 /LBNF/parameters/setBool Target Enabled false
 ```
+
 Note that HornA is a special case where disabling it would still create HornA mother volume so Target can still be placed in it. The horn itself will not be constructed.
 
 Currently available components are listed below.
 
 ### World volume
+
 Always built. By default it is 60x60x600m^3 box made out of rock material. Should be big enough to contain all other beamline components.
 
 ### TargetHall
+
 Air filled box that can contain baffle, target, horns. By default it is 22.2m long (actually 44.4m with center at origin, so 22.m is to the end of the box).
 
 ### Baffle
+
 Constructs simple 2.5m long baffle with inner bore radius of 13.5mm. It has outer cooling fins and upstream and downstream cross hairs on the bottom side.
 
 ### CantileverTarget
+
 Detailed description of 1.5m long cantilevered target.
 
 ### StandardEngHornA
+
 ### StandardEngHornB
+
 ### StandardEngHornC
 
 ### StandardHornStriplines
-Striplines can be included with Horn B and Horn C. StandardEngHornB and StandardEngHornC define in their construction define the boolean parameter IsDownstream (in InstanceNameStripline folder) that is used in construction to determine the orientation of the built stripline.
+
+Striplines can be included with Horn B and Horn C. StandardEngHornB and StandardEngHornC define in their construction boolean parameter IsDownstream (in InstanceNameStripline folder) that is used in construction to determine the orientation of the built stripline.
 
 ### DecayPipeSimple
+
 The simple description of the decay pipe as a tube of given length and radius. It assumes the pipe is made of steel with an air gap between the two steel walls and outer concrete shielding. The parameters are given with
-```
+
+```text
 /LBNF/parameters/setDouble DecayPipe Length 201.744 m
 /LBNF/parameters/setDouble DecayPipe Radius 2 m
 /LBNF/parameters/setDouble DecayPipe SteelWallThick 12.5 mm
@@ -58,38 +74,51 @@ The simple description of the decay pipe as a tube of given length and radius. I
 ```
 
 ### DecayPipe
+
 This is a more detailed description of the decay region. Same base parameters as for DecayPipeSimple are used. The more detailed geometry includes the upstream decay pipe window and the decay pipe snout. Elliptical profile of the tube can defined by specifying independently X and Y semi-axis:
-```
+
+```text
 /LBNF/parameters/setDouble DecayPipe SemiAxisX 2 m
 /LBNF/parameters/setDouble DecayPipe SemiAxisY 2 m
 ```
+
 The decay pipe can also be broken in multiple segments:
-```
+
+```text
 /LBNF/parameters/setInt DecayPipe NSegments 3
 ```
+
 The individual segemnts can be staggered in either X or Y direction for systematic studies:
-```
+
+```text
 /LBNF/parameters/setDouble DecayPipe StaggerX 10 cm
 /LBNF/parameters/setDouble DecayPipe StaggerY 5 cm
 ```
 
 ### AbsorberHall
+
 Imports MARS gdml file with the description of the absorber and the muon alcoves. By default the muon shielding is rebuilt to reflect recent changes. The default setup now has 4 layers of blue blocks in front of 2nd muon monitor and 6 layers in front of 3rd monitor. This can be modified with following commands:  
-```
+
+```text
 /LBNF/parameters/setInt Absorber Alc1ShieldingLayers 4
 /LBNF/parameters/setInt Absorber Alc2ShieldingLayers 6
 ```
+
 Rebuilding of the muon shielding can be disabled with:
-```
+
+```text
 /LBNF/parameters/setBool Absorber RebuildMuMSShielding false
 ```
+
 The original shielding within the gdml file corresponds to approximately 6 layers in alcove 1 followed by 4 layers in alcove 2.
 Note that muon monitor positions are adjusted when shielding is rebuilt.
 
 ### Tracking planes
-A tracking plane can be added anywhere in the target hall similar to the other components. Once added an ntuple will be automatically created and data stored for that plane. The global coordinate should be given when adding the plane and attention should be paid to not overlap with any existing volumes, and that they are fully inside the mother volume. 
+
+A tracking plane can be added anywhere in the target hall similar to the other components. Once added an ntuple will be automatically created and data stored for that plane. The global coordinate should be given when adding the plane and attention should be paid to not overlap with any existing volumes, and that they are fully inside the mother volume.
 Few examples:
-```
+
+```text
 /LBNF/geo/addComponent TrackingVolume HornATrackingPlane TargetHall
 /LBNF/parameters/setDouble HornATrackingPlane GlobalZ 2.65 m
 
@@ -103,12 +132,14 @@ Few examples:
 /LBNF/parameters/setDouble DPEndTrackingPlane RotX -101 mrad
 /LBNF/parameters/setDouble DPEndTrackingPlane GlobalZ 224.5 m
 ```
+
 Once these are add HornATrackingPlane, HornBTrackingPlane, HornCTrackingPlane, DPEndTrackingPlane trees will be produced and saved within output root file.
 
 ## Changing geometry parameters
 
 In principle any of the parameters in the parameter registry can be altered. As an example this would change the dimensions of the target hall:
-```
+
+```text
 /LBNF/parameters/setDouble TargetHall Width 18.48 m
 /LBNF/parameters/setDouble TargetHall Height 49.98 m
 ```
@@ -116,10 +147,8 @@ In principle any of the parameters in the parameter registry can be altered. As 
 ## Misalignments
 
 Each component can be offset or rotated when simulating misalignments. Couple examples to misalign HornA and HornB (the name needs to be the same as instance name when adding component):
-```
+
+```text
 /LBNF/parameters/setDouble HornA OffsetX 0.5 mm # or OffsetY, OffsetZ
 /LBNF/parameters/setDouble HornB RotX 1 mrad    # or RotY or even RotZ
 ```
-
-
-

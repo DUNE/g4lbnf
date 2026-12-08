@@ -1,7 +1,7 @@
 spack:
   view:
     default:
-      root: .spack-env/view
+      root: /opt/view
       projections:
         all: '{compiler.version}'
   concretizer:
@@ -10,13 +10,13 @@ spack:
   config:
     deprecated: true
   packages:
-    python:
-      externals:
-      - spec: python@3.9.25+bz2+crypt+ctypes+dbm+lzma+pyexpat+pythoncmd+readline+sqlite3+ssl+tix+tkinter+uuid+zlib
-        prefix: /usr
     all:
       target: [x86_64_v2]
-
+    python:
+      externals:
+      - spec: python@3.9.25
+        prefix: /usr
+      buildable: false
   specs:
   - group: compiler
     specs:
@@ -47,3 +47,4 @@ spack:
           prefer:
           - cflags="-g -O3 -DNDEBUG -fno-omit-frame-pointer"
           - cxxflags="-g -O3 -DNDEBUG -fno-omit-frame-pointer"
+          

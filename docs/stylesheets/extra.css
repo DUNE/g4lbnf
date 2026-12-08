@@ -1,0 +1,245 @@
+:root {
+  /* =========================================
+     DUNE (Deep Underground Neutrino Experiment)
+     ========================================= */
+  --dune-blue-primary: #004C97;
+  --dune-blue-sky: #68ACD2;
+  --dune-gold-accent: #FDD79A;
+
+  /* =========================================
+     Fermilab Primary Palette
+     ========================================= */
+  --fnal-nal-blue-light: #41B6E6;
+  --fnal-nal-blue: #004C97;
+  --fnal-nal-blue-dark: #002855;
+
+  /* =========================================
+     Fermilab Secondary Palette
+     ========================================= */
+  --fnal-marlin-blue-light: #99D6EA;
+  --fnal-marlin-blue: #00B5E2;
+  --fnal-marlin-blue-dark: #0085AD;
+
+  --fnal-nal-green-light: #78BE20;
+  --fnal-nal-green: #4C8C2B;
+  --fnal-nal-green-dark: #36573B;
+
+  --fnal-red-light: #AF272F;
+  --fnal-red: #8A2A2B;
+  --fnal-red-dark: #643335;
+
+  --fnal-orange-light: #F68D2E;
+  --fnal-orange: #CB6015;
+  --fnal-orange-dark: #B94700;
+
+  --fnal-prairie-gold-light: #F5E1A4;
+  --fnal-prairie-gold: #FED141;
+  --fnal-prairie-gold-dark: #EAAA00;
+
+  /* Neutrals */
+  --fnal-gray-45: #A7A8AA;
+  --fnal-gray-75: #63666A;
+  --fnal-rich-black: #000000;
+}
+
+/* =========================================
+   Light Mode ("default")
+   ========================================= */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color:               var(--fnal-nal-blue);
+  --md-primary-fg-color--light:        var(--fnal-nal-blue-light);
+  --md-primary-fg-color--dark:         var(--fnal-nal-blue-dark);
+  --md-primary-bg-color:               #FFFFFF;
+  --md-primary-bg-color--light:        rgba(255, 255, 255, 0.7);
+
+  --md-accent-fg-color:                var(--fnal-marlin-blue-dark);
+  --md-accent-fg-color--transparent:   rgba(0, 133, 173, 0.1);
+  --md-accent-bg-color:                #FFFFFF;
+
+  --md-typeset-a-color:                var(--fnal-nal-blue);
+  --md-default-fg-color--light:        var(--fnal-gray-75);
+
+  /* Admonition Semantic Tokens (Light) */
+  --admon-note:    var(--fnal-nal-blue);
+  --admon-info:    var(--fnal-marlin-blue-dark);
+  --admon-tip:     var(--fnal-nal-green);
+  --admon-warn:    var(--fnal-prairie-gold-dark);
+  --admon-caution: var(--fnal-orange);
+  --admon-danger:  var(--fnal-red);
+}
+
+/* =========================================
+   Dark Mode ("slate")
+   ========================================= */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color:               var(--fnal-nal-blue-dark);
+  --md-primary-fg-color--light:        var(--dune-blue-sky);
+  --md-primary-fg-color--dark:         #001A38;
+  --md-primary-bg-color:               #FFFFFF;
+  --md-primary-bg-color--light:        rgba(255, 255, 255, 0.7);
+
+  --md-accent-fg-color:                var(--dune-gold-accent);
+  --md-accent-fg-color--transparent:   rgba(253, 215, 154, 0.12);
+  --md-accent-bg-color:                #001A38;
+
+  --md-typeset-a-color:                var(--dune-blue-sky);
+  --md-default-bg-color:               #0A1320;
+  --md-default-bg-color--light:        #101D30;
+  --md-default-fg-color--light:        var(--fnal-gray-45);
+
+  /* Admonition Semantic Tokens (Dark - brighter tones for dark backgrounds) */
+  --admon-note:    var(--fnal-nal-blue-light);
+  --admon-info:    var(--fnal-marlin-blue);
+  --admon-tip:     var(--fnal-nal-green-light);
+  --admon-warn:    var(--fnal-prairie-gold);
+  --admon-caution: var(--fnal-orange-light);
+  --admon-danger:  var(--fnal-red-light);
+}
+
+/* =========================================
+   Header & Navigation Bar (Transparent Modern Style)
+   ========================================= */
+[data-md-color-scheme="default"] .md-header__title,
+[data-md-color-scheme="default"] .md-header__button,
+[data-md-color-scheme="default"] .md-tabs__link {
+  color: var(--fnal-nal-blue-dark);
+}
+
+[data-md-color-scheme="default"] .md-tabs__link--active,
+[data-md-color-scheme="default"] .md-tabs__link:hover {
+  color: var(--fnal-nal-blue);
+}
+
+[data-md-color-scheme="slate"] .md-header__title,
+[data-md-color-scheme="slate"] .md-header__button,
+[data-md-color-scheme="slate"] .md-tabs__link {
+  color: #FFFFFF;
+}
+
+[data-md-color-scheme="slate"] .md-tabs__link--active,
+[data-md-color-scheme="slate"] .md-tabs__link:hover {
+  color: var(--dune-gold-accent);
+}
+
+/* =========================================
+   Admonition Color Mapping
+   ========================================= */
+/* Note & Abstract -> NAL Blue */
+.md-typeset .admonition.note,
+.md-typeset details.note,
+.md-typeset .admonition.abstract,
+.md-typeset details.abstract {
+  border-color: var(--admon-note);
+}
+.md-typeset .note > .admonition-title,
+.md-typeset .note > summary,
+.md-typeset .abstract > .admonition-title,
+.md-typeset .abstract > summary {
+  background-color: color-mix(in srgb, var(--admon-note) 14%, transparent);
+}
+.md-typeset .note > .admonition-title::before,
+.md-typeset .note > summary::before,
+.md-typeset .abstract > .admonition-title::before,
+.md-typeset .abstract > summary::before {
+  background-color: var(--admon-note);
+}
+
+/* Info & Quote -> Marlin Blue */
+.md-typeset .admonition.info,
+.md-typeset details.info,
+.md-typeset .admonition.quote,
+.md-typeset details.quote {
+  border-color: var(--admon-info);
+}
+.md-typeset .info > .admonition-title,
+.md-typeset .info > summary,
+.md-typeset .quote > .admonition-title,
+.md-typeset .quote > summary {
+  background-color: color-mix(in srgb, var(--admon-info) 14%, transparent);
+}
+.md-typeset .info > .admonition-title::before,
+.md-typeset .info > summary::before,
+.md-typeset .quote > .admonition-title::before,
+.md-typeset .quote > summary::before {
+  background-color: var(--admon-info);
+}
+
+/* Tip & Success -> NAL Green */
+.md-typeset .admonition.tip,
+.md-typeset details.tip,
+.md-typeset .admonition.success,
+.md-typeset details.success {
+  border-color: var(--admon-tip);
+}
+.md-typeset .tip > .admonition-title,
+.md-typeset .tip > summary,
+.md-typeset .success > .admonition-title,
+.md-typeset .success > summary {
+  background-color: color-mix(in srgb, var(--admon-tip) 14%, transparent);
+}
+.md-typeset .tip > .admonition-title::before,
+.md-typeset .tip > summary::before,
+.md-typeset .success > .admonition-title::before,
+.md-typeset .success > summary::before {
+  background-color: var(--admon-tip);
+}
+
+/* Question & Example -> Prairie Gold */
+.md-typeset .admonition.question,
+.md-typeset details.question,
+.md-typeset .admonition.example,
+.md-typeset details.example {
+  border-color: var(--admon-warn);
+}
+.md-typeset .question > .admonition-title,
+.md-typeset .question > summary,
+.md-typeset .example > .admonition-title,
+.md-typeset .example > summary {
+  background-color: color-mix(in srgb, var(--admon-warn) 16%, transparent);
+}
+.md-typeset .question > .admonition-title::before,
+.md-typeset .question > summary::before,
+.md-typeset .example > .admonition-title::before,
+.md-typeset .example > summary::before {
+  background-color: var(--admon-warn);
+}
+
+/* Warning -> Fermilab Orange */
+.md-typeset .admonition.warning,
+.md-typeset details.warning {
+  border-color: var(--admon-caution);
+}
+.md-typeset .warning > .admonition-title,
+.md-typeset .warning > summary {
+  background-color: color-mix(in srgb, var(--admon-caution) 14%, transparent);
+}
+.md-typeset .warning > .admonition-title::before,
+.md-typeset .warning > summary::before {
+  background-color: var(--admon-caution);
+}
+
+/* Danger, Failure & Bug -> Massey Ferguson Red */
+.md-typeset .admonition.danger,
+.md-typeset details.danger,
+.md-typeset .admonition.failure,
+.md-typeset details.failure,
+.md-typeset .admonition.bug,
+.md-typeset details.bug {
+  border-color: var(--admon-danger);
+}
+.md-typeset .danger > .admonition-title,
+.md-typeset .danger > summary,
+.md-typeset .failure > .admonition-title,
+.md-typeset .failure > summary,
+.md-typeset .bug > .admonition-title,
+.md-typeset .bug > summary {
+  background-color: color-mix(in srgb, var(--admon-danger) 14%, transparent);
+}
+.md-typeset .danger > .admonition-title::before,
+.md-typeset .danger > summary::before,
+.md-typeset .failure > .admonition-title::before,
+.md-typeset .failure > summary::before,
+.md-typeset .bug > .admonition-title::before,
+.md-typeset .bug > summary::before {
+  background-color: var(--admon-danger);
+}
