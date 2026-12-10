@@ -23,8 +23,6 @@ class LBNEPrimaryGeneratorAction;
 class LBNFTrackVolData;
 class LBNFMuMonData;
 
-const int HkMaxP = 100000000;
-
 class LBNEAnalysis
 {
 public:
@@ -57,9 +55,6 @@ private:
   void CalcLocationWeights(const bsim::DkMeta* dkmeta,
 			   bsim::Dk2Nu* dk2nu,
 			   bool useRealisticNearDetectorVolume); 
-  G4double GetDistanceInVolume(LBNETrajectory* wanted_traj,
-			       G4String wanted_vol); //For ppfx ...A. Bashyal
-  
    
   TFile* fOutRootFile;
   // dk2nu ntuple

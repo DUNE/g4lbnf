@@ -443,7 +443,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
     // fix the pprodp issue in the ancestory -Amit Bashyal 20211117
     // Test the magnitude, not pz: a backward-going track (pz < 0) otherwise fell through to pLast, which is zero
     // for a track killed in an inelastic interaction.
-    if(momatProd.mag2()==0){
+    if(np>1 && momatProd.mag2()==0){
       if(t->GetMomentum(np-2).mag2()>0) momatProd = t->GetMomentum(np-2);
       else momatProd = pLast;
     }// end fix
@@ -507,29 +507,26 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
 
   int nTraj=std::min(int(TmpHistory.size())-1,Nanc);
   for(int ii = 0; ii<nTraj;ii++){
-    LBNETrajectory* temp_traj = TmpHistory.at(ii+1); // skip neutrino at 0
+    LBNETrajectory* tmpTraj = TmpHistory.at(ii+1); // skip neutrino at 0
+    std::vector<std::string> DPIPList = PR.GetValue<std::vector<std::string> >("DecayPipe","DPIPList");
+    std::vector<std::string> DVOLList = PR.GetValue<std::vector<std::string> >("DecayPipe","DVOLList");
     
     double horn1IC = 0;
     double horn2IC = 0;
     double horn3IC = 0;
-    for (auto vol : Horn1ICList) horn1IC += GetDistanceInVolume(temp_traj,vol);
-    for (auto vol : Horn2ICList) horn2IC += GetDistanceInVolume(temp_traj,vol);
-    for (auto vol : Horn3ICList) horn3IC += GetDistanceInVolume(temp_traj,vol);
-    
-    std::vector<std::string> DPIPList = PR.GetValue<std::vector<std::string> >("DecayPipe","DPIPList");
-    std::vector<std::string> DVOLList = PR.GetValue<std::vector<std::string> >("DecayPipe","DVOLList");
-	
     double dpip = 0;
     double dvol = 0;
-    for (auto vol : DPIPList) dpip += GetDistanceInVolume(temp_traj,vol);
-    for (auto vol : DVOLList) dvol += GetDistanceInVolume(temp_traj,vol);
+    for (auto vol : Horn1ICList) horn1IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : Horn2ICList) horn2IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : Horn3ICList) horn3IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : DPIPList) dpip += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : DVOLList) dvol += tmpTraj->GetTrackInformation().GetPathLength(vol);
 
-    if (horn1IC != 0.) dist_IC1[ii]=horn1IC/fact_Al;
-    if (horn2IC != 0.) dist_IC2[ii]=horn2IC/fact_Al;
-    if (horn3IC != 0.) dist_IC3[ii]=horn3IC/fact_Al;
-    dist_DPIP[ii] = dpip/fact_steel316;
-    dist_DVOL[ii] = dvol/fact_helium;
-    
+    if (horn1IC != 0.) dist_IC1[ii]=horn1IC/CLHEP::cm/fact_Al;
+    if (horn2IC != 0.) dist_IC2[ii]=horn2IC/CLHEP::cm/fact_Al;
+    if (horn3IC != 0.) dist_IC3[ii]=horn3IC/CLHEP::cm/fact_Al;
+    dist_DPIP[ii] = dpip/CLHEP::cm/fact_steel316;
+    dist_DVOL[ii] = dvol/CLHEP::cm/fact_helium;    
   }// end for loop
 
   for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC1[ii]);
@@ -1052,66 +1049,6 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuMonData->parE[index][alcNo]=1;
     }
   }
-}
-
-//-------------------------------------------------------------------------------------------------
-//PPFx stuff again!!! A. Bashyal
-G4double LBNEAnalysis::GetDistanceInVolume(LBNETrajectory* wanted_traj, G4String wanted_vol){
-  double dist_vol = 0;
-  if(wanted_traj==0)return -1.;
-  
-  //	G4double fact_Al = (26.98/2.7);
-  //	G4double fact_steel316 = (52.73/8.0);
-  //	G4double fact_concrete = (33.63/2.03);
-  //	G4double fact_water = (18.01/1.0);
-  //	G4double fact_iron = (207.19/11.35);
-  //	G4double fact_helium = (4.003/0.000145);//This from G4numi
-  
-  G4ThreeVector ParticlePos;
-  G4int npoints = wanted_traj->GetPointEntries();
-  
-  G4ThreeVector tmp_ipos,tmp_fpos;
-  G4ThreeVector tmp_disp;
-  
-  G4double tmp_dist = 0.0;
-  G4bool enter_vol = false;
-  G4bool exit_vol  = false;
-  for(G4int ii=0; ii<npoints; ++ii){ 
-    ParticlePos = (wanted_traj->GetPoint(ii)->GetPosition()/CLHEP::m)*CLHEP::m;
-    G4String postvol = "";
-    G4String prevol  = wanted_traj->GetPreStepVolumeName(ii);
-    if(ii<npoints-1) postvol = wanted_traj->GetPreStepVolumeName(ii+1);
-
-    G4bool vol_in  = (!(prevol.contains(wanted_vol)) && (postvol.contains(wanted_vol)) ) || ( ii==0 && prevol.contains(wanted_vol));
-    G4bool vol_out = (prevol.contains(wanted_vol)) && (!postvol.contains(wanted_vol));
-    G4bool vol_through = (prevol.contains(wanted_vol))&&(postvol.contains(wanted_vol));
-    //Get rid of the vol through and instead create an array of volume of interests and create new ntuples.
-    // if(prevol.contains("Water"))vol_through = false; //We dont want water to be part of Inner Conductor.
-    // if(vol_in) std::cout<<"Particle entered at "<<prevol<<" and exited at "<<postvol<<std::endl;
-    //   if((vol_through)&&(prevol != "DecayPipeVolume_P")) std::cout<<"Particle through the volume "<<prevol<<" and "<<postvol<<std::endl;
-    if(vol_in){
-      enter_vol = true;
-      exit_vol  = false;
-      tmp_ipos = G4ThreeVector(ParticlePos[0]/CLHEP::cm,ParticlePos[1]/CLHEP::cm,ParticlePos[2]/CLHEP::cm);
-      tmp_dist = 0.0;
-    }
-    if(enter_vol &&vol_through&& !exit_vol){
-      tmp_fpos = G4ThreeVector(ParticlePos[0]/CLHEP::cm,ParticlePos[1]/CLHEP::cm,ParticlePos[2]/CLHEP::cm);
-      tmp_disp = tmp_fpos - tmp_ipos;
-      tmp_dist += tmp_disp.mag();
-      tmp_ipos = tmp_fpos;
-    }
-    if(enter_vol && vol_out){
-      tmp_fpos  = G4ThreeVector(ParticlePos[0]/CLHEP::cm,ParticlePos[1]/CLHEP::cm,ParticlePos[2]/CLHEP::cm);
-      tmp_disp  = tmp_fpos - tmp_ipos;
-      tmp_dist += tmp_disp.mag();
-      tmp_ipos  = tmp_fpos;
-      exit_vol  = true;
-      enter_vol = false;
-      dist_vol += tmp_dist;
-    }
-  }
-  return dist_vol;
 }
 
 void LBNEAnalysis::FillTrack(G4String trackVolName)

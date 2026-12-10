@@ -93,7 +93,7 @@ void LBNERunManager::InitializeGeometry() {
   PR.Register("HornC","ICList","",volsHornCIC);
   PR.Register("DecayPipe","DPIPList","",volsDecayPipeWalls);
   PR.Register("DecayPipe","DVOLList","",volsDecayPipeGas);
-  
+
   InsertVolsDEDX(volsHornAIC);
   InsertVolsDEDX(volsHornBIC);
   InsertVolsDEDX(volsHornCIC);
