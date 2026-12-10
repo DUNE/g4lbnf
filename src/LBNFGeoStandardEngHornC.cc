@@ -56,7 +56,6 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
   std::vector<G4double> fZCoordCDRevisedHornC;
   std::vector<G4double> fRInCoordCDRevisedHornC;
   std::vector<G4double> fRMaxHornC;
-  std::vector<std::string> fHorn3IC;
   G4double fWaterLayerThickInHorns=1*CLHEP::mm;
   bool fCheckVolumeOverLapWC=true;
   //G4double fThickICDRevisedHornC=4.0*CLHEP::mm;
@@ -315,7 +314,7 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
     for (size_t kPhi = 0; kPhi != nSegUpstrIO; kPhi++ ) {
       std::ostringstream aNStrStr; aNStrStr <<  header << "UpstrIOSect" << kPhi; 
       std::string aNStr(aNStrStr.str());
-      fHorn3IC.push_back(aNStr);      // Added 20220210 -Pierce Weatherly
+
       const double phi0 = kPhi*deltaPhiUpstrIO + 1.0e-5;
       const double phi1 = phi0 + deltaPhiUpstrIO - 2.0e-5;
       zTmps[0] = zStartUpstrIOC + radOuterUpstIO - radOuterUpstIO*std::sin(phi1);
@@ -398,8 +397,8 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
     fRInCoordCDRevisedHornC.resize(nSegUpstrIO+3);
     fRMaxHornC.resize(nSegUpstrIO+3);
 	
-    std::string aNStr(fInstanceName+"ICCurrEq");  // Add fHorn3IC? 20220210 -Pierce Weatherly
-    fHorn3IC.push_back(aNStr);    
+    std::string aNStr(fInstanceName+"ICCurrEq");
+
     G4Tubs* aVolICCurrEq = new G4Tubs(aNStr, radInnerICCurrEq, radOuterICCurrEq,
 				      lengthICCurrEqO2, 0.0, 360.0*CLHEP::degree);
     G4LogicalVolume* aVolICCurrEqL = new G4LogicalVolume(aVolICCurrEq, myAlumIC, aNStr);
@@ -438,8 +437,7 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
     const double zInnerLengthUpstrIO2 = zOuterLengthUpstrIO2 - thickTotalBy2;
 	
     for (size_t kPhi = 0; kPhi != nSegUpstrIO; kPhi++) {
-	    
-      std::ostringstream aNStrStr; aNStrStr << fInstanceName << "ICUpstrSect" << kPhi;  // Add fHorn3IC? 20220210 -Pierce Weatherly
+      std::ostringstream aNStrStr; aNStrStr << fInstanceName << "ICUpstrSect" << kPhi;
       std::string aNStrPhi(aNStrStr.str());
 	    
       const double phi0 = phiStartInnerUpstrIO + kPhi*dPhiUpstrIO + 1.0e-5;
@@ -930,7 +928,7 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
       else
 	aNStrStr<<"OCDownstrIOSect" << kPhi;
       std::string aNStr(aNStrStr.str());
-      fHorn3IC.push_back(aNStr);	//added 20220210 -Pierce Weatherly
+
       const double phi0 = phiStartInnerDownstrtIO + kPhi*deltaPhiDownstrIO + 1.0e-5;
       const double phi1 = phi0 + deltaPhiDownstrIO - 2.0e-5;
       zTmps[0] = zCenterDownstrtIO + radInnerDownstrtIO*std::sin(phi0);
@@ -1050,7 +1048,7 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
       rOCTmps[8] = 0.5*(rOCTmps[7] + rOCTmps[4]); rOCTmps[9] = rOCTmps[3] + thickOCNom;
       rOCTmps[10] = rOCTmps[2] + thickOCNom; rOCTmps[11] = rOCTmps[1] + thickOCNom;
       rOCTmps[12] = rOCTmps[0] + thickOCNom;
-      std::string aNStrOCDwnEndFl(fInstanceName+"OCDwnEndFl");	// Add fHorn3IC? 20220210 -Pierce Weatherly
+      std::string aNStrOCDwnEndFl(fInstanceName+"OCDwnEndFl");
       /*
 	std::ofstream fOutTmp("./RZOCDwnFl.txt");					
 	std::cerr << " Dump of Polycon for OC Flange " << std::endl; 
@@ -1394,11 +1392,6 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
   //  std::cerr << "  " << k << " " << fRInCoordCDRevisedHornC[k] << " " << fZCoordCDRevisedHornC[k] << std::endl;
   //}
 
-  
-  //Parameter needed in LBNEAnalysis.cc for ppfx
-  PR.Register(fInstanceName,"ICList","",fHorn3IC);
-  auto pRM=dynamic_cast<LBNERunManager*> (G4RunManager::GetRunManager());
-  pRM->InsertVolsDEDX(fHorn3IC);
 }
 
 void LBNFGeoStandardEngHornC::ConstructSDandField() {

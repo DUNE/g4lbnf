@@ -455,15 +455,9 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
     a.proc = t->GetProcessName();
     //a.ivol = t->GetVolName1rst();
     std::string volname = t->GetVolName1rst();
-    for(size_t j = 0;j != Horn1ICList.size();j++) {
-      if(volname==Horn1ICList.at(j)) volname="Horn1IC";
-    }
-    for(size_t j = 0;j!=Horn2ICList.size();j++) {
-      if(volname==Horn2ICList.at(j)) volname="Horn2IC";
-    }
-    for(size_t j = 0;j!=Horn3ICList.size();j++) {
-      if(volname==Horn3ICList.at(j)) volname="Horn3IC";
-    }
+    if (auto it = std::find(Horn1ICList.begin(), Horn1ICList.end(), volname); it != Horn1ICList.end()) volname="Horn1IC";
+    if (auto it = std::find(Horn2ICList.begin(), Horn2ICList.end(), volname); it != Horn2ICList.end()) volname="Horn2IC";
+    if (auto it = std::find(Horn3ICList.begin(), Horn3ICList.end(), volname); it != Horn3ICList.end()) volname="Horn3IC";
 
     //below changes are made because of the naming convention in the ppfx-ral
     if(volname=="TargetUpstrDownstrSegmentRight"||volname=="TargetUpstrDownstrSegmentLeft"||volname=="RAL-Target"){
@@ -511,42 +505,38 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
     }	
   }
 
-  LBNETrajectory* temp_traj;
-  for(int ii = 1; ii<4;ii++){
-    if(history.size()-ii<1)continue;
-    temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(ii)); //parsing in the distance travelled info
+  int nTraj=std::min(int(TmpHistory.size())-1,Nanc);
+  for(int ii = 0; ii<nTraj;ii++){
+    LBNETrajectory* temp_traj = TmpHistory.at(ii+1); // skip neutrino at 0
     
     double horn1IC = 0;
     double horn2IC = 0;
     double horn3IC = 0;
-    //implementation...yeah!!
-    for (size_t i = 0;i != Horn1ICList.size();i++) horn1IC += GetDistanceInVolume(temp_traj,Horn1ICList.at(i));
-    for (size_t i = 0;i != Horn2ICList.size();i++) horn2IC += GetDistanceInVolume(temp_traj,Horn2ICList.at(i));
-    for (size_t i = 0;i != Horn3ICList.size();i++) horn3IC += GetDistanceInVolume(temp_traj,Horn3ICList.at(i)); // turn back on 20220210 -Pierce Weatherly
+    for (auto vol : Horn1ICList) horn1IC += GetDistanceInVolume(temp_traj,vol);
+    for (auto vol : Horn2ICList) horn2IC += GetDistanceInVolume(temp_traj,vol);
+    for (auto vol : Horn3ICList) horn3IC += GetDistanceInVolume(temp_traj,vol);
     
+    std::vector<std::string> DPIPList = PR.GetValue<std::vector<std::string> >("DecayPipe","DPIPList");
+    std::vector<std::string> DVOLList = PR.GetValue<std::vector<std::string> >("DecayPipe","DVOLList");
+	
+    double dpip = 0;
+    double dvol = 0;
+    for (auto vol : DPIPList) dpip += GetDistanceInVolume(temp_traj,vol);
+    for (auto vol : DVOLList) dvol += GetDistanceInVolume(temp_traj,vol);
+
     if (horn1IC != 0.) dist_IC1[ii]=horn1IC/fact_Al;
     if (horn2IC != 0.) dist_IC2[ii]=horn2IC/fact_Al;
-    if (horn3IC != 0.) dist_IC3[ii]=horn3IC/fact_Al;  // turn back on 20220210 -Pierce Weatherly
+    if (horn3IC != 0.) dist_IC3[ii]=horn3IC/fact_Al;
+    dist_DPIP[ii] = dpip/fact_steel316;
+    dist_DVOL[ii] = dvol/fact_helium;
     
-    dist_DPIP[ii] = GetDistanceInVolume(temp_traj,"DecayPipeWall")/fact_steel316;
-    dist_DVOL[ii] = GetDistanceInVolume(temp_traj,"DecayPipeVolume")/fact_helium;
   }// end for loop
 
-  //##################################################################################################
-  //############################ IDK's VDBL ORDERING FIX -4/13/22 ####################################
-  //##################################################################################################
-  
-  // The vdbl ordering fix - 4/13/22 -IDK
-  for(int ii = 0;ii<3;ii++) {
-    fDk2Nu->vdbl.push_back(dist_IC1[ii]);
-    fDk2Nu->vdbl.push_back(dist_IC2[ii]);
-    fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
-    fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
-    fDk2Nu->vdbl.push_back(dist_IC3[ii]);
-  }
-
-  //##################################################################################################
-  //##################################################################################################
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC1[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC2[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC3[ii]);
     
   //Now we write the traj branches....A. Bashyal December 17 2015
   bsim::Traj tmp_traj; //Declaration outside the loop??

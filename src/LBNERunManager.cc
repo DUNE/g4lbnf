@@ -6,6 +6,8 @@
 
 #include "G4UnitsTable.hh"
 #include "G4Tokenizer.hh"
+#include "G4PhysicalVolumeStore.hh"
+#include "G4VPhysicalVolume.hh"
 
 #include "TStopwatch.h"
 #include "TTime.h"
@@ -60,6 +62,43 @@ void LBNERunManager::InitializeGeometry() {
     fVolsDEDX.insert(volsset.begin(),volsset.end());
     fVolsTracking[tv].insert(volsset.begin(),volsset.end());
   }
+
+  // add de/dx accounting for HornA, B, C IC, DecayPipe walls, and DecayPipe gas
+  std::vector<std::string> volsHornAIC;
+  std::vector<std::string> volsHornBIC;
+  std::vector<std::string> volsHornCIC;
+  std::vector<std::string> volsDecayPipeWalls;
+  std::vector<std::string> volsDecayPipeGas;
+  G4PhysicalVolumeStore* pvStore = G4PhysicalVolumeStore::GetInstance();
+  for (G4VPhysicalVolume* physVol : *pvStore) {
+    G4String volName = physVol->GetName();
+    G4LogicalVolume* lv = physVol->GetLogicalVolume();
+    G4Material* mat = lv ? lv->GetMaterial() : nullptr;
+    if (mat) {
+      G4String matName = mat->GetName();
+      if (volName.contains("HornA") && volName.contains("IC") && matName.contains("Al")) volsHornAIC.push_back(volName);
+      if (volName.contains("HornB") && volName.contains("IC") && matName.contains("Al")) volsHornBIC.push_back(volName);
+      if (volName.contains("HornC") && volName.contains("IC") && matName.contains("Al")) volsHornCIC.push_back(volName);
+      if (volName.contains("DecayPipe") && matName.contains("Steel316")) volsDecayPipeWalls.push_back(volName);
+      if (volName.contains("DecayPipe") && matName.contains("Gas")) volsDecayPipeGas.push_back(volName);
+    }
+  }
+  // using hard coded names which could change, so sanity check that they are not empty
+  if (volsHornAIC.empty() || volsHornBIC.empty() || volsHornCIC.empty() || volsDecayPipeWalls.empty() || volsDecayPipeGas.empty()) {
+    LOG_ERROR << "Could not assmeble list of volumes for either one of the horns or decay pipe. Did volume names or material names change?";
+    LOG_ERROR << "Track path lengths inside material required by ppfx will not be correctly filled!";
+  }
+  PR.Register("HornA","ICList","",volsHornAIC);
+  PR.Register("HornB","ICList","",volsHornBIC);
+  PR.Register("HornC","ICList","",volsHornCIC);
+  PR.Register("DecayPipe","DPIPList","",volsDecayPipeWalls);
+  PR.Register("DecayPipe","DVOLList","",volsDecayPipeGas);
+  
+  InsertVolsDEDX(volsHornAIC);
+  InsertVolsDEDX(volsHornBIC);
+  InsertVolsDEDX(volsHornCIC);
+  InsertVolsDEDX(volsDecayPipeWalls);
+  InsertVolsDEDX(volsDecayPipeGas);
 }
 
 void LBNERunManager::BeamOn(G4int n_event,const char* macroFile,G4int n_select)

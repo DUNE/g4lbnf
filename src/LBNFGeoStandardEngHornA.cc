@@ -69,7 +69,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   G4String fHorn1AllCondMat = G4String("Aluminum");
   G4String fHorn1InnerCondMat = G4String("Aluminum");
   std::vector<G4double> fRMaxHornA;
-  std::vector<std::string> fHorn1IC;
   bool fCheckVolumeOverLapWC=true;
   G4double fWaterLayerThickInHorns=1*CLHEP::mm;
   std::vector<G4double> fRInCoordCDRevisedHornA;
@@ -239,7 +238,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   //
   // ZP: Make it 1in thick (Cory's email Jan 2019) 
   G4String aNStrTmp0(fInstanceName+"FlangeUpstr");
-  fHorn1IC.push_back(aNStrTmp0);    
   const double radOutOuterCondInner = 220.*CLHEP::mm ; // in reality, a bit smaller, but it does not matter 
   // Ustream of the target. 
   G4Tubs* aVolICBulk = new G4Tubs(aNStrTmp0, startRVertIOC, radOutOuterCondInner - 1.0*CLHEP::mm,
@@ -255,7 +253,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   const double lengthICCyl = 1170.0*CLHEP::mm - 0.005*CLHEP::mm - ICdz;
   const double radInnerOuter = radInnerInnerCyl + thickInner;
   G4String aNStrTmp(fInstanceName+"ICCyl"); 
-  fHorn1IC.push_back(aNStrTmp);
   const double zZeroLocalCoord = zStartUpstrIOC + radOuterUpstIO + 0.1*CLHEP::mm;
   LOG_DEBUG<<"zZeroLocalCoord "<<zZeroLocalCoord<<" zStartUpstrIOC "<<zStartUpstrIOC;
   G4Tubs* aVolIC0GT = new G4Tubs(aNStrTmp,  
@@ -281,7 +278,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   const double lengthTaperedIC1_1 = 992.3*CLHEP::mm-1.75*in; //remove last part of the cone and make new volume for this 
   rTmps[1] = 33*CLHEP::mm;
   aNStrTmp = std::string(fInstanceName+"ICTaper_1");
-  fHorn1IC.push_back(aNStrTmp);    
   G4Cons* aVolIC1GCon_1 = 
     new G4Cons(aNStrTmp, rTmps[0], rTmps[0]+thickInnerIC1,
 	       rTmps[1], rTmps[1]+thickInnerIC1, 0.5*lengthTaperedIC1_1, 
@@ -304,7 +300,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   const double lengthTaperedIC1_2 = 1.75*in; //remove last part of the cone and make new volume for this 
   rTmps[1] = rTmps[0];
   aNStrTmp = std::string(fInstanceName+"ICTaper_2");
-  fHorn1IC.push_back(aNStrTmp);    
   G4Cons* aVolIC1GCon_2 = 
     new G4Cons(aNStrTmp, rTmps[0], rTmps[0]+thickInnerIC1,
 	       rTmps[1], rTmps[1]+thickInnerIC1_2, 0.5*lengthTaperedIC1_2, 
@@ -326,7 +321,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   const double radRingSpiderSuppICInner = radInnerInnerCyl + thickInner + 0.010*CLHEP::mm;
   const double radRingSpiderSuppICOuter = 52.5; // drawing/part 10068382
   aNStrTmp = std::string(fInstanceName+"RingSuppIC0"); //ZP::I'll reserve fInstanceName+"IC" at begining only for pieces relevant for R/Z extraction
-  fHorn1IC.push_back(aNStrTmp);    
   G4Tubs* aVolIC0SGT = new G4Tubs(aNStrTmp, radRingSpiderSuppICInner,radRingSpiderSuppICOuter,
 				  0.5*lengthRingSpiderSuppIC, 0.0, 360.0*CLHEP::degree); 
   G4LogicalVolume *aVolIC0SG = new G4LogicalVolume(aVolIC0SGT, myAlumIC, aNStrTmp);
@@ -344,7 +338,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   const double radRingWeldIC0toICOuter = radRingWeldIC0toICInner + 1.25*CLHEP::mm; // Approximate guess. 
   // We place the weld on top of the water layer.. Unphysical, evidently, but not a big mistake.. 
   aNStrTmp = std::string(fInstanceName+"WeldIC0toIC1"); 
-  fHorn1IC.push_back(aNStrTmp);     
   G4Tubs* aVolIC0WGT = new G4Tubs(aNStrTmp, radRingWeldIC0toICInner, radRingWeldIC0toICOuter,
 				  0.5*lengthWeldIC0toIC1, 0.0, 360.0*CLHEP::degree); 
   G4LogicalVolume *aVolIC0WG = new G4LogicalVolume(aVolIC0WGT, myAlumIC, aNStrTmp);
@@ -375,7 +368,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
     else
       aNStrStr << "OCDownstrIOSect" << kPhi;
     std::string aNStr(aNStrStr.str());
-    fHorn1IC.push_back(aNStr);     
     const double phi0 = phiStartInnerDownstrtIO + kPhi*deltaPhiDownstrIO + 1.0e-5;
     const double phi1 = phi0 + deltaPhiDownstrIO - 2.0e-5;
     zTmps[0] = zCenterDownstrtIO + radInnerDownstrtIO*std::sin(phi0);
@@ -622,10 +614,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   //	      << "  " << fRMaxHornA[k] << std::endl;
   //} 
 
-  //Parameter needed in LBNEAnalysis.cc for ppfx
-  PR.Register(fInstanceName,"ICList","",fHorn1IC);
-  auto pRM=dynamic_cast<LBNERunManager*> (G4RunManager::GetRunManager());
-  pRM->InsertVolsDEDX(fHorn1IC);
 }
 
 void LBNFGeoStandardEngHornA::ConstructSDandField() {
