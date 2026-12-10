@@ -1,0 +1,47 @@
+g4lbnf
+Copyright 2011-2026 FERMI NATIONAL ACCELERATOR LABORATORY for the benefit of
+the DUNE Collaboration.
+
+Licensed under the Apache License, Version 2.0 (see the LICENSE file).
+
+This repository also contains files that come from other projects. They are
+listed below with their origin and the terms stated in the files themselves.
+The Apache License above applies to everything else.
+
+--------------------------------------------------------------------------------
+Geant4
+--------------------------------------------------------------------------------
+
+The worm-plot visualization driver is derived from Geant4 source code and
+remains under the Geant4 Software License (http://cern.ch/geant4/license),
+copyright of the Copyright Holders of the Geant4 Collaboration:
+
+  include/LBNFWormPlot.hh
+  include/LBNFWormPlotMessenger.hh
+  include/LBNFWormPlotSceneHandler.hh
+  include/LBNFWormPlotViewer.hh
+  include/LBNFWormPlotter.hh
+  src/LBNFWormPlot.cc
+  src/LBNFWormPlotMessenger.cc
+  src/LBNFWormPlotSceneHandler.cc
+  src/LBNFWormPlotViewer.cc
+
+--------------------------------------------------------------------------------
+FLUKA
+--------------------------------------------------------------------------------
+
+  utils/FlukaInterface/fluscw.f
+
+This is a modified FLUKA user routine.
+Copyright (C) 1989-2005 by Alfredo Ferrari & Paola Sala. All Rights Reserved.
+It is not covered by the Apache License above and is subject to the FLUKA
+license terms.
+
+--------------------------------------------------------------------------------
+OscLib
+--------------------------------------------------------------------------------
+
+  ProductionScripts/OscLib/
+
+These files are a snapshot of the OscLib neutrino oscillation library
+(https://github.com/cafana/OscLib). The authors are named in the file headers.
