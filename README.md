@@ -10,4 +10,4 @@ The code was moved here from the Fermilab's Redmine git. This is the official re
 
 When predicting the neutrino flux g4lbnf should be used in conjunction with [PPFX](https://github.com/NuSoftHEP/ppfx) which reweights the geant4 hadron production models to external hadron production data relevant to LBNF. PPFX is also used to predict the systematic uncertainties associated with hadron production.
 
-Instructions on how to install and use g4lbnf can be found in [g4lbnf manual](docs/index.md).
+Instructions on how to install and use g4lbnf can be found in [g4lbnf manual](https://dune.github.io/g4lbnf/).
