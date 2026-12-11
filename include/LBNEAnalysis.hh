@@ -1,17 +1,14 @@
 #ifndef LBNEANALYSIS_HH
 #define LBNEANALYSIS_HH
 
-#include <fstream>
 #include <map>
+#include <unordered_map>
 
 //G4
 #include "globals.hh"
 #include "G4ios.hh"
 #include "G4TrajectoryContainer.hh"
 #include "G4TrajectoryPoint.hh"
-
-//root
-//#include "TSystem.h"
 
 #include "dk2nu/tree/dk2nu.h"
 #include "dk2nu/tree/dkmeta.h"
@@ -25,8 +22,6 @@ class LBNETrajectory;
 class LBNEPrimaryGeneratorAction;
 class LBNFTrackVolData;
 class LBNFMuMonData;
-
-const int HkMaxP = 100000000;
 
 class LBNEAnalysis
 {
@@ -43,7 +38,7 @@ public:
   void CloseRootOutput();
 
   // fill neutrino dk2nu tree
-  void FillDk2Nu(const G4Track& track,const std::vector<G4VTrajectory*>& nuHistory);
+  void FillDk2Nu(const G4Track& track);
   void FillDkMeta(); // From runAction, with input from PrimaryGenerator Action
   // fill tracking plane(s)
   void FillTrackingPlaneData(G4String trackVolName, const G4Step& aStep);
@@ -60,9 +55,6 @@ private:
   void CalcLocationWeights(const bsim::DkMeta* dkmeta,
 			   bsim::Dk2Nu* dk2nu,
 			   bool useRealisticNearDetectorVolume); 
-  G4double GetDistanceInVolume(LBNETrajectory* wanted_traj,
-			       G4String wanted_vol); //For ppfx ...A. Bashyal
-  LBNETrajectory* GetTrajectory(G4int trackID);
    
   TFile* fOutRootFile;
   // dk2nu ntuple
@@ -78,6 +70,14 @@ private:
   TTree* fAlcoveTrackingTree; 
   LBNFMuMonData* fMuMonData;  
   G4double fMuNParticles;
+
+  // trajectory index map for current event
+  mutable std::unordered_map<G4int, LBNETrajectory*> fTrajectoryIndex;
+  // neutrino history for current event 
+  mutable std::vector<LBNETrajectory*> fNuHistory;
+
+  const std::unordered_map<G4int, LBNETrajectory*>& GetTrajectoryIndex() const; 
+  const std::vector<LBNETrajectory*>& GetNuHistory(const G4Track& nuTrack) const; 
 
 };
 #endif 

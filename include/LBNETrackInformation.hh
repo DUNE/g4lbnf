@@ -46,6 +46,10 @@ public:
   }
 
   void AddStep(G4String volName, G4double edep, G4double dx) {
+    if (fEdep.find(volName) == fEdep.end()) {
+      fEdep[volName] = 0;
+      fPathLength[volName] = 0;
+    }
     fEdep[volName]+=edep;
     fPathLength[volName]+=dx;
   };

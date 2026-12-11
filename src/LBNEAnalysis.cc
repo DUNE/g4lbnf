@@ -23,6 +23,7 @@
 #include "G4Run.hh"
 #include "G4Version.hh"
 #include "G4Tokenizer.hh"
+#include "G4EventManager.hh"
 
 #include <algorithm>
 #include <filesystem>
@@ -246,9 +247,11 @@ void LBNEAnalysis::CloseRootOutput()
 }
 
 //------------------------------------------------------------------------------------
-void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
-			     std::vector<G4VTrajectory*>& history) 
+void LBNEAnalysis::FillDk2Nu(const G4Track& track)
 {
+  auto trajIndex=GetTrajectoryIndex(); //needs to be called before GetNuHistory
+  const auto& history=GetNuHistory(track); // trajectories with history[0] = nu and history[n-1]=primary proton
+  
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
  
@@ -277,7 +280,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     return; //I have to make some changes so that neutrinos in fluka/mars ntuples don't crash
   }
    
-  LBNETrajectory* NuParentTrack     = GetTrajectory(parentID);
+  LBNETrajectory* NuParentTrack     = trajIndex[parentID];
   G4int point_no                    = NuParentTrack->GetPointEntries();
   G4ThreeVector ParentMomentumFinal = NuParentTrack->GetMomentum(point_no-1);
   G4ThreeVector vertex_r            = NuParentTrack->GetPoint(point_no-1)->GetPosition(); //Should be the same as Neutrino vertex
@@ -341,7 +344,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
 
   if ((parent_name=="mu+" || parent_name=="mu-") && NuParentTrack->GetParentID()!=0) { 
     G4int mupar                   = NuParentTrack->GetParentID();
-    LBNETrajectory* MuParentTrack = GetTrajectory(mupar);
+    LBNETrajectory* MuParentTrack = trajIndex[mupar];
     G4int nopoint_mupar           = MuParentTrack->GetPointEntries();
     G4ThreeVector muparp          = MuParentTrack->GetMomentum(nopoint_mupar-1);
     G4double muparm               = MuParentTrack->GetMass();
@@ -362,94 +365,46 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   
   //So here  we write down the tgtexit ntuples for dk2nu. A. Bashyal 12/22/2015
   bsim::TgtExit tgt;
-  int Tptype = 99;
+  tgt.tvx = tgt.tvy = tgt.tvz = -999999.;
+  tgt.tpx = tgt.tpy = tgt.tpz = -999999.;
+  tgt.tptype = 99;
+  
+  for (auto targetTrajectory : history) {
+    G4int npoints = targetTrajectory->GetPointEntries();
+    if (npoints == 0 ||
+        targetTrajectory->GetMaterialName(0) != "Target" ||
+        targetTrajectory->GetMaterialName(npoints-1) == "Target") continue;
 
-  G4ThreeVector TParticleMomentum = G4ThreeVector(-999999,-999999,-999999);
-  G4ThreeVector TParticlePosition = G4ThreeVector(-999999,-999999,-999999);
+    bool found = false;
+    for (G4int point = npoints-1; point > 0; --point) {
+      if (!targetTrajectory->GetMaterialName(point).contains("Target")) continue;
 
-  //Trying to use an alternative method to find the target exit location for neutrino parents and see if it works:
-  size_t ntraj = history.size();
-  std::vector<G4VTrajectory*> TempHistory(history);
-  std::vector<int> catchercontainer;
-  std::vector<int> trackcontainer;
-  for (size_t iA=0; iA != ntraj; iA++) {
-    //Trying to see if I can inlcude the neutrino info in the trajectory
-    LBNETrajectory *tgtraj = dynamic_cast<LBNETrajectory*>(TempHistory.at(iA)); 
-    //As of june 20, 2016, it will record any particle exiting the target...this will be handled by ppfx later
-    int Points = tgtraj->GetPointEntries();
-    if((tgtraj->GetMaterialName(0)=="Target")&&(tgtraj->GetMaterialName(Points-1) != "Target")){
-      int transit = Points-1;
-      while (transit != 0){
-	G4String volmat = tgtraj->GetMaterialName(transit);
-	if(volmat.contains("Target")){
-	  catchercontainer.push_back(transit);
-	  trackcontainer.push_back(iA);
-	  break;
-	} else {
-	  --transit;
-	}
-      }
-      //Now we know the last point at which the parent of the neutrino saw the target.
+      G4ThreeVector momentum = targetTrajectory->GetMomentum(point)/CLHEP::GeV;
+      G4ThreeVector position = targetTrajectory->GetPoint(point)->GetPosition()/CLHEP::cm;
+      tgt.tvx = position[0];
+      tgt.tvy = position[1];
+      tgt.tvz = position[2];
+      tgt.tpx = momentum[0];
+      tgt.tpy = momentum[1];
+      tgt.tpz = momentum[2];
+      tgt.tptype = targetTrajectory->GetPDGEncoding();
+      found = true;
+      break;
     }
+    if (found) break;
   }
-
-  if(trackcontainer.size() != 0){
-    int trackno = trackcontainer.at(0);
-    int pointno = catchercontainer.at(0);
-    LBNETrajectory *tgtraj = dynamic_cast<LBNETrajectory*>(TempHistory.at(trackno));
-    TParticleMomentum = tgtraj->GetMomentum(pointno)/CLHEP::GeV;
-    TParticlePosition = tgtraj->GetPoint(pointno)->GetPosition()/CLHEP::cm;
-    Tptype = tgtraj->GetPDGEncoding();
-  }
-  tgt.tvx = TParticlePosition[0];
-  tgt.tvy = TParticlePosition[1];
-  tgt.tvz = TParticlePosition[2];
-  tgt.tpx = TParticleMomentum[0];
-  tgt.tpy = TParticleMomentum[1];
-  tgt.tpz = TParticleMomentum[2];
-  tgt.tptype = Tptype;
-
   fDk2Nu->tgtexit = tgt;
-  
-  // ancestry info. 
-  // start by counting the depth of the tree.
-  size_t numAncestors = 0; 
-  G4int trackIDTmp = track.GetParentID();
-  LBNETrajectory *tmpTraj = GetTrajectory(trackIDTmp);
-  
+
+  int idx_tar_in_chain = -1;
+
   auto& PR=LBNFParameterRegistry::Instance();
   std::vector<std::string> Horn1ICList = PR.GetValue<std::vector<std::string> >("HornA","ICList");
   std::vector<std::string> Horn2ICList = PR.GetValue<std::vector<std::string> >("HornB","ICList");
   std::vector<std::string> Horn3ICList = PR.GetValue<std::vector<std::string> >("HornC","ICList");
 
-  while (trackIDTmp > 0) {
-    numAncestors++;
-    trackIDTmp = tmpTraj->GetParentID();
-    if(trackIDTmp > 0) tmpTraj = GetTrajectory(trackIDTmp);
-  }
-  std::vector<LBNETrajectory *> trajs(numAncestors, 0);
-  // Revert order, starting with the proton...
-  size_t nAnces = numAncestors;
-  trackIDTmp = track.GetParentID();
-  tmpTraj = GetTrajectory(trackIDTmp);
-  while (trackIDTmp > 0) {
-    nAnces--;
-    trajs[nAnces] = tmpTraj;
-    trackIDTmp = tmpTraj->GetParentID();
-    if(trackIDTmp > 0) tmpTraj = GetTrajectory(trackIDTmp);
-  }
-
-  // Now fill.. 
-  //A. Bashyal...few more additions for ppfx.
-  int idx_tar_in_chain = -1;
-  size_t ntrajectory = history.size();
-  std::vector<G4VTrajectory*>TmpHistory(history);
-  std::reverse(TmpHistory.begin(),TmpHistory.end());
-  // for (size_t iA=0; iA != numAncestors; iA++) {
-  //Trying to see if I can inlcude the neutrino info in the trajectory
-  for (size_t iA=0;iA<ntrajectory;++iA){
+  for (auto itHist = history.rbegin(); itHist != history.rend(); ++itHist) { // reverse to run from proton to nu
     bsim::Ancestor a;
-    LBNETrajectory *t = dynamic_cast<LBNETrajectory*>(TmpHistory.at(iA));
+    LBNETrajectory *t = *itHist;
     a.pdg = t->GetPDGEncoding();
     G4ThreeVector x1rst = t->GetPoint(0)->GetPosition();
     a.startx = x1rst[0]/CLHEP::cm; 
@@ -483,7 +438,7 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     // fix the pprodp issue in the ancestory -Amit Bashyal 20211117
     // Test the magnitude, not pz: a backward-going track (pz < 0) otherwise fell through to pLast, which is zero
     // for a track killed in an inelastic interaction.
-    if(momatProd.mag2()==0){
+    if(np>1 && momatProd.mag2()==0){
       if(t->GetMomentum(np-2).mag2()>0) momatProd = t->GetMomentum(np-2);
       else momatProd = pLast;
     }// end fix
@@ -495,24 +450,14 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
     a.proc = t->GetProcessName();
     //a.ivol = t->GetVolName1rst();
     std::string volname = t->GetVolName1rst();
-    for(size_t j = 0;j != Horn1ICList.size();j++) {
-      if(volname==Horn1ICList.at(j)) volname="Horn1IC";
-    }
-    for(size_t j = 0;j!=Horn2ICList.size();j++) {
-      if(volname==Horn2ICList.at(j)) volname="Horn2IC";
-    }
-    for(size_t j = 0;j!=Horn3ICList.size();j++) {
-      if(volname==Horn3ICList.at(j)) volname="Horn3IC";
-    }
+    if (auto it = std::find(Horn1ICList.begin(), Horn1ICList.end(), volname); it != Horn1ICList.end()) volname="Horn1IC";
+    if (auto it = std::find(Horn2ICList.begin(), Horn2ICList.end(), volname); it != Horn2ICList.end()) volname="Horn2IC";
+    if (auto it = std::find(Horn3ICList.begin(), Horn3ICList.end(), volname); it != Horn3ICList.end()) volname="Horn3IC";
 
-    //below changes are made because of the naming convention in the ppfx-ral
-    if(volname=="TargetUpstrDownstrSegmentRight"||volname=="TargetUpstrDownstrSegmentLeft"||volname=="RAL-Target"){
-      volname="TargetNoSplitSegment";    //A. bashyal at leaset upto v3r5c, reference design      
-    }
     a.ivol = volname;
     a.imat = t->GetMaterialName1rst();
     //More ppfx stuff.....A. Bashyal
-    if(t->GetMaterialName(np-1).contains("Target"))idx_tar_in_chain = int (iA);
+    if(t->GetMaterialName(np-1).contains("Target"))idx_tar_in_chain = int (fDk2Nu->ancestor.size());
     fDk2Nu->ancestor.push_back(a);
   }// end for loop
   fDk2Nu->vint.push_back(idx_tar_in_chain); //ppfx stuff A. Bashyal...gotta see this one more time..
@@ -546,47 +491,40 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
       dist_IC1[ii] = 0;
       dist_IC2[ii] = 0;
       dist_IC3[ii] = 0;  // turn back on 20220210 -Pierce Weatherly
-      dist_DPIP[ii] =0;
+      dist_DPIP[ii] = 0;
       dist_DVOL[ii] = 0;
     }	
   }
 
-  LBNETrajectory* temp_traj;
-  for(int ii = 1; ii<4;ii++){
-    if(history.size()-ii<1)continue;
-    temp_traj = dynamic_cast<LBNETrajectory*>(TmpHistory.at(ii)); //parsing in the distance travelled info
+  int nTraj=std::min(int(history.size())-1,Nanc);
+  for(int ii = 0; ii<nTraj;ii++){
+    LBNETrajectory* tmpTraj = history.at(ii+1); // skip neutrino at 0
+    std::vector<std::string> DPIPList = PR.GetValue<std::vector<std::string> >("DecayPipe","DPIPList");
+    std::vector<std::string> DVOLList = PR.GetValue<std::vector<std::string> >("DecayPipe","DVOLList");
     
     double horn1IC = 0;
     double horn2IC = 0;
     double horn3IC = 0;
-    //implementation...yeah!!
-    for (size_t i = 0;i != Horn1ICList.size();i++) horn1IC += GetDistanceInVolume(temp_traj,Horn1ICList.at(i));
-    for (size_t i = 0;i != Horn2ICList.size();i++) horn2IC += GetDistanceInVolume(temp_traj,Horn2ICList.at(i));
-    for (size_t i = 0;i != Horn3ICList.size();i++) horn3IC += GetDistanceInVolume(temp_traj,Horn3ICList.at(i)); // turn back on 20220210 -Pierce Weatherly
-    
-    if (horn1IC != 0.) dist_IC1[ii]=horn1IC/fact_Al;
-    if (horn2IC != 0.) dist_IC2[ii]=horn2IC/fact_Al;
-    if (horn3IC != 0.) dist_IC3[ii]=horn3IC/fact_Al;  // turn back on 20220210 -Pierce Weatherly
-    
-    dist_DPIP[ii] = GetDistanceInVolume(temp_traj,"DecayPipeWall")/fact_steel316;
-    dist_DVOL[ii] = GetDistanceInVolume(temp_traj,"DecayPipeVolume")/fact_helium;
+    double dpip = 0;
+    double dvol = 0;
+    for (auto vol : Horn1ICList) horn1IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : Horn2ICList) horn2IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : Horn3ICList) horn3IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : DPIPList) dpip += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : DVOLList) dvol += tmpTraj->GetTrackInformation().GetPathLength(vol);
+
+    if (horn1IC != 0.) dist_IC1[ii]=horn1IC/CLHEP::cm/fact_Al;
+    if (horn2IC != 0.) dist_IC2[ii]=horn2IC/CLHEP::cm/fact_Al;
+    if (horn3IC != 0.) dist_IC3[ii]=horn3IC/CLHEP::cm/fact_Al;
+    dist_DPIP[ii] = dpip/CLHEP::cm/fact_steel316;
+    dist_DVOL[ii] = dvol/CLHEP::cm/fact_helium;    
   }// end for loop
 
-  //##################################################################################################
-  //############################ IDK's VDBL ORDERING FIX -4/13/22 ####################################
-  //##################################################################################################
-  
-  // The vdbl ordering fix - 4/13/22 -IDK
-  for(int ii = 0;ii<3;ii++) {
-    fDk2Nu->vdbl.push_back(dist_IC1[ii]);
-    fDk2Nu->vdbl.push_back(dist_IC2[ii]);
-    fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
-    fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
-    fDk2Nu->vdbl.push_back(dist_IC3[ii]);
-  }
-
-  //##################################################################################################
-  //##################################################################################################
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC1[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC2[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC3[ii]);
     
   //Now we write the traj branches....A. Bashyal December 17 2015
   bsim::Traj tmp_traj; //Declaration outside the loop??
@@ -609,14 +547,10 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
   G4ThreeVector ParentMomentum;
   G4ThreeVector ParentPosition;
   std::vector<int> h2exitindex;
-  size_t points = 0;
-  points = size_t(npoint);
-  h2exitindex.clear();
-  for(size_t ii = 0;ii != points-1;ii++){
-    int iii = int(ii);
-    G4String h2volname = NuParentTrack->GetPreStepVolumeName(iii);
-    if(h2volname.contains("Horn2")&&(NuParentTrack->GetMaterialName(iii).contains("Aluminum"))){
-      h2exitindex.push_back(iii);
+  for(G4int ii = 0;ii != npoint-1;ii++){
+    G4String h2volname = NuParentTrack->GetPreStepVolumeName(ii);
+    if(h2volname.contains("HornB")&&(NuParentTrack->GetMaterialName(ii).contains("Aluminum"))){
+      h2exitindex.push_back(ii);
     }
   }
   int h2exit = -1;
@@ -879,26 +813,42 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track,const
 
   fOutTreeDk2Nu->Fill();        
 }
- 
-//----------------------------------------------------------------------------------------------------------
-LBNETrajectory* LBNEAnalysis::GetTrajectory(G4int trackID)
+
+const std::unordered_map<G4int, LBNETrajectory*>& LBNEAnalysis::GetTrajectoryIndex() const
 {
-  G4TrajectoryContainer* container = G4RunManager::GetRunManager()->GetCurrentEvent()->GetTrajectoryContainer();
-  if(container==0) {
-    LOG_WARN << "No Trajectory Container for track ID = " << trackID;
-    return 0;
-  }   
-  TrajectoryVector* vect = container->GetVector();
-  G4VTrajectory* tr;
-  G4int ii = 0; 
-  while (ii < G4int(vect->size())) {  
-    tr = (*vect)[ii]; 
-    LBNETrajectory* tr1 = (LBNETrajectory*)(tr);  
-    if(tr1->GetTrackID() == trackID) return tr1; 
-    ++ii; 
+  LBNERunManager *pRunManager=
+    dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
+
+  G4TrajectoryContainer *trajectories = pRunManager->GetCurrentEvent()->GetTrajectoryContainer();
+  fTrajectoryIndex.clear();
+  fTrajectoryIndex.reserve(trajectories->size());
+  for (std::size_t i = 0; i < trajectories->size(); ++i) {
+    LBNETrajectory *traj = dynamic_cast<LBNETrajectory*>((*trajectories)[i]);
+    fTrajectoryIndex.emplace(traj->GetTrackID(), traj);
+  }  
+  return fTrajectoryIndex;
+}
+
+const std::vector<LBNETrajectory*>& LBNEAnalysis::GetNuHistory(const G4Track& nuTrack) const
+{
+  // This function should be called only after GetTrajectoryIndex() has been called for the current event, 
+  // otherwise fTrajectoryIndex will be empty or contain stale data.
+
+  fNuHistory.clear();
+  int trackID = nuTrack.GetParentID();
+  G4TrackingManager* trackingManager = G4EventManager::GetEventManager()->GetTrackingManager();
+  LBNETrajectory* neutrino = dynamic_cast<LBNETrajectory*>(trackingManager->GimmeTrajectory());
+  fNuHistory.push_back(neutrino);
+  while (trackID > 0) { // parent ID of a primary is 0
+    auto it = fTrajectoryIndex.find(trackID);
+    if (it == fTrajectoryIndex.end()) {
+      LOG_DEBUG << "Track ID = " << trackID << " not found in trajectory index";
+      break; // parent not stored (see caveat below)
+    }
+    fNuHistory.push_back(it->second);
+    trackID = it->second->GetParentID();
   }
-  LOG_WARN << "Failed to find track with ID = " << trackID;
-  return 0;
+  return fNuHistory;
 }
 
 void LBNEAnalysis::FillTrackingPlaneData(G4String trackVolName, const G4Step& step)
@@ -970,7 +920,8 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
 
   if (!pRunManager->GetCreateAlcoveTrackingOutput())
     return;
-  
+
+  std::unordered_map<int, LBNETrajectory*> trajIndex = GetTrajectoryIndex();
   G4Track *track = aStep.GetTrack();
   LBNETrackInformation *info =
     (LBNETrackInformation*)(track->GetUserInformation());
@@ -1058,10 +1009,10 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
     fMuMonData->isExtra[index][alcNo]=isExtra;
 
     //Parent info
-    LBNETrajectory* parTraj = GetTrajectory(fMuMonData->ParID[index][alcNo]);
+    LBNETrajectory* parTraj = trajIndex[fMuMonData->ParID[index][alcNo]];
     //Setting parent trajectory to be that of the parent pion for muons produced by multiple muon decay
     if (fMuMonData->isExtra[index][alcNo] == 1) {
-      parTraj = GetTrajectory(parTraj->GetParentID());
+      parTraj = trajIndex[parTraj->GetParentID()];
       fMuMonData->ParID[index][alcNo] = parTraj->GetParentID();
     }
 
@@ -1085,66 +1036,6 @@ void LBNEAnalysis::FillAlcoveTrackingPlaneData(const G4Step& aStep)
       fMuMonData->parE[index][alcNo]=1;
     }
   }
-}
-
-//-------------------------------------------------------------------------------------------------
-//PPFx stuff again!!! A. Bashyal
-G4double LBNEAnalysis::GetDistanceInVolume(LBNETrajectory* wanted_traj, G4String wanted_vol){
-  double dist_vol = 0;
-  if(wanted_traj==0)return -1.;
-  
-  //	G4double fact_Al = (26.98/2.7);
-  //	G4double fact_steel316 = (52.73/8.0);
-  //	G4double fact_concrete = (33.63/2.03);
-  //	G4double fact_water = (18.01/1.0);
-  //	G4double fact_iron = (207.19/11.35);
-  //	G4double fact_helium = (4.003/0.000145);//This from G4numi
-  
-  G4ThreeVector ParticlePos;
-  G4int npoints = wanted_traj->GetPointEntries();
-  
-  G4ThreeVector tmp_ipos,tmp_fpos;
-  G4ThreeVector tmp_disp;
-  
-  G4double tmp_dist = 0.0;
-  G4bool enter_vol = false;
-  G4bool exit_vol  = false;
-  for(G4int ii=0; ii<npoints; ++ii){ 
-    ParticlePos = (wanted_traj->GetPoint(ii)->GetPosition()/CLHEP::m)*CLHEP::m;
-    G4String postvol = "";
-    G4String prevol  = wanted_traj->GetPreStepVolumeName(ii);
-    if(ii<npoints-1) postvol = wanted_traj->GetPreStepVolumeName(ii+1);
-
-    G4bool vol_in  = (!(prevol.contains(wanted_vol)) && (postvol.contains(wanted_vol)) ) || ( ii==0 && prevol.contains(wanted_vol));
-    G4bool vol_out = (prevol.contains(wanted_vol)) && (!postvol.contains(wanted_vol));
-    G4bool vol_through = (prevol.contains(wanted_vol))&&(postvol.contains(wanted_vol));
-    //Get rid of the vol through and instead create an array of volume of interests and create new ntuples.
-    // if(prevol.contains("Water"))vol_through = false; //We dont want water to be part of Inner Conductor.
-    // if(vol_in) std::cout<<"Particle entered at "<<prevol<<" and exited at "<<postvol<<std::endl;
-    //   if((vol_through)&&(prevol != "DecayPipeVolume_P")) std::cout<<"Particle through the volume "<<prevol<<" and "<<postvol<<std::endl;
-    if(vol_in){
-      enter_vol = true;
-      exit_vol  = false;
-      tmp_ipos = G4ThreeVector(ParticlePos[0]/CLHEP::cm,ParticlePos[1]/CLHEP::cm,ParticlePos[2]/CLHEP::cm);
-      tmp_dist = 0.0;
-    }
-    if(enter_vol &&vol_through&& !exit_vol){
-      tmp_fpos = G4ThreeVector(ParticlePos[0]/CLHEP::cm,ParticlePos[1]/CLHEP::cm,ParticlePos[2]/CLHEP::cm);
-      tmp_disp = tmp_fpos - tmp_ipos;
-      tmp_dist += tmp_disp.mag();
-      tmp_ipos = tmp_fpos;
-    }
-    if(enter_vol && vol_out){
-      tmp_fpos  = G4ThreeVector(ParticlePos[0]/CLHEP::cm,ParticlePos[1]/CLHEP::cm,ParticlePos[2]/CLHEP::cm);
-      tmp_disp  = tmp_fpos - tmp_ipos;
-      tmp_dist += tmp_disp.mag();
-      tmp_ipos  = tmp_fpos;
-      exit_vol  = true;
-      enter_vol = false;
-      dist_vol += tmp_dist;
-    }
-  }
-  return dist_vol;
 }
 
 void LBNEAnalysis::FillTrack(G4String trackVolName)

@@ -46,7 +46,18 @@ void LBNETrackingAction::PreUserTrackingAction(const G4Track* aTrack)
   fpTrackingManager->SetStoreTrajectory(true);
   fpTrackingManager->SetTrajectory(new LBNETrajectory(aTrack));
 
-  LBNETrackingAction::AnalyzeIfNeutrino(aTrack);
+  // If a particle is a neutrino then analyse and store in ntuple
+  G4ParticleDefinition *particleDefinition = aTrack->GetDefinition();
+  if ((particleDefinition == G4NeutrinoE::NeutrinoEDefinition()) ||
+      (particleDefinition == G4NeutrinoMu::NeutrinoMuDefinition()) ||
+      (particleDefinition == G4NeutrinoTau::NeutrinoTauDefinition()) ||
+      (particleDefinition == G4AntiNeutrinoE::AntiNeutrinoEDefinition()) ||
+      (particleDefinition == G4AntiNeutrinoMu::AntiNeutrinoMuDefinition()) ||
+      (particleDefinition == G4AntiNeutrinoTau::AntiNeutrinoTauDefinition())) {
+
+    LBNEAnalysis *analysis = LBNEAnalysis::getInstance();
+    analysis->FillDk2Nu(*aTrack);
+  }
   
 }
 //--------------------------------------------------------------------------------------
@@ -99,54 +110,3 @@ void LBNETrackingAction::SetPostLBNETrackInformation(const G4Track* aTrack)
     }
   }
 }
-
-//--------------------------------------------------------------------------------------
-void LBNETrackingAction::AnalyzeIfNeutrino(const G4Track* aTrack)
-{
-  if(fpTrackingManager->GetVerboseLevel() > 3) {
-    G4int evtno = pRunManager->GetCurrentEvent()->GetEventID();
-    LOG_DEBUG << "Event " << evtno;
-  }
-
-  //if a particle is a neutrino then analyse and store in ntuple
-  G4ParticleDefinition * particleDefinition = aTrack->GetDefinition();
-  if ((particleDefinition == G4NeutrinoE::NeutrinoEDefinition())||
-      (particleDefinition == G4NeutrinoMu::NeutrinoMuDefinition()) ||
-      (particleDefinition == G4NeutrinoTau::NeutrinoTauDefinition()) ||
-      (particleDefinition == G4AntiNeutrinoE::AntiNeutrinoEDefinition()) ||
-      (particleDefinition == G4AntiNeutrinoMu::AntiNeutrinoMuDefinition()) ||
-      (particleDefinition == G4AntiNeutrinoTau::AntiNeutrinoTauDefinition())) {
-      
-    //Following part might be temporary....implemented to better understand..
-    //..the particles through volume. A. Bashyal
-    const G4Event* event = pRunManager->GetCurrentEvent();
-    G4TrajectoryContainer* trajectories = event->GetTrajectoryContainer();
-    // Make a temporary map to make it easier to go up the trajectory stack
-    std::map<int,G4VTrajectory*> trajectoryMap;
-    for (std::size_t i = 0; i < trajectories->size(); ++i) {
-      G4VTrajectory* traj = (*trajectories)[i];
-      trajectoryMap[traj->GetTrackID()] = traj;
-    }
-
-    std::vector<G4VTrajectory*> nuHistory;
-    G4VTrajectory* neutrino = fpTrackingManager->GimmeTrajectory();
-    nuHistory.push_back(neutrino);
-    int parentId = aTrack->GetParentID();
-    while (parentId  != 0) {
-      G4VTrajectory* parentTraj = trajectoryMap[parentId];
-      if (!parentTraj) {
-	LOG_ERROR << "Invalid trajectory object";
-	continue;
-      }
-      nuHistory.push_back(parentTraj);
-      LBNETrajectory* lbneTrajectory = dynamic_cast<LBNETrajectory*>(parentTraj);
-      if (!lbneTrajectory) continue;
-      G4String startVol = lbneTrajectory->GetPreStepVolumeName(0);
-      G4String stopVol = lbneTrajectory->GetPreStepVolumeName(lbneTrajectory->GetPointEntries()-1);
-      parentId = parentTraj->GetParentID();
-    }
-    LBNEAnalysis* analysis = LBNEAnalysis::getInstance();
-    analysis->FillDk2Nu(*aTrack,nuHistory);
-  } 
-}
-

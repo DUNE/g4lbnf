@@ -62,7 +62,6 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   std::vector<G4double> fZCoordCDRevisedHornB;
   std::vector<G4double> fRInCoordCDRevisedHornB;
   std::vector<G4double> fRMaxHornB;
-  std::vector<std::string> fHorn2IC;
   G4double fWaterLayerThickInHorns=1*CLHEP::mm;
   bool fCheckVolumeOverLapWC=true;
   G4String fHorn2InnerCondMat = G4String("Aluminum");
@@ -134,7 +133,7 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
       aNStrStr << "OCUpstrIOSect" << kPhi;
 
     std::string aNStr(aNStrStr.str());
-    fHorn2IC.push_back(aNStr);
+
     const double phi0 = kPhi*deltaPhiUpstrIO + 1.0e-5;
     const double phi1 = phi0 + deltaPhiUpstrIO - 2.0e-5;
     zTmps[0] = zStartUpstrIOC + radOuterUpstIO - radOuterUpstIO*std::sin(phi1);
@@ -721,7 +720,6 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
 
 	std::ostringstream aNStrStr; aNStrStr << fInstanceName << "ICDownstrIOSect" << kPhi;
 	std::string aNStr(aNStrStr.str());
-	fHorn2IC.push_back(aNStr);
 
 	const double phi0 = phiStartInnerDownstrtIO + kPhi*deltaPhiDownstrIO + 1.0e-5;
 	const double phi1 = phi0 + deltaPhiDownstrIO - 2.0e-5;
@@ -783,7 +781,6 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
       const double radInnerICCurrEq = radICSShapedCyl;
       const double radOuterICCurrEq = radInnerICCurrEq + thickTotal;
       std::string aNStr(fInstanceName+"ICCurrEq");
-      fHorn2IC.push_back(aNStr);
 	    
       G4Tubs* aVolICCurrEq = new G4Tubs(aNStr, radInnerICCurrEq, radOuterICCurrEq,
 					lengthICCurrEqO2, 0.0, 360.0*CLHEP::degree);
@@ -980,10 +977,6 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   //  std::cerr << "  " << k << " " << fRInCoordCDRevisedHornB[k] << " " << fZCoordCDRevisedHornB[k] << std::endl;
   //}
 
-  //Parameter needed in LBNEAnalysis.cc for ppfx
-  PR.Register(fInstanceName,"ICList","",fHorn2IC);
-  auto pRM=dynamic_cast<LBNERunManager*> (G4RunManager::GetRunManager());
-  pRM->InsertVolsDEDX(fHorn2IC);
 }
 
 void LBNFGeoStandardEngHornB::ConstructSDandField() {
