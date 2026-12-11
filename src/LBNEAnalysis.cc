@@ -249,8 +249,8 @@ void LBNEAnalysis::CloseRootOutput()
 //------------------------------------------------------------------------------------
 void LBNEAnalysis::FillDk2Nu(const G4Track& track)
 {
-  std::unordered_map<G4int, LBNETrajectory*> trajIndex=GetTrajectoryIndex(); //needs to be called before GetNuHistory
-  std::vector<LBNETrajectory*> history=GetNuHistory(track);
+  auto trajIndex=GetTrajectoryIndex(); //needs to be called before GetNuHistory
+  const auto& history=GetNuHistory(track); // trajectories with history[0] = nu and history[n-1]=primary proton
   
   LBNERunManager *pRunManager=
     dynamic_cast<LBNERunManager*>(G4RunManager::GetRunManager());
@@ -370,8 +370,6 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
   tgt.tptype = 99;
   
   for (auto targetTrajectory : history) {
-    if (!targetTrajectory) continue;
-
     G4int npoints = targetTrajectory->GetPointEntries();
     if (npoints == 0 ||
         targetTrajectory->GetMaterialName(0) != "Target" ||
@@ -398,18 +396,15 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
   fDk2Nu->tgtexit = tgt;
 
   int idx_tar_in_chain = -1;
-  size_t ntrajectory = history.size();
-  std::vector<LBNETrajectory*>TmpHistory(history);
-  std::reverse(TmpHistory.begin(),TmpHistory.end());
 
   auto& PR=LBNFParameterRegistry::Instance();
   std::vector<std::string> Horn1ICList = PR.GetValue<std::vector<std::string> >("HornA","ICList");
   std::vector<std::string> Horn2ICList = PR.GetValue<std::vector<std::string> >("HornB","ICList");
   std::vector<std::string> Horn3ICList = PR.GetValue<std::vector<std::string> >("HornC","ICList");
 
-  for (size_t iA=0;iA<ntrajectory;++iA){
+  for (auto itHist = history.rbegin(); itHist != history.rend(); ++itHist) { // reverse to run from proton to nu
     bsim::Ancestor a;
-    LBNETrajectory *t = TmpHistory.at(iA);
+    LBNETrajectory *t = *itHist;
     a.pdg = t->GetPDGEncoding();
     G4ThreeVector x1rst = t->GetPoint(0)->GetPosition();
     a.startx = x1rst[0]/CLHEP::cm; 
@@ -459,14 +454,10 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
     if (auto it = std::find(Horn2ICList.begin(), Horn2ICList.end(), volname); it != Horn2ICList.end()) volname="Horn2IC";
     if (auto it = std::find(Horn3ICList.begin(), Horn3ICList.end(), volname); it != Horn3ICList.end()) volname="Horn3IC";
 
-    //below changes are made because of the naming convention in the ppfx-ral
-    if(volname=="TargetUpstrDownstrSegmentRight"||volname=="TargetUpstrDownstrSegmentLeft"||volname=="RAL-Target"){
-      volname="TargetNoSplitSegment";    //A. bashyal at leaset upto v3r5c, reference design      
-    }
     a.ivol = volname;
     a.imat = t->GetMaterialName1rst();
     //More ppfx stuff.....A. Bashyal
-    if(t->GetMaterialName(np-1).contains("Target"))idx_tar_in_chain = int (iA);
+    if(t->GetMaterialName(np-1).contains("Target"))idx_tar_in_chain = int (fDk2Nu->ancestor.size());
     fDk2Nu->ancestor.push_back(a);
   }// end for loop
   fDk2Nu->vint.push_back(idx_tar_in_chain); //ppfx stuff A. Bashyal...gotta see this one more time..
@@ -500,14 +491,14 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
       dist_IC1[ii] = 0;
       dist_IC2[ii] = 0;
       dist_IC3[ii] = 0;  // turn back on 20220210 -Pierce Weatherly
-      dist_DPIP[ii] =0;
+      dist_DPIP[ii] = 0;
       dist_DVOL[ii] = 0;
     }	
   }
 
-  int nTraj=std::min(int(TmpHistory.size())-1,Nanc);
+  int nTraj=std::min(int(history.size())-1,Nanc);
   for(int ii = 0; ii<nTraj;ii++){
-    LBNETrajectory* tmpTraj = TmpHistory.at(ii+1); // skip neutrino at 0
+    LBNETrajectory* tmpTraj = history.at(ii+1); // skip neutrino at 0
     std::vector<std::string> DPIPList = PR.GetValue<std::vector<std::string> >("DecayPipe","DPIPList");
     std::vector<std::string> DVOLList = PR.GetValue<std::vector<std::string> >("DecayPipe","DVOLList");
     
@@ -556,14 +547,10 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
   G4ThreeVector ParentMomentum;
   G4ThreeVector ParentPosition;
   std::vector<int> h2exitindex;
-  size_t points = 0;
-  points = size_t(npoint);
-  h2exitindex.clear();
-  for(size_t ii = 0;ii != points-1;ii++){
-    int iii = int(ii);
-    G4String h2volname = NuParentTrack->GetPreStepVolumeName(iii);
-    if(h2volname.contains("Horn2")&&(NuParentTrack->GetMaterialName(iii).contains("Aluminum"))){
-      h2exitindex.push_back(iii);
+  for(G4int ii = 0;ii != npoint-1;ii++){
+    G4String h2volname = NuParentTrack->GetPreStepVolumeName(ii);
+    if(h2volname.contains("HornB")&&(NuParentTrack->GetMaterialName(ii).contains("Aluminum"))){
+      h2exitindex.push_back(ii);
     }
   }
   int h2exit = -1;

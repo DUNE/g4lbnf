@@ -61,7 +61,7 @@ Dk2nu output files generally contain two ntuples: a metadata ntuple and the neut
 | [traj](#traj-class) | Optional trajectory points |
 | flagbits | Container for extra information desired by the user; not currently filled |
 | vint | Container for extra information desired by the user. Currently filled for g4lbnf PPFX with the index being the latest ancestor index passing through the target |
-| vdbl | Container for extra information desired by the user. Currently filled for g4lbnf PPFX with path lengths for parent, grandparent, and great-grandparent particles: Horn1/A inner conductor, Horn2/B inner conductor, decay pipe wall, and decay pipe volume. Horn3/C is currently commented out |
+| vdbl | Container for extra information desired by the user. Currently filled for g4lbnf PPFX with the amount of material crossed, in mol/cm² (path length × density / molar mass), by the parent, grandparent, and great-grandparent of the neutrino. There are 15 values, three (parent, grandparent, great-grandparent) for each of: Horn A inner conductor [0-2], Horn B inner conductor [3-5], decay pipe steel [6-8], decay pipe gas [9-11], and Horn C inner conductor [12-14]. The order matches vdblnames in dkmeta. |
 
 #### Decay class
 
