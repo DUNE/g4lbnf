@@ -20,15 +20,18 @@ nav = [
       "configuration/configuration.md",
       { "Primary Generator" = "configuration/primary-generator.md" },
       { "Geometry" = "configuration/geometry.md" },
+      { "Physics" = "configuration/physics.md" },
       { "Output" = "configuration/output.md" },
       ] },
     { "Utils" = [
        "utils/beamHist.md",
        "utils/visualization.md",
     ] },
+    "develop.md",
 ]
 
 [project.theme]
+scheme = "slate"
 logo = "images/g4lbnf-logo.svg"
 favicon = "images/g4lbnf-logo.svg"
 features = [

@@ -1,11 +1,9 @@
-//
-// For perfect focusing.  The OO way.  (Will probably end-up 
-// increase tracking time for everybody..Hoefully not too much ..) 
-// 
 #include "LBNEPerfectFocusProcess.hh"
 #include "LBNETrackInformation.hh"
-#include "G4ios.hh"
 #include "LBNFParameterRegistry.hh"
+#include "LBNFLogger.hh"
+
+#include "G4ios.hh"
 
 LBNEPerfectFocusParticleChange::LBNEPerfectFocusParticleChange() {
  ;
@@ -16,8 +14,10 @@ LBNEPerfectFocusParticleChange::~LBNEPerfectFocusParticleChange() {
 LBNEPerfectFocusProcess::LBNEPerfectFocusProcess(const G4String &aName, G4ProcessType   aType):
 G4VDiscreteProcess(aName, aType)
  {
+   auto& PR=LBNFParameterRegistry::Instance();
+   
   enablePostStepDoIt = true;
-  fZCoordForPerfectFocusing = 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *CLHEP::m;
+  fZCoordForPerfectFocusing = PR.Register<G4double>("Config", "ZCoordForPerfectFocusing", "m", 3. * 13.5 * 1.e9 * 24.* 3600. * 365.25 * 3.0e8 *CLHEP::m);
  
   const double rr = 38*CLHEP::mm; //not sure if this is correct 
   fRCoordOutOfTargetSq = rr*rr;

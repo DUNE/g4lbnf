@@ -1,6 +1,6 @@
 # g4lbnf
 
-[![CI](https://github.com/DUNE/g4lbnf/actions/workflows/ci.yml/badge.svg)](https://github.com/DUNE/g4lbnf/actions/workflows/ci.yml)
+[![CI](https://github.com/DUNE/g4lbnf/actions/workflows/ci.yml/badge.svg)](https://github.com/DUNE/g4lbnf/actions/workflows/ci.yml) [![Documentation](https://github.com/DUNE/g4lbnf/actions/workflows/docs.yml/badge.svg)](https://github.com/DUNE/g4lbnf/actions/workflows/docs.yml)
 
 ![g4lbnf](docs/images/g4lbnf-logo.svg)
 

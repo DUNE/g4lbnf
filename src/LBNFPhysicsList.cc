@@ -24,10 +24,6 @@
 LBNFPhysicsList::LBNFPhysicsList()
   : G4VModularPhysicsList(),
     fPhysListName("QGSP_BERT"),
-    fCutForGamma(0.7*CLHEP::mm),
-    fCutForElectron(0.7*CLHEP::mm),
-    fCutForPositron(0.7*CLHEP::mm),
-    fCutForProton(0.7*CLHEP::mm),
     fNExtraMuons(0)
 {
   LOG_DEBUG<<"Constructor called";
@@ -76,11 +72,7 @@ void LBNFPhysicsList::ConstructParticle()
 
 void LBNFPhysicsList::ConstructProcess()
 { 
-  auto& PR=LBNFParameterRegistry::Instance();
-    
   fPL->ConstructProcess();
-
-  UpdateKaonDecays();
   
   AddStepLimiter();
   
@@ -92,8 +84,12 @@ void LBNFPhysicsList::ConstructProcess()
   
   AddPerfectFocusProcess();
 
+  auto& PR=LBNFParameterRegistry::Instance();
+  if (PR.Register<G4bool>("Config","UseMINOSKaonDecays","",false))
+    UpdateKaonDecays();
+
   // Target z binning for charged pions & kaons
-  if (PR.GetValue<G4int>("Config","NumTargetZBins") > 0) 
+  if (PR.Register<G4int>("Config","NTargetZBins","",0))
     AddTargetZBinProcess();
 
   if (fNExtraMuons) 
@@ -203,7 +199,7 @@ void LBNFPhysicsList::UpdateKaonDecays()
 	   << "K0L, K+ and K- decays (MINOS-doc-1786)";
   // Setting using UI->ApplyCommand does not work in geant4.10 due to a bug in G4DecayTableMessenger
   // getting decay channel and setting them with c++ code instead
-  std::vector<G4double> BRk0l({19.72e-2, 20.20e-2, 20.20e-2, 13.495e-2, 13.495e-2, 12.53e-2});
+  std::vector<G4double> BRk0l({20.20e-2, 20.20e-2, 19.72e-2, 13.495e-2, 13.495e-2, 12.53e-2});
   G4ParticleDefinition* k0l = particleTable->FindParticle("kaon0L");
   G4DecayTable* decayTableK0L = k0l->GetDecayTable();
   for (size_t i=0; i<BRk0l.size(); i++) {
@@ -300,10 +296,11 @@ void LBNFPhysicsList::UpdateKaonDecays()
 
 void LBNFPhysicsList::SetCuts()
 {
-  SetCutValue(fCutForGamma, "gamma");
-  SetCutValue(fCutForElectron, "e-");
-  SetCutValue(fCutForPositron, "e+");
-  SetCutValue(fCutForProton, "proton");
+  auto& PR=LBNFParameterRegistry::Instance();
+  SetCutValue(PR.Register<G4double>("Config","CutForGamma",   "mm",0.7*CLHEP::mm), "gamma");
+  SetCutValue(PR.Register<G4double>("Config","CutForElectron","mm",0.7*CLHEP::mm), "e-");
+  SetCutValue(PR.Register<G4double>("Config","CutForPositron","mm",0.7*CLHEP::mm), "e+");
+  SetCutValue(PR.Register<G4double>("Config","CutForProton",  "mm",0.7*CLHEP::mm), "proton");
 
   if (verboseLevel > 0) DumpCutValuesTable();
 }

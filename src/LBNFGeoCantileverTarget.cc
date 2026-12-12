@@ -29,7 +29,6 @@ LBNFGeoCantileverTarget::LBNFGeoCantileverTarget(const G4String& instanceName)
   fNumCantileverFins      = PR.Register<G4int>(instanceName   , "NumCantileverFins",       "",   3);
 
   PR.Register<G4double>(instanceName, "LengthIntoHorn", "", -10*CLHEP::cm); //filled it so it is same as in old g4lbnf, but should be removed all together
-  PR.Register<G4int>("Config", "NumTargetZBins", "", 0);
 }
 
 void LBNFGeoCantileverTarget::Construct(G4LogicalVolume* motherLV) {

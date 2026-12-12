@@ -4,9 +4,11 @@
 
 #include "LBNFTargetZBinProcess.hh"
 #include "LBNETrackInformation.hh"
-#include "G4ios.hh"
 #include "LBNERunManager.hh"
 #include "LBNFParameterRegistry.hh"
+#include "LBNFLogger.hh"
+
+#include "G4ios.hh"
 
 LBNFTargetZBinProcess::LBNFTargetZBinProcess(const G4String &aName, G4ProcessType aType):
     G4VDiscreteProcess(aName, aType)
@@ -14,7 +16,7 @@ LBNFTargetZBinProcess::LBNFTargetZBinProcess(const G4String &aName, G4ProcessTyp
     enablePostStepDoIt = true;
     fParticleChange = nullptr;
     fPreviousStepInTarget = false;
-    std::cout << "Setting up LBNFTargetZBinProcess " << std::endl;
+    LOG_INFO<< "Setting up LBNFTargetZBinProcess ";
     auto& PR=LBNFParameterRegistry::Instance();
     fTargetLength = PR.GetValue<G4double>("Target","Length") ;
     fTargetRadius = PR.GetValue<G4double>("Target","Radius");
@@ -23,11 +25,11 @@ LBNFTargetZBinProcess::LBNFTargetZBinProcess(const G4String &aName, G4ProcessTyp
     fzStart = 0.0;
 
     // z binning
-    fNZBins = PR.GetValue<G4double>("Target","NumZBins");
+    fNZBins = PR.GetValue<G4int>("Config","NTargetZBins");
     fdz = fTargetLength/(fNZBins*1.0);
     for (int iZ = 0; iZ < fNZBins; iZ++) {
 	const double zC = (iZ + 0.5)*fdz + fzStart;
-	std::cout<<"z bin "<<iZ<<" center = "<<zC<<std::endl;
+	LOG_INFO<<"z bin "<<iZ<<" center = "<<zC;
 	fZCenterVect.push_back(zC);
     }
 
