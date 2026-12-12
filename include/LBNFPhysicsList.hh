@@ -31,12 +31,6 @@ private:
   
   G4VModularPhysicsList* fPL = nullptr;
   G4String fPhysListName;
-
-  G4double fCutForGamma;
-  G4double fCutForElectron;
-  G4double fCutForPositron;
-  G4double fCutForProton;
-
   G4int fNExtraMuons;
 };
 
