@@ -8,6 +8,7 @@ g4lbnfCint.cxx
 *.root
 *.png
 *.pdf
+ppfx/
 
 #Production tarball
 PrismFluxProduction_exec.tar.gz

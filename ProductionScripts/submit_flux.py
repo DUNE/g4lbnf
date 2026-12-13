@@ -101,7 +101,9 @@ parser_ppfx=parser.add_argument_group("ppfx configuration","Optionally run ppfx.
 parser_ppfx.add_argument("-P", "--ppfx", action="store_true",
                          help="Run ppfx.")
 parser_ppfx.add_argument("-X", "--ppfx-dir", dest="ppfx_dir",
-                         help="Top ppfx directory (default %(default)s).", default=os.path.abspath("../ppfx"))
+                         help="Top ppfx directory (default %(default)s).", default=os.path.abspath("./ppfx"))
+parser_ppfx.add_argument("--ppfx-exe", dest="ppfx_exe",
+                         help="Name of ppfx exe file (default %(default)s).", default="doReweight_dk2nu_dunepip")
 
 args = parser.parse_args()
 
@@ -146,7 +148,7 @@ job_output_dir=os.path.join(args.output_dir,version,args.physics_list,job_name,a
 #Check how g4lbnf (and ppfx if used) were compiled
 OS=getOS(os.path.join(args.g4lbnf_dir,"bin","g4lbnf"))
 if (args.ppfx):
-    ppfxOS=getOS(os.path.join(args.ppfx_dir,"bin","doReweight_dk2nu"))
+    ppfxOS=getOS(os.path.join(args.ppfx_dir,"bin",args.ppfx_exe))
     if (ppfxOS != OS):
         print("Mismatch in how g4lbnf and ppfx were compiled. Both should be compiled on SL7 or AL9.")
         print("g4lbnf: "+OS)
@@ -162,7 +164,7 @@ print("Number of extra muons %i"%args.extramuons) if args.extramuons>0 else None
 print("Using GEANT4 physics list %s"%args.physics_list)
 print("Output directory %s"%job_output_dir)
 print("Creating alcove histograms") if (args.alcoves or args.aggregate_alcoves) else print("Not creating alcove histograms.")
-print("Running ppfx") if (args.ppfx) else print("Not running ppfx")
+print("Running ppfx (%s/%s)"%(args.ppfx_dir,args.ppfx_exe)) if (args.ppfx) else print("Not running ppfx")
 
 ###################################################
 #
@@ -269,7 +271,7 @@ g4lbnf_list=["bin",
              "ProductionScripts/data"]
 stage_list=[job_macro]
 ppfx_list=["setup.sh",
-           "bin/doReweight_dk2nu_dune",
+           os.path.join("bin",args.ppfx_exe),
            "lib",
            "scripts",
            "uncertainties",
@@ -384,8 +386,10 @@ if [ "%(ppfx)s" == "True" ]; then
   fi
   for FILE in ${LOCAL_OUTPUT_DIR}/*dk2nu.root 
   do
-    OUTPPFX=${FILE//dk2nu.root/ppfx.root}
-    $WORKDIR/ppfx/bin/doReweight_dk2nu_dune $FILE $OUTPPFX $WORKDIR/ppfx/scripts/inputs_default.xml
+    OUTPPFX=${FILE//dk2nu.root/ppfx.DUNEND.root}
+    $WORKDIR/ppfx/bin/%(ppfx_exe)s $FILE $OUTPPFX $WORKDIR/ppfx/scripts/inputs_default.xml
+    OUTPPFX=${FILE//dk2nu.root/ppfx.DUNEFD.root}
+    $WORKDIR/ppfx/bin/%(ppfx_exe)s $FILE $OUTPPFX $WORKDIR/ppfx/scripts/inputs_default.xml
   done
 fi
 
@@ -421,6 +425,7 @@ echo Done!
      'alcoves':args.alcoves,
      'aggregate_alcoves':args.aggregate_alcoves,
      'ppfx':args.ppfx,
+     'ppfx_exe':args.ppfx_exe,
      'ppfx_outpath': dir["ppfx"],
      'histo_outpath': dir["histo"],
      'macro_outpath': dir["macro"],

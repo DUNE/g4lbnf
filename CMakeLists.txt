@@ -68,6 +68,32 @@ add_subdirectory(utils/beamHist)
 add_subdirectory(ProductionScripts)
 
 #----------------------------------------------------------------------------
+# build ppfx (if present)
+#
+if(IS_DIRECTORY "ppfx")
+  find_package(ROOT REQUIRED COMPONENTS Tree EG)
+
+  file(GLOB PPFXPROGS  ${PROJECT_SOURCE_DIR}/ppfx/src/*.C)
+  file(GLOB PPFXSOURCES  ${PROJECT_SOURCE_DIR}/ppfx/src/*.cpp)
+
+  include_directories(${PROJECT_SOURCE_DIR}/ppfx/include)
+  add_library(ppfx SHARED ${PPFXSOURCES})
+  target_compile_options(ppfx PRIVATE -w)
+  set_target_properties(ppfx PROPERTIES
+    LIBRARY_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/ppfx/lib"
+  )
+  foreach(PPFXPROG ${PPFXPROGS})
+    get_filename_component(FILENAME ${PPFXPROG} NAME_WE)
+    add_executable(${FILENAME} ${PPFXPROG})
+    target_compile_options(${FILENAME} PRIVATE -w)
+    target_link_libraries(${FILENAME} ${DK2NU_LIB} ${ROOT_LIBRARIES} ${EG_LIB} ppfx )
+    set_target_properties(${FILENAME} PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/ppfx/bin"
+    )
+  endforeach()
+endif()
+
+#----------------------------------------------------------------------------
 # tests
 #
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/tests")
@@ -118,5 +144,3 @@ set_tests_properties(mergeBeamHist.py PROPERTIES DEPENDS "beamHist_nom;beamHist_
 add_test(NAME submit_flux.py 
          COMMAND ProductionScripts/submit_flux.py -f 1 -l 2 -m macros/OfficialEngDesignSept2021.mac -V test -d
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-
-

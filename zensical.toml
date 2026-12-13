@@ -16,6 +16,7 @@ nav = [
     "running.md",
     "output-format.md",
     "analysis.md",
+    "ppfx.md",
     { "Configuration" = [
       "configuration/configuration.md",
       { "Primary Generator" = "configuration/primary-generator.md" },
