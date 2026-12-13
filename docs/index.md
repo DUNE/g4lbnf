@@ -37,6 +37,7 @@
         - [dk2nu Ntuple](configuration/output.md#dk2nu-ntuple)
         - [Muon Alcoves](configuration/output.md#muon-alcoves)
         - [Tracking Planes](configuration/output.md#tracking-planes)
+- [PPFX Setup](ppfx.md)
 - Utils
     - [beamHist](utils/beamHist.md)
         - [Setup](utils/beamHist.md#setup)
