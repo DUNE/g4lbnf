@@ -424,31 +424,20 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
     a.polx = pol[0];
     a.poly = pol[1];
     a.polz = pol[2];
-    // We do not fill pprodpx, y,z, duplicate info
-    //a.pprodpx = 0.; a.pprodpy = 0.; a.pprodpz = 0.;
-    // prodpxyz ntuples are filled as per the requirement in ppfx.....A. Bashyal
-    //As per the NumiAnalysis, the prodpx saves the momentum of the
-    //particle before it produces the secondaries. I am assuming this is
-    //equilavent to the particle momentum before the particle decays into
-    //whatever it has to.
-    // Convention: ancestor[i].pprod is the momentum of ancestor i itself just before the step in which it made
-    // ancestor i+1 (its interaction or decay), as ppfx's InteractionChainData reads it. The dk2nu header describes
-    // pprod as the parent's momentum when this particle was produced, i.e. shifted by one; the files follow ppfx.
-    G4ThreeVector momatProd = t->GetTrackInformation().GetParentMomentumAtThisProduction();
-    // fix the pprodp issue in the ancestory -Amit Bashyal 20211117
-    // Test the magnitude, not pz: a backward-going track (pz < 0) otherwise fell through to pLast, which is zero
-    // for a track killed in an inelastic interaction.
-    if(np>1 && momatProd.mag2()==0){
-      if(t->GetMomentum(np-2).mag2()>0) momatProd = t->GetMomentum(np-2);
-      else momatProd = pLast;
-    }// end fix
-
+    
+    // pprodp* varialbles store the momentum of this track when it produced the next track in ancestor chain
+    // note that this is how ppfx uses it, which is not exactly how it is described in dk2nu header file where it
+    // is shifted by one and this element pprodp* vars hold the parent momentum when it produced this track	
+    G4ThreeVector momatProd;
+    if (itHist+1 != history.rend())
+      momatProd= (*(itHist+1))->GetTrackInformation().GetParentMomentumAtThisProduction();
+    
     a.pprodpx = momatProd[0]/CLHEP::GeV;
     a.pprodpy = momatProd[1]/CLHEP::GeV;
     a.pprodpz = momatProd[2]/CLHEP::GeV;
     a.nucleus = t->GetPDGNucleus();
     a.proc = t->GetProcessName();
-    //a.ivol = t->GetVolName1rst();
+
     std::string volname = t->GetVolName1rst();
     if (auto it = std::find(Horn1ICList.begin(), Horn1ICList.end(), volname); it != Horn1ICList.end()) volname="Horn1IC";
     if (auto it = std::find(Horn2ICList.begin(), Horn2ICList.end(), volname); it != Horn2ICList.end()) volname="Horn2IC";
@@ -463,8 +452,8 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
   fDk2Nu->vint.push_back(idx_tar_in_chain); //ppfx stuff A. Bashyal...gotta see this one more time..
   //Just for the sake of consistency with g4numi I am going to feed in a dummy variable. A. Bashyal
   fDk2Nu->vint.push_back(-1); //-1 since we are not shifting the target (see TargetAttenuationReweighter.cpp
-  //Few stuff on ppfx distance travelled through out volume of interest A. Bashyal
 
+  //Few stuff on ppfx distance travelled through out volume of interest A. Bashyal
   const int Nanc = 3; //parent, granparent and greatgranparent for ancestry
   const double fact_Al = (26.98/2.7);
   const double fact_steel316 = (52.73/8.0);
