@@ -94,65 +94,34 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 
    //Sculpted absorber alcove tracking plane Tyler Reyhak
    if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
-   
 }
 
-//More PPFX stuff...yea!!! A. Bashyal
 //----------------------------------------------------------------------------------------------------------------
 void LBNESteppingAction::SetMomentumInfoForParticle(const G4Step * theStep)
 {
-  G4Track * aTrack = theStep->GetTrack();
+  const G4VProcess* process = theStep->GetPostStepPoint()->GetProcessDefinedStep();
+  if (!process || process->GetProcessType() != fHadronic) return; 
 
-   if(theStep->GetPreStepPoint()->GetProcessDefinedStep()==NULL)return;
-    G4ThreeVector mom = G4ThreeVector(0.,0.,0.);
- //Basically imported ditto from NumiSteppingAction for the sake of dk2nu ntuples..A Bashyal
-        G4int nSecAtRest = fpSteppingManager->GetfN2ndariesAtRestDoIt();
-	G4int nSecAlong  = fpSteppingManager->GetfN2ndariesAlongStepDoIt();
-	G4int nSecPost   = fpSteppingManager->GetfN2ndariesPostStepDoIt();
-	G4int nSecTotal  = nSecAtRest+nSecAlong+nSecPost;
-	G4TrackVector* secVec = fpSteppingManager->GetfSecondary();
-	//std::cout<<(*secVec).size()<<" "<<nSecTotal<<std::endl;
-	//G4bool isShower = false;
-	 LBNETrackInformation* trackInformation = (LBNETrackInformation*)(aTrack->GetUserInformation());
-	 if(nSecTotal==0)return;
-  //if(nSecTotal>0) {
-     
-      for(size_t lp1=(*secVec).size()-nSecTotal; lp1<(*secVec).size(); ++lp1) {
-          G4Track* secTrack = (*secVec)[lp1];
-	//  std::cout<<"trackid for secondary tracks "<<(*secVec)[lp1]->GetTrackID()<<std::endl;
-          G4ParticleDefinition* def = secTrack->GetDefinition();
-	  //std::cout<<"LBNESteppingAction... "<<def<<std::endl;
-              // Showering particles (e+/-,gamma) are not interesting for neutrino production,
-              // skip them
-          if (def == G4Electron::Electron() || def == G4Positron::Positron() ||
-              def == G4Gamma::Gamma())continue;
-	     mom = theStep->GetPreStepPoint()->GetMomentum();
-	      
-	  }    
-	 // if(!isShower) mom = theStep->GetPostStepPoint()->GetMomentum();
-         	  	  
-	//  LBNETrackInformation* trackInformation = (LBNETrackInformation*)(aTrack->GetUserInformation());
-	 // std::cout<<"I am here SteppingAction"<<std::endl;
-          if (trackInformation != 0) {
-	 // std::cout<<" Now inside the if statement LBNESteppingaction"<<std::endl;
-	 //std::cout<<"LBNESteppingAction:: "<<mom<<std::endl;
-             // LBNETrackInformation* trackInformation = new LBNETrackInformation;
-	   //  assert(trackInformation != NULL);
-              trackInformation->SetParentMomentumAtThisProduction(mom);
-	    //if(mom != G4ThreeVector(0.,0.,0.))  std::cout<<"checking the function "<<mom<<std::endl;
-              aTrack->SetUserInformation(trackInformation);
-         } else {
-	// std::cout<<"And the else statement.."<<std::endl;
-              LBNETrackInformation* newtrackInformation = new LBNETrackInformation();
-                  //= dynamic_cast<LBNETrackInformation*>(trackInformation->GetUserInformation());
-              newtrackInformation->SetParentMomentumAtThisProduction(mom);
-	      aTrack->SetUserInformation(newtrackInformation);
-	      
-          }
-	
-	//}
-    // }
-  
+  const std::vector<const G4Track*>* thisStepSec=theStep->GetSecondaryInCurrentStep();
+  if (!thisStepSec || thisStepSec->empty()) return;
+
+  // get projectile momentum from sum of all outgoing particles
+  // including this track momentum if it survives (it will be 0
+  // if track was stopped and killed by inelastic process)  
+  G4ThreeVector mom = theStep->GetPostStepPoint()->GetMomentum(); 
+  for (const auto* sec : *thisStepSec) 
+    mom += sec->GetMomentum();
+
+  for (const auto* sec : *thisStepSec) {
+    LBNETrackInformation* trackInformation = (LBNETrackInformation*)(sec->GetUserInformation());
+    if (trackInformation != 0) { 
+      trackInformation->SetParentMomentumAtThisProduction(mom);
+    } else {
+      LBNETrackInformation* newTrackInformation = new LBNETrackInformation();
+      newTrackInformation->SetParentMomentumAtThisProduction(mom);
+      sec->SetUserInformation(newTrackInformation);
+    }
+  }
 }
 
 //----------------------------------------------------------------------
@@ -189,7 +158,6 @@ void LBNESteppingAction::KillNonNuThresholdParticles(const G4Step * theStep)
       theTrack->SetTrackStatus(fStopAndKill);
    }
 }
-
 
 //----------------------------------------------------------------------
 void LBNESteppingAction::CheckDecay(const G4Step * theStep)

@@ -118,11 +118,11 @@ Dk2nu output files generally contain two ntuples: a metadata ntuple and the neut
 | polx | Not filled |
 | poly | Not filled |
 | polz | Not filled |
-| pprodpx | For NuMI, parent particle x momentum before secondary production in GeV; differs from startpx |
-| pprodpy | For NuMI, parent particle y momentum before secondary production in GeV; differs from startpy |
-| pprodpz | For NuMI, parent particle z momentum before secondary production in GeV; differs from startpz |
+| pprodpx | Particle x momentum before it produces a secondary in GeV |
+| pprodpy | Particle y momentum before it produces a secondary in GeV |
+| pprodpz | Particle z momentum before it produces a secondary in GeV |
 | nucleus | PDG code of nucleus on which the interaction occurred. For LBNF, use the PDG nuclear code 10LZZZAAAI, where L is the number of lambdas, Z is the atomic number, A is the mass number, I is the isomer level, and L = I = 0 by default |
-| parIndex | Index of parent in the list of ancestors |
+| parIndex | Index of parent in the list of ancestors (not filled) |
 | proc | String describing processes that created each ancestor |
 | ivol | String describing the volume in which the ancestor was created |
 | imat | String describing the material where the particle was created |

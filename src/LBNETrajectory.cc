@@ -404,8 +404,28 @@ void LBNETrajectory::AppendStep(const G4Step* aStep)
   fPositionRecord
     ->push_back(new G4TrajectoryPoint(aStep->GetPostStepPoint()
 				      ->GetPosition() ));
-  fMomentumRecord->push_back(aStep->GetPostStepPoint()->GetMomentum());
+  
+  // since tracks are stopped and killed once inelastic interaction occurs
+  // the momentum of the particle after the inelastic interaction is 0.
+  // instead in those cases we store momentum at preStepPoint minus the
+  // energy lost along the step
+  G4ThreeVector postStepMomentum=aStep->GetPostStepPoint()->GetMomentum();
+  if (postStepMomentum.mag()==0) {
+    const G4StepPoint* prePoint  = aStep->GetPreStepPoint();
+    const G4StepPoint* postPoint = aStep->GetPostStepPoint();
 
+    G4double eKinPre    = prePoint->GetKineticEnergy();
+    G4double eDepStep   = aStep->GetTotalEnergyDeposit();
+    G4double eKinVertex = eKinPre - eDepStep;
+    if (eKinVertex < 0.) eKinVertex = 0.; 
+
+    G4double mass      = aStep->GetTrack()->GetDynamicParticle()->GetMass();
+    G4double pMag      = std::sqrt(eKinVertex * eKinVertex + 2.0 * eKinVertex * mass);
+
+    postStepMomentum = pMag * postPoint->GetMomentumDirection();
+  }
+  fMomentumRecord->push_back(postStepMomentum);
+  
   G4Track* aTrack=aStep->GetTrack();
   LBNETrackInformation* info=(LBNETrackInformation*)(aTrack->GetUserInformation());
   if (info!=0) 
