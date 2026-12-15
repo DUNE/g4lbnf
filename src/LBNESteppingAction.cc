@@ -96,12 +96,30 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
    if (pRunManager->GetCreateAlcoveTrackingOutput()) CheckInAlcoveTrackingPlane(theStep);
 }
 
-//More PPFX stuff...yea!!! A. Bashyal
 //----------------------------------------------------------------------------------------------------------------
 void LBNESteppingAction::SetMomentumInfoForParticle(const G4Step * theStep)
 {
   if(theStep->GetPostStepPoint()->GetProcessDefinedStep()==NULL)return;
-  G4ThreeVector mom = theStep->GetPreStepPoint()->GetMomentum();
+  // since tracks are stopped and killed once inelastic interaction occurs
+  // the momentum of the particle after the inelastic interaction is 0.
+  // calculate final momentum from preStepPoint minus the
+  // energy lost along the step
+  G4ThreeVector postStepMomentum=theStep->GetPostStepPoint()->GetMomentum();
+  if (postStepMomentum.mag()==0) {
+    const G4StepPoint* prePoint  = theStep->GetPreStepPoint();
+    const G4StepPoint* postPoint = theStep->GetPostStepPoint();
+
+    G4double eKinPre    = prePoint->GetKineticEnergy();
+    G4double eDepStep   = theStep->GetTotalEnergyDeposit();
+    G4double eKinVertex = eKinPre - eDepStep;
+    if (eKinVertex < 0.) eKinVertex = 0.; 
+
+    G4double mass      = theStep->GetTrack()->GetDynamicParticle()->GetMass();
+    G4double pMag      = std::sqrt(eKinVertex * eKinVertex + 2.0 * eKinVertex * mass);
+
+    postStepMomentum = pMag * postPoint->GetMomentumDirection();
+  }
+
   const std::vector<const G4Track*>* thisStepSec=theStep->GetSecondaryInCurrentStep();
 
   for (size_t i = 0; i < thisStepSec->size(); ++i) {
@@ -112,11 +130,11 @@ void LBNESteppingAction::SetMomentumInfoForParticle(const G4Step * theStep)
 	def == G4Gamma::Gamma()) continue;
     
     LBNETrackInformation* trackInformation = (LBNETrackInformation*)(secTrack->GetUserInformation());
-    if (trackInformation != 0) {
-      trackInformation->SetParentMomentumAtThisProduction(mom);
+    if (trackInformation != 0) { 
+      trackInformation->SetParentMomentumAtThisProduction(postStepMomentum);
     } else {
       LBNETrackInformation* newtrackInformation = new LBNETrackInformation();
-      newtrackInformation->SetParentMomentumAtThisProduction(mom);
+      newtrackInformation->SetParentMomentumAtThisProduction(postStepMomentum);
       secTrack->SetUserInformation(newtrackInformation);
     }
   }

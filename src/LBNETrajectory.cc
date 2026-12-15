@@ -407,7 +407,7 @@ void LBNETrajectory::AppendStep(const G4Step* aStep)
   
   // since tracks are stopped and killed once inelastic interaction occurs
   // the momentum of the particle after the inelastic interaction is 0.
-  // instead in those cases we store momentum at preStePoint minus the
+  // instead in those cases we store momentum at preStepPoint minus the
   // energy lost along the step
   G4ThreeVector postStepMomentum=aStep->GetPostStepPoint()->GetMomentum();
   if (postStepMomentum.mag()==0) {
