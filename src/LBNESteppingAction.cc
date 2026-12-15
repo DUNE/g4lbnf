@@ -99,43 +99,27 @@ void LBNESteppingAction::UserSteppingAction(const G4Step * theStep)
 //----------------------------------------------------------------------------------------------------------------
 void LBNESteppingAction::SetMomentumInfoForParticle(const G4Step * theStep)
 {
-  if(theStep->GetPostStepPoint()->GetProcessDefinedStep()==NULL)return;
-  // since tracks are stopped and killed once inelastic interaction occurs
-  // the momentum of the particle after the inelastic interaction is 0.
-  // calculate final momentum from preStepPoint minus the
-  // energy lost along the step
-  G4ThreeVector postStepMomentum=theStep->GetPostStepPoint()->GetMomentum();
-  if (postStepMomentum.mag()==0) {
-    const G4StepPoint* prePoint  = theStep->GetPreStepPoint();
-    const G4StepPoint* postPoint = theStep->GetPostStepPoint();
-
-    G4double eKinPre    = prePoint->GetKineticEnergy();
-    G4double eDepStep   = theStep->GetTotalEnergyDeposit();
-    G4double eKinVertex = eKinPre - eDepStep;
-    if (eKinVertex < 0.) eKinVertex = 0.; 
-
-    G4double mass      = theStep->GetTrack()->GetDynamicParticle()->GetMass();
-    G4double pMag      = std::sqrt(eKinVertex * eKinVertex + 2.0 * eKinVertex * mass);
-
-    postStepMomentum = pMag * postPoint->GetMomentumDirection();
-  }
+  const G4VProcess* process = theStep->GetPostStepPoint()->GetProcessDefinedStep();
+  if (!process || process->GetProcessType() != fHadronic) return; 
 
   const std::vector<const G4Track*>* thisStepSec=theStep->GetSecondaryInCurrentStep();
+  if (!thisStepSec || thisStepSec->empty()) return;
 
-  for (size_t i = 0; i < thisStepSec->size(); ++i) {
-    const G4Track* secTrack = (*thisStepSec)[i];
-    G4ParticleDefinition* def = secTrack->GetDefinition();
-    if (def == G4Electron::Electron() || 
-	def == G4Positron::Positron() ||
-	def == G4Gamma::Gamma()) continue;
-    
-    LBNETrackInformation* trackInformation = (LBNETrackInformation*)(secTrack->GetUserInformation());
+  // get projectile momentum from sum of all outgoing particles
+  // including this track momentum if it survives (it will be 0
+  // if track was stopped and killed by inelastic process)  
+  G4ThreeVector mom = theStep->GetPostStepPoint()->GetMomentum(); 
+  for (const auto* sec : *thisStepSec) 
+    mom += sec->GetMomentum();
+
+  for (const auto* sec : *thisStepSec) {
+    LBNETrackInformation* trackInformation = (LBNETrackInformation*)(sec->GetUserInformation());
     if (trackInformation != 0) { 
-      trackInformation->SetParentMomentumAtThisProduction(postStepMomentum);
+      trackInformation->SetParentMomentumAtThisProduction(mom);
     } else {
-      LBNETrackInformation* newtrackInformation = new LBNETrackInformation();
-      newtrackInformation->SetParentMomentumAtThisProduction(postStepMomentum);
-      secTrack->SetUserInformation(newtrackInformation);
+      LBNETrackInformation* newTrackInformation = new LBNETrackInformation();
+      newTrackInformation->SetParentMomentumAtThisProduction(mom);
+      sec->SetUserInformation(newTrackInformation);
     }
   }
 }
