@@ -21,6 +21,7 @@
 /LBNF/parameters/setDouble HornA RotZ 0 mrad
 /LBNF/parameters/setDouble HornA Eccentricity 0 mm
 /LBNF/parameters/setDouble HornA Ellipticity 0 mm
+/LBNF/parameters/setDouble HornA WaterLayer 1 mm
 
 # HornB
 /LBNF/parameters/setDouble HornB OffsetX 0 mm
@@ -31,6 +32,7 @@
 /LBNF/parameters/setDouble HornB RotZ 0 mrad
 /LBNF/parameters/setDouble HornB Eccentricity 0 mm
 /LBNF/parameters/setDouble HornB Ellipticity 0 mm
+/LBNF/parameters/setDouble HornB WaterLayer 1 mm
 
 # HornC
 /LBNF/parameters/setDouble HornC OffsetX 0 mm
@@ -41,6 +43,7 @@
 /LBNF/parameters/setDouble HornC RotZ 0 mrad
 /LBNF/parameters/setDouble HornC Eccentricity 0 mm
 /LBNF/parameters/setDouble HornC Ellipticity 0 mm
+/LBNF/parameters/setDouble HornC WaterLayer 1 mm
 
 # DecayPipe
 /LBNF/parameters/setDouble DecayPipe Radius 2 m
@@ -58,11 +61,17 @@
 /LBNF/parameters/setBool DecayPipe MagneticFieldEnabled false
 /LBNF/parameters/setDouble DecayPipe MagneticFieldScaleFactor 0
 
+# the default target hall here is much narrower than the one in the old setup
+# which extended up to tunnel dimensions-2cm half height=25000 half width=9250
+# matching what is in the central value macro
+/LBNF/parameters/setDouble TargetHall Width 18.48 m
+/LBNF/parameters/setDouble TargetHall Height 49.98 m
 /run/initialize
 
 /LBNF/run/setRunID 11
 /LBNF/rndm/setRndmSeed 11
 /LBNF/output/CreateDk2NuOutput True
+/LBNF/parameters/setString Config KeepDk2Nu decay ancnutime
 /LBNF/output/OutputRootFileName AA_Dk2nu
 
 # Beam

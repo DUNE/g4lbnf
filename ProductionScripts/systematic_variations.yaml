@@ -131,10 +131,12 @@ Target Tilt Y:
 #
 ###########################################################
 Horn Water Layer:
-  enabled: False # need to expose this parameter
+  enabled: True
   min_sigma: -2 # 1 mm defautl value
   command:
-    - /LBNE/det/waterThickInHorn 1.5 mm
+    - /LBNF/parameters/setDouble HornA WaterLayer 1.5 mm
+    - /LBNF/parameters/setDouble HornB WaterLayer 1.5 mm
+    - /LBNF/parameters/setDouble HornC WaterLayer 1.5 mm
 
 Horn Current:
   command:
