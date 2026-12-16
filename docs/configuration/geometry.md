@@ -152,3 +152,7 @@ Each component can be offset or rotated when simulating misalignments. Couple ex
 /LBNF/parameters/setDouble HornA OffsetX 0.5 mm # or OffsetY, OffsetZ
 /LBNF/parameters/setDouble HornB RotX 1 mrad    # or RotY or even RotZ
 ```
+
+Rotations are applied around a pivot point defined by each component. For horns the pivot is on the horn axis, midway between two reference volumes, so a tilt moves them by the same amount in opposite directions. The reference volumes are the upstream flange and the downstream outer conductor flange for HornA, and the upstream and downstream cross hairs for HornB and HornC.
+
+HornA and Target are misaligned independently, even though the target is placed in the HornA volume. Changing `HornA` parameters moves only the horn, and changing `Target` parameters moves only the target.

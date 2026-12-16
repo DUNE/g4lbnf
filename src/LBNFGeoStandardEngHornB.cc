@@ -29,19 +29,16 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   G4ThreeVector topPos(0, 0, 5664.315* CLHEP::mm-offset);//fine tuned to match old g4lbnf setup
   G4RotationMatrix* topRot=new G4RotationMatrix();
   G4Transform3D nominalPos(*topRot,topPos);
-  SetupMisalignmentTransform(topPos); // pivot point (here we misalign horn top vol)
   
   auto solid = new G4Tubs(fInstanceName+"Solid", 0, 120*CLHEP::cm,
 			  topVolLength/2, 0, 360*CLHEP::deg);
   fTopLV = new G4LogicalVolume(solid, G4Material::GetMaterial("Air"), fInstanceName);
-  new G4PVPlacement(ApplyMisalignment(nominalPos), fTopLV,
-		    fInstanceName, motherLV, false, 0, true);
+  // fTopLV is placed in motherLV at the end of this function, once the cross hair
+  // positions which define the misalignment pivot point are known
 
-  // Configure stripline variables and store coordinate transform
+  // Configure stripline variables
   PR.SetValue<G4bool>(fInstanceName+"Stripline","IsDownstream", true);
   PR.SetValue<G4String>(fInstanceName+"Stripline","HornName", fInstanceName);
-  G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");
-  PR.Register<G4Transform3D>(fInstanceName,"Global2Local","",ApplyMisalignment(nominalPos)*motherTrans);
 
   //////////////////////////////////////////////////////////////////////////////
   // Code below copy pasted from old g4lbnf setup. It was consolidated
@@ -947,10 +944,11 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   G4LogicalVolume *aVerUpL = new G4LogicalVolume(aVerUp, matXHairBe, "HornBXHairUpstreamV_L");
   G4LogicalVolume *aHorUpL = new G4LogicalVolume(aHorUp, matXHairBe, "HornBXHairUpstreamH_L");
   
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(-18*CLHEP::mm,0,-lengthMother/2.+70*CLHEP::mm),
+  const G4double zXHairUp=-lengthMother/2.+70*CLHEP::mm;
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(-18*CLHEP::mm,0,zXHairUp),
 		    aVerUpL,"HornBXHairUpstreamV_P",volMother,
 		    false, 1, true);
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((-18+13./2.+0.5)*CLHEP::mm,18*CLHEP::mm,-lengthMother/2.+70*CLHEP::mm),
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((-18+13./2.+0.5)*CLHEP::mm,18*CLHEP::mm,zXHairUp),
 		    aHorUpL,"HornBXHairUpstreamH_P",volMother,
 		    false, 1, true);
        
@@ -962,12 +960,25 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
       
   //from OC conductor:
   //measured 227mm in wired
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(18*CLHEP::mm,0,zZeroLocalCoord + spacerUstrFlange + lengthOC + 0.010*CLHEP::mm-10*CLHEP::mm+227*CLHEP::mm),
+  const G4double zXHairDown=zZeroLocalCoord + spacerUstrFlange + lengthOC + 0.010*CLHEP::mm-10*CLHEP::mm+227*CLHEP::mm;
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(18*CLHEP::mm,0,zXHairDown),
 		    aVerDownL,"HornBXHairDownstreamV_P",volMother,
 		    false, 1, true);
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((18-13./2.-0.5)*CLHEP::mm,-18*CLHEP::mm,zZeroLocalCoord + spacerUstrFlange + lengthOC + 0.010*CLHEP::mm-10*CLHEP::mm+227*CLHEP::mm),
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((18-13./2.-0.5)*CLHEP::mm,-18*CLHEP::mm,zXHairDown),
 		    aHorDownL,"HornBXHairDownstreamH_P",volMother,
 		    false, 1, true);
+
+  // Misalignment pivot is on the horn axis, midway in z between the upstream and
+  // downstream cross hairs, so that tilting the horn (RotX, RotY) shifts them by
+  // the same amount in opposite directions
+  // note that volMother is the same as fTopLV
+  SetupMisalignmentTransform(topPos+G4ThreeVector(0,0,0.5*(zXHairUp+zXHairDown)));
+  new G4PVPlacement(ApplyMisalignment(nominalPos), fTopLV,
+		    fInstanceName, motherLV, false, 0, true);
+
+  // Store coordinate transform
+  G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");
+  PR.Register<G4Transform3D>(fInstanceName,"Global2Local","",ApplyMisalignment(nominalPos)*motherTrans);
   
   //
   // Check the exact R/Z coordinates...

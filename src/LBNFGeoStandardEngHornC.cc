@@ -27,19 +27,16 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
   G4ThreeVector topPos(0, 0, 18358.512*CLHEP::mm); //fine tune to match old g4lbnf setup
   G4RotationMatrix* topRot=new G4RotationMatrix();
   G4Transform3D nominalPos(*topRot, topPos);
-  SetupMisalignmentTransform(topPos); // pivot point (here we misalign horn top vol)
   
   auto solid = new G4Tubs(fInstanceName+"Solid", 0, 120*CLHEP::cm,
 			  topVolLength/2., 0, 360*CLHEP::deg);
   fTopLV = new G4LogicalVolume(solid, G4Material::GetMaterial("Air"), fInstanceName);
-  new G4PVPlacement(ApplyMisalignment(nominalPos), fTopLV,
-		    fInstanceName, motherLV, false, 0, true);
+  // fTopLV is placed in motherLV further below, once the cross hair positions
+  // which define the misalignment pivot point are known
 
-  // Configure stripline variables and store coordinate transform
+  // Configure stripline variables
   PR.SetValue<G4bool>(fInstanceName+"Stripline","IsDownstream", false);
   PR.SetValue<G4String>(fInstanceName+"Stripline","HornName", fInstanceName);
-  G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");
-  PR.Register<G4Transform3D>(fInstanceName,"Global2Local","",ApplyMisalignment(nominalPos)*motherTrans);
 
   //////////////////////////////////////////////////////////////////////////////
   // Code below copy pasted from old g4lbnf setup. It was consolidated
@@ -1359,10 +1356,11 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
   
   //overlap with LBNFHorn3StriplineContainer when placed at -topVolLength/2.+10*CLHEP::mm+570*CLHEP::mm
   //move 3cm downstream
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(-9*CLHEP::mm,0,-topVolLength/2.+10*CLHEP::mm+600*CLHEP::mm),
+  const G4double zXHairUp=-topVolLength/2.+10*CLHEP::mm+600*CLHEP::mm;
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(-9*CLHEP::mm,0,zXHairUp),
 		    aVerUpL,fInstanceName+"XHairUpstreamV_P",fTopLV,
 		    false, 1, true);
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((-9+4.0/2.+0.5)*CLHEP::mm,9*CLHEP::mm,-topVolLength/2.+10*CLHEP::mm+600*CLHEP::mm),
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((-9+4.0/2.+0.5)*CLHEP::mm,9*CLHEP::mm,zXHairUp),
 		    aHorUpL,fInstanceName+"XHairUpstreamH_P",fTopLV,
 		    false, 1, true);
      
@@ -1372,12 +1370,24 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
   G4LogicalVolume *aVerDownL = new G4LogicalVolume(aVerDown, matXHair, fInstanceName+"XHairDownstreamV_L");
   G4LogicalVolume *aHorDownL = new G4LogicalVolume(aHorDown, matXHair, fInstanceName+"XHairDownstreamH_L");
   
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(9*CLHEP::mm,0,topVolLength/2.-10*CLHEP::mm-650*CLHEP::mm),
+  const G4double zXHairDown=topVolLength/2.-10*CLHEP::mm-650*CLHEP::mm;
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(9*CLHEP::mm,0,zXHairDown),
 		    aVerDownL,fInstanceName+"XHairDownstreamV_P",fTopLV,
 		    false, 1, true);
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((9-4/2.-0.5)*CLHEP::mm,-9*CLHEP::mm,topVolLength/2.-10*CLHEP::mm-650*CLHEP::mm),
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector((9-4/2.-0.5)*CLHEP::mm,-9*CLHEP::mm,zXHairDown),
 		    aHorDownL,fInstanceName+"XHairDownstreamH_P",fTopLV,
 		    false, 1, true);
+
+  // Misalignment pivot is on the horn axis, midway in z between the upstream and
+  // downstream cross hairs, so that tilting the horn (RotX, RotY) shifts them by
+  // the same amount in opposite directions
+  SetupMisalignmentTransform(topPos+G4ThreeVector(0,0,0.5*(zXHairUp+zXHairDown)));
+  new G4PVPlacement(ApplyMisalignment(nominalPos), fTopLV,
+		    fInstanceName, motherLV, false, 0, true);
+
+  // Store coordinate transform
+  G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");
+  PR.Register<G4Transform3D>(fInstanceName,"Global2Local","",ApplyMisalignment(nominalPos)*motherTrans);
   
   
   for (size_t k=0; k != fZCoordCDRevisedHornC.size(); k++) {
