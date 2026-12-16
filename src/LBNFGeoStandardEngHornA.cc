@@ -16,6 +16,7 @@ LBNFGeoStandardEngHornA::LBNFGeoStandardEngHornA(const G4String& instanceName)
 
   auto& PR = LBNFParameterRegistry::Instance();
   fEnabled=PR.Register<G4bool>(fInstanceName, "Enabled", "", true);
+  fWaterLayerThickInHorns=PR.Register<G4double>(fInstanceName,"WaterLayer","mm",1*CLHEP::mm);
 }
 
 void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
@@ -70,7 +71,6 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   G4String fHorn1InnerCondMat = G4String("Aluminum");
   std::vector<G4double> fRMaxHornA;
   bool fCheckVolumeOverLapWC=true;
-  G4double fWaterLayerThickInHorns=1*CLHEP::mm;
   std::vector<G4double> fRInCoordCDRevisedHornA;
   std::vector<G4double> fZCoordCDRevisedHornA;
   //G4double fThickICDRevisedHornA;

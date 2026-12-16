@@ -28,6 +28,8 @@ examples='''Examples:
 parser = argparse.ArgumentParser(description='Script to submit g4lbnf systematic runs.',epilog=examples,formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("-d","--debug", action="store_true",
                     help="Debug mode. Just print out the commands without submitting the job.")
+parser.add_argument("-D","--pass-debug", action="store_true",
+                    help="Debug mode. Run the submit_flux.py commands with --debug flag.")
 parser.add_argument("-L","--list-sys", action="store_true",
                     help="List all systematics contained in the yaml file.")
 parser.add_argument("-y","--yaml-file", default=os.path.join(script_dir, "systematic_variations.yaml"),
@@ -44,6 +46,8 @@ parser_sf.add_argument("--overwrite-all", action="store_true",
                     help="Overwrite all existing files in output directory.")
 parser_sf.add_argument("--reuse-dk2nu",action="store_true",
                     help="Reuse any dk2nu files if they exist in output directory. Any downstream products will still be overwritten.")
+parser_sf.add_argument("-V","--set-version",
+                    help="Override the version tag (default is set to git describe). Has to be set if top dir is not git repository.")
 parser_sf.add_argument("-p", "--physics-list",
                     default="QGSP_BERT",
                     help="Geant4 Physics List (default %(default)s).") 
@@ -92,6 +96,7 @@ if args.list_sys:
             print(f"{len(data)} systematics defined in {yamlfile}")
     except:
         print(f"Failed to read {yamlfile}")
+        sys.exit(1)
 
     sys.exit()
 
@@ -109,7 +114,7 @@ with open(args.macro_file) as file:
             arg=rcl[3:]
         if cmd in templatecmds:
             print(f"Line {i+1}: {cmd} already present in {args.macro_file}. Each command should be present only once.")
-            sys.exit()
+            sys.exit(1)
         templatecmds[cmd]=[] if len(rcl)==1 else arg
 
 if args.debug:
@@ -140,7 +145,7 @@ with open(yamlfile, 'r') as file:
                     configcmd+=f"-x {cmd} "
                 else:
                     print(f"Command {cmd} is missing in template macro {args.macro_file}, can't generate macro for {beamsys} systematic")
-                    sys.exit()
+                    sys.exit(1)
         if "command" in bsconf:
             for cmd in bsconf["command"]:
                 cond1 = "parameters" in cmd or "addComponent" in cmd
@@ -189,6 +194,8 @@ else:
         print("*"*20)
         print(f"* {bsys}")
         print("*"*20)
+        if args.pass_debug:
+            cmd+=" --debug"
         print(cmd)
         result = subprocess.run(cmd.split(), capture_output=True, text=True)
         if result.returncode:

@@ -14,9 +14,8 @@ public:
   void ConstructSDandField() override;
 
 private:
-  G4double fRadius;
-  G4double fLength;
-
+  G4double fWaterLayerThickInHorns;
+  
   std::unique_ptr<G4MagneticField> fField;
   std::unique_ptr<G4FieldManager> fFieldManager;
 };
