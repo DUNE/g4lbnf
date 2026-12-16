@@ -23,8 +23,23 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   auto& PR = LBNFParameterRegistry::Instance();
  
   // Define pieces needed to apply any misalignment
-  G4ThreeVector pivot(0,0,1.15*CLHEP::m); //should be middle of the horn in its mother volume coordinates
+  // Pivot is on the horn axis, midway in z between FlangeUpstr and OCFlangeDwnstrD,
+  // so that tilting the horn (RotX, RotY) shifts them by the same amount in opposite
+  // directions. Horn pieces are misaligned one by one, so the pivot is needed before
+  // their positions are calculated. The z positions of the two flanges (in the
+  // coordinates of the horn mother volume) are therefore given here and checked
+  // against the actual ones where the flanges are placed.
+  const G4double zFlangeUpstr=-737.4038*CLHEP::mm;
+  const G4double zOCFlangeDwnstrD=1449.2502*CLHEP::mm;
+  G4ThreeVector pivot(0,0,0.5*(zFlangeUpstr+zOCFlangeDwnstrD));
   SetupMisalignmentTransform(pivot);      // this sets up the transform for any possible misalignments
+  auto checkPivotFlangeZ=[this](const G4String& volName, G4double z, G4double zPivotRef) {
+    if (std::abs(z-zPivotRef) > 1.e-6*CLHEP::mm)
+      G4Exception("LBNFGeoStandardEngHornA::Construct", "Geom001", FatalException,
+		  (volName+" is placed at z = "+std::to_string(z/CLHEP::mm)+" mm, but z = "+
+		   std::to_string(zPivotRef/CLHEP::mm)+" mm was used for the misalignment pivot of "+
+		   fInstanceName+". Update the pivot point.").c_str());
+  };
 
   // Mother volume for horn A and target
   // Keep this volume aligned and misalign horn and target within it
@@ -40,9 +55,11 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   new G4PVPlacement(nominalPos, fTopLV,
 		    fInstanceName, motherLV, false, 0, true);
   
-  // Store coordinate transform
+  // Store coordinate transform of the mother volume. It is used by components placed
+  // in this volume (target, tracking volumes). The mother volume stays aligned, only the
+  // horn pieces within it are misaligned, so horn misalignment must not be included here.
   G4Transform3D motherTrans=PR.GetValue<G4Transform3D>(motherLV->GetName(),"Global2Local");
-  PR.Register<G4Transform3D>(fInstanceName,"Global2Local","",ApplyMisalignment(nominalPos)*motherTrans);
+  PR.Register<G4Transform3D>(fInstanceName,"Global2Local","",nominalPos*motherTrans);
 
   //Horn A is mother volume for Target, so will construct it even when Horn A disabled
   if (!PR.GetValue<G4bool>(fInstanceName, "Enabled") )
@@ -244,6 +261,7 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
 				  1.*in/2., 0.0, 360.0*CLHEP::degree);
   G4LogicalVolume *aVolICBulkG = new G4LogicalVolume(aVolICBulk, myAlumIC, aNStrTmp0);
   G4ThreeVector posTmp0(0., 0., zStartUpstrIOC + 0.5*in);
+  checkPivotFlangeZ(aNStrTmp0, posTmp0[2], zFlangeUpstr);
   new G4PVPlacement(ApplyMisalignment((G4RotationMatrix *) 0, posTmp0),
 		    aVolICBulkG, aNStrTmp0 + std::string("_P"),
 		    fTopLV, false, 1, true);
@@ -435,6 +453,7 @@ void LBNFGeoStandardEngHornA::Construct(G4LogicalVolume* motherLV) {
   const double thickFlangesDownstrD = (58.4 - 34.0 - 2.50)*CLHEP::mm; // 2500 micron clearance. With measurement tool 
   posTmp[2] = zCoordEndOCFlangeU +  0.5*thickFlangesDownstrD - 0.025*CLHEP::mm;
   aNStrTmp = std::string(fInstanceName+"OCFlangeDwnstrD");
+  checkPivotFlangeZ(aNStrTmp, posTmp[2], zOCFlangeDwnstrD);
   if (installDownstreamIOTransition) { 
     G4Tubs *aVolGPFDD = new G4Tubs(aNStrTmp, radInnerFlangesDownstrD, radOuterFlangesDownstr,
 				   0.5*thickFlangesDownstrD, 0.0, 360.0*CLHEP::degree);

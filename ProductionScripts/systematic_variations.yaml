@@ -161,11 +161,11 @@ Horn A Offset Z:
 
 Horn A Tilt X:
   command:
-    - /LBNF/parameters/setDouble HornA RotY 0.5 mrad # need to adjust
+    - /LBNF/parameters/setDouble HornA RotY 0.4573 mrad # 1mm relative displacement between upstream flange and downstream OC flange
     
 Horn A Tilt Y:
   command:
-    - /LBNF/parameters/setDouble HornA RotX 0.5 mrad # need to adjust
+    - /LBNF/parameters/setDouble HornA RotX 0.4573 mrad # 1mm relative displacement between upstream flange and downstream OC flange
 
 Horn A Eccentricity:
   command:
@@ -193,14 +193,12 @@ Horn B Offset Z:
     - /LBNF/parameters/setDouble HornB OffsetZ 2.0 mm
 
 Horn B Tilt X:
-  enabled: False
   command:
-    - /LBNF/parameters/setDouble HornB RotY 0.5 mrad # need to adjust
+    - /LBNF/parameters/setDouble HornB RotY 0.2093 mrad # 1mm relative displacement between upstream and downstream cross hairs
     
 Horn B Tilt Y:
-  enabled: False
   command:
-    - /LBNF/parameters/setDouble HornB RotX 0.5 mrad # need to adjust
+    - /LBNF/parameters/setDouble HornB RotX 0.2093 mrad # 1mm relative displacement between upstream and downstream cross hairs
 
 Horn B Eccentricity:
   command:
@@ -228,14 +226,12 @@ Horn C Offset Z:
     - /LBNF/parameters/setDouble HornC OffsetZ 2.0 mm
 
 Horn C Tilt X:
-  enabled: False
   command:
-    - /LBNF/parameters/setDouble HornC RotY 0.5 mrad # need to adjust
+    - /LBNF/parameters/setDouble HornC RotY 0.3318 mrad # 1mm relative displacement between upstream and downstream cross hairs
     
 Horn C Tilt Y:
-  enabled: False
   command:
-    - /LBNF/parameters/setDouble HornC RotX 0.5 mrad # need to adjust
+    - /LBNF/parameters/setDouble HornC RotX 0.3318 mrad # 1mm relative displacement between upstream and downstream cross hairs
 
 Horn C Eccentricity:
   command:

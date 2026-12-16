@@ -219,26 +219,26 @@ The remaining horn systematics are defined separately for each horn:
 | Horn A Offset X | `HornA OffsetX` | 0 mm | 0.5 mm | +0.5 mm | yes |
 | Horn A Offset Y | `HornA OffsetY` | 0 mm | 0.5 mm | +0.5 mm | yes |
 | Horn A Offset Z | `HornA OffsetZ` | 0 mm | 2 mm | +2 mm | yes |
-| Horn A Tilt X | `HornA RotY` | 0 mrad | 0.5 mrad | +0.5 mrad | yes |
-| Horn A Tilt Y | `HornA RotX` | 0 mrad | 0.5 mrad | +0.5 mrad | yes |
+| Horn A Tilt X | `HornA RotY` | 0 mrad | 0.4573 mrad | +0.4573 mrad | yes |
+| Horn A Tilt Y | `HornA RotX` | 0 mrad | 0.4573 mrad | +0.4573 mrad | yes |
 | Horn A Eccentricity | `HornA Eccentricity` | 0 mm | 0.035 mm | +0.035 mm | yes |
 | Horn A Ellipticity | `HornA Ellipticity` | 0 mm | 0.12 mm | +0.12 mm | yes |
 | Horn B Offset X | `HornB OffsetX` | 0 mm | 0.5 mm | +0.5 mm | yes |
 | Horn B Offset Y | `HornB OffsetY` | 0 mm | 0.5 mm | +0.5 mm | yes |
 | Horn B Offset Z | `HornB OffsetZ` | 0 mm | 2 mm | +2 mm | yes |
-| Horn B Tilt X | `HornB RotY` | 0 mrad | 0.5 mrad | +0.5 mrad | no |
-| Horn B Tilt Y | `HornB RotX` | 0 mrad | 0.5 mrad | +0.5 mrad | no |
+| Horn B Tilt X | `HornB RotY` | 0 mrad | 0.2093 mrad | +0.2093 mrad | yes |
+| Horn B Tilt Y | `HornB RotX` | 0 mrad | 0.2093 mrad | +0.2093 mrad | yes |
 | Horn B Eccentricity | `HornB Eccentricity` | 0 mm | 0.07 mm | +0.07 mm | yes |
 | Horn B Ellipticity | `HornB Ellipticity` | 0 mm | 0.18 mm | +0.18 mm | yes |
 | Horn C Offset X | `HornC OffsetX` | 0 mm | 0.5 mm | +0.5 mm | yes |
 | Horn C Offset Y | `HornC OffsetY` | 0 mm | 0.5 mm | +0.5 mm | yes |
 | Horn C Offset Z | `HornC OffsetZ` | 0 mm | 2 mm | +2 mm | yes |
-| Horn C Tilt X | `HornC RotY` | 0 mrad | 0.5 mrad | +0.5 mrad | no |
-| Horn C Tilt Y | `HornC RotX` | 0 mrad | 0.5 mrad | +0.5 mrad | no |
+| Horn C Tilt X | `HornC RotY` | 0 mrad | 0.3318 mrad | +0.3318 mrad | yes |
+| Horn C Tilt Y | `HornC RotX` | 0 mrad | 0.3318 mrad | +0.3318 mrad | yes |
 | Horn C Eccentricity | `HornC Eccentricity` | 0 mm | 0.07 mm | +0.07 mm | yes |
 | Horn C Ellipticity | `HornC Ellipticity` | 0 mm | 0.18 mm | +0.18 mm | yes |
 
-- Horn B and Horn C tilts are currently disabled in the yaml file, so no jobs are submitted for them. (Currently worked on. Will be enabled soon!) 
+- Horns are rotated around a point on the horn axis midway between two reference volumes, so a tilt moves the two volumes by the same amount in opposite directions. The $1\sigma$ tilt corresponds to a 1 mm relative displacement between them (0.5 mm each). For Horn A the reference volumes are the upstream flange (`HornAFlangeUpstr_P`) and the downstream outer conductor flange (`HornAOCFlangeDwnstrD_P`). For Horn B and Horn C they are the upstream and downstream cross hairs.
 - Eccentricity and Ellipticity do not change the horn geometry. They add a magnetic field in the otherwise field free region inside the inner conductor, assuming that the inner surface of the conductor is shifted along the x axis (Eccentricity) or that it is elliptical (Ellipticity).
 
 ### Decay pipe
