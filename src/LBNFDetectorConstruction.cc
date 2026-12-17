@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <map>
+#include <set>
 #include <sstream>
 #include <vector>
 
@@ -13,6 +14,11 @@
 #include "G4RunManager.hh"
 #include "G4ios.hh"
 #include "G4GDMLParser.hh"
+#include "G4LogicalVolumeStore.hh"
+#include "G4Material.hh"
+#include "G4SystemOfUnits.hh"
+#include "G4VisAttributes.hh"
+#include "G4VisManager.hh"
 
 namespace {
   std::vector<G4String> Tokenize(const G4String& text) {
@@ -21,6 +27,35 @@ namespace {
     G4String tok;
     while (iss >> tok) tokens.push_back(tok);
     return tokens;
+  }
+
+  // One colour per material (matched by name prefix, e.g. Target and TargetSeg3),
+  // so that the same material looks the same in every component.
+  const G4VisAttributes* MaterialVisAttributes(const G4Material* material) {
+    static const std::vector<std::pair<G4String, G4Colour>> colours = {
+      {"Aluminum",   G4Colour(0.78, 0.80, 0.84)},
+      {"TitaniumG5", G4Colour(0.52, 0.56, 0.64)},
+      {"Graphite",   G4Colour(0.22, 0.22, 0.24)},
+      {"Target",     G4Colour(0.22, 0.22, 0.24)},
+      {"Beryllium",  G4Colour(0.72, 0.66, 0.52)},
+      {"Steel316",   G4Colour(0.42, 0.47, 0.55)},
+      {"BluStl",     G4Colour(0.16, 0.33, 0.66)},
+      {"Alumina",    G4Colour(0.93, 0.89, 0.76)},
+      {"Water",      G4Colour(0.20, 0.58, 0.95)},
+      {"Concrete",   G4Colour(0.62, 0.61, 0.57)},
+      {"Rock",       G4Colour(0.50, 0.42, 0.33)},
+    };
+    static std::map<const G4Material*, G4VisAttributes> cache;
+    auto cached = cache.find(material);
+    if (cached == cache.end()) {
+      const G4String& name = material->GetName();
+      auto colour = std::find_if(colours.begin(), colours.end(),
+				 [&](const auto& entry) { return name.rfind(entry.first, 0) == 0; });
+      G4VisAttributes attributes(colour != colours.end() ? colour->second : G4Colour(0.6, 0.6, 0.6));
+      attributes.SetForceSolid(true);
+      cached = cache.emplace(material, attributes).first;
+    }
+    return &cached->second;
   }
 }
 
@@ -51,6 +86,7 @@ LBNFDetectorConstruction::~LBNFDetectorConstruction() = default;
 
 G4VPhysicalVolume* LBNFDetectorConstruction::Construct() {
   fComponents.clear();
+  fComponentVolumes.clear();
  
   auto worldPV = fWorld.ConstructWorld();
   auto worldLV = fWorld.GetWorldLogical();
@@ -70,7 +106,14 @@ G4VPhysicalVolume* LBNFDetectorConstruction::Construct() {
     }
  
     auto component = LBNFGeoComponentFactory::Instance().Create(spec.typeName, spec.instanceName);
+    // Every logical volume registered while the component is being built belongs to it.
+    auto* lvStore = G4LogicalVolumeStore::GetInstance();
+    const std::set<G4LogicalVolume*> existingLVs(lvStore->begin(), lvStore->end());
     component->Construct(motherIt->second);
+    auto& ownLVs = fComponentVolumes[spec.instanceName];
+    for (auto* lv : *lvStore) {
+      if (!existingLVs.count(lv)) ownLVs.push_back(lv);
+    }
     LOG_INFO<<"Constructed "<<spec.instanceName<<" ("<<spec.typeName<<") "<<" in "<<spec.motherVolumeName;
       
     // Add component top volume to list of possible mother volumes
@@ -147,6 +190,44 @@ void LBNFDetectorConstruction::PrintRegisteredComponents() {
   }
 }
  
+void LBNFDetectorConstruction::ShowComponents(const G4String& instanceNames) {
+  std::set<G4LogicalVolume*> selected;
+  for (const auto& name : Tokenize(instanceNames)) {
+    if (name == "all") {
+      for (const auto& [instanceName, volumes] : fComponentVolumes) {
+        selected.insert(volumes.begin(), volumes.end());
+      }
+      continue;
+    }
+    auto it = fComponentVolumes.find(name);
+    if (it == fComponentVolumes.end()) {
+      G4Exception("LBNFDetectorConstruction::ShowComponents", "GeomVis001", JustWarning,
+		  ("Component instance '" + name + "' has not been built (misspelled, or the "
+		   "command was used before /run/initialize) - ignoring it.").c_str());
+      continue;
+    }
+    selected.insert(it->second.begin(), it->second.end());
+  }
+
+  G4int nVisible = 0;
+  for (auto* lv : *G4LogicalVolumeStore::GetInstance()) {
+    const G4Material* material = lv->GetMaterial();
+    if (selected.count(lv) && material && material->GetDensity() >= fVisMinDensity) {
+      lv->SetVisAttributes(MaterialVisAttributes(material));
+      ++nVisible;
+    } else {
+      lv->SetVisAttributes(&G4VisAttributes::GetInvisible());
+    }
+  }
+  // Redraw what is already on display; nothing to do if no scene has been drawn yet.
+  auto* visManager = dynamic_cast<G4VisManager*>(G4VVisManager::GetConcreteInstance());
+  if (visManager && visManager->GetCurrentViewer() && visManager->GetCurrentScene()) {
+    visManager->NotifyHandlers();
+  }
+  LOG_INFO << "Showing " << nVisible << " logical volumes of '" << instanceNames
+	   << "' with material density of at least " << fVisMinDensity/(CLHEP::g/CLHEP::cm3) << " g/cm3";
+}
+
 void LBNFDetectorConstruction::UpdateGeometry() {
   G4RunManager::GetRunManager()->ReinitializeGeometry();
 }

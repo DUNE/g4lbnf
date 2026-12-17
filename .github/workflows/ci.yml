@@ -82,3 +82,22 @@ jobs:
             -v "$PWD":/workspace -w /workspace \
             "$IMAGE" \
             bash ci/build.sh
+
+      # Pictures and 3D models of the target and horns for the documentation.
+      # Made in one environment only, the pictures need Geant4 11.2 or newer.
+      - name: Draw geometry components
+        if: matrix.env == 'g4-11-4-2'
+        run: |
+          docker run --rm \
+            -v "$PWD":/workspace -w /workspace \
+            "$IMAGE" \
+            bash ci/geometry-vis.sh
+
+      - name: Upload geometry drawings
+        if: matrix.env == 'g4-11-4-2'
+        uses: actions/upload-artifact@v7
+        with:
+          name: geometry-vis
+          path: docs/images/geometry/
+          if-no-files-found: error
+          retention-days: 90

@@ -8,20 +8,37 @@ on:
       - 'docs/**'
       - 'zensical.toml'
       - 'utils/docs/build_pdf.py'
+      - 'utils/docs/fetch_geometry_vis.sh'
       - '.github/workflows/docs-pdf.yaml'
     tags:
       - 'v*'
+  # CI makes the pictures of the geometry, rebuild to pick them up
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build-pdf:
+    # Of the CI runs only successful ones on main count, not pull requests
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Get geometry drawings
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash utils/docs/fetch_geometry_vis.sh
 
       - name: Set up Typst
         run: |

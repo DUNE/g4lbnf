@@ -9,6 +9,7 @@ class LBNFDetectorConstruction;
 class G4UIdirectory;
 class G4UIcmdWithAString;
 class G4UIcmdWithoutParameter;
+class G4UIcmdWithADoubleAndUnit;
 
 class LBNFDetectorMessenger : public G4UImessenger {
 public:
@@ -25,6 +26,10 @@ private:
   std::unique_ptr<G4UIcmdWithoutParameter> fClearComponentsCmd;
   std::unique_ptr<G4UIcmdWithoutParameter> fListAvailableCmd;
   std::unique_ptr<G4UIcmdWithoutParameter> fUpdateCmd;
+
+  std::unique_ptr<G4UIdirectory> fVisDirectory;
+  std::unique_ptr<G4UIcmdWithADoubleAndUnit> fVisMinDensityCmd;
+  std::unique_ptr<G4UIcmdWithAString> fShowComponentsCmd;
 };
 
 #endif

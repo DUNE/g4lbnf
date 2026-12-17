@@ -20,6 +20,21 @@ ADMONITION_PATTERN = re.compile(
     re.DOTALL,
 )
 
+IMAGE_PATTERN = re.compile(r'#fit-image\("([^"]+)"[^)\n]*\)')
+
+
+def drop_missing_images(content, directory):
+    """Remove images whose file is not there, Typst stops on them. The pictures
+    of the geometry are made by CI and are not part of the repository."""
+
+    def keep_or_drop(match):
+        if (directory / match.group(1)).exists():
+            return match.group(0)
+        print(f"Skipping missing image: {match.group(1)}")
+        return ""
+
+    return IMAGE_PATTERN.sub(keep_or_drop, content)
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -105,7 +120,8 @@ def main():
             filtered_lines.append(line)
         root_file.write_text("".join(filtered_lines), encoding="utf-8")
 
-    # 5. Post-process remaining chapter .typ files (mitex import + GitHub admonitions)
+    # 5. Post-process remaining chapter .typ files (mitex import, GitHub admonitions,
+    #    missing images)
     for f in typ_files:
         if f == root_file or f.name == "template.typ" or f.name in skip_typ_names:
             continue
@@ -122,6 +138,8 @@ def main():
             ),
             content,
         )
+
+        content = drop_missing_images(content, f.parent)
 
         f.write_text(content, encoding="utf-8")
 

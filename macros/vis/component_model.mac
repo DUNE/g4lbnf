@@ -1,0 +1,41 @@
+# Draws geometry components on their own: a 3D model (VRML 2.0), the same model
+# with a quarter cut away, and a picture of the cutaway (PNG).
+# Normally run through ci/geometry-vis.sh, which sets the environment variables
+#   VIS_COMPONENTS  component instances to draw, e.g. "HornB HornBStripline"
+#   VIS_NAME        name of the picture, written to VIS_NAME.png
+# The models are written to g4_00.wrl (full) and g4_01.wrl (cutaway) in the
+# directory given by G4VRMLFILE_DEST_DIR (default: working directory).
+# Needs Geant4 11.2 or newer for the picture (TSG_OFFSCREEN driver).
+/control/getEnv VIS_COMPONENTS
+/control/getEnv VIS_NAME
+
+/LBNF/parameters/setString Config LogLevel WARN
+/LBNF/parameters/setDouble Config HornCurrent 300000 ampere
+
+/run/initialize
+
+# Hide the gas volumes (air, helium), then everything but the selected components
+/LBNF/vis/minDensity 0.1 g/cm3
+/LBNF/vis/showComponents {VIS_COMPONENTS}
+
+/vis/open VRML2FILE
+/vis/viewer/set/lineSegmentsPerCircle 48
+/vis/drawVolume
+/vis/viewer/flush
+
+# Remove the quarter x<0, y>0 to show what is inside
+/vis/viewer/set/cutawayMode union
+/vis/viewer/addCutawayPlane 0 0 0 m 1 0 0
+/vis/viewer/addCutawayPlane 0 0 0 m 0 -1 0
+/vis/viewer/flush
+
+# New viewers start with the settings of the current one, including the cutaway
+/vis/open TSG_OFFSCREEN 1600x800
+/vis/viewer/set/background white
+/vis/viewer/set/upVector 0 1 0
+/vis/viewer/set/viewpointVector -1 0.45 -0.7
+/vis/viewer/set/lightsMove with-camera
+/vis/viewer/zoom 1.7
+/vis/tsg/offscreen/set/file {VIS_NAME}.png
+/vis/drawVolume
+/vis/viewer/flush
