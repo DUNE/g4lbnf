@@ -9,6 +9,8 @@ g4lbnfCint.cxx
 *.png
 *.pdf
 ppfx/
+# Made by ci/geometry-vis.sh
+docs/images/geometry/
 
 #Production tarball
 PrismFluxProduction_exec.tar.gz

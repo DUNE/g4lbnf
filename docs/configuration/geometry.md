@@ -51,11 +51,21 @@ Constructs simple 2.5m long baffle with inner bore radius of 13.5mm. It has oute
 
 Detailed description of 1.5m long cantilevered target.
 
+![Target](../images/geometry/Target.png)
+
 ### StandardEngHornA
+
+![HornA](../images/geometry/HornA.png)
 
 ### StandardEngHornB
 
+![HornB](../images/geometry/HornB.png)
+
 ### StandardEngHornC
+
+![HornC](../images/geometry/HornC.png)
+
+The pictures above show each component on its own, with a quarter cut away and without the gas volumes (air, helium). The target is built inside of Horn A, but the two are drawn separately. Horn B and Horn C are drawn with their striplines. On the web pages the pictures can be turned into 3D models that can be rotated. See [Visualization](../utils/visualization.md#3d-models-of-components) for how they are made.
 
 ### StandardHornStriplines
 

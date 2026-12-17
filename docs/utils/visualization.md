@@ -17,6 +17,27 @@ Following example will produce a plot of target and horn A.
 /vis/wormPlot/createPlot target_and_hornA.png
 ```
 
+## 3D models of components
+
+The pictures and 3D models of the target and the horns shown in [Geometry](../configuration/geometry.md#cantilevertarget) are made by
+
+```bash
+bash ci/geometry-vis.sh
+```
+
+It needs g4lbnf built with Geant4 11.2 or newer and writes `<name>.png` and `<name>.wrl` for Target, HornA, HornB and HornC to `docs/images/geometry`. These files are not kept in the repository. The CI workflow makes them and the documentation workflows download them (`utils/docs/fetch_geometry_vis.sh`), so run the script only to see them in a local build of the documentation.
+
+The script runs [component_model.mac](https://github.com/DUNE/g4lbnf/blob/main/macros/vis/component_model.mac) once for each component. The macro uses two commands to select what is drawn:
+
+```text
+/LBNF/vis/minDensity 0.1 g/cm3
+/LBNF/vis/showComponents HornB HornBStripline
+```
+
+`/LBNF/vis/showComponents` takes a list of component instance names (or `all`) and makes only the volumes built by these components visible, colored by material. It selects volumes by the component that built them and not by the mother volume, so the target can be drawn without Horn A even though it is placed in the Horn A volume. Volumes made of a material lighter than `/LBNF/vis/minDensity` stay hidden. With 0.1 g/cm3 these are the gas volumes (air, helium), while water is drawn. Both commands only change the visibility of the volumes. The drawing is done with the usual `/vis/` commands after `/run/initialize`, with any Geant4 driver.
+
+The macro draws each component with the VRML2FILE driver, as it is and with a quarter cut away, and [vrml_model.py](https://github.com/DUNE/g4lbnf/blob/main/utils/VisualizeGeom/vrml_model.py) puts the two drawings in one VRML 2.0 file with a camera that fits the component. The file can be opened with any VRML viewer. Lengths are in mm and the origin is at the center of the component.
+
 ## Paraview
 
 This project will involve two steps.
