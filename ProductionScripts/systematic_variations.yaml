@@ -58,7 +58,7 @@ Baffle Scraping X:
   config:       
     - /LBNF/parameters/setDouble Config BeamSigmaX 0.001 mm
     - /LBNF/parameters/setDouble Config BeamSigmaY 0.001 mm
-    - /LBNF/parameters/setDouble Config BeamX 10 mm
+    - /LBNF/parameters/setDouble Config BeamX 13.55 mm
     - /LBNF/parameters/setDouble Config BeamZ -5 m
     
 Baffle Scraping Y:
@@ -66,7 +66,7 @@ Baffle Scraping Y:
   config:
     - /LBNF/parameters/setDouble Config BeamSigmaX 0.001 mm
     - /LBNF/parameters/setDouble Config BeamSigmaY 0.001 mm
-    - /LBNF/parameters/setDouble Config BeamY 10 mm
+    - /LBNF/parameters/setDouble Config BeamY 13.55 mm
     - /LBNF/parameters/setDouble Config BeamZ -5 m
 
 Bafflet Scraping X:
