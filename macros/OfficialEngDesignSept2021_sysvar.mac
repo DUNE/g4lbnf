@@ -47,6 +47,7 @@
 
 # DecayPipe
 /LBNF/parameters/setDouble DecayPipe Radius 2 m
+/LBNF/parameters/setDouble DecayPipe Length 201.744 m
 /LBNF/parameters/setDouble DecayPipe SemiAxisX 2 m
 /LBNF/parameters/setDouble DecayPipe SemiAxisY 2 m
 /LBNF/parameters/setInt DecayPipe NSegments 1

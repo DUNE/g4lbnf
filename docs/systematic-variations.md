@@ -137,6 +137,7 @@ The nominal values set in [OfficialEngDesignSept2021_sysvar.mac](https://github.
 | `HornA`, `HornB`, `HornC` | `Ellipticity` | 0 mm |
 | `HornA`, `HornB`, `HornC` | `WaterLayer` | 1 mm |
 | `DecayPipe` | `Radius` | 2 m |
+| `DecayPipe` | `Length` | 201.744 m |
 | `DecayPipe` | `SemiAxisX`, `SemiAxisY` | 2 m |
 | `DecayPipe` | `NSegments` | 1 |
 | `DecayPipe` | `BowX`, `BowY` | 0 cm |
@@ -246,6 +247,7 @@ The remaining horn systematics are defined separately for each horn:
 | Systematic | Parameter | Nominal | $+1\sigma$ value | $1\sigma$ shift |
 | --- | --- | --- | --- | --- |
 | Decay Pipe Radius | `DecayPipe Radius` | 2 m | 2.02 m | +0.02 m |
+| Decay Pipe Length | `DecayPipe Length` | 201.744 m | 201.769 m | +0.025 m |
 | Decay Pipe Bow X | `DecayPipe BowX` | 0 cm | 5 cm | +5 cm |
 | Decay Pipe Bow Y | `DecayPipe BowY` | 0 cm | 5 cm | +5 cm |
 | Decay Pipe Offset X | `DecayPipe OffsetX` | 0 mm | 25 mm | +25 mm |

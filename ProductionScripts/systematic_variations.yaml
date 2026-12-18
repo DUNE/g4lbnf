@@ -250,6 +250,10 @@ Decay Pipe Radius:
   command:
     - /LBNF/parameters/setDouble DecayPipe Radius 2.02 m
 
+Decay Pipe Length:
+  command:
+    - /LBNF/parameters/setDouble DecayPipe Length 201.769 m
+
 Decay Pipe Bow X:
   config:
     - /LBNF/parameters/setInt DecayPipe NSegments 3

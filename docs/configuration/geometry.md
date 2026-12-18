@@ -117,7 +117,14 @@ The simple description of the decay pipe as a tube of given length and radius. I
 
 ### DecayPipe
 
-This is a more detailed description of the decay region. Same base parameters as for DecayPipeSimple are used. The more detailed geometry includes the upstream decay pipe window and the decay pipe snout. Elliptical profile of the tube can defined by specifying independently X and Y semi-axis:
+This is a more detailed description of the decay region. Same base parameters as for DecayPipeSimple are used, including the default length and radius:
+
+```text
+/LBNF/parameters/setDouble DecayPipe Length 201.744 m
+/LBNF/parameters/setDouble DecayPipe Radius 2 m
+```
+
+The more detailed geometry includes the upstream decay pipe window and the decay pipe snout. Elliptical profile of the tube can defined by specifying independently X and Y semi-axis:
 
 ```text
 /LBNF/parameters/setDouble DecayPipe SemiAxisX 2 m
