@@ -58,8 +58,8 @@ struct user_input{
   std::string user_input_filepath = std::string("./");
   std::string output_histos_filename = std::string("./blah3");
   std::string user = std::string("beam");
-  std::string version = std::string("v3r5p9");
-  std::string macro = std::string("OptimizedEngineeredNov2017");
+  std::string version = std::string("v4.0.0");
+  std::string macro = std::string("OfficialEngDesignSept2021");
   std::string current = std::string("neutrino");
   std::string disk = std::string("scratch");
   std::string physics_list = std::string("QGSP_BERT");
@@ -217,8 +217,8 @@ int main(int argc, char* argv[]) {
   // std::ostringstream start_convert;
   // std::ostringstream end_convert;
 
-  std::string version = std::string("v3r5p9");
-  std::string macro = std::string("OptimizedEngineeredNov2017"); 
+  std::string version = std::string("v4.0.0");
+  std::string macro = std::string("OfficialEngDesignSept2021"); 
   std::string current = std::string("neutrino"); 
   std::string location = std::string("DUNEND"); 
   std::string disk = std::string("scratch"); 
