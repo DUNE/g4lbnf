@@ -398,9 +398,9 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
   int idx_tar_in_chain = -1;
 
   auto& PR=LBNFParameterRegistry::Instance();
-  std::vector<std::string> Horn1ICList = PR.GetValue<std::vector<std::string> >("HornA","ICList");
-  std::vector<std::string> Horn2ICList = PR.GetValue<std::vector<std::string> >("HornB","ICList");
-  std::vector<std::string> Horn3ICList = PR.GetValue<std::vector<std::string> >("HornC","ICList");
+  std::vector<std::string> Horn1AlList = PR.GetValue<std::vector<std::string> >("HornA","AlList");
+  std::vector<std::string> Horn2AlList = PR.GetValue<std::vector<std::string> >("HornB","AlList");
+  std::vector<std::string> Horn3AlList = PR.GetValue<std::vector<std::string> >("HornC","AlList");
 
   for (auto itHist = history.rbegin(); itHist != history.rend(); ++itHist) { // reverse to run from proton to nu
     bsim::Ancestor a;
@@ -439,9 +439,9 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
     a.proc = t->GetProcessName();
 
     std::string volname = t->GetVolName1rst();
-    if (auto it = std::find(Horn1ICList.begin(), Horn1ICList.end(), volname); it != Horn1ICList.end()) volname="Horn1IC";
-    if (auto it = std::find(Horn2ICList.begin(), Horn2ICList.end(), volname); it != Horn2ICList.end()) volname="Horn2IC";
-    if (auto it = std::find(Horn3ICList.begin(), Horn3ICList.end(), volname); it != Horn3ICList.end()) volname="Horn3IC";
+    if (auto it = std::find(Horn1AlList.begin(), Horn1AlList.end(), volname); it != Horn1AlList.end()) volname="Horn1IC";
+    if (auto it = std::find(Horn2AlList.begin(), Horn2AlList.end(), volname); it != Horn2AlList.end()) volname="Horn2IC";
+    if (auto it = std::find(Horn3AlList.begin(), Horn3AlList.end(), volname); it != Horn3AlList.end()) volname="Horn3IC";
 
     a.ivol = volname;
     a.imat = t->GetMaterialName1rst();
@@ -462,24 +462,24 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
   //const double fact_iron = (207.19/11.35);
   const double fact_helium = (4.003/0.000145);//This from G4numi
 
-  G4double dist_IC1[Nanc];
-  G4double dist_IC2[Nanc];
-  G4double dist_IC3[Nanc];
+  G4double dist_Al1[Nanc];
+  G4double dist_Al2[Nanc];
+  G4double dist_Al3[Nanc];
   G4double dist_DPIP[Nanc];
   G4double dist_DVOL[Nanc];
   for(int ii = 0;ii<Nanc;ii++){
-    dist_IC1[ii] = -1*fact_Al;
-    dist_IC2[ii] = -1*fact_Al;
-    dist_IC3[ii] = -1*fact_Al;  // turn back on 20220210 -Pierce Weatherly	  
+    dist_Al1[ii] = -1*fact_Al;
+    dist_Al2[ii] = -1*fact_Al;
+    dist_Al3[ii] = -1*fact_Al;  // turn back on 20220210 -Pierce Weatherly	  
     dist_DPIP[ii] = -1*fact_steel316;
     dist_DVOL[ii] = -1*fact_helium;
   }
 
   if(history.size()!=0){
     for(int ii = 0;ii<Nanc;ii++){
-      dist_IC1[ii] = 0;
-      dist_IC2[ii] = 0;
-      dist_IC3[ii] = 0;  // turn back on 20220210 -Pierce Weatherly
+      dist_Al1[ii] = 0;
+      dist_Al2[ii] = 0;
+      dist_Al3[ii] = 0;  // turn back on 20220210 -Pierce Weatherly
       dist_DPIP[ii] = 0;
       dist_DVOL[ii] = 0;
     }	
@@ -491,29 +491,29 @@ void LBNEAnalysis::FillDk2Nu(const G4Track& track)
     std::vector<std::string> DPIPList = PR.GetValue<std::vector<std::string> >("DecayPipe","DPIPList");
     std::vector<std::string> DVOLList = PR.GetValue<std::vector<std::string> >("DecayPipe","DVOLList");
     
-    double horn1IC = 0;
-    double horn2IC = 0;
-    double horn3IC = 0;
+    double horn1Al = 0;
+    double horn2Al = 0;
+    double horn3Al = 0;
     double dpip = 0;
     double dvol = 0;
-    for (auto vol : Horn1ICList) horn1IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
-    for (auto vol : Horn2ICList) horn2IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
-    for (auto vol : Horn3ICList) horn3IC += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : Horn1AlList) horn1Al += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : Horn2AlList) horn2Al += tmpTraj->GetTrackInformation().GetPathLength(vol);
+    for (auto vol : Horn3AlList) horn3Al += tmpTraj->GetTrackInformation().GetPathLength(vol);
     for (auto vol : DPIPList) dpip += tmpTraj->GetTrackInformation().GetPathLength(vol);
     for (auto vol : DVOLList) dvol += tmpTraj->GetTrackInformation().GetPathLength(vol);
 
-    if (horn1IC != 0.) dist_IC1[ii]=horn1IC/CLHEP::cm/fact_Al;
-    if (horn2IC != 0.) dist_IC2[ii]=horn2IC/CLHEP::cm/fact_Al;
-    if (horn3IC != 0.) dist_IC3[ii]=horn3IC/CLHEP::cm/fact_Al;
+    if (horn1Al != 0.) dist_Al1[ii]=horn1Al/CLHEP::cm/fact_Al;
+    if (horn2Al != 0.) dist_Al2[ii]=horn2Al/CLHEP::cm/fact_Al;
+    if (horn3Al != 0.) dist_Al3[ii]=horn3Al/CLHEP::cm/fact_Al;
     dist_DPIP[ii] = dpip/CLHEP::cm/fact_steel316;
     dist_DVOL[ii] = dvol/CLHEP::cm/fact_helium;    
   }// end for loop
 
-  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC1[ii]);
-  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC2[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_Al1[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_Al2[ii]);
   for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_DPIP[ii]);
   for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_DVOL[ii]);
-  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_IC3[ii]);
+  for(int ii = 0;ii<3;ii++) fDk2Nu->vdbl.push_back(dist_Al3[ii]);
     
   //Now we write the traj branches....A. Bashyal December 17 2015
   bsim::Traj tmp_traj; //Declaration outside the loop??
