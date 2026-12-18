@@ -31,7 +31,8 @@ One can omit any part or use a different model for a component type if there is 
 /LBNF/parameters/setBool Target Enabled false
 ```
 
-Note that HornA is a special case where disabling it would still create HornA mother volume so Target can still be placed in it. The horn itself will not be constructed.
+>[!NOTE]
+> HornA is a special case where disabling it would still create HornA mother volume so Target can still be placed in it. The horn itself will not be constructed.
 
 Currently available components are listed below.
 
@@ -41,19 +42,42 @@ Always built. By default it is 60x60x600m^3 box made out of rock material. Shoul
 
 ### TargetHall
 
-Air filled box that can contain baffle, target, horns. By default it is 22.2m long (actually 44.4m with center at origin, so 22.m is to the end of the box).
+Air filled box that can contain baffle, target, horns. By default it is 22.2m long (actually 44.4m with center at origin, so 22.m is to the end of the box). The following parameters determine the transverse dimensions:
+
+```text
+/LBNF/parameters/setDouble TargetHall Width 18.48 m
+/LBNF/parameters/setDouble TargetHall Height 49.98 m
+```
 
 ### Baffle
 
 Constructs simple 2.5m long baffle with inner bore radius of 13.5mm. It has outer cooling fins and upstream and downstream cross hairs on the bottom side.
+The baffle dimensions can be changed with the following parameters:
+
+```text
+/LBNF/parameters/setDouble Baffle Length 2.5 m
+/LBNF/parameters/setDouble Baffle InnerR 13.5 mm
+/LBNF/parameters/setDouble Baffle OuterR 76 mm
+/LBNF/parameters/setDouble Baffle DuctR 225 mm
+/LBNF/parameters/setDouble Baffle DuctThickness 2 mm
+```
 
 ### CantileverTarget
 
-Detailed description of 1.5m long cantilevered target.
+Detailed description of a 1.5m long cantilevered target with an 8mm radius.
+The target length and radius can be changed with the following parameters:
+
+```text
+/LBNF/parameters/setDouble Target Length 1500 mm
+/LBNF/parameters/setDouble Target Radius 8 mm
+```
+
+These parameters control the dimensions of the graphite part of the target.
 
 ![Target](../images/geometry/Target.png)
 
 ### StandardEngHornA
+
 
 ![HornA](../images/geometry/HornA.png)
 
@@ -64,6 +88,14 @@ Detailed description of 1.5m long cantilevered target.
 ### StandardEngHornC
 
 ![HornC](../images/geometry/HornC.png)
+
+The thickness of the water layer in each standardized horn can be changed independently with the `WaterLayer` parameter. The default thickness is 1mm.
+
+```text
+/LBNF/parameters/setDouble HornA WaterLayer 1 mm
+/LBNF/parameters/setDouble HornB WaterLayer 1 mm
+/LBNF/parameters/setDouble HornC WaterLayer 1 mm
+```
 
 The pictures above show each component on its own, with a quarter cut away and without the gas volumes (air, helium). The target is built inside of Horn A, but the two are drawn separately. Horn B and Horn C are drawn with their striplines. On the web pages the pictures can be turned into 3D models that can be rotated. See [Visualization](../utils/visualization.md#3d-models-of-components) for how they are made.
 
@@ -98,12 +130,14 @@ The decay pipe can also be broken in multiple segments:
 /LBNF/parameters/setInt DecayPipe NSegments 3
 ```
 
-The individual segemnts can be staggered in either X or Y direction for systematic studies:
+The individual segments can be bowed in either X or Y direction for systematic studies:
 
 ```text
-/LBNF/parameters/setDouble DecayPipe StaggerX 10 cm
-/LBNF/parameters/setDouble DecayPipe StaggerY 5 cm
+/LBNF/parameters/setDouble DecayPipe BowX 10 cm
+/LBNF/parameters/setDouble DecayPipe BowY 5 cm
 ```
+
+this will shift segments such that the end segments and the middle segments are separated by the given Bow parameter along the given axis.
 
 ### AbsorberHall
 
@@ -121,7 +155,9 @@ Rebuilding of the muon shielding can be disabled with:
 ```
 
 The original shielding within the gdml file corresponds to approximately 6 layers in alcove 1 followed by 4 layers in alcove 2.
-Note that muon monitor positions are adjusted when shielding is rebuilt.
+
+>[!NOTE]
+> Muon monitors positions are adjusted when shielding is rebuilt.
 
 ### Tracking planes
 
@@ -147,12 +183,10 @@ Once these are add HornATrackingPlane, HornBTrackingPlane, HornCTrackingPlane, D
 
 ## Changing geometry parameters
 
-In principle any of the parameters in the parameter registry can be altered. As an example this would change the dimensions of the target hall:
+Some of the available parameters are listed above with description of each geometry component. In principle any of the parameters in the parameter registry can be altered. One can see all the parameter by printing all the configuration parameters from the macro (see [configuration](configuration.md) section).
 
-```text
-/LBNF/parameters/setDouble TargetHall Width 18.48 m
-/LBNF/parameters/setDouble TargetHall Height 49.98 m
-```
+>[!WARNING]  
+> There are no checks on the parameters. The geometry will be built with whatever parameters are provided. Check the log files and use visualization tools to make sure there are no overlaps.
 
 ## Misalignments
 

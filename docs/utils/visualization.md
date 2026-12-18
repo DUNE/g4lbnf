@@ -61,16 +61,15 @@ Following subsections will describe each step in details.
 1. In order to run simulation so that it produces HepRep files, we need to add "/vis/" commands to the macro which will be used to create the geometries. Please add the following lines to your macro named for example as "mymacro.mac".
 
     ```text
-    /event/verbose 0
-    /tracking/verbose 0
-
+    /LBNF/parameters/setDouble Config HornCurrent 300000 ampere
+    /run/initialize
+    
     /vis/open HepRepXML
     #/vis/heprep/addPointAttributes
     /vis/heprep/appendGeometry False
     /vis/scene/create G4Data_trial.heprep
     /vis/scene/add/volume
     #/vis/scene/create
-    ##
 
     #/vis/scene/add/trajectories
     /vis/sceneHandler/attach
@@ -79,15 +78,10 @@ Following subsections will describe each step in details.
     /LBNE/run/SetSelectionByImportanceWeight True
     /LBNE/run/setRunID 11
     /LBNE/rndm/setRndmSeed 11
-    #
-    # If NOT using an external hadron file then this establishes how
-    # many particles(protons) to use during the simulation. To be consistent
-    # with past neutrino ntuples each run uses 500000 or 100000 protons
-    #
-    /LBNE/run/NEvents 2
+    
+    /run/beamOn 1
     ```
 
-    NOTE: An example macro is added to the "/g4lbne/macros" directory.The name of the example macro is: OptimizedEngineeredJan2017.mac.Please look inside this macro for refernce. This macro contains the above "/vis/" commands.
 
 1. To run simulation, type:
 
