@@ -20,8 +20,8 @@ int main(int argc, char* argv[]) {
   printf("\n makeFluxHistogramsL Begin\n\tEvn User: <%s> \n",s_user.c_str());
 #endif
 
-  std::string version = std::string("v3r5p6");
-  std::string macro = std::string("OptimizedEngineeredNov2017_gdml"); 
+  std::string version = std::string("v4.0.0");
+  std::string macro = std::string("OfficialEngDesignSept2021"); 
   std::string current = std::string("neutrino"); 
   std::string location = std::string("DUNEND"); 
   std::string disk = std::string("scratch"); 

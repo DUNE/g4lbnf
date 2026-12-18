@@ -22,7 +22,7 @@ set -o pipefail
 LOCATION="${LOCATION:-DUNEND}"          # DUNEND | DUNEFD
 CURRENT="${CURRENT:-neutrino}"          # neutrino | antineutrino
 MACRO="${MACRO:-OfficialEngDesignSept2021}"
-VERSION="${VERSION:-v3r5p10-37-g0f2b8dc}"
+VERSION="${VERSION:-v4.0.0}"
 PHYSICS_LIST="${PHYSICS_LIST:-QGSP_BERT}"
 DISK="${DISK:-scratch}"                 # input disk:  scratch | persistent
 OUT_DISK="${OUT_DISK:-scratch}"         # output disk: scratch | persistent
