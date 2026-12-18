@@ -18,7 +18,7 @@ To list the parameters that were used in the simulation add:
 
 at the end of your macro file.
 
-All of the parameters are sorted into FOLDERs. For geoemtry components FOLDER is the instance name for that component. Most other parameters, like beam configuration or horn current are in Config folder.
+All of the parameters are sorted into FOLDERs. For geometry components FOLDER is the instance name for that component. Most other parameters, like beam configuration or horn current are in Config folder.
 
 > [!DANGER]
 > Check that both FOLDER and PARAMETER are spelled correctly, otherwise the /LBNF/parameters/set... command just creates a new misspelled parameter in registry that never gets used.

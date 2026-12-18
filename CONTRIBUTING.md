@@ -49,7 +49,7 @@ Open an issue and describe the feature:
 
 ## Updating Documentation
 
-g4lbnf documentation is built with Zensical from markdown files in docs/. The manual is automatically rebuilt and published after commiting the markdown files to repository and merging pull request. To edit and/or add documents just edit and/or add files in docs directory. After adding a file it might be necessary to update navigation in zensical.toml and docs/index.md.
+g4lbnf documentation is built with Zensical from markdown files in docs/. The manual is automatically rebuilt and published after committing the markdown files to repository and merging pull request. To edit and/or add documents just edit and/or add files in docs directory. After adding a file it might be necessary to update navigation in zensical.toml and docs/index.md.
 Install zensical to preview pages locally.
 
 ```bash

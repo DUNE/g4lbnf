@@ -30,7 +30,12 @@ nav = [
        "utils/beamHist.md",
        "utils/visualization.md",
     ] },
-    "develop.md",
+    { "Development" = [
+       "develop.md",
+       "devcontainers.md",
+       "repository-structure.md",
+       "github-workflows.md",
+    ] },
 ]
 
 [project.theme]

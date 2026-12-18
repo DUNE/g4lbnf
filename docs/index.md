@@ -1,8 +1,5 @@
 # Index
 
-> [!WARNING]
-> Note that this is work in progress, not all of the features have been documented yet!
-
 - [Installation](installation.md)
 - [Running](running.md)
     - [Macros](running.md#macros)
@@ -51,5 +48,10 @@
         - [Plots](utils/beamHist.md#plots)
     - [Visualization](utils/visualization.md)
         - [Wormplot](utils/visualization.md#wormplot)
+        - [3D models of components](utils/visualization.md#3d-models-of-components)
         - [Paraview](utils/visualization.md#paraview)
-- [Developing g4lbnf](develop.md)
+- Development reference
+    - [Developing g4lbnf](develop.md)
+    - [Dev Containers](devcontainers.md)
+    - [Repository Structure](repository-structure.md)
+    - [GitHub Actions Workflows](github-workflows.md)
