@@ -720,7 +720,7 @@ void LBNFGeoStandardEngHornC::Construct(G4LogicalVolume* motherLV) {
       std::string aNStrUW2(fInstanceName+"U2Water");
       G4GenericPolycone *aVolGPUW2 = new G4GenericPolycone(aNStrUW2, 0.0, 360.0*CLHEP::degree,
 							   rcWater.size(), &rcWater[0], &zcWater[0]);
-      G4LogicalVolume *aVolGUW2L = new G4LogicalVolume(aVolGPUW2, myAlumIC, aNStrUW2);
+      G4LogicalVolume *aVolGUW2L = new G4LogicalVolume(aVolGPUW2, myWater, aNStrUW2);
       new G4PVPlacement((G4RotationMatrix *) 0, zeroC, aVolGUW2L, aNStrUW2 + std::string("_P"),
 			fTopLV, false, 1, true);
 
