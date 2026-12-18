@@ -190,7 +190,7 @@ Horn B Offset Y:
 
 Horn B Offset Z:
   command:
-    - /LBNF/parameters/setDouble HornB OffsetZ 2.0 mm
+    - /LBNF/parameters/setDouble HornB OffsetZ 3.0 mm
 
 Horn B Tilt X:
   command:
@@ -223,7 +223,7 @@ Horn C Offset Y:
 
 Horn C Offset Z:
   command:
-    - /LBNF/parameters/setDouble HornC OffsetZ 2.0 mm
+    - /LBNF/parameters/setDouble HornC OffsetZ 3.0 mm
 
 Horn C Tilt X:
   command:
@@ -276,13 +276,15 @@ Decay Pipe Offset Y:
   command:
     - /LBNF/parameters/setDouble DecayPipe OffsetY 25 mm
     
+# Decay pipe length is 201.744 m, with 0.124 mrad tilt and keeping the downstream end
+# fixed, the upstream end moves by 2.5 cm
 Decay Pipe Tilt X:
   command:
-    - /LBNF/parameters/setDouble DecayPipe RotY 0.3 mrad #need to tune this to get +-2.5cm tilt
+    - /LBNF/parameters/setDouble DecayPipe RotY 0.124 mrad  
 
 Decay Pipe Tilt Y:
   command:
-    - /LBNF/parameters/setDouble DecayPipe RotX 0.3 mrad #need to tune this
+    - /LBNF/parameters/setDouble DecayPipe RotX 0.124 mrad 
 
 #Changing either X (A) or Y (B) axis of the ellipse
 Decay Pipe Elliptical X:
