@@ -226,14 +226,14 @@ The remaining horn systematics are defined separately for each horn:
 | Horn A Ellipticity | `HornA Ellipticity` | 0 mm | 0.12 mm | +0.12 mm |
 | Horn B Offset X | `HornB OffsetX` | 0 mm | 0.5 mm | +0.5 mm |
 | Horn B Offset Y | `HornB OffsetY` | 0 mm | 0.5 mm | +0.5 mm |
-| Horn B Offset Z | `HornB OffsetZ` | 0 mm | 2 mm | +2 mm |
+| Horn B Offset Z | `HornB OffsetZ` | 0 mm | 3 mm | +3 mm |
 | Horn B Tilt X | `HornB RotY` | 0 mrad | 0.2093 mrad | +0.2093 mrad |
 | Horn B Tilt Y | `HornB RotX` | 0 mrad | 0.2093 mrad | +0.2093 mrad |
 | Horn B Eccentricity | `HornB Eccentricity` | 0 mm | 0.07 mm | +0.07 mm |
 | Horn B Ellipticity | `HornB Ellipticity` | 0 mm | 0.18 mm | +0.18 mm |
 | Horn C Offset X | `HornC OffsetX` | 0 mm | 0.5 mm | +0.5 mm |
 | Horn C Offset Y | `HornC OffsetY` | 0 mm | 0.5 mm | +0.5 mm |
-| Horn C Offset Z | `HornC OffsetZ` | 0 mm | 2 mm | +2 mm |
+| Horn C Offset Z | `HornC OffsetZ` | 0 mm | 3 mm | +3 mm |
 | Horn C Tilt X | `HornC RotY` | 0 mrad | 0.3318 mrad | +0.3318 mrad |
 | Horn C Tilt Y | `HornC RotX` | 0 mrad | 0.3318 mrad | +0.3318 mrad |
 | Horn C Eccentricity | `HornC Eccentricity` | 0 mm | 0.07 mm | +0.07 mm |
@@ -252,13 +252,14 @@ The remaining horn systematics are defined separately for each horn:
 | Decay Pipe Bow Y | `DecayPipe BowY` | 0 cm | 5 cm | +5 cm |
 | Decay Pipe Offset X | `DecayPipe OffsetX` | 0 mm | 25 mm | +25 mm |
 | Decay Pipe Offset Y | `DecayPipe OffsetY` | 0 mm | 25 mm | +25 mm |
-| Decay Pipe Tilt X | `DecayPipe RotY` | 0 mrad | 0.3 mrad | +0.3 mrad |
-| Decay Pipe Tilt Y | `DecayPipe RotX` | 0 mrad | 0.3 mrad | +0.3 mrad |
+| Decay Pipe Tilt X | `DecayPipe RotY` | 0 mrad | 0.124 mrad | +0.124 mrad |
+| Decay Pipe Tilt Y | `DecayPipe RotX` | 0 mrad | 0.124 mrad | +0.124 mrad |
 | Decay Pipe Elliptical X | `DecayPipe SemiAxisX` | 2 m | 2.025 m | +0.025 m |
 | Decay Pipe Elliptical Y | `DecayPipe SemiAxisY` | 2 m | 2.025 m | +0.025 m |
 | Decay Pipe Magnetic Field | `DecayPipe MagneticFieldScaleFactor` | 0 | 1 | +1 |
 
 - Decay Pipe Bow X and Y also set `DecayPipe NSegments 3`. The bow is the displacement of the middle segment relative to the first and the last segment.
+- Decay Pipe Tilt X and Y keep the downstream end fixed. With the decay pipe length of 201.744 m, the $+1\sigma$ tilt of 0.124 mrad moves the upstream end by approximately 2.5 cm.
 - Decay Pipe Magnetic Field also sets `DecayPipe MagneticFieldEnabled true`. The scale factor multiplies a uniform field of (0.1, -0.3, -0.07) gauss.
 
 ## Adding a new systematic
