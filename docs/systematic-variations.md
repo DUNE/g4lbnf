@@ -14,9 +14,11 @@ ProductionScripts/submit_flux_systematic_variations.py -h
 ```
 
 ```text
-usage: submit_flux_systematic_variations.py [-h] [-d] [-D] [-L] [-y YAML_FILE] [-S SYSTEMATIC] [-s SIGMA] [-o OUTPUT_DIR] [--overwrite-all] [--reuse-dk2nu]
-                                            [-V SET_VERSION] [-p PHYSICS_LIST] -m MACRO_FILE [-M MODE] -f FIRST_JOB -l LAST_JOB [-n N_EVENTS] [-e EXTRAMUONS]
-                                            [-c] [-C]
+usage: submit_flux_systematic_variations.py [-h] [-d] [-D] [-L] [-y YAML_FILE] [-S SYSTEMATIC]
+                                            [-s SIGMA] [-o OUTPUT_DIR] [--overwrite-all]
+                                            [--reuse-dk2nu] [-V SET_VERSION] [-p PHYSICS_LIST] -m
+                                            MACRO_FILE [-M MODE] -f FIRST_JOB -l LAST_JOB
+                                            [-n N_EVENTS] [-e EXTRAMUONS] [-c] [-C]
 
 Script to submit g4lbnf systematic runs.
 
@@ -26,11 +28,12 @@ optional arguments:
   -D, --pass-debug      Debug mode. Run the submit_flux.py commands with --debug flag.
   -L, --list-sys        List all systematics contained in the yaml file.
   -y YAML_FILE, --yaml-file YAML_FILE
-                        Yaml file with systematics definitions (default
-                        PATH_TO_YOUR_G4LBNF_WORKDIR/ProductionScripts/systematic_variations.yaml).
+                        Yaml file with systematics definitions (default /exp/dune/app/users/zarko/wo
+                        rk/al_path/g4lbnf/ProductionScripts/systematic_variations.yaml).
   -S SYSTEMATIC, --systematic SYSTEMATIC
-                        Run jobs for specified systematic. Otherwise submits jobs for all systematics defined in the yaml file. Option can be given multiple
-                        times to run multiple systematics.
+                        Run jobs for specified systematic. Otherwise submits jobs for all
+                        systematics defined in the yaml file. Option can be given multiple times to
+                        run multiple systematics.
   -s SIGMA, --sigma SIGMA
                         How many sigmas to offset each systematic. (default 1.0)
 
@@ -38,9 +41,11 @@ Options passed to submit_flux.py script:
   -o OUTPUT_DIR, --output-dir OUTPUT_DIR
                         Output directory.
   --overwrite-all       Overwrite all existing files in output directory.
-  --reuse-dk2nu         Reuse any dk2nu files if they exist in output directory. Any downstream products will still be overwritten.
+  --reuse-dk2nu         Reuse any dk2nu files if they exist in output directory. Any downstream
+                        products will still be overwritten.
   -V SET_VERSION, --set-version SET_VERSION
-                        Override the version tag (default is set to git describe). Has to be set if top dir is not git repository.
+                        Override the version tag (default is set to git describe). Has to be set if
+                        top dir is not git repository.
   -p PHYSICS_LIST, --physics-list PHYSICS_LIST
                         Geant4 Physics List (default QGSP_BERT).
   -m MACRO_FILE, --macro-file MACRO_FILE
@@ -51,21 +56,22 @@ Options passed to submit_flux.py script:
   -n N_EVENTS, --n-events N_EVENTS
                         Number of events per job (POT) (default 100000)
   -e EXTRAMUONS, --extramuons EXTRAMUONS
-                        Number of additional muons to generate for every hadronic decay with a muon decay product. Default 0. If 2 is selected, then the
-                        number of muons is tripled for instance.
+                        Number of additional muons to generate for every hadronic decay with a muon
+                        decay product. Default 0. If 2 is selected, then the number of muons is
+                        tripled for instance.
   -c, --alcoves         Option for generating nu flux histos restricted to muon alcoves.
   -C, --aggregate-alcoves
                         Aggregate the 6 histo files for alcoves into a single file. Implies -c.
 
 Examples:
-        List available systematics yaml file
-                submit_flux_systematic_variations.py -L
-        Submit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro
-                submit_flux_systematic_variations.py -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X"
-        Submit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro with -2 sigma deviation
-                submit_flux_systematic_variations.py -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X" -s 2
-        Submit 100 jobs for all systematics defined in yaml file, based on OfficialEngDesignSept2021_sysvar.mac
-                submit_flux_systematic_variations.py -f 1 -l 100 -m macros/OfficialEngDesignSept2021_sysvar.mac
+	List available systematics yaml file
+		submit_flux_systematic_variations.py -L
+	Submit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro
+		submit_flux_systematic_variations.py -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X"
+	Submit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro with -2 sigma deviation
+		submit_flux_systematic_variations.py -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X" -s 2
+	Submit 100 jobs for all systematics defined in yaml file, based on OfficialEngDesignSept2021_sysvar.mac
+		submit_flux_systematic_variations.py -f 1 -l 100 -m macros/OfficialEngDesignSept2021_sysvar.mac
 ```
 
 > [!TIP]
@@ -73,7 +79,7 @@ Examples:
 
 Each systematic is submitted as a separate `submit_flux.py` job set, with the changed commands passed through its `-x` option. The job name is built from the systematic name and the number of sigma, e.g. `Beam_Offset_X_Sigma_1.0`.
 
-Here are the examples from the help screen for convenience and easier copy paste.  
+Here are the examples from the help screen for convenience and easier copy paste.
 Submit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_sysvar.mac macro:
 
 ```bash
@@ -85,9 +91,8 @@ Submit 10 jobs for Beam Offset X systematic based on OfficialEngDesignSept2021_s
 ```bash
 ProductionScripts/submit_flux_systematic_variations.py -f 1 -l 10 -m macros/OfficialEngDesignSept2021_sysvar.mac -S "Beam Offset X" -s 2
 ```
-                
+
 Submit 100 jobs for all systematics defined in yaml file, based on OfficialEngDesignSept2021_sysvar.mac
-            
 ```bash
 ProductionScripts/submit_flux_systematic_variations.py -f 1 -l 100 -m macros/OfficialEngDesignSept2021_sysvar.mac
 ```

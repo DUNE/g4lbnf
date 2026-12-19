@@ -43,5 +43,5 @@ ProductionScripts/submit_flux.py -m OfficialEngDesignSept2021 -f 1 -l 10 --ppfx
 ```
 
 If you rerun jobs that were previously completed without the `--ppfx` flag, you can pass `--reuse-dk2nu` to reuse their existing dk2nu files. This reruns PPFX and downstream steps without rerunning the g4lbnf production.
-  
+
 This command will produce ppfx histograms for DUNE Near Detector and Far Detector locations  in the ppfx subdirectory next to the flux subdirectory where dk2nu ntuples are.

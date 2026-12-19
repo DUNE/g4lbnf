@@ -1,8 +1,6 @@
 # Repository Structure
 
-The repository contains the g4lbnf simulation, supporting production and
-analysis utilities, build environments, and the user manual. The main
-directories and files are:
+The repository contains the g4lbnf simulation, supporting production and analysis utilities, build environments, and the user manual. The main directories and files are:
 
 | Path | Purpose |
 | --- | --- |
@@ -26,16 +24,11 @@ directories and files are:
 ## Where to make common changes
 
 - Simulation behavior and Geant4 actions: `src/` and `include/`.
-- Beamline geometry: `src/LBNFGeo*.cc` and the corresponding headers in
-  `include/`.
+- Beamline geometry: `src/LBNFGeo*.cc` and the corresponding headers in `include/`.
 - Default and example simulation setups: `macros/`.
-- Production and analysis programs: `ProductionScripts/` or the appropriate
-  subdirectory of `utils/`.
-- User-facing documentation: `docs/`; add new manual pages to `zensical.toml`
-  and, when appropriate, `docs/index.md`.
+- Production and analysis programs: `ProductionScripts/` or the appropriate subdirectory of `utils/`.
+- User-facing documentation: `docs/`; add new manual pages to `zensical.toml` and, when appropriate, `docs/index.md`.
 - Build and test automation: `ci/` and `.github/workflows/`.
 - Software environment definitions: `envs/<environment>/spack.yaml`.
 
-The root `CMakeLists.txt` builds the main `g4lbnf` executable and adds the
-`ProductionScripts/` and `utils/beamHist/` subprojects. Tests are registered
-with CTest and are run by the CI build script.
+The root `CMakeLists.txt` builds the main `g4lbnf` executable and adds the `ProductionScripts/` and `utils/beamHist/` subprojects. Tests are registered with CTest and are run by the CI build script.

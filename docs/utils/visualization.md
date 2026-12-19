@@ -49,8 +49,7 @@ Following subsections will describe each step in details.
 
 ### Create Geant HepRep files by running simulation
 
-1. Update g4lbne/src/LBNEDetectorConstruction.cc if necessary and make sure visAtt for Vacuum is set to true
-    In LBNEDetectorConstruction::GetMaterialVisAttrib(G4String mName)
+1. Update g4lbne/src/LBNEDetectorConstruction.cc if necessary and make sure visAtt for Vacuum is set to true in LBNEDetectorConstruction::GetMaterialVisAttrib(G4String mName)
 
     ```cpp
     G4VisAttributes* LBNEDetectorConstruction::GetMaterialVisAttrib(G4String mName){
@@ -63,7 +62,7 @@ Following subsections will describe each step in details.
     ```text
     /LBNF/parameters/setDouble Config HornCurrent 300000 ampere
     /run/initialize
-    
+
     /vis/open HepRepXML
     #/vis/heprep/addPointAttributes
     /vis/heprep/appendGeometry False
@@ -78,10 +77,9 @@ Following subsections will describe each step in details.
     /LBNE/run/SetSelectionByImportanceWeight True
     /LBNE/run/setRunID 11
     /LBNE/rndm/setRndmSeed 11
-    
+
     /run/beamOn 1
     ```
-
 
 1. To run simulation, type:
 
@@ -116,10 +114,9 @@ Following subsections will describe each step in details.
 The G4Data_trial_Geometry_0.heprep file is the one that we want to visualize via Paraview.
 
 ### Visualize Geant HepRep files via Paraview
-  
+
 1. [Download Paraview](http://www.paraview.org/)
-1. [Download the GeantToVTK-1.4.zip file](https://cdcvs.fnal.gov/redmine/projects/geanttovtk/wiki)  
-   (---> See the bottom of this page to download the necessary zip file. <---)
+1. [Download the GeantToVTK-1.4.zip file](https://cdcvs.fnal.gov/redmine/projects/geanttovtk/wiki)  (---> See the bottom of this page to download the necessary zip file. <---)
 1. Unzip the GeantToVTK zip file into some directory ( cd someDirectory ; unzip /path/to/GeantToVTK-1.4.zip ) .
 1. You must configure the GeantToVTKPlugin.xml file by cd'ing into the GeantToVTK-1.4 directory and running:
 
@@ -139,5 +136,6 @@ The G4Data_trial_Geometry_0.heprep file is the one that we want to visualize via
 1. Now from the menu select File -> Open. Navigate and choose your G4Data_trial_Geometry_0.heprep file.
 1. A More than one reader... dialog box will appear, select View geometry in Geant4 HeprepXML file.
 1. You must press the Apply button after choosing a reader and setting parameters. Nothing will display unless you press Apply.
-1. You can right click on the geometry and make it invisible to see what is inside.  
+1. You can right click on the geometry and make it invisible to see what is inside.
+  
 **[More on Paraview](https://cdcvs.fnal.gov/redmine/projects/geanttovtk/wiki)**
