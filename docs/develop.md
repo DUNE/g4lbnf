@@ -13,7 +13,7 @@ git clone git@github.com:DUNE/g4lbnf.git
 cd g4lbnf
 ```
 
-Follow the [installation instructions](installation.md) to setup Spack environment and configure the required Geant4, ROOT, dk2nu, Boost. On a DUNE gpvm, activate the environment described on that page. For local development, the repository's VS Code dev container provides a prepared build environment; open the repository in the container and use the `spack` CMake preset.  
+Follow the [installation instructions](installation.md) to setup Spack environment and configure the required Geant4, ROOT, dk2nu, Boost. On a DUNE gpvm, activate the environment described on that page. For local development, the repository's VS Code dev container provides a prepared build environment; open the repository in the container and use the `spack` CMake preset.
 
 Create a branch from an up-to-date `main` branch. Give the branch a descriptive name:
 

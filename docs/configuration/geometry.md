@@ -14,7 +14,7 @@ Then add back all of the components:
 #                      Component Type         Instance Name   Mother Volume 
 #                                                             (defaults to world)
 /LBNF/geo/addComponent TargetHall             TargetHall
-/LBNF/geo/addComponent Baffle                 Baffle           TargetHall                     
+/LBNF/geo/addComponent Baffle                 Baffle           TargetHall
 /LBNF/geo/addComponent StandardEngHornA       HornA            TargetHall
 /LBNF/geo/addComponent CantileverTarget       Target           HornA
 /LBNF/geo/addComponent StandardEngHornB       HornB            TargetHall
@@ -38,7 +38,7 @@ Currently available components are listed below.
 
 ### World volume
 
-Always built. By default it is 60x60x600m^3 box made out of rock material. Should be big enough to contain all other beamline components.
+Always built. By default it is $60\times60\times600m^{3}$ box made out of rock material. Should be big enough to contain all other beamline components.
 
 ### TargetHall
 
@@ -148,7 +148,7 @@ this will shift segments such that the end segments and the middle segments are 
 
 ### AbsorberHall
 
-Imports MARS gdml file with the description of the absorber and the muon alcoves. By default the muon shielding is rebuilt to reflect recent changes. The default setup now has 4 layers of blue blocks in front of 2nd muon monitor and 6 layers in front of 3rd monitor. This can be modified with following commands:  
+Imports MARS gdml file with the description of the absorber and the muon alcoves. By default the muon shielding is rebuilt to reflect recent changes. The default setup now has 4 layers of blue blocks in front of 2nd muon monitor and 6 layers in front of 3rd monitor. This can be modified with following commands:
 
 ```text
 /LBNF/parameters/setInt Absorber Alc1ShieldingLayers 4
@@ -192,7 +192,7 @@ Once these are add HornATrackingPlane, HornBTrackingPlane, HornCTrackingPlane, D
 
 Some of the available parameters are listed above with description of each geometry component. In principle any of the parameters in the parameter registry can be altered. One can see all the parameter by printing all the configuration parameters from the macro (see [configuration](configuration.md) section).
 
->[!WARNING]  
+>[!WARNING]
 > There are no checks on the parameters. The geometry will be built with whatever parameters are provided. Check the log files and use visualization tools to make sure there are no overlaps.
 
 ## Misalignments
