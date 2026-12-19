@@ -59,7 +59,7 @@ optional arguments:
   -J JOB_NAME, --job-name JOB_NAME
                         By default is set to macro name.
   -o OUTPUT_DIR, --output-dir OUTPUT_DIR
-                        Output directory (default /pnfs/dune/scratch/users/zarko/fluxfiles/g4lbne).
+                        Output directory (default /pnfs/dune/scratch/users/${USER}/fluxfiles/g4lbne).
   --overwrite-all       Overwrite all existing files in output directory.
   --reuse-dk2nu         Reuse any dk2nu files if they exist in output directory. Any downstream
                         products will still be overwritten.
@@ -67,8 +67,7 @@ optional arguments:
 g4lbnf configuration:
 
   -g G4LBNF_DIR, --g4lbnf-dir G4LBNF_DIR
-                        Top g4lbne directory (default
-                        /exp/dune/app/users/zarko/work/al_path/g4lbnf).
+                        Top g4lbne directory (default /workspaces/g4lbnf).
   -V SET_VERSION, --set-version SET_VERSION
                         Override the version tag (default is set to git describe). Has to be set if
                         top dir is not git repository.
@@ -102,9 +101,8 @@ ppfx configuration:
 
   -P, --ppfx            Run ppfx.
   -X PPFX_DIR, --ppfx-dir PPFX_DIR
-                        Top ppfx directory (default
-                        /exp/dune/app/users/zarko/work/al_path/g4lbnf/ppfx).
-  --ppfx-exe PPFX_EXE   Name of ppfx exe file (default doReweight_dk2nu_dunepip).
+                        Top ppfx directory (default /workspaces/g4lbnf/ppfx).
+                        --ppfx-exe PPFX_EXE   Name of ppfx exe file (default doReweight_dk2nu_dunepip).
 
 Examples:
 submit_flux.py -m OfficialEngDesignSept2021 -f 1 -l 10

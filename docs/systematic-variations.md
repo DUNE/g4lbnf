@@ -28,8 +28,8 @@ optional arguments:
   -D, --pass-debug      Debug mode. Run the submit_flux.py commands with --debug flag.
   -L, --list-sys        List all systematics contained in the yaml file.
   -y YAML_FILE, --yaml-file YAML_FILE
-                        Yaml file with systematics definitions (default /exp/dune/app/users/zarko/wo
-                        rk/al_path/g4lbnf/ProductionScripts/systematic_variations.yaml).
+                        Yaml file with systematics definitions (default /workspaces/g4lbnf/
+                        ProductionScripts/systematic_variations.yaml).
   -S SYSTEMATIC, --systematic SYSTEMATIC
                         Run jobs for specified systematic. Otherwise submits jobs for all
                         systematics defined in the yaml file. Option can be given multiple times to
