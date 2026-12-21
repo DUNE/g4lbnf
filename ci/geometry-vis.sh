@@ -15,6 +15,7 @@ MACRO=$PWD/macros/vis/component_model.mac
 
 # <name of the files>:<component instances drawn together>
 MODELS=(
+  "Baffle:Baffle"
   "Target:Target"
   "HornA:HornA"
   "HornB:HornB HornBStripline"

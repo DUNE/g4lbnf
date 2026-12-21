@@ -62,6 +62,8 @@ The baffle dimensions can be changed with the following parameters:
 /LBNF/parameters/setDouble Baffle DuctThickness 2 mm
 ```
 
+![Baffle](../images/geometry/Baffle.png)
+
 ### CantileverTarget
 
 Detailed description of a 1.5m long cantilevered target with an 8mm radius.

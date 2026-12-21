@@ -25,19 +25,18 @@ void LBNFGeoBaffle::Construct(G4LogicalVolume* motherLV) {
 
   G4double finH=72*CLHEP::mm;
   G4double finW=12*CLHEP::mm;
-  
-  auto solid = new G4Tubs(fInstanceName+"Duct", 0, fDuctR, fLength/2.+0.1*CLHEP::mm, 0., 360.*CLHEP::degree);
-  fTopLV = new G4LogicalVolume(solid, G4Material::GetMaterial("Aluminum"), fInstanceName);
-  new G4PVPlacement(ApplyMisalignment(rot, pos), fTopLV,
-		    fInstanceName, motherLV, false, 0, true);
 
-  G4Tubs* ductAir = new G4Tubs(fInstanceName+"DuctAir", 0, fDuctR-fDuctThick, fLength/2.+0.1*CLHEP::mm, 0., 360.*CLHEP::degree);
-  G4LogicalVolume* ductAirLV=new G4LogicalVolume(ductAir, G4Material::GetMaterial("Air"), fInstanceName+"DuctAirLV");
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(0,0,0), ductAirLV, fInstanceName+"DuctAir_P",fTopLV, false, 0, true);
+  G4Tubs* ductAir = new G4Tubs(fInstanceName+"DuctAir", 0, fDuctR, fLength/2., 0., 360.*CLHEP::degree);
+  fTopLV=new G4LogicalVolume(ductAir, G4Material::GetMaterial("Air"), fInstanceName+"DuctAirLV");
+  new G4PVPlacement(ApplyMisalignment(rot, pos), fTopLV, fInstanceName, motherLV, false, 0, true);
+
+  auto solid = new G4Tubs(fInstanceName+"Duct", fDuctR-fDuctThick, fDuctR, fLength/2., 0., 360.*CLHEP::degree);
+  G4LogicalVolume* ductLV = new G4LogicalVolume(solid, G4Material::GetMaterial("Aluminum"), fInstanceName);
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(0,0,0), ductLV, fInstanceName+"Duct_P",fTopLV, false, 0, true);
 
   G4Tubs* baffleTube = new G4Tubs(fInstanceName+"Core", fInnerR, fOuterR, fLength/2., 0., 360.*CLHEP::degree);
   G4LogicalVolume* baffleLV=new G4LogicalVolume(baffleTube, G4Material::GetMaterial("GraphiteBaffle"), fInstanceName+"Core"); 
-  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(0,0,0), baffleLV, fInstanceName+"Core_P", ductAirLV, false, 0, true);
+  new G4PVPlacement((G4RotationMatrix *) 0, G4ThreeVector(0,0,0), baffleLV, fInstanceName+"Core_P", fTopLV, false, 0, true);
 
   G4Box* baffleFin= new G4Box(fInstanceName+"Fin",finH/2.,finW/2.,fLength/2.);
   G4double finAngle=360.*CLHEP::degree/12;
@@ -48,7 +47,7 @@ void LBNFGeoBaffle::Construct(G4LogicalVolume* motherLV) {
     G4ThreeVector finPos=G4ThreeVector(-(fOuterR+finH/2.)*cos(finAngle*ifin+finAngle/2.),
                                        (fOuterR+finH/2.)*sin(finAngle*ifin+finAngle/2.),
                                        0.);
-    new G4PVPlacement(finRM, finPos, finLV, fInstanceName+"Fin_"+std::to_string(ifin)+"_P",ductAirLV, false, 0, true);
+    new G4PVPlacement(finRM, finPos, finLV, fInstanceName+"Fin_"+std::to_string(ifin)+"_P",fTopLV, false, 0, true);
   }
   
   G4double xhairL=141*CLHEP::mm; //length of the feature
@@ -63,16 +62,16 @@ void LBNFGeoBaffle::Construct(G4LogicalVolume* motherLV) {
 
   new G4PVPlacement((G4RotationMatrix*) 0, 
                     G4ThreeVector(xhairHorW/2.+xhairW/2.,-fOuterR-xhairH/2.,-fLength/2.+xhairL/2.), 
-                    vertXLV, fInstanceName+"UpstreamXHairV",ductAirLV, false, 0, true);
+                    vertXLV, fInstanceName+"UpstreamXHairV",fTopLV, false, 0, true);
   new G4PVPlacement((G4RotationMatrix*) 0, 
                     G4ThreeVector( 0,-fOuterR-xhairH+xhairW/2.,-fLength/2.+xhairL/2.), 
-                    horXLV, fInstanceName+"UpstreamXHairH",ductAirLV, false, 0, true);
+                    horXLV, fInstanceName+"UpstreamXHairH",fTopLV, false, 0, true);
   new G4PVPlacement((G4RotationMatrix*) 0, 
                     G4ThreeVector(-xhairHorW/2.-xhairW/2.,-fOuterR-xhairH/2.,fLength/2.-xhairL/2.), 
-                    vertXLV, fInstanceName+"DownstreamXHairV",ductAirLV, false, 0, true);
+                    vertXLV, fInstanceName+"DownstreamXHairV",fTopLV, false, 0, true);
   new G4PVPlacement((G4RotationMatrix*) 0, 
                     G4ThreeVector( 0,-fOuterR-xhairH+xhairW/2.+xhairHorW+xhairW,fLength/2.-xhairL/2.), 
-                    horXLV, fInstanceName+"DownstreamXHairH",ductAirLV, false, 0, true);
+                    horXLV, fInstanceName+"DownstreamXHairH",fTopLV, false, 0, true);
 
 }
  
