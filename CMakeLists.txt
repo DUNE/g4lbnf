@@ -65,6 +65,7 @@ target_link_libraries(g4lbnf myVersion ${Geant4_LIBRARIES} ${DK2NU_LIB} ${ROOT_L
 # build tools
 #
 add_subdirectory(utils/beamHist)
+add_subdirectory(utils/prismHist)
 add_subdirectory(ProductionScripts)
 
 #----------------------------------------------------------------------------

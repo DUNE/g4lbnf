@@ -54,7 +54,8 @@ struct config_t {
       detpos.clear();
       boost::tokenizer<boost::char_separator<char>> tokpos(strdetpos, sep);
       for (const auto& token : tokpos) {
-	detpos.push_back(boost::lexical_cast<int>(token));
+	//detpos.push_back(boost::lexical_cast<int>(token));
+  detpos.push_back(boost::lexical_cast<double>(token));
       }
       if (detpos.size()!=3) 
 	throw std::runtime_error("Need 3 coordinates for detector position, found "+std::to_string(detpos.size()));

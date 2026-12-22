@@ -2,18 +2,18 @@
 
 ##################################################
 #
-#   PrismFluxProductionJobSubmit.sh — one-stop submitter
+#   PrismFluxProductionJobSubmit.sh - one-stop submitter
 #   for makeFluxHistogramsPrismL grid jobs (ND / FD).
 #
 #   chmod +x PrismFluxProductionJobSubmit.sh PrismFluxProductionJob.sh
 #
 #   Examples:
-#     ./PrismFluxProductionJobSubmit.sh -l FD -m OEDS21_HornCEllipticityInducedBField_pX_1sigma -c antineutrino
-#     ./PrismFluxProductionJobSubmit.sh -l ND -m OfficialEngDesignSept2021 -c neutrino
-#     ./PrismFluxProductionJobSubmit.sh -l BOTH -m OfficialEngDesignSept2021 -c neutrino
-#     ./PrismFluxProductionJobSubmit.sh -l FD -m ... -c antineutrino --indices 12,47,300   # redo missing chunks
-#     ./PrismFluxProductionJobSubmit.sh -l ND -m ... --test                                # single job
-#     ./PrismFluxProductionJobSubmit.sh -l ND -m ... --dry-run                             # print, don't submit
+#     ./PrismFluxProductionJobSubmit.sh -l FD -m OEDS21_HornCEllipticityInducedBField_pX_1sigma -c antineutrino -v v4.0.0
+#     ./PrismFluxProductionJobSubmit.sh -l ND -m OfficialEngDesignSept2021 -c neutrino -v v4.0.0
+#     ./PrismFluxProductionJobSubmit.sh -l BOTH -m OfficialEngDesignSept2021 -c neutrino -v v4.0.0
+#     ./PrismFluxProductionJobSubmit.sh -l FD -m ... -c antineutrino --indices 12,47,300   -v v4.0.0 # redo missing chunks
+#     ./PrismFluxProductionJobSubmit.sh -l ND -m ... --test -v v4.0.0                                # single job
+#     ./PrismFluxProductionJobSubmit.sh -l ND -m ... --dry-run -v v4.0.0                             # print, don't submit
 #
 #   2026/07/22 Yuri Bae) First release.
 #
@@ -44,7 +44,7 @@ EXE_NAME="makeFluxHistogramsPrismL"
 LOCATION=""                 # ND | FD | BOTH (required)
 MACRO="OfficialEngDesignSept2021"
 CURRENT="neutrino"          # neutrino | antineutrino
-VERSION="v4.0.0"
+VERSION=""                  # version directory of the dk2nu files (required)
 PHYSICS_LIST="QGSP_BERT"
 DISK="scratch"              # input disk
 OUT_DISK="scratch"          # output disk
@@ -76,7 +76,7 @@ Required:
 Physics / dataset options:
   -m, --macro <name>            Macro name                      [default: $MACRO]
   -c, --current <name>          neutrino | antineutrino         [default: $CURRENT]
-  -v, --version <tag>           g4lbne version tag              [default: $VERSION]
+  -v, --version <tag>           Version directory of the dk2nu files, e.g. v4.0.0 (required)
   -p, --physics-list <name>     Physics list                    [default: $PHYSICS_LIST]
       --disk <name>             Input disk (scratch|persistent) [default: $DISK]
       --out-disk <name>         Output disk                     [default: $OUT_DISK]
@@ -169,6 +169,10 @@ case "$CURRENT" in
   neutrino|antineutrino) ;;
   *) echo "[ERROR] Bad --current \"$CURRENT\" (want neutrino or antineutrino)." >&2; exit 1 ;;
 esac
+
+if [[ -z "$VERSION" ]]; then
+  echo "[ERROR] --version is required: the version directory of the dk2nu files, e.g. v4.0.0." >&2; exit 1
+fi
 
 for n in "$CHUNK_SIZE" "$TOTAL_FILES" "$POT_PER_FILE"; do
   if ! [[ "$n" =~ ^[0-9]+$ ]]; then
