@@ -1,6 +1,6 @@
 #!/bin/bash
 # Grid job: one chunk of dk2nu files through beamHist, once for each point. Configured through the environment by
-# beamHistSubmit.sh. Output: beamHist_g4lbne_<...>_<mode>_<point>_<first file>.root, 0.1 GeV bins up to 120 GeV.
+# beamHistJobSubmit.sh. Output: beamHist_g4lbne_<...>_<mode>_<point>_<first file>.root, 0.1 GeV bins up to 120 GeV.
 
 set -euo pipefail
 CURRENT="${CURRENT:?}"; MACRO="${MACRO:?}"; VERSION="${VERSION:?}"; PRISM_USER="${PRISM_USER:?}"
