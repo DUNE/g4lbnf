@@ -505,8 +505,9 @@ void eventRatesAlcove::Loop()
       // and POT scale factor
 
       if(isDk2nu)
-	Nimpwt = dk2nu->decay.nimpwt;
-      double fluxwghtsomedet = (detectorwghtatsomedet*Nimpwt/3.1415)*(refpot/fTotalPOT);
+      Nimpwt = dk2nu->decay.nimpwt;
+      //double fluxwghtsomedet = (detectorwghtatsomedet*Nimpwt/3.1415)*(refpot/fTotalPOT);
+      double fluxwghtsomedet = (detectorwghtatsomedet*Nimpwt/M_PI)*(refpot/fTotalPOT);
       // Multiply flux weights by cross sections to get event rate weights
 
       if(isDk2nu) Ntype = dk2nu->decay.ntype;

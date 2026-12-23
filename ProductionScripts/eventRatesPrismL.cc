@@ -899,6 +899,13 @@ void eventRatesPrism::Loop()
       if (ientry < 0) break;
      }
      ++iread;
+
+     // GetWeight has a mass for pions, kaons and muons only. Leave any other parent out (a neutron, for example):
+     // its weight and energy used to stay at -999, or at the values of the decay before.
+     if(isDk2nu) {
+       const int parent = abs(dk2nu->decay.ptype);
+       if(parent != 211 && parent != 321 && parent != 13 && parent != 130 && parent != 310 && parent != 311) continue;
+     }
       
      if(iread % 10000 == 0)
      {

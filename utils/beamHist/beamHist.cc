@@ -285,7 +285,8 @@ void* FillHist(void* hpvoid)
 	TVector3 xyz(xx+hp->cfg.detpos[0],yy+hp->cfg.detpos[1],zz+hp->cfg.detpos[2]);
 	bsim::calcEnuWgt(dk2nu,xyz,enu,wgt_xy);
 
-	double totwgh=wgt_xy*dk2nu->decay.nimpwt/3.14159;
+	//double totwgh=wgt_xy*dk2nu->decay.nimpwt/3.14159;
+  double totwgh=wgt_xy*dk2nu->decay.nimpwt/TMath::Pi();
 
 	hp->hFlux[nu]->Fill(enu,totwgh);
 	for (auto xs : hp->cfg.xseclist) {

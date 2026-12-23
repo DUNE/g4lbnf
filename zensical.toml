@@ -28,6 +28,7 @@ nav = [
       ] },
     { "Utils" = [
        "utils/beamHist.md",
+       "utils/prismHist.md",
        "utils/visualization.md",
     ] },
     { "Development" = [
