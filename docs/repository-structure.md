@@ -31,4 +31,4 @@ The repository contains the g4lbnf simulation, supporting production and analysi
 - Build and test automation: `ci/` and `.github/workflows/`.
 - Software environment definitions: `envs/<environment>/spack.yaml`.
 
-The root `CMakeLists.txt` builds the main `g4lbnf` executable and adds the `ProductionScripts/` and `utils/beamHist/` subprojects. Tests are registered with CTest and are run by the CI build script.
+The root `CMakeLists.txt` builds the main `g4lbnf` executable and adds the `ProductionScripts/`, `utils/beamHist/` and `utils/prismHist/` subprojects. Tests are registered with CTest and are run by the CI build script.
