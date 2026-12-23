@@ -63,9 +63,12 @@ void LBNEPrimaryGeneratorAction::Configure()
     fBeamAngleTheta=PR.Register("Config","BeamAngleTheta","mrad",0*CLHEP::mrad);
     fBeamAnglePhi=PR.Register("Config","BeamAnglePhi","mrad",0*CLHEP::mrad);
     fBeamCorrectForAngle=PR.Register("Config","BeamCorrectForAngle","",false);
-    fBeamDirection = G4ThreeVector(0,0,1);
-    fBeamDirection.setTheta(fBeamAngleTheta);
-    fBeamDirection.setPhi(fBeamAnglePhi);
+    //fBeamDirection = G4ThreeVector(0,0,1);
+    //fBeamDirection.setTheta(fBeamAngleTheta);
+    //fBeamDirection.setPhi(fBeamAnglePhi);
+    fBeamDirection = G4ThreeVector(std::sin(fBeamAngleTheta)*std::cos(fBeamAnglePhi),
+                                   std::sin(fBeamAngleTheta)*std::sin(fBeamAnglePhi),
+                                   std::cos(fBeamAngleTheta));
 
     fBeamPrimaryDefinition =  G4ParticleTable::GetParticleTable()->FindParticle(fBeamParticle);
     G4double mass = fBeamPrimaryDefinition->GetPDGMass();
