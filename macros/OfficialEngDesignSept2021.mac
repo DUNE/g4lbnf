@@ -72,7 +72,9 @@
 # To add a tracking planes one can add TrackingVolume component to geometry.
 # One needs to provide the global z position and the mother volume.
 # Also make sure the volume will not overlap with some other geometry.
-# Dimensions can be changed with usual /LBNF/parameters/setDouble commands
+# Dimensions can be changed with usual /LBNF/parameters/setDouble commands.
+# The planes in the target hall have to fit in the chase of the shield pile,
+# which is 1.8 m x 1.8 m (these are default dimensions of the tracking plane)
 #/LBNF/geo/addComponent TrackingVolume HornATrackingPlane TargetHall
 #/LBNF/parameters/setDouble HornATrackingPlane GlobalZ 2.65 m
 
@@ -103,10 +105,10 @@
 # to set the horn current
 /LBNF/parameters/setDouble Config HornCurrent 300000 ampere # weirdly does not like kA
 
-# the default target hall here is much narrower than the one in the old setup
-# which extended up to tunnel dimensions-2cm half height=25000 half width=9250
-/LBNF/parameters/setDouble TargetHall Width 18.48 m
-/LBNF/parameters/setDouble TargetHall Height 49.98 m
+# The target hall is an air box sized to just fit the target shield pile
+# (steel around the chase, concrete bunker and hatch covers), which is built
+# inside of it. The pile can be removed with
+# /LBNF/parameters/setBool TargetHall ShieldingEnabled false
 /run/initialize
 
 # commands to set the beam parameters

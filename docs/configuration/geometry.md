@@ -42,12 +42,34 @@ Always built. By default it is $60\times60\times600m^{3}$ box made out of rock m
 
 ### TargetHall
 
-Air filled box that can contain baffle, target, horns. By default it is 22.2m long (actually 44.4m with center at origin, so 22.m is to the end of the box). The following parameters determine the transverse dimensions:
+Air filled box that contains the baffle, target, horns and the target shield pile. By default it is 22.2m long (actually 44.4m with center at origin, so 22.2m is to the end of the box, where the decay pipe volume begins). The box is centered on the beam axis and its default transverse dimensions are chosen to just fit the shield pile:
 
 ```text
-/LBNF/parameters/setDouble TargetHall Width 18.48 m
-/LBNF/parameters/setDouble TargetHall Height 49.98 m
+/LBNF/parameters/setDouble TargetHall Width 12.2 m
+/LBNF/parameters/setDouble TargetHall Height 17.2 m
 ```
+
+#### Target shield pile
+
+A simplified model of the target shield pile is built inside the target hall, from the upstream end of the chase to the downstream end of the hall. The shielding around the decay pipe snout falls under Decay Pipe volume. The dimensions follow the LBNF Beamline TDR (Table 3.15, Figs. 3.109 and 3.110) to within a couple of centimeters. It consists of:
+
+- steel around the chase (ShieldingSteel, iron with 7.85 g/cm3): the floor, the side walls and the T-blocks that close the chase from the top,
+- the steel plate and the 12in steel slab at the upstream end of the chase, with an opening for the primary beam pipe,
+- the concrete bunker around the steel (floor, side walls and the 120in thick upstream wall), separated from the steel by the nitrogen gap (modelled as air),
+- the hatch covers, 18in of steel under 6in of borated polyethylene (BoratedPoly), and the steel battlement wall they rest on.
+
+The pile is made out of boxes only. Blocks separated by gaps of about a cm or less are merged, cooling panels are counted as steel, and the support structures and the penetrations for the modules and the horn supports are left out. The hall follows the beam that is pitched down by 101 mrad, while the pile is level, so most of the blocks are rotated about the x axis and they end in steps at the downstream end of the hall. The T-blocks are the exception: these are aligned with the beam, so their faces towards the chase are within about 2cm of the design, but the steps on their top side are skewed by up to 27cm.
+
+The volumes are named TargetHallShield*GROUP*_*N* (e.g. TargetHallShieldTBlock_3, TargetHallShieldSteelWall_12). The shielding can be removed with:
+
+```text
+/LBNF/parameters/setBool TargetHall ShieldingEnabled false
+```
+
+![TargetHall](../images/geometry/TargetHall.png)
+
+>[!NOTE]
+> The shielding has to fit inside the target hall. If Width, Height or Length are too small the program stops and prints the required size. The chase is 2.2m wide (2.0m between the cooling panels) and the T-blocks come down to about 0.94m above the beam axis, so anything added to the target hall has to fit in that space. The mother volumes of HornB and HornC are boxes with a 1.8m x 1.8m cross section for the same reason.
 
 ### Baffle
 
@@ -176,19 +198,27 @@ Few examples:
 ```text
 /LBNF/geo/addComponent TrackingVolume HornATrackingPlane TargetHall
 /LBNF/parameters/setDouble HornATrackingPlane GlobalZ 2.65 m
+/LBNF/parameters/setDouble HornATrackingPlane Width 1.8 m
+/LBNF/parameters/setDouble HornATrackingPlane Height 1.8 m
 
 /LBNF/geo/addComponent TrackingVolume HornBTrackingPlane TargetHall
 /LBNF/parameters/setDouble HornBTrackingPlane GlobalZ 8.5 m
+/LBNF/parameters/setDouble HornBTrackingPlane Width 1.8 m
+/LBNF/parameters/setDouble HornBTrackingPlane Height 1.8 m
 
 /LBNF/geo/addComponent TrackingVolume HornCTrackingPlane TargetHall
 /LBNF/parameters/setDouble HornCTrackingPlane GlobalZ 20.6 m
+/LBNF/parameters/setDouble HornCTrackingPlane Width 1.8 m
+/LBNF/parameters/setDouble HornCTrackingPlane Height 1.8 m
 
 /LBNF/geo/addComponent TrackingVolume DPEndTrackingPlane AbsorberHall
 /LBNF/parameters/setDouble DPEndTrackingPlane RotX -101 mrad
 /LBNF/parameters/setDouble DPEndTrackingPlane GlobalZ 224.5 m
 ```
 
-Once these are add HornATrackingPlane, HornBTrackingPlane, HornCTrackingPlane, DPEndTrackingPlane trees will be produced and saved within output root file.
+The planes are 1.8m x 1.8m by default, matching the chase of the target shield pile.
+
+Once these are added, HornATrackingPlane, HornBTrackingPlane, HornCTrackingPlane, DPEndTrackingPlane trees will be produced and saved within output root file.
 
 ## Changing geometry parameters
 

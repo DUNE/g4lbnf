@@ -30,8 +30,9 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   G4RotationMatrix* topRot=new G4RotationMatrix();
   G4Transform3D nominalPos(*topRot,topPos);
   
-  auto solid = new G4Tubs(fInstanceName+"Solid", 0, 120*CLHEP::cm,
-			  topVolLength/2, 0, 360*CLHEP::deg);
+  // Box (rather than a cylinder) so that it fits in the chase of the target shield pile,
+  // which is 78in wide between the cooling panels
+  auto solid = new G4Box(fInstanceName+"Solid", 90*CLHEP::cm, 90*CLHEP::cm, topVolLength/2);
   fTopLV = new G4LogicalVolume(solid, G4Material::GetMaterial("Air"), fInstanceName);
   // fTopLV is placed in motherLV at the end of this function, once the cross hair
   // positions which define the misalignment pivot point are known
@@ -86,8 +87,7 @@ void LBNFGeoStandardEngHornB::Construct(G4LogicalVolume* motherLV) {
   const double in = 25.4*CLHEP::mm;
   const std::string header(fInstanceName);
   G4LogicalVolume *volMother = fTopLV;
-  G4Tubs* mvSolid=dynamic_cast<G4Tubs*>(fTopLV->GetSolid());
-  const double lengthMother = mvSolid->GetZHalfLength()*2.;
+  const double lengthMother = topVolLength;
   // const double zShiftMotherCoords = 0.005*CLHEP::mm; // We have little room in this case.. 
   const size_t nSegUpstrIO = 20;
   const double radInnerInner = sB ? 0.5*318.01*CLHEP::mm : 159.0*CLHEP::mm;

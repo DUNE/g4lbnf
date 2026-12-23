@@ -62,11 +62,6 @@
 /LBNF/parameters/setBool DecayPipe MagneticFieldEnabled false
 /LBNF/parameters/setDouble DecayPipe MagneticFieldScaleFactor 0
 
-# the default target hall here is much narrower than the one in the old setup
-# which extended up to tunnel dimensions-2cm half height=25000 half width=9250
-# matching what is in the central value macro
-/LBNF/parameters/setDouble TargetHall Width 18.48 m
-/LBNF/parameters/setDouble TargetHall Height 49.98 m
 /run/initialize
 
 /LBNF/run/setRunID 11

@@ -40,6 +40,8 @@ namespace {
       {"Beryllium",  G4Colour(0.72, 0.66, 0.52)},
       {"Steel316",   G4Colour(0.42, 0.47, 0.55)},
       {"BluStl",     G4Colour(0.16, 0.33, 0.66)},
+      {"ShieldingSteel", G4Colour(0.55, 0.27, 0.22)},
+      {"BoratedPoly",    G4Colour(0.30, 0.62, 0.36)},
       {"Alumina",    G4Colour(0.93, 0.89, 0.76)},
       {"Water",      G4Colour(0.20, 0.58, 0.95)},
       {"Concrete",   G4Colour(0.62, 0.61, 0.57)},

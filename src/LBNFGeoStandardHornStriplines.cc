@@ -48,17 +48,29 @@ void LBNFGeoStandardHornStriplines::Construct(G4LogicalVolume* motherLV) {
   G4Material *myAlum = G4Material::GetMaterial("Aluminum");
 
   // Define a mother container volume that will store all of the stripline subvolumes below
-  G4Tubs* mvSolid=dynamic_cast<G4Tubs*>(motherLV->GetSolid());
-  const double containerInnerRad = mvSolid->GetInnerRadius();
-  const double containerOuterRad = mvSolid->GetOuterRadius();
-  const double containerLength   = mvSolid->GetZHalfLength() - zSign*zStart;
+  // The container has the same cross section as the mother volume, which is either a box or a cylinder
+  G4Box*  mvBox =dynamic_cast<G4Box*>(motherLV->GetSolid());
+  G4Tubs* mvTubs=dynamic_cast<G4Tubs*>(motherLV->GetSolid());
+  if (!mvBox && !mvTubs)
+    G4Exception("LBNFGeoStandardHornStriplines::Construct", " ", FatalException,
+		("Mother volume of "+fInstanceName+" has to be a G4Box or a G4Tubs.").c_str());
+  const double mvHalfLength = mvBox ? mvBox->GetZHalfLength() : mvTubs->GetZHalfLength();
+  // Radius enclosing the container; the stripline field is not evaluated beyond it
+  const double containerOuterRad = mvBox ? std::hypot(mvBox->GetXHalfLength(), mvBox->GetYHalfLength())
+					 : mvTubs->GetOuterRadius();
+  const double containerLength   = mvHalfLength - zSign*zStart;
   fLength=containerLength;
   //store for magnetic field calculation
-  PR.Register<G4double>(fInstanceName,"MotherVolumeLength","mm",mvSolid->GetZHalfLength()*2);
+  PR.Register<G4double>(fInstanceName,"MotherVolumeLength","mm",mvHalfLength*2);
   //std::cout<<"Stripline Container L = "<<containerLength<<", d1 = "<<containerLength<<", z = "<<zStart<<std::endl;
 
-  G4Tubs* containerVol = new G4Tubs(fInstanceName, containerInnerRad, containerOuterRad,
-				    0.5*containerLength, 0.0, 360.0*CLHEP::degree);
+  G4VSolid* containerVol = nullptr;
+  if (mvBox)
+    containerVol = new G4Box(fInstanceName, mvBox->GetXHalfLength(), mvBox->GetYHalfLength(),
+			     0.5*containerLength);
+  else
+    containerVol = new G4Tubs(fInstanceName, mvTubs->GetInnerRadius(), mvTubs->GetOuterRadius(),
+			      0.5*containerLength, 0.0, 360.0*CLHEP::degree);
   fTopLV = new G4LogicalVolume(containerVol, G4Material::GetMaterial("Air"), fInstanceName);
     
   G4ThreeVector containerPos(0.0, 0.0, zStart + 0.5*zSign*containerLength);

@@ -30,6 +30,13 @@ void LBNFMaterials::DefineMaterials() {
       {"Fe", 1}
     });
 
+  // 5% borated polyethylene (hatch covers of the target shield pile)
+  DefineMixture("BoratedPoly", 0.95*CLHEP::g/CLHEP::cm3, {
+      {"C", 0.8135},
+      {"H", 0.1365},
+      {"B", 0.05}
+    });
+
   DefineMixture("Concrete", 2.03*CLHEP::g/CLHEP::cm3, {
       {"H",  0.01},
       {"O",  0.529},
@@ -69,6 +76,11 @@ void LBNFMaterials::DefineMaterials() {
       {"O",  6}
     });
   
+  // Low carbon steel of the target shield pile (solid blocks, unlike the stacked BluStl)
+  DefineMixture("ShieldingSteel", 7.85*CLHEP::g/CLHEP::cm3, {
+      {"Fe", 1}
+    });
+
   DefineMixture("Steel316", 8.0*CLHEP::g/CLHEP::cm3, { 
       {"C",  0.015},
       {"Si", 0.005},

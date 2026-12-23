@@ -29,8 +29,8 @@ void LBNFGeoTrackingVolume::Construct(G4LogicalVolume* motherLV) {
   fRotZ = PR.Register<G4double>(fInstanceName,"RotZ","mrad",0);
   if (fType == "Box") {
     fLength = PR.Register<G4double>(fInstanceName,"Length","mm",1*CLHEP::mm);
-    fWidth  = PR.Register<G4double>(fInstanceName,"Width","m",2*CLHEP::m);
-    fHeight = PR.Register<G4double>(fInstanceName,"Height","m",2*CLHEP::m);
+    fWidth  = PR.Register<G4double>(fInstanceName,"Width","m",1.8*CLHEP::m);
+    fHeight = PR.Register<G4double>(fInstanceName,"Height","m",1.8*CLHEP::m);
     solid = new G4Box(fInstanceName+"S", fWidth/2., fHeight/2., fLength/2.);
   } else if (fType == "Tubs") {
     fRadius = PR.Register<G4double>(fInstanceName,"Radius","cm",5*CLHEP::cm);

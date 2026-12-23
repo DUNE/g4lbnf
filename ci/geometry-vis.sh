@@ -20,6 +20,7 @@ MODELS=(
   "HornA:HornA"
   "HornB:HornB HornBStripline"
   "HornC:HornC HornCStripline"
+  "TargetHall:TargetHall"
 )
 
 mkdir -p "$OUT_DIR"

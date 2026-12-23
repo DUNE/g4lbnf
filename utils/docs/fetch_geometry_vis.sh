@@ -15,7 +15,7 @@ cd "$(dirname "$0")/../.."
 REPO=${GITHUB_REPOSITORY:-DUNE/g4lbnf}
 OUT_DIR=${OUT_DIR:-docs/images/geometry}
 SITE_URL=${SITE_URL:-https://dune.github.io/g4lbnf}
-NAMES=(Baffle Target HornA HornB HornC)
+NAMES=(Baffle Target HornA HornB HornC TargetHall)
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
