@@ -33,7 +33,7 @@ if [[ -z "${APP_DIR:-}" ]]; then
   if [[ "$(basename "$(dirname "$SCRIPT_DIR")")" == "utils" ]]; then
     APP_DIR=$(cd "$SCRIPT_DIR/../.." && pwd)   # <top of g4lbnf>/utils/<this directory>
   else
-    APP_DIR="/exp/dune/app/users/${LOCAL_USER}/g4lbnf"
+    APP_DIR=$(cd "$SCRIPT_DIR/.." && pwd)      # <top of g4lbnf>/bin, where the build copies this script
   fi
 fi
 JOB_SCRIPT_NAME="prismHistJob.sh"
@@ -360,7 +360,7 @@ CMD=(
   "file://$JOB_SCRIPT"
 )
 
-OUTPUT_DIR="/pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/histograms/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
+OUTPUT_DIR="/pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/fluxfiles/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
 
 echo ""
 echo "[INFO] ---- $DETECTORS : $NJOBS job(s) x $CHUNK_SIZE files, $MACRO / $CURRENT, mem=$MEM_OPT disk=$DISK_OPT life=$LIFE_OPT ----"

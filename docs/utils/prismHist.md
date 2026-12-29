@@ -60,12 +60,11 @@ bin/prismHist --detector FD -i "/path/to/g4lbne_*.dk2nu.root" -o flux_FD.root
 
 ## Running on Grid
 
-`utils/prismHist/prismHistJobSubmit.sh` submits the jobs, and `prismHistMerge.sh` merges their outputs. Run both on a dunegpvm, with the [g4lbnf environment](../running.md) set up and a valid token:
+`prismHistJobSubmit.sh` submits the jobs, and `prismHistMerge.sh` merges their outputs. The build copies both to `bin/`. Run them on a dunegpvm, with the [g4lbnf environment](../running.md) set up and a valid token:
 
 ```bash
-cd utils/prismHist
-bash prismHistJobSubmit.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino
-bash prismHistMerge.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino
+bash bin/prismHistJobSubmit.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino
+bash bin/prismHistMerge.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino
 ```
 
 | Option | Description |
@@ -82,7 +81,7 @@ With `<sample>` for `<version>/<physics list>/<job name>/<mode>`, as in the outp
 | Files | Directory |
 | --- | --- |
 | dk2nu files | `/pnfs/dune/scratch/users/<user>/fluxfiles/g4lbne/<sample>/flux/` |
-| Job outputs | `/pnfs/dune/scratch/users/<user>/histograms/g4lbne/<sample>/prismHist/` |
+| Job outputs | `/pnfs/dune/scratch/users/<user>/fluxfiles/g4lbne/<sample>/prismHist/` |
 | Final files, `prismHist_g4lbne_..._ND.root` and `..._FD.root` | `/exp/dune/data/users/<user>/prismHist/<sample>/` |
 
 By default, dk2nu files 1 to 5000 are split into 200 jobs of 25 files; `--total-files` and `--chunk` change this, in both scripts. `--dry-run` prints the submission without sending it, and `--test` submits a single job that writes to its own directory. Options for prismHist itself are passed with `--nd-args` and `--fd-args`, for example `--nd-args "--height 300 --decay-position"`. Use `-h` for all options.

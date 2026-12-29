@@ -29,7 +29,7 @@ if [[ -z "${APP_DIR:-}" ]]; then
   if [[ "$(basename "$(dirname "$SCRIPT_DIR")")" == "utils" ]]; then
     APP_DIR=$(cd "$SCRIPT_DIR/../.." && pwd)   # <top of g4lbnf>/utils/<this directory>
   else
-    APP_DIR="/exp/dune/app/users/${LOCAL_USER}/g4lbnf"
+    APP_DIR=$(cd "$SCRIPT_DIR/.." && pwd)      # <top of g4lbnf>/bin, where the build copies this script
   fi
 fi
 EXE_PATH=""
@@ -132,7 +132,7 @@ if ! command -v hadd >/dev/null; then
   echo "[ERROR] hadd not found: set up the g4lbnf spack environment first." >&2; exit 1
 fi
 
-IN_DIR="/pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/histograms/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
+IN_DIR="/pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/fluxfiles/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
 if [[ -z "$MERGE_DIR" ]]; then
   MERGE_DIR="/exp/dune/data/users/${PRISM_USER}/prismHist/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}"
   # the merged files are named the same for every --subdir: a test or a second setting gets its own directory

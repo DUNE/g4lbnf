@@ -13,7 +13,7 @@ find_library(DK2NU_LIB
 add_executable(beamHist beamHist.cc)
 target_link_libraries(beamHist ${Boost_LIBRARIES} ${DK2NU_LIB} ${ROOT_LIBRARIES})
 
-file(GLOB pyscripts ${PROJECT_SOURCE_DIR}/*.py)
+file(GLOB pyscripts ${PROJECT_SOURCE_DIR}/*.py ${PROJECT_SOURCE_DIR}/*.sh)
 
 add_custom_command(
     TARGET beamHist POST_BUILD

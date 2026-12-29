@@ -45,7 +45,7 @@ copy_retry() {
 
 NAME="g4lbne_${VERSION}_${PHYSICS_LIST}_${MACRO}_${CURRENT}"
 INPUT_DIR="/pnfs/dune/${DISK}/users/${INPUT_USER}/fluxfiles/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/flux"
-OUTPUT_DIR="/pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/histograms/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
+OUTPUT_DIR="/pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/fluxfiles/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
 STAGE_DIR="$PWD/no_xfer"
 rm -rf "$STAGE_DIR" && mkdir -p "$STAGE_DIR/out"
 for (( i = FIRST; i <= LAST; i++ )); do

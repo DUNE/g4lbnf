@@ -202,7 +202,7 @@ done
 #   Only now that every detector is done: dCache does not overwrite,
 #   so a job that is restarted must not find an output of its own.
 ##################################################
-OUTPUT_DIR="/pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/histograms/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
+OUTPUT_DIR="/pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/fluxfiles/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
 
 if ! ifdh mkdir -p "$OUTPUT_DIR" 2>/dev/null; then
   ifdh mkdir_p "$OUTPUT_DIR" || true

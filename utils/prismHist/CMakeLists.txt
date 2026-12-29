@@ -17,6 +17,14 @@ add_executable(prismHist prismHist.cc)
 target_include_directories(prismHist PRIVATE ${DK2NU_INCLUDE})
 target_link_libraries(prismHist ${DK2NU_LIB} ${ROOT_LIBRARIES})
 
+file(GLOB scripts ${PROJECT_SOURCE_DIR}/*.sh)
+add_custom_command(
+    TARGET prismHist POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${scripts}
+    $<TARGET_FILE_DIR:prismHist>
+)
+
 #----------------------------------------------------------------------------
 # tests, when built with g4lbnf: prismHist must give the same flux as beamHist, bin by bin, on axis,
 # 6, 18 and 30 m off axis and at the far detector, for the dk2nu file of the run_1000_evts test

@@ -5,13 +5,14 @@
 #
 # Points: for each plane of --planes (z574 = 57400 cm, z562 = 56211.79 cm) the centers of six 5 cm off-axis bins of
 # prismHist (on axis, 6, 12, 18, 24, 30 m), and for FD the far detector. Default: z574 FD. Or any points, with
-# --points "name:x:y:z,name:x:y:z" (cm). The output is one file per point and job, to be added with hadd.
+# --points "name:x:y:z,name:x:y:z" (cm). The output is one file per point and job: merge the files of a point with
+# mergeBeamHist.py, not with hadd (each file is already normalized).
 # dCache does not overwrite: a second submission must not name a point that is already there.
 # All options: -h.
 
 set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-APP_DIR=$(cd "$SCRIPT_DIR/../.." && pwd)   # top directory of g4lbnf
+APP_DIR=$(cd "$SCRIPT_DIR/.." && pwd)   # top directory of g4lbnf: the build copies this script to bin/
 EXE="$APP_DIR/bin/beamHist"; VERSION=""; MACRO="OfficialEngDesignSept2021"; CURRENT=""
 PHYSICS_LIST="QGSP_BERT"; DISK="scratch"; OUT_DISK="scratch"
 PRISM_USER="${USER:-$(id -un)}"; INPUT_USER=""
@@ -127,7 +128,7 @@ CMD=( jobsub_submit -G dune -N "$NJOBS" --mail_on_error --resource-provides=usag
       --tar_file_name="dropbox://$TARBALL" "file://$SCRIPT_DIR/beamHistJob.sh" )
 
 echo "[INFO] ---- beamHist : $NJOBS job(s) x $CHUNK_SIZE files, $MACRO / $CURRENT, $(tr ',' '\n' <<< "$POINTS" | wc -l | tr -d ' ') points, mem=$MEMORY disk=$DISK_REQ life=$LIFETIME ----"
-echo "[INFO] Output: /pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/histograms/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
+echo "[INFO] Output: /pnfs/dune/${OUT_DISK}/users/${PRISM_USER}/fluxfiles/g4lbne/${VERSION}/${PHYSICS_LIST}/${MACRO}/${CURRENT}/${OUT_SUBDIR}"
 printf '[INFO] '; printf '%q ' "${CMD[@]}"; echo ""
 if $DRY_RUN; then echo "[DRY-RUN] Not submitting."; else "${CMD[@]}"; fi
 echo "[DONE] Submission processed."
