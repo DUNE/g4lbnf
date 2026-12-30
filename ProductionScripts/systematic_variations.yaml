@@ -91,6 +91,7 @@ Bafflet Scraping Y:
 Target Density:
   command:
     - /LBNF/parameters/setDouble Target Density 1.8156 g/cm3
+    - /LBNF/parameters/setDouble Target DensitySegment0 1.8156 g/cm3
 
 Target Degradation:
   # minus sigma will not make sense for this systematic
@@ -249,6 +250,8 @@ Horn C Ellipticity:
 Decay Pipe Radius:
   command:
     - /LBNF/parameters/setDouble DecayPipe Radius 2.02 m
+    - /LBNF/parameters/setDouble DecayPipe SemiAxisX 2.02 m
+    - /LBNF/parameters/setDouble DecayPipe SemiAxisY 2.02 m
 
 Decay Pipe Length:
   command:

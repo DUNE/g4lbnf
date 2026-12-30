@@ -205,6 +205,7 @@ These are special runs that do not scale with the number of sigma. They only con
 | Target Tilt Y | `Target RotX` | 0 mrad | 0.66 mrad | +0.66 mrad |
 
 - Target Degradation reduces the density of the first target segment, which is 4 cm long. The $1\sigma$ value corresponds to removing 5 mm of the target, so the density of the segment is scaled by $(1 - 5\,\mathrm{mm}/40\,\mathrm{mm})$. It has `min_sigma: 0` since negative sigma does not make sense for this systematic.
+- Target Density also sets `Target DensitySegment0` to the same value. The template fixes the density of the first segment, so it has to change together with the rest of the target.
 - Tilt X is a rotation around the y axis (`RotY`) and Tilt Y is a rotation around the x axis (`RotX`). The same convention is used for horns and decay pipe.
 
 ### Horns
@@ -266,6 +267,7 @@ The remaining horn systematics are defined separately for each horn:
 - Decay Pipe Bow X and Y also set `DecayPipe NSegments 3`. The bow is the displacement of the middle segment relative to the first and the last segment.
 - Decay Pipe Tilt X and Y keep the downstream end fixed. With the decay pipe length of 201.744 m, the $+1\sigma$ tilt of 0.124 mrad moves the upstream end by approximately 2.5 cm.
 - Decay Pipe Magnetic Field also sets `DecayPipe MagneticFieldEnabled true`. The scale factor multiplies a uniform field of (0.1, -0.3, -0.07) gauss.
+- Decay Pipe Radius also sets `DecayPipe SemiAxisX` and `DecayPipe SemiAxisY` to the same value. The template fixes both semi-axes, and they take precedence over the radius.
 
 ## Adding a new systematic
 
