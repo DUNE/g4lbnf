@@ -24,6 +24,7 @@ bin/prismHist --detector FD -i "/path/to/g4lbne_*.dk2nu.root" -o flux_FD.root
 | `--z`, `--y` | 57400, 0 | ND only: z and y of the off-axis positions in cm (`makeFluxHistogramsPrismL` has z = 56211.79) |
 | `--height` | off | ND only: also make the flux averaged over this detector height in cm, centered at `--y` |
 | `--decay-position` | off | Also make the flux against the z position of the decay |
+| `--angle` | off | ND only: also make the flux against the off-axis angle of the neutrino |
 
 `bin/prismHist --help` lists all options. Among them are spectra at other positions (`--point`), event rates (`--xsec-graph-file`), and the binning.
 
@@ -46,11 +47,13 @@ bin/prismHist --detector FD -i "/path/to/g4lbne_*.dk2nu.root" -o flux_FD.root
 | `Unosc_<flavor>_flux_secondary_<particle>_<detector>` | Flux by the particle that left the first proton interaction: the names of the parents, `p`, and `n` |
 | `Unosc_<flavor>_flux_height_average_<detector>` | Flux averaged over the detector height (ND, with `--height`) |
 | `Unosc_<flavor>_prod_zloc_<detector>` | Flux against the z position of the decay in place of the energy (with `--decay-position`) |
+| `Unosc_<flavor>_flux_vsTheta_<detector>` | Flux summed over the off-axis bins, against neutrino energy and off-axis angle: the angle between the beam axis and the path of the neutrino from its decay to the bin (ND, with `--angle`) |
 
 | Axis | Bins |
 | --- | --- |
-| Neutrino energy | 5 MeV up to 60 GeV, then 25 MeV up to 120 GeV. In the ND histograms by parent and by particle: 0.1 GeV |
+| Neutrino energy | 5 MeV up to 60 GeV, then 25 MeV up to 120 GeV. In the ND histograms by parent, by particle and by angle: 0.1 GeV |
 | Off-axis position | 5 cm, from -4 to 36.95 m |
+| Off-axis angle | 0.05 degrees, from -3 to 8 degrees |
 | Decay position | 0.5 m, from -10 to 250 m |
 
 - Contents are neutrinos / m^2 / POT in each bin: they are not divided by the bin width. `Scale(1, "width")` gives a spectrum per GeV; at the ND, apply it to the projection of an off-axis bin on the energy axis, not to the 2-D histogram.
@@ -84,7 +87,7 @@ With `<sample>` for `<version>/<physics list>/<job name>/<mode>`, as in the outp
 | Job outputs | `/pnfs/dune/scratch/users/<user>/fluxfiles/g4lbne/<sample>/prismHist/` |
 | Final files, `prismHist_g4lbne_..._ND.root` and `..._FD.root` | `/exp/dune/data/users/<user>/prismHist/<sample>/` |
 
-By default, dk2nu files 1 to 5000 are split into 200 jobs of 25 files; `--total-files` and `--chunk` change this, in both scripts. `--dry-run` prints the submission without sending it, and `--test` submits a single job that writes to its own directory. Options for prismHist itself are passed with `--nd-args` and `--fd-args`, for example `--nd-args "--height 300 --decay-position"`. Use `-h` for all options.
+By default, dk2nu files 1 to 5000 are split into 200 jobs of 25 files; `--total-files` and `--chunk` change this, in both scripts. `--dry-run` prints the submission without sending it, and `--test` submits a single job that writes to its own directory. Options for prismHist itself are passed with `--nd-args` and `--fd-args`, for example `--nd-args "--height 300 --decay-position --angle"`. Use `-h` for all options.
 
 > [!TIP]
 > If jobs failed, `prismHistMerge.sh` lists the missing ones and prints the command that resubmits them.

@@ -5,13 +5,13 @@
 #   prismHistJobSubmit.sh - one-stop submitter for prismHist grid jobs
 #   (ND off-axis flux and/or FD spectra, raw chunks).
 #
-#   chmod +x prismHistJobSubmit.sh prismHistJob.sh prismHistMerge.sh
+#   The build copies this script to bin/.
 #
 #   Examples:
-#     ./prismHistJobSubmit.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino --dry-run   # print, don't submit
-#     ./prismHistJobSubmit.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino --test      # single job, own output dir
-#     ./prismHistJobSubmit.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino
-#     ./prismHistJobSubmit.sh -d ND -v ... -m ... -c antineutrino --indices 12,47,150                # redo missing chunks
+#     bash bin/prismHistJobSubmit.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino --dry-run   # print, don't submit
+#     bash bin/prismHistJobSubmit.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino --test      # single job, own output dir
+#     bash bin/prismHistJobSubmit.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino
+#     bash bin/prismHistJobSubmit.sh -d ND -v v4.0.0 -m OfficialEngDesignSept2021 -c antineutrino --indices 12,47,150   # redo missing chunks
 #
 #   -d BOTH makes the ND and the FD file in the same job, from the same
 #   staged dk2nu files. Afterwards: prismHistMerge.sh (hadd + --finalize).
@@ -88,7 +88,7 @@ Physics / dataset options:
       --user <name>             /pnfs user for input & output   [default: $PRISM_USER]
       --input-user <name>       /pnfs user of the dk2nu files, if another one than --user
       --subdir <name>           Last directory of the output    [default: $OUT_SUBDIR]
-      --nd-args "<options>"     Extra prismHist options for the ND, e.g. "--height 300 --decay-position"
+      --nd-args "<options>"     Extra prismHist options for the ND, e.g. "--height 300 --decay-position --angle"
       --fd-args "<options>"     Extra prismHist options for the FD, e.g.
                                 "--xsec-graph-file /cvmfs/.../xsec_graphs.root"
 

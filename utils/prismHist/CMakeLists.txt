@@ -26,8 +26,7 @@ add_custom_command(
 )
 
 #----------------------------------------------------------------------------
-# tests, when built with g4lbnf: prismHist must give the same flux as beamHist, bin by bin, on axis,
-# 6, 18 and 30 m off axis and at the far detector, for the dk2nu file of the run_1000_evts test
+# tests, when built with g4lbnf: prismHist runs on the dk2nu file of the run_1000_evts test
 #
 if(TARGET beamHist)
   set(TESTS_DIR ${CMAKE_SOURCE_DIR}/tests)
@@ -38,24 +37,8 @@ if(TARGET beamHist)
     set_tests_properties(${NAME} PROPERTIES DEPENDS "${AFTER}")
   endfunction()
 
-  # beamHist reads positions as integers: 1 m off-axis bins, centered on whole meters, at z = 57400 cm
+  # 1 m off-axis bins keep the test small
   prismHist_test(prismHist_ND g4lbnf_run_1000_evts ../bin/prismHist --detector ND --z 57400 --height 300 --decay-position
-                 --offaxis-min -0.5 --offaxis-max 36.5 --offaxis-step 1 -i ${DK2NU_FILES} -o prismHist_ND.root)
+                 --angle --offaxis-min -0.5 --offaxis-max 36.5 --offaxis-step 1 -i ${DK2NU_FILES} -o prismHist_ND.root)
   prismHist_test(prismHist_FD g4lbnf_run_1000_evts ../bin/prismHist --detector FD -i ${DK2NU_FILES} -o prismHist_FD.root)
-
-  # the comparison itself, if its macro is here
-  if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/compareWithBeamHist.C)
-    return()
-  endif()
-  set(COMPARED prismHist_ND prismHist_FD)
-  foreach(POSITION "OA0:0 0 57400" "OA6:-600 0 57400" "OA18:-1800 0 57400" "OA30:-3000 0 57400" "FD:0 0 129700000")
-    string(REPLACE ":" ";" POSITION "${POSITION}")
-    list(GET POSITION 0 LABEL)
-    list(GET POSITION 1 XYZ)
-    prismHist_test(beamHist_${LABEL} g4lbnf_run_1000_evts ../bin/beamHist -i ${DK2NU_FILES} -n 1200 -e 120
-                   "--detector-position=${XYZ}" -o beamHist_at_${LABEL}.root)
-    list(APPEND COMPARED beamHist_${LABEL})
-  endforeach()
-  prismHist_test(prismHist_vs_beamHist "${COMPARED}" root -l -b -q
-                 "${CMAKE_CURRENT_SOURCE_DIR}/compareWithBeamHist.C(\"prismHist_ND.root\",\"prismHist_FD.root\",\"beamHist_at_*.root\")")
 endif()

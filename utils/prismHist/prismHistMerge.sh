@@ -12,8 +12,8 @@
 #   token (htgettoken), with the options of the submission.
 #
 #   Examples:
-#     ./prismHistMerge.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino
-#     ./prismHistMerge.sh -d ND -v ... -m ... -c neutrino --partial      # merge what is there
+#     bash bin/prismHistMerge.sh -d BOTH -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino
+#     bash bin/prismHistMerge.sh -d ND -v v4.0.0 -m OfficialEngDesignSept2021 -c neutrino --partial   # merge what is there
 #
 #   2026/12/21 Yuri) First release :)!
 #

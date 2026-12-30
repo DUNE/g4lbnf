@@ -22,8 +22,6 @@
 //
 // Options: prismHist --help. Histograms: docs/utils/prismHist.md
 //
-// The lines of --angle (flux against the off-axis angle, as flux_vsTheta of eventRatesPrism) are in comments until
-// they are tested: search for "angle" and take the "// " off the code lines.
 
 #include <glob.h>
 
@@ -124,7 +122,7 @@ struct Config {
   double yDet = 0.;           // cm, beam-frame y of the off-axis points
   double height = 0.;         // cm, also average the flux over this height around yDet; 0: do not
   bool decayPosition = false;  // also make the histograms against the z position of the decay
-  // bool angle = false;          // also make the flux against the off-axis angle of the neutrino
+  bool angle = false;          // also make the flux against the off-axis angle of the neutrino
   double offAxisMin = -4., offAxisMax = 36.95, offAxisStep = 0.05;  // m
   // GeV. The energy axis starts at 0 and has bins of eStep up to eBreak, and
   // of eStepHigh from there to eMax. With eBreak >= eMax all bins are eStep.
@@ -163,11 +161,11 @@ struct Config {
     return edges;
   }
   // Bin edges of the off-axis angle axis, degrees: 0.05 degree bins over the range of eventRatesPrism
-  // static std::vector<double> angleEdges() {
-  //   std::vector<double> edges;
-  //   for (int i = 0; i <= 220; i++) edges.push_back(-3. + 0.05 * i);
-  //   return edges;
-  // }
+  static std::vector<double> angleEdges() {
+    std::vector<double> edges;
+    for (int i = 0; i <= 220; i++) edges.push_back(-3. + 0.05 * i);
+    return edges;
+  }
   int nOffAxis() const { return (int)std::lround((offAxisMax - offAxisMin) / offAxisStep); }
 
   // Recorded with every chunk. Chunks that are merged must agree on it.
@@ -179,7 +177,7 @@ struct Config {
         << offAxisStep << " breakdownE=" << breakdownEStep;
     if (height > 0) s << " height=" << height;
     if (decayPosition) s << " decayposition";
-    // if (angle) s << " angle";
+    if (angle) s << " angle";
     s << " E=0:" << eStep << ":" << eBreak << ":" << eStepHigh << ":" << eMax;
     for (const auto& p : points) s << " " << p.name << "=" << p.x << "," << p.y << "," << p.z;
     s << " xsec=" << (xsecFile.empty() ? "none" : xsecFile.substr(xsecFile.find_last_of('/') + 1));
@@ -193,7 +191,7 @@ struct PrismHists {
   TH2D* flux = nullptr;
   TH2D* heightAverage = nullptr;   // only with --height
   TH2D* decayZ = nullptr;          // only with --decay-position
-  // TH2D* angle = nullptr;           // only with --angle
+  TH2D* angle = nullptr;           // only with --angle
   std::vector<TH2D*> byParent;     // in the order of kParents; empty without breakdowns
   std::vector<TH2D*> bySecondary;  // in the order of kSecondaries; empty without breakdowns
 };
@@ -291,12 +289,12 @@ void book(const Config& c, Hists& r) {
       h.heightAverage = offAxis("flux_height_average", Form("flux averaged over a height of %g cm", c.height), energy, e);
     if (c.decayPosition) h.decayZ = offAxis("prod_zloc", birth, birthZ, z);
     // as flux_vsTheta of eventRatesPrism: every off-axis bin adds its flux at the angle under which the neutrino arrives
-    // if (c.angle) {
-    //   const std::vector<double> a = c.angleEdges(), coarse = c.breakdownEStep > 0 ? c.breakdownEdges() : e;
-    //   h.angle = bookOne<TH2D>(r, "Unosc_" + f.name + "_flux_vsTheta_DUNEPRISM_LAr_center",
-    //                           f.tex + " flux by off-axis angle;" + energy + ";off-axis angle #theta_{zx} (deg);" + f.tex + " / m^{2} / POT",
-    //                           (int)coarse.size() - 1, coarse.data(), (int)a.size() - 1, a.data());
-    // }
+    if (c.angle) {
+      const std::vector<double> a = c.angleEdges(), coarse = c.breakdownEStep > 0 ? c.breakdownEdges() : e;
+      h.angle = bookOne<TH2D>(r, "Unosc_" + f.name + "_flux_vsTheta_DUNEPRISM_LAr_center",
+                              f.tex + " flux by off-axis angle;" + energy + ";off-axis angle #theta_{zx} (deg);" + f.tex + " / m^{2} / POT",
+                              (int)coarse.size() - 1, coarse.data(), (int)a.size() - 1, a.data());
+    }
     if (c.breakdownEStep > 0) {
       const std::vector<double> coarse = c.breakdownEdges();
       for (const auto& s : kParents)
@@ -376,8 +374,8 @@ bool addPrism(const Config& c, const bsim::Dk2Nu* dk2nu, PrismHists& h, int pare
     if (bySecondary) bySecondary->Fill(enu, offAxis, w);
     if (h.decayZ) h.decayZ->Fill(dk2nu->decay.vz / 100., offAxis, w);
     // angle between the beam axis and the way of the neutrino from its decay to this bin, in the horizontal plane
-    // if (h.angle)
-    //   h.angle->Fill(enu, std::atan2(100. * offAxis + dk2nu->decay.vx, c.zDet - dk2nu->decay.vz) * 180. / M_PI, w);
+    if (h.angle)
+      h.angle->Fill(enu, std::atan2(100. * offAxis + dk2nu->decay.vx, c.zDet - dk2nu->decay.vz) * 180. / M_PI, w);
     if (h.heightAverage) {
       if (weightAt(dk2nu, TVector3(-100. * offAxis, ownHeight, c.zDet), enu, w) == Weight::ok)
         h.heightAverage->Fill(enu, offAxis, w);
@@ -646,7 +644,7 @@ void printHelp() {
             << "  --y CM                beam-frame y of the off-axis sampling points [" << d.yDet << "]\n"
             << "  --height CM           also the flux averaged over this height, centered at --y; 0: do not\n"
             << "                        make it [" << d.height << "]\n"
-            // << "  --angle               also the flux against the off-axis angle of the neutrino (degrees)\n"
+            << "  --angle               also the flux against the off-axis angle of the neutrino (degrees)\n"
             << "  --offaxis-min M       first off-axis edge; positive = negative beam-frame x ["
             << d.offAxisMin << "]\n"
             << "  --offaxis-max M       last off-axis edge [" << d.offAxisMax << "]\n"
@@ -707,9 +705,9 @@ bool parseArgs(int argc, char* argv[], Config& c) {
       continue;
     } else if (flags.count(a)) {
       *flags.at(a) = true;
-    // } else if (a == "--angle") {
-    //   c.angle = true;
-    //   offAxisOption = a;
+    } else if (a == "--angle") {
+      c.angle = true;
+      offAxisOption = a;
     } else if (a == "--detector") {
       c.detector = value();
       if (c.detector != "ND" && c.detector != "FD")
