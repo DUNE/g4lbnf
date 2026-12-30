@@ -22,11 +22,11 @@ set -o pipefail
 LOCATION="${LOCATION:-DUNEND}"          # DUNEND | DUNEFD
 CURRENT="${CURRENT:-neutrino}"          # neutrino | antineutrino
 MACRO="${MACRO:-OfficialEngDesignSept2021}"
-VERSION="${VERSION:-v4.0.0}"
+VERSION="${VERSION:?VERSION is not set (the version directory of the dk2nu files)}"
 PHYSICS_LIST="${PHYSICS_LIST:-QGSP_BERT}"
 DISK="${DISK:-scratch}"                 # input disk:  scratch | persistent
 OUT_DISK="${OUT_DISK:-scratch}"         # output disk: scratch | persistent
-PRISM_USER="${PRISM_USER:-yuribae}"
+PRISM_USER="${PRISM_USER:?PRISM_USER is not set}"   # /pnfs user of input and output
 CHUNK_SIZE="${CHUNK_SIZE:-10}"          # input files per job
 TOTAL_FILES="${TOTAL_FILES:-5000}"
 POT_PER_FILE="${POT_PER_FILE:-500000}"

@@ -14,6 +14,8 @@ docs/images/geometry/
 
 #Production tarball
 PrismFluxProduction_exec.tar.gz
+prismHist_exec.tar.gz
+beamHist_exec.tar.gz
 
 #CMake build
 CMakeUserPresets.json
